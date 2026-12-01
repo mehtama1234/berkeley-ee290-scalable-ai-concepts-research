@@ -1,0 +1,129 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/syllabus-f2026.pdf
+
+=== PAGE 1/4 ===
+EE 290 / 194 — Fall 2026 Scalable AI: Bridging Theory, Understanding, and Practice
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+EE 290 / 194 · Fall 2026
+Instructors Prof. Anant Sahai; Prof. Jiantao Jiao
+Teaching staff Mayank Mishra (Teaching); Nathan Henry (Teaching); Hanchen Li (Teaching);
+Venkat Srinivasan (NVIDIA infrastructure and technology)
+Lecture Mondays & Wednesdays, 12:30pm–1:59pm (The Gateway Building B1022)
+Ofﬁce hours Instructors: Wednesdays, 2:00pm–3:00pm (Gateway B1009). GSI ofﬁce hours:
+Mondays, 9:30am–10:30am (Gateway B1009). Venkat’s ofﬁce hours: by request.
+Assignment
+checkoffs
+Checkoff slots by sign-up
+Resources Website: https://scalable-ai.eecs.berkeley.edu/ Forum (Ed):
+https://edstem.org/us/courses/102463/discussion Gradescope: entry
+code posted on Ed
+Questions Post on Ed. We do not use Slack or other channels for course Q&A. Please only
+use Ed for all discussions.
+Compute Teams are 8 groups of 4. 1 H100 node (8×H100) per group (8 total nodes on
+GCP). Each group is assigned a single static external IP address for SSH’ing in
+and working.
+Course Description
+The central inquiry of this course is: How do we build, train, and deploy large-scale AI systems by treating
+them as full-stack engineered artifacts, where hardware constraints, software stacks, and optimization
+dynamics jointly determine model behavior and performance?
+This course examines the principles required to build, train, and deploy large-scale AI models. We
+treat large-scale AI as an end-to-end engineering discipline, where a model is a computational
+graph that must be trained, specialized, evaluated, deployed, monitored, and iterated on—all
+under hard constraints from hardware, data, and serving economics.
+At modern scales, large language models are constrained as much by hardware and systems
+realities as by algorithms. Matrix multiplication, memory bandwidth, interconnect topology,
+numerical precision, and optimizer stability deﬁne the feasible design space and shape both training
+and inference behavior. Architectural choices (dense vs. sparse, MoE, long-context mechanisms,
+parallelism strategies) and optimizer choices (including emerging optimizers like Muon and SOAP)
+directly determine convergence, efﬁciency, and deployability.
+This course follows the lifecycle end to end:
+Architecture → Pre-training → Post-training → Efﬁcient inference → Applications → Research greenﬁelds.
+Throughout, we will work directly with the NVIDIA ecosystem and the software stack that
+underpins modern AI infrastructure. We will learn how the world built its AI infrastructure
+on NVIDIA—and what we can do to make it better.
+1
+
+=== PAGE 2/4 ===
+EE 290 / 194 — Fall 2026 Scalable AI: Bridging Theory, Understanding, and Practice
+Course questionnaire (Week 1–2). We will release a short onboarding questionnaire in the ﬁrst
+lecture (Aug 26). We will ﬁnalize enrollment/compute allocations and related decisions by the
+end of the second week (Sep 4).
+Communication policy (Ed only). All course questions must be posted on Ed (https://edstem.
+org/us/courses/102463/discussion). We answer, announce, and archive on Ed only.
+Commitment and grading basis. This course requires sustained weekly engagement (group
+work, compute usage, and in-person checkoffs). Letter grade only: you may not take this course
+Satisfactory/Non-Satisfactory. This course must be taken for the maximum number of units.
+Additionally, because the work is continuous and group-dependent, you should not enroll if you
+anticipate major recurring time commitments that would interfere with course participation (e.g.,
+intensive interviewing or other major obligations).
+Grading and Policies
+This course has no exams. Evaluation is based on assignments, a semester-long research project, an
+explainer video, and participation.
+Component Weight
+Research project 50%
+Assignments 35%
+Explainer video 10%
+Attendance & participation 5%
+Required components. Failing any one of them fails the class. You must do every component
+satisfactorily or else you will fail the class. This includes: the research project, all assignments,
+the explainer video, and participation.
+The assignments consist of a code and report submission, as well as a presentation component
+where you will explain and defend your results.
+The research report consists of a technical evaluation component, where the teaching staff and
+your peers will evaluate the quality of your work. In addition, there will be a community impact
+component.
+Explainer video (10%). Each student records a short explainer video on a topic from the course:
+record yourself at a whiteboard giving a clear, simple explanation of a concept from lecture, where
+you go further than we had time to. These are made for your classmates, so make them as helpful
+as you can. Full credit requires going into more depth on the topic than lecture does, not restating
+it. Each video is due a month after its topic is introduced in lecture. No video editing is required.
+2
+
+=== PAGE 3/4 ===
+EE 290 / 194 — Fall 2026 Scalable AI: Bridging Theory, Understanding, and Practice
+Submission platform (Gradescope). All written submissions and code submissions will be sub-
+mitted through Gradescope (entry code posted on Ed), unless explicitly stated otherwise. Oral
+presentations require sign-up and in-person attendance to deliver the presentation.
+Deadlines
+Assignments
+Assign. Topic Release Due
+A1 Parallelism Assignment Aug 31 Sep 28
+A2 Pre-Training Assignment Sep 28 Oct 21
+A3 Post-Training Assignment Oct 21 Nov 4
+A4 Inference and Serving Assignment Nov 4 Dec 2
+Research Project
+Milestone Due Notes
+Research directions released Aug 31 Posted on course site; brainstorming begins.
+Group formation Sep 2 Groups of 4; node assigned.
+Hypothesis statement v1 Sep 23 One paragraph hypothesis + success metric.
+Project proposal v2 Oct 7 2–3 pages: method, evaluation plan, risks.
+Midterm check-in Nov 9 Milestone report; check-in meetings scheduled
+around this date.
+Draft report Dec 7 Draft report submitted for peer review
+(Gradescope).
+Final presentations Dec 9 Short talks.
+Peer review due Dec 10 Peer reviews submitted (Gradescope).
+Poster session Dec 11 In-person poster session.
+Final deliverables Dec 16 Code + ﬁnal report.
+Impact update close Dec 18 Proof of merge/acceptance or submission to
+ArXiv, etc.
+Infrastructure
+This course uses shared GPU infrastructure. If you have questions about access, quotas, networking,
+or failures, post on Ed (include timestamps, job IDs, logs, and a short repro description).
+• Cluster and allocation: We will use 8 total nodes on GCP. Each group receives one H100 node
+(8×H100) for the semester. You will be given a static IP address that you can use to log into the
+node.
+• NVIDIA compute support: Please route requests through Ed so issues are tracked and shared.
+3
+
+=== PAGE 4/4 ===
+EE 290 / 194 — Fall 2026 Scalable AI: Bridging Theory, Understanding, and Practice
+• Multi-node experiments: If your project requires more than one node, you must coordinate
+with another team to share nodes for a bounded window of time. Since each node has its own
+external IP, multi-node work may require coordinating host ﬁles and access rules across multiple
+team IPs.
+– Plan early and post on Ed to request staff help if infrastructure help is needed.
+– Agree on a schedule with the other team(s) to avoid interference.
+– Keep runs reproducible (versioned code, pinned conﬁgs, logged seeds, and saved artifacts) so
+you can hop around if the need arises.
+4

@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-01T21:10:24+00:00",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
+  "files_scanned": 17,
+  "new_files": 17,
+  "changed_files": 0,
+  "unchanged_files": 0,
+  "existing_mml_packets": 0,
+  "cluster_count": 1,
+  "wave_size": 4,
+  "waves": [
+    {
+      "wave": 1,
+      "clusters": [
+        "raw-material"
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "raw-material",
+      "file_count": 17,
+      "new_or_changed": 17,
+      "total_kb": 500.7,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/auto-ingested/explainer-20video-20assignment.txt",
+        "raw-material/auto-ingested/hypothesis-20statement.txt",
+        "raw-material/auto-ingested/lecture1.txt",
+        "raw-material/auto-ingested/lecture10.txt",
+        "raw-material/auto-ingested/lecture11.txt"
+      ],
+      "all_files": [
+        "raw-material/auto-ingested/explainer-20video-20assignment.txt",
+        "raw-material/auto-ingested/hypothesis-20statement.txt",
+        "raw-material/auto-ingested/lecture1.txt",
+        "raw-material/auto-ingested/lecture10.txt",
+        "raw-material/auto-ingested/lecture11.txt",
+        "raw-material/auto-ingested/lecture13.txt",
+        "raw-material/auto-ingested/lecture14.txt",
+        "raw-material/auto-ingested/lecture2.txt",
+        "raw-material/auto-ingested/lecture3.txt",
+        "raw-material/auto-ingested/lecture4.txt",
+        "raw-material/auto-ingested/lecture5.txt",
+        "raw-material/auto-ingested/lecture6.txt",
+        "raw-material/auto-ingested/lecture7.txt",
+        "raw-material/auto-ingested/lecture8.txt",
+        "raw-material/auto-ingested/lecture9.txt",
+        "raw-material/auto-ingested/project-20proposal-20v2.txt",
+        "raw-material/auto-ingested/syllabus-f2026.txt"
+      ]
+    }
+  ]
+}

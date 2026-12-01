@@ -1,0 +1,1192 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture2.pdf
+
+=== PAGE 1/86 ===
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+Fall 2026
+UC Berkeley
+
+=== PAGE 2/86 ===
+Lecture 2: All About Performance
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+Scalable AI: Bridging Theory, Understanding, and Practice 2/75
+
+=== PAGE 3/86 ===
+Learning goals (what you should be able to do)
+By the end of this lecture you should be able to:
+1 Know the machine: name the parts of an AI system (GPU, node, interconnect) and of a GPU (SM,
+Tensor Core, HBM), and know the memory hierarchy between them.
+2 Count compute: estimate FLOPs for matrix multiplies and transformer submodules.
+3 Count data movement: build an explicit model of bytes moved to/from HBM and recognize when
+it is only a lower bound.
+4 Use arithmetic intensity: compute AI = FLOPs/bytes, interpret it, and distinguish actual AI from
+an optimistic bound.
+5 Understand the input shapes: understand how input-shape changes affect compute vs. bandwidth
+bottlenecks for transformers.
+6 Use roofline reasoning: predict when an operator can be compute-bound vs. when it must be
+bandwidth-bound.
+7 Decompose a transformer layer: map {params, FLOPs, bytes} to attention vs MLP vs “glue ops”.
+Meta-skill
+We are building a repeatable workflow: (symptom)→ (resource bottleneck)→ (intervention).
+Scalable AI: Bridging Theory, Understanding, and Practice 3/75
+
+=== PAGE 4/86 ===
+Roadmap for today
+Part A: Performance primitives
+What “performance” means (latency / throughput / cost)
+The two limiting resources: compute vs memory bandwidth
+Interlude: anatomy of the hardware, a zoom tour (GPU→ die→ SM→ node)
+How to do back-of-the-envelope accounting: FLOPs and bytes
+Arithmetic intensity (AI) as the key summary statistic
+Part B: Roofline thinking
+The roofline model: compute roof vs memory roof
+The “knee” (AI⋆) and the decision rule
+How shapes and batching move an operator across regimes
+Scalable AI: Bridging Theory, Understanding, and Practice 4/75
+
+=== PAGE 5/86 ===
+Roadmap for today
+Part C: Transformers as an engineering system
+Decompose a decoder block into: attention, MLP, and glue
+Use {FLOPs, bytes, AI} to predict which parts are compute- vs BW-limited
+Understand how the input shapes change when things are compute- vs BW-limited
+Understand why long context changes bottlenecks (training vs inference)
+Identify the three headline bottlenecks and the knobs that move them
+Part D: Profiling mindset
+What to measure (end-to-end + operator breakdown)
+How to interpret results with roofline reasoning
+MFU and wall-clock/token economics: connecting theory to reality
+Scalable AI: Bridging Theory, Understanding, and Practice 5/75
+
+=== PAGE 6/86 ===
+Part A: Performance = Compute +
+Data Movement
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 7/86 ===
+What do we mean by “performance”?
+In systems work, performance is always tied to a user-visible metric.
+Common metrics
+Training: step time (ms/step), tokens/sec, samples/sec, cost per training token
+Inference: latency (ms), throughput (tokens/sec), time-to-first-token, time-per-output-token, cost
+per generated token
+Key idea
+No matter which metric you care about, the dominant question is usually:
+Are we limited by math throughput (compute)
+or by moving bytes (memory bandwidth / communication)?
+Scalable AI: Bridging Theory, Understanding, and Practice 6/75
+
+=== PAGE 8/86 ===
+Two Preliminary Hardware Ceilings
+A modern accelerator has two headline peak capabilities (there are others, but let’s focus on these for
+now):
+1 Peak compute throughput (how fast we can do math)
+Cpeak [FLOPs/s]
+2 Peak memory bandwidth (how fast we can move data to/from HBM)
+BWHBM [bytes/s]
+Why these dominate
+If a kernel must (a) do some fixed amount of math and (b) move some fixed amount of data, then no
+optimization can beat the physical ceilings of compute and bandwidth.
+Scalable AI: Bridging Theory, Understanding, and Practice 7/75
+
+=== PAGE 9/86 ===
+A universal lower bound on runtime
+Consider an operator (kernel) that performs:
+total compute = FLOPsop
+total data movement (to/from HBM) = bytesop
+Two unavoidable time lower bounds:
+Tmath ≥ FLOPsop Cpeak , Tmem ≥ bytesop BWHBM
+Therefore the runtime is bounded by:
+Top ≥ max
+( FLOPsop
+Cpeak
+, bytesop
+BWHBM
+)
+Interpretation
+If you know (i) how many FLOPs you must do and (ii) how many bytes you must move, you can already
+predict the limiting resource.
+Scalable AI: Bridging Theory, Understanding, and Practice 8/75
+
+=== PAGE 10/86 ===
+Interlude: Anatomy of the Hardware
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 11/86 ===
+The NVIDIA H100 GPU (SXM5 module)
+Node GPU Die SM
+GH100 compute die
+814 mm2, 80B transistors
+HBM stacks
+80 GB total
+power delivery
+up to 700 W
+Key numbers
+Cpeak ≈ 989 TFLOP/s dense BF16 (≈ 2× for FP8) · BWHBM ≈ 3.35 TB/s · 80 GB HBM3
+NVIDIA also quotes 2× these FLOP rates “with sparsity” (2:4 structured); we use dense numbers throughout.
+Image: NVIDIA, “NVIDIA Hopper Architecture In-Depth,” developer.nvidia.com.
+Scalable AI: Bridging Theory, Understanding, and Practice 9/75
+
+=== PAGE 12/86 ===
+Zoom in: inside the package, a compute die surrounded by its memory
+Node GPU Die SM
+GH100 die
+compute happens at≤ Cpeak
+e.g. Y = X W (a linear layer)
+HBM
+HBM
+HBM
+HBM
+HBM
+HBM
+read write
+reads:
+weights W, activations X,
+KV cache during generation
+writes:
+outputs Y,
+new KV entries
+bytes cross this boundary
+at≤ BWHBM
+Weights, KV cache, and activations
+must fit in the 80 GB of HBM
+if not sharded/offloaded
+HBM is stacked DRAM; you will also hear “device memory” or just “DRAM” for it. The module has 6 HBM sites, but on the 80 GB H100
+only 5 of the 6 stacks are enabled.
+Scalable AI: Bridging Theory, Understanding, and Practice 10/75
+
+=== PAGE 13/86 ===
+Zoom in again: the die, one SM, and where the memory levels live
+Node GPU Die SM
+the GH100 die
+one SM
+132 SMs (of 144), L2 in the middle, HBM controllers on the edges,
+NVLink at the bottom, PCIe on top
+50 MB L2
+zoom into one SM
+the memory levels
+Registers
+256 KB/SM· fastest
+L1 / texture / shared pool
+256 KB/SM combined
+shared-memory carveout up to 228 KB/SM
+L2 cache
+50 MB
+HBM
+80 GB· 3.35 TB/s
+on package, off-die
+Capacities: NVIDIA Hopper Tuning Guide.HBM bandwidth: NVIDIA H100 specifications. Images: NVIDIA.
+Scalable AI: Bridging Theory, Understanding, and Practice 11/75
+
+=== PAGE 14/86 ===
+Zoom in once more: the Tensor Core, where the FLOPs come from
+Node GPU Die SM
+Image: NVIDIA.
+Tensor Cores: for matrix multiplication
+One instruction multiplies one small tile: D = A · B + C with matrices on the
+order of 16×16.
+Large matmuls are built from these tiles: a 4096×4096 matmul decomposes
+into millions of tile operations.
+4 per SM× 132 SMs = 528 per GPU; they supply essentially all of Cpeak.
+Tile operands are often staged through shared memory; accumulators live in
+registers.
+CUDA cores: for everything else
+CUDA cores execute scalar arithmetic per thread across warps: elementwise
+math, softmax internals, index arithmetic.
+128 per SM, a.k.a. SPs (streaming processors).
+Peak∼67 TFLOP/s FP32, about 15× below the BF16 Tensor-Core peak.
+Scalar/elementwise work should not be compared against the quoted
+Tensor-Core peak.
+Scalable AI: Bridging Theory, Understanding, and Practice 12/75
+
+=== PAGE 15/86 ===
+Example: an 8-GPU DGX/HGX H100 node
+Node GPU Die SM
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+H100
+80 GB
+4× NVSwitch: each GPU↔ the fabric at 450 GB/s each way
+2× CPU +∼2 TB DRAM 8× cluster ConnectX-7 HCAs NDR InfiniBand, up to 400 Gb/s each
+PCIe Gen5
+to the
+fabric
+A new resource appears: interconnect bandwidth
+GPU ↔ own HBM: 3.35 TB/s ≫
+∼7×
+GPU ↔ NVSwitch fabric: 450 GB/s/dir ≫
+∼9×
+one NDR 400 Gb/s HCA: 50 GB/s nominal/dir
+H100 NVLink aggregate: 900 GB/s bidirectional = 450 GB/s per direction. 400 Gb/s = 50 GB/s by unit conversion; application payload is
+lower. Eight cluster interfaces provide up to∼400 GB/s nominal one-direction aggregate if all rails are used.
+Work that spans GPUs gains a third lower bound next to Tmath and Tmem: Tcomm ≥ bytes exchanged/BWinterconnect (we will see this later
+in the parallelism lectures)
+Scalable AI: Bridging Theory, Understanding, and Practice 13/75
+
+=== PAGE 16/86 ===
+Part A continued: GEMM and FLOPsCounting
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 17/86 ===
+Global notation (used consistently for the rest of the lecture)
+Symbol Meaning (and units)
+B Batch size = number of sequences processed in parallel
+L Sequence length = number of tokens in a sequence
+Btok = B· L Token-batch size (a very common reshape in implementations)
+D Model width / embedding dimension (dmodel)
+N Number of query attention heads
+H Head dimension, defined so that D = N· H
+NKV Number of key/value heads (MHA: NKV = N; GQA/MQA: NKV ≪ N)
+F MLP hidden dimension (architecture-dependent; classic 2-matmul FFNs often use F ≈ 4D, while parameter-matched
+3-matmul gated MLPs often use F≈ 8D/3)
+V Vocabulary size (number of discrete token IDs)
+b Bytes per element (BF16: b = 2, FP8: b = 1, FP32: b = 4)
+Cpeak Relevant peak compute throughput for the operator/dtype (FLOPs/s)
+BWHBM Peak HBM bandwidth (bytes/s)
+Zero-ambiguity rule
+If a symbol appears on a slide, it is either defined on this slide or locally, very explicitly, in that slide. Please refer to this slide often.
+Scalable AI: Bridging Theory, Understanding, and Practice 14/75
+
+=== PAGE 18/86 ===
+Why matrix multiplication dominates deep learning
+Transformers are linear-algebra machines. Their largest learned transformations are linear layers:
+Attention projections: WQ , WK , WV , WO
+MLP/FFN projections: typically 2 or 3 large linear layers
+Output projection / LM head
+Token embedding is usually a lookup/gather, not a GEMM
+Consequence
+Training and prefill are typically dominated by highly optimized matrix multiplies (GEMMs). During
+autoregressive decode, small token-batches can instead make weight reads and the growing KV cache
+strongly bandwidth-sensitive.
+Scalable AI: Bridging Theory, Understanding, and Practice 15/75
+
+=== PAGE 19/86 ===
+What is a FLOP? (and how we count them)
+A FLOP is one floating-point operation (e.g., one multiply or one add).
+Dot product example
+For vectors x, y∈ Rr , the dot product
+x ⊤y =
+r∑
+i=1
+xi yi
+uses:
+r multiplies
+(r−1) adds
+So it is approximately 2r FLOPs (the standard approximation).
+Why we use approximations
+For performance reasoning we usually ignore±1 terms and keep leading-order scaling.
+Scalable AI: Bridging Theory, Understanding, and Practice 16/75
+
+=== PAGE 20/86 ===
+FLOPs for matrix multiplication (GEMM)
+Let C = AB where:
+A∈ Rm×r , B∈ Rr×n, C∈ Rm×n.
+Each entry of C is a dot product of length r:
+Cij =
+r∑
+k=1
+Aik Bkj .
+Compute count
+There are m· n output entries, each costs about 2r FLOPs:
+FLOPs(C = AB) ≈ 2mnr.
+Important
+This formula is the backbone of almost every compute estimate in this lecture.
+Scalable AI: Bridging Theory, Understanding, and Practice 17/75
+
+=== PAGE 21/86 ===
+Linear layers in Transformers are just GEMMs
+A linear layer Y = XW typically uses:
+X∈ RBtok ×D , W∈ RD×F , Y∈ RBtok ×F .
+Where does Btok come from?
+Transformer activations are often stored as X∈ RB×L×D . For GEMM efficiency, implementations
+reshape:
+(B, L, D) → (Btok, D) where Btok = B· L.
+Forward FLOPs:
+FLOPsforward ≈ 2BtokDF.
+Scalable AI: Bridging Theory, Understanding, and Practice 18/75
+
+=== PAGE 22/86 ===
+Training compute: forward + backward for a GEMM
+For C = AB with A∈ Rm×r and B∈ Rr×n:
+Forward: compute C
+Backward: compute∇A and∇B
+Standard rule for dense matmul
+FLOPsforward ≈ 2mnr
+FLOPsbackward ≈ 4mnr
+FLOPstrain total ≈ 6mnr
+Practical takeaway
+For large dense matmuls, training costs about 3× the forward pass compute.
+Scalable AI: Bridging Theory, Understanding, and Practice 19/75
+
+=== PAGE 23/86 ===
+The famous dense-transformer training estimate
+A widely-used back-of-the-envelope estimate:
+Training FLOPs ≈ 6· P· Ntok
+where:
+P = approximately the number of non-embedding dense parameters participating in the large matmuls
+Ntok = number of training tokens processed
+Why this is reasonable
+Most parameter-led training compute comes from dense linear-layer matmuls. So “6· P· Ntok” is a compact
+approximation to forward + backward matmul work per token.
+But do not over-trust it
+This heuristic omits quadratic attention compute, vocabulary/embedding effects, optimizer work, softmax,
+normalization, activation recomputation, communication, and kernel overheads. Use it for budgeting, not for
+exact predictions.
+Scalable AI: Bridging Theory, Understanding, and Practice 20/75
+
+=== PAGE 24/86 ===
+Part A continued: Bytes Moved and
+Arithmetic Intensity
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 25/86 ===
+The other half of performance: moving bytes
+Compute is only half the story. Performance also depends on data movement.
+A simple HBM-traffic model
+For a standalone, unfused operator, an optimistic accounting often starts by counting:
+input tensors that must be fetched from HBM
+weights fetched from HBM
+outputs written back to HBM
+Cache hits and fusion can keep some operands on-chip; tiling, evictions, intermediates, and unfused kernels can add traffic.
+Critical direction of the bound
+If our byte count is a lower bound, then
+AImodel = FLOPs byteslower bound
+is an upper bound on the true HBM arithmetic intensity. Therefore:
+if even this optimistic AImodel < AI⋆, the operator must be bandwidth-bound;
+if AImodel > AI⋆, compute-bound is only possible. Measure the real traffic.
+Scalable AI: Bridging Theory, Understanding, and Practice 21/75
+
+=== PAGE 26/86 ===
+Arithmetic intensity (AI): one number that predicts regimes
+Arithmetic intensity measures how much math we do per byte moved:
+AI = FLOPs bytes moved
+[
+FLOPs
+byte
+]
+.
+Interpretation
+Large AI: lots of reuse→ compute-bound is possible.
+Small AI: little reuse→ bandwidth-bound is likely.
+We will use AI repeatedly
+Every time we change a shape (B, L, D, F), we can change AI. That is why “shape reasoning” is core to
+performance engineering.
+Important: whenever the denominator is only a lower bound on HBM bytes, the computed AI is an optimistic
+upper bound.
+Preview: we will compute AI for attention, MLP, and common glue ops later (and contrast naive vs
+FlashAttention).
+Scalable AI: Bridging Theory, Understanding, and Practice 22/75
+
+=== PAGE 27/86 ===
+Example: AI for a linear layer Y = XW (forward pass)
+Assume:
+X∈ RBtok ×D , W∈ RD×F , Y∈ RBtok ×F .
+Compute (forward):
+FLOPs≈ 2BtokDF.
+HBM bytes (optimistic lower-bound model, element size b bytes):
+bytes ≳ b(BtokD/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+read X
++ DF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read W
++ BtokF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Y
+).
+Arithmetic intensity from this byte model (optimistic upper bound)
+AIlinear ≈ 2BtokDF b(BtokD + DF + BtokF ) .
+Scalable AI: Bridging Theory, Understanding, and Practice 23/75
+
+=== PAGE 28/86 ===
+Interpreting the linear-layer AI: two clear regimes
+The expression
+AIlinear ≈ 2BtokDF b(BtokD + DF + BtokF )
+has two important regimes.
+Regime 1: small token-batch (weights dominate bytes)
+If Btok is small, then DF can dominate the denominator:
+AIlinear ≈ 2BtokDF b(DF ) = 2 b Btok.
+For BF16 (b = 2): AI≈ Btok.
+Interpretation: small batches do not reuse weights enough→ bandwidth pressure.
+Scalable AI: Bridging Theory, Understanding, and Practice 24/75
+
+=== PAGE 29/86 ===
+Interpreting the linear-layer AI: two clear regimes
+Regime 2: very large token-batch (activations dominate bytes)
+If Btok is huge, activation terms dominate:
+AIlinear ≈ 2BtokDF bBtok(D + F ) = 2DF b(D + F ) .
+Interpretation: at some point, increasing Btok stops increasing AI because you must still stream
+activations.
+Scalable AI: Bridging Theory, Understanding, and Practice 25/75
+
+=== PAGE 30/86 ===
+From AI to time: compute time vs memory time
+For the actual operator work and traffic, compare the idealized time lower bounds:
+Tmath,min = FLOPs Cpeak , Tmem,min = bytes BWHBM .
+Here Cpeak must be the relevant compute roof for this operator and dtype.
+Divide the compute lower bound by the memory lower bound:
+Tmath,min
+Tmem,min
+= FLOPs/Cpeak
+bytes/BWHBM
+= AI Cpeak/BWHBM .
+Key threshold
+Define the critical AI (the “knee”):
+AI⋆ = Cpeak
+BWHBM
+.
+Then:
+If the actual AI< AI⋆ → bandwidth-bound
+If the actual AI> AI⋆ → compute-bound is possible; other limits can still reduce performance
+Scalable AI: Bridging Theory, Understanding, and Practice 26/75
+
+=== PAGE 31/86 ===
+Part B: The Roofline Model (How to
+Predict Bottlenecks)
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 32/86 ===
+The roofline model
+Arithmetic intensity AI (FLOPs/byte, log-scale)
+Performance (FLOPs/s, log-scale)
+Perf = BWHBM · AI
+Perf = Cpeak
+AI⋆
+kneeBandwidth-bound
+(left of knee)
+Compute-bound
+(right of knee)
+an operator at AI=low
+How to read it
+The roofline says: your performance cannot exceed the smaller of the two ceilings (memory roof vs
+compute roof) at your operator’s AI.
+Scalable AI: Bridging Theory, Understanding, and Practice 27/75
+
+=== PAGE 33/86 ===
+The decision rule
+1) Compute the knee
+AI⋆ = Cpeak
+BWHBM
+.
+This depends on the hardware and on which compute pipeline/dtype is relevant to the operator.
+2) Compute the operator’s AI
+AIop = FLOPsop bytesop .
+This depends on the algorithm and the shapes.
+Scalable AI: Bridging Theory, Understanding, and Practice 28/75
+
+=== PAGE 34/86 ===
+The decision rule
+3) Compare
+With actual traffic: AIop < AI⋆ means the memory roof is lower; AIop > AI⋆ means the compute
+roof is lower.
+With a lower-bound byte model: AImodel < AI⋆ certifies bandwidth-bound; AImodel > AI⋆ only says
+compute-bound is possible.
+Scalable AI: Bridging Theory, Understanding, and Practice 29/75
+
+=== PAGE 35/86 ===
+Concrete intuition: what does AI⋆ look like?
+H100 SXM example (dense BF16)
+Using the hardware numbers from the H100 slide:
+Cpeak ≈ 989×1012 FLOPs/s, BWHBM ≈ 3.35×1012 bytes/s.
+So:
+AI⋆ ≈ 989 3.35 ≈ 295 FLOPs byte .
+Meaning
+For dense BF16 Tensor-Core GEMMs on an H100, the HBM knee is on the order of hundreds of FLOPs
+per byte.
+Do not treat∼300 as universal: other accelerators have different compute/bandwidth ratios, and
+norms, softmax, exponentials, and scalar elementwise work use different compute pipelines with different
+relevant compute roofs.
+Scalable AI: Bridging Theory, Understanding, and Practice 30/75
+
+=== PAGE 36/86 ===
+Part C: Applying Roofline Thinking to
+Transformers
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 37/86 ===
+Decoder-only Transformer
+Token IDs
+∈{1, . . . ,V}B×L
+Token embedding
+X0 ∈ RB×L×D
+Positional information
+architecture-dependent; e.g. RoPE in attention or additive embeddings
+Decoder block
+×nlayers
+Xℓ ∈ RB×L×D
+Final norm
+∈ RB×L×D
+LM head (linear)
+logits∈ RB×L×V
+Softmax
+p(next token)
+What we will do next
+We will zoom into one decoder block and count:
+(params, FLOPs, bytes) for attention vs MLP vs glue ops.
+Scalable AI: Bridging Theory, Understanding, and Practice 31/75
+
+=== PAGE 38/86 ===
+One decoder block
+This is a "Pre-LN" decoder block. There are others.
+Input X
+∈ RB×L×D LayerNorm Masked MHA self-attn + LayerNorm MLP / FFN + Output Y ∈ RB×L×D
+Throughout the block: main activation shape is always B× L× D (residual stream).
+Why this diagram matters
+Performance is largely determined by the big matmuls inside attention and MLP, plus the memory traffic from the “glue”
+ops (norms, softmax, elementwise).
+Scalable AI: Bridging Theory, Understanding, and Practice 32/75
+
+=== PAGE 39/86 ===
+The attention module
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 40/86 ===
+Self-attention: equations and shapes (let’s zoom into standard MHA first)
+Start with activations:
+X∈ RB×L×D , D = N· H.
+Linear projections (per layer):
+Q = XWQ , K = XWK , V = XWV
+where WQ , WK , WV ∈ RD×D .
+Reshape into heads:
+Q∈ RB×L×N×H , K, V∈ RB×L×N×H .
+Scaled dot-product attention (per head):
+S = QK ⊤ √
+H
+∈ RB×N×L×L, P = softmax(mask(S)), A = PV∈ RB×L×N×H .
+Output projection:
+Yattn = concat(A) WO , WO ∈ RD×D .
+Scalable AI: Bridging Theory, Understanding, and Practice 33/75
+
+=== PAGE 41/86 ===
+Grouped-query attention (GQA/MQA): what changes, precisely?
+Everything about queries stays the same:
+Q∈ RB×L×N×H .
+The change is that keys/values have fewer heads:
+K, V∈ RB×L×NKV ×H , with NKV ≪ N.
+Why people do this
+The KV cache stores past K and V. Its size scales with NKV:
+KV cache ∝ NKV · H.
+Reducing NKV is primarily a memory/bandwidth optimization for inference.
+Important clarity point
+GQA reduces KV bytes significantly, but the dominant attention compute terms still scale with the number of
+query heads N (because every query head still produces outputs).
+Scalable AI: Bridging Theory, Understanding, and Practice 34/75
+
+=== PAGE 42/86 ===
+Attention FLOPs per layer: standard MHA baseline
+The formulas on this slide assume standard MHA, so Q, K, V, O all have model width D. The quadratic terms
+below use a full L× L score-matrix convention.
+1 Projection matmuls: Q, K, V, O
+2 Quadratic attention matmuls: QK ⊤ and PV
+Forward FLOPs (MHA)
+Projection matmuls (4 matmuls of shape (BL× D)(D× D)):
+FLOPsproj, fwd ≈ 8BLD2.
+Quadratic matmuls (2 matmuls, each≈ 2BNL2H = 2BL2D):
+FLOPsquad, fwd ≈ 4BL2D.
+Training FLOPs (MHA; matmul rule:≈ 3× forward)
+FLOPsattention, train ≈ 24BLD2 +12BL2D.
+Optimized causal kernels can skip the masked upper triangle, using roughly half these quadratic FLOPs while retainingO(L2D) scaling.
+Scalable AI: Bridging Theory, Understanding, and Practice 35/75
+
+=== PAGE 43/86 ===
+GQA/MQA correction: projection FLOPs and parameters
+Define r≡ NKV/N, so the K, V projection width is rD, while Q and the concatenated attention output remain
+width D.
+Projection accounting
+Pproj,GQA ≈ 2(1 + r )D2 , FLOPsproj,GQA,fwd ≈ 4(1 + r )BLD2 .
+For MHA, r = 1, recovering 4D2 parameters and 8BLD2 forward FLOPs.
+What does not shrink with NKV
+The main QK ⊤ and PV work still scales with the query heads:
+FLOPsquad,fwd ≈ 4BL2D.
+Same full-L× L convention as the previous slide; optimized causal kernels can roughly halve this term.
+GQA strongly reduces KV-cache bytes and K/V projection work, but not the query-head quadratic attention work.
+Scalable AI: Bridging Theory, Understanding, and Practice 36/75
+
+=== PAGE 44/86 ===
+Attention bytes moved per layer: standard MHA baseline
+The projection formulas in this subsection use the standard-MHA baseline (NKV = N). GQA narrows the K, V
+projection outputs and weights.
+We mirror the FLOPs slide and split attention into:
+1 Projection matmuls: Q, K, V, O
+2 Quadratic attention: QK ⊤, softmax, and PV
+1) Projection matmuls (4 GEMMs of shape (BL× D)(D× D))
+For one projection (e.g., Q = XWQ ), a minimal forward bound is:
+bytes1 proj ≳ b(BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read X
++ D2 /bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read W
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Q
+) = b(2BLD + D2).
+So for Q, K, V, O:
+bytesproj, fwd ≳ 4b(2BLD + D2) = b(8BLD +4D2).
+Scalable AI: Bridging Theory, Understanding, and Practice 37/75
+
+=== PAGE 45/86 ===
+Attention bytes moved per layer
+2) Quadratic attention (very naive full-square baseline; materialize S, P∈ RB×N×L×L)
+A straightforward implementation does:
+S = QK ⊤ (write S), P = softmax(mask(S)) (write P), A = PV.
+Count the unavoidable HBM reads/writes:
+bytesquad, naive ≳ b
+(
+4BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read Q,K ,V
+and write A
++ 4BNL2 /bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+write S, read S
+write P, read P
+)
+.
+So:
+bytesquad, naive ≳ b(4BLD +4BNL2).
+Scalable AI: Bridging Theory, Understanding, and Practice 38/75
+
+=== PAGE 46/86 ===
+Attention bytes moved per layer
+How to interpret these terms
+BLD terms are residual-stream traffic: you are streaming the activations in and out.
+D2 terms are weight reads: they dominate when BL is small (poor reuse of weights).
+BNL2 is the attention-matrix traffic: it is unique to naive attention and grows quadratically with L.
+Scalable AI: Bridging Theory, Understanding, and Practice 39/75
+
+=== PAGE 47/86 ===
+Attention arithmetic intensity: projections (standard MHA baseline)
+Keep in mind, we are still using a naive implementation here for everything. Things can be made much better with
+fusion, etc.
+From the FLOPs slide (forward):
+FLOPsproj, fwd ≈ 8BLD2, FLOPsquad, fwd ≈ 4BL2D (since D = N· H).
+Projection AI (forward, optimistic lower-bound HBM model)
+Using bytesproj,fwd ≳ b(8BLD +4D2):
+AIproj ≈ 8BLD2
+b(8BLD +4D2) = 2BLD b(D +2BL) .
+Interpretation:
+If BL≪ D, weights dominate bytes⇒ AIproj ≈ 2BL b (BF16: AI≈ BL).
+If BL≫ D, activations dominate bytes⇒ AIproj ≈ D b .
+Scalable AI: Bridging Theory, Understanding, and Practice 40/75
+
+=== PAGE 48/86 ===
+Attention arithmetic intensity: quadratic
+Quadratic attention AI (forward, naive full-square bytes)
+Using bytesquad,naive ≳ b(4BLD +4BNL2):
+AIquad, naive ≈ 4BL2D b(4BLD +4BNL2) = LD b(D + NL) = LH b(H + L) .
+Typical regime in Transformers: L≫ H so AIquad, naive ≈ H b .
+Key takeaway (roofline intuition)
+Projections: you can push AI up by increasing BL (more weight reuse).
+Naive quadratic attention: when L ≫ H, AI is roughly H b , i.e. almost independent of L. Increasing
+context increases FLOPs and materialized-intermediate bytes together (∝ L2), so naive attention
+does not naturally move rightward on the roofline. This is why reducing intermediate HBM traffic
+through fusion is so important. Causal triangular kernels change constants, not this L2 roofline conclusion.
+Scalable AI: Bridging Theory, Understanding, and Practice 41/75
+
+=== PAGE 49/86 ===
+FlashAttention intuition: removing the BNL2 traffic term
+Naive attention pays a large HBM cost because it materializes S and P. FlashAttention-style kernels use tiling
+and online softmax so that score/probability tiles and softmax statistics can remain on-chip; they do not
+materialize the full S or P matrices in HBM.
+S = QK ⊤ √
+H
+∈ RB×N×L×L, P = softmax(mask(S)),
+S, P∈ RB×N×L×L ⇒ bytes⊃O(b· BNL2).
+Idealized HBM lower bound if Q, K, V are each read once
+bytesquad, flash ≳ b(BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read Q
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read K
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read V
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write A
+) = 4bBLD .
+Scalable AI: Bridging Theory, Understanding, and Practice 42/75
+
+=== PAGE 50/86 ===
+FlashAttention intuition: removing the BNL2 traffic term
+Idealized AI upper bound from that byte model
+AIquad, ideal ≈ 4BL2D 4bBLD = L b .
+For BF16 (b = 2) and L = 4096: the idealized full-square upper bound is AI≈ 2048 FLOPs/byte. With causal
+triangular FLOP counting, this same idealized byte model gives approximately L/(2b).
+Important caveat
+L/b is not a general formula for actual FlashAttention AI. Finite on-chip memory requires tiled algorithms that
+may re-read K, V and incur additional traffic; exact I/O depends on tile sizes and memory capacity.
+The robust win is eliminating the BNL2 HBM read/write of the full S and P matrices. This can move exact
+attention substantially rightward on the roofline, but it does not remove theO(L2D) arithmetic.
+During autoregressive decoding, the dominant issue is often streaming the KV cache; FlashAttention is most directly associated with
+training/prefill I/O savings.
+Scalable AI: Bridging Theory, Understanding, and Practice 43/75
+
+=== PAGE 51/86 ===
+The MLP/FFN block
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 52/86 ===
+The MLP/FFN block: what it is and why it is expensive
+A modern dense decoder block typically uses a gated MLP (e.g., SwiGLU).
+A simple way to model it is three large matmuls:
+U = XWup, G = XWgate, Z =ϕ(G)⊙ U, Ymlp = ZWdown,
+with:
+Wup, Wgate ∈ RD×F , Wdown ∈ RF×D .
+Parameter count (dominant term)
+PMLP ≈ 3DF.
+For the simple F = 4D illustration, PMLP ≈ 12D2. A parameter-matched 3-matmul gated MLP relative to
+a classic 2-matmul F = 4D FFN instead uses roughly F≈ 8D/3, giving PMLP ≈ 8D2.
+Scalable AI: Bridging Theory, Understanding, and Practice 44/75
+
+=== PAGE 53/86 ===
+MLP FLOPs per layer
+Reshape X∈ RB×L×D into (BL× D) for GEMM.
+Forward FLOPs (three matmuls)
+Each (BL× D)(D× F ) matmul costs≈ 2BLDF. There are two of them (up + gate), plus one
+(BL× F )(F× D):
+FLOPsMLP, fwd ≈ 2BLDF +2BLDF +2BLFD = 6BLDF.
+For the lecture’s simple F = 4D illustration:
+FLOPsMLP, fwd ≈ 24BLD2.
+Training FLOPs (again≈ 3× forward for matmuls)
+FLOPsMLP, train ≈ 18BLDF.
+Scalable AI: Bridging Theory, Understanding, and Practice 45/75
+
+=== PAGE 54/86 ===
+MLP bytes moved per layer
+We model a gated MLP as:
+U = XWup, G = XWgate, Z =ϕ(G)⊙ U, Y = ZWdown,
+with Wup, Wgate ∈ RD×F and Wdown ∈ RF×D .
+Scalable AI: Bridging Theory, Understanding, and Practice 46/75
+
+=== PAGE 55/86 ===
+MLP bytes moved per layer
+Step-by-step bytes (forward, naive: intermediates stored in HBM)
+Count read inputs + read weights + write outputs for each sub-op:
+bytes(U = XWup) = bytes(G = XWgate) ≳ b(BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read X
++ DF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read W
++ BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write U (or G)
+)
+bytes(Z =ϕ(G)⊙ U) ≳ b( BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read G
++ BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read U
++ BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Z
+)
+bytes(Y = ZWdown) ≳ b( BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read Z
++ DF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read W
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Y
+)
+Summing:
+bytesMLP, fwd ≳ b
+(
+3BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+residual-stream traffic
++ 6BLF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+hidden-activation traffic
++ 3DF/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+weight reads
+)
+.
+Scalable AI: Bridging Theory, Understanding, and Practice 47/75
+
+=== PAGE 56/86 ===
+MLP bytes moved per layer
+How to interpret these terms
+3DF: you must stream the three weight matrices once per forward pass.
+6BLF: you pay extra bandwidth proportional to the hidden size because U, G, Z are large
+tensors of shape BL× F.
+For the F = 4D illustration, 6BLF = 24BLD: in a naive unfused implementation, hidden-activation
+traffic can exceed residual-stream traffic.
+Scalable AI: Bridging Theory, Understanding, and Practice 48/75
+
+=== PAGE 57/86 ===
+MLP arithmetic intensity (naive): what controls compute-bound vs
+bandwidth-bound?
+From the FLOPs slide (forward):
+FLOPsMLP, fwd ≈ 6BLDF.
+From the bytes slide (naive forward lower bound):
+bytesMLP, fwd ≳ b(3BLD +6BLF +3DF ).
+MLP AI (forward, naive)
+AIMLP ≈ 6BLDF b(3BLD +6BLF +3DF ) .
+For the F = 4D illustration this becomes:
+AIMLP ≈ 24BLD2
+b(27BLD +12D2) .
+Scalable AI: Bridging Theory, Understanding, and Practice 49/75
+
+=== PAGE 58/86 ===
+MLP arithmetic intensity: two regimes
+Two regimes (generic F)
+Small token-batch, weight reads dominate:
+AIMLP ≈ 6BLDF 3bDF = 2BL b ⇒ BF16: AI≈ BL.
+Large token-batch, activation traffic dominates:
+AIMLP ≈ 2DF b(D +2F ) .
+For F = 4D, this is 8D/(9b).
+Interpretation
+Increasing BL improves weight reuse; the large-BL limit scales with model width, so wide MLP matmuls can
+become compute-efficient when the hardware is well utilized.
+Scalable AI: Bridging Theory, Understanding, and Practice 50/75
+
+=== PAGE 59/86 ===
+Per-layer accounting summary
+Let X∈ RB×L×D and D = N· H. F is architecture-dependent; attention projection rows below use the standard-MHA baseline.
+Quadratic-attention FLOPs use the full-L× L convention; optimized causal kernels can roughly halve those entries.
+Component Params Forward FLOPs Training FLOPs
+Attention projections (Q, K , V , O) ≈ 4D2 ≈ 8BLD2 ≈ 24BLD2
+Attention quadratic (QK ⊤ + PV) ≈ 0 ≈ 4BL2D ≈ 12BL2D
+MLP (gated, 3 matmuls) ≈ 3DF ≈ 6BLDF ≈ 18BLDF
+Norms + residuals + elementwise O(D) O(BLD) O(BLD)
+Interpretation
+The big guys are the matmuls (potentially compute-efficient). The small “glue” ops are usually bandwidth-bound and become significant if not
+fused.
+Scalable AI: Bridging Theory, Understanding, and Practice 51/75
+
+=== PAGE 60/86 ===
+Per-layer bytes summary
+Let X∈ RB×L×D and D = N· H. F is architecture-dependent; attention projection rows below use the standard-MHA baseline. All
+expressions are lower bounds to/from HBM for a naive implementation.
+Component Forward bytes moved (naive, lower bound)
+Attention projections (Q, K , V , O) bytesproj ≳ b(8BLD + 4D2)
+Attention quadratic (QK ⊤ + softmax + PV) bytesquad ≳ b(4BLD + 4BNL2)
+MLP (gated) bytesMLP ≳ b(3BLD + 6BLF + 3DF )
+Norms + residuals + elementwise bytes∼O(b· BLD) (often multiple passes)
+How to read this table
+Everything is at most linear in BL except naive attention, which has a quadratic BNL2 traffic term.
+When you are bandwidth-limited, the fastest wins come from identifying and shrinking the largest term in your current workload.
+Scalable AI: Bridging Theory, Understanding, and Practice 52/75
+
+=== PAGE 61/86 ===
+Per-layer AI summary (naive forward): What Moves the Roofline?
+Use AI = FLOPs/bytes with the forward FLOPs from the accounting slides. The quadratic-attention expression uses the
+same full-square convention as above.
+Naive AIs (forward)
+Attention projections (MHA baseline):
+AIproj ≈ 2BLD b(D +2BL) ⇒ BL≪ D : AIproj ≈ 2BL b .
+Naive quadratic attention:
+AIquad, naive ≈ LH b(H + L) ⇒ L≫ H : AIquad, naive ≈ H b .
+Naive gated MLP:
+AIMLP ≈ 6BLDF b(3BLD +6BLF +3DF ) .
+Scalable AI: Bridging Theory, Understanding, and Practice 53/75
+
+=== PAGE 62/86 ===
+Per-layer AI summary: interpretation
+Interpretation: which knob helps which component?
+Increasing BL improves projection/MLP AI via weight reuse.
+For naive quadratic attention, when L≫ H the AI is essentially capped at≈ H/b, so shape
+changes alone do not naturally move naive attention into a high-AI regime. The key lever is to
+reduce intermediate HBM traffic, for example with FlashAttention-style fusion and tiling.
+Scalable AI: Bridging Theory, Understanding, and Practice 54/75
+
+=== PAGE 63/86 ===
+Glue op example 1: residual add is minimal compute but lots of BW
+Inside a decoder block we repeatedly do residual updates of the form:
+Y = X + R, X, R, Y∈ RB×L×D .
+Compute (forward)
+One add per element:
+FLOPsadd ≈ BLD.
+HBM bytes (standalone, unfused lower-bound model)
+Read two inputs and write one output:
+bytesadd ≳ b(BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read X
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read R
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Y
+) = 3bBLD.
+Scalable AI: Bridging Theory, Understanding, and Practice 55/75
+
+=== PAGE 64/86 ===
+Glue op example 1: Residual add
+AI and interpretation
+AIadd ≈ BLD 3bBLD = 1 3b .
+For BF16 (b = 2): AIadd ≈ 1/6≈ 0.17 FLOPs/byte.
+Meaning: there is essentially no way for this to be compute-bound. If you see lots of time in residual
+adds, it is telling you “we are paying HBM traffic and kernel overhead”
+Scalable AI: Bridging Theory, Understanding, and Practice 56/75
+
+=== PAGE 65/86 ===
+Glue op example 2: LayerNorm is multiple passes over the same bytes
+LayerNorm / RMSNorm operates per token over the D features. A convenient mental model is: it needs to (i)
+compute statistics and (ii) normalize.
+Bytes moved (naive lower bound)
+As a standalone HBM kernel, an optimistic bound is to read the input and write the output:
+bytesLN ≳ b(BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+read X
++ BLD/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+write Y
+) = 2bBLD.
+In many naive implementations, you effectively make multiple passes over X (e.g., one for mean, one for variance,
+one for normalize), so the true traffic can be closer to:
+bytesLN ≈κ bBLD with κ≥ 2.
+Scalable AI: Bridging Theory, Understanding, and Practice 57/75
+
+=== PAGE 66/86 ===
+Glue op example 2: LayerNorm
+How to interpret κ
+κ is “how many times did we stream the residual stream through HBM?”
+This is why norms are archetypal bandwidth ops: the math isO(BLD), but so is the streaming.
+If your matmuls are fast, these “small” ops become visible in the profiles because they are often stuck
+under the memory roof.
+Scalable AI: Bridging Theory, Understanding, and Practice 58/75
+
+=== PAGE 67/86 ===
+Glue op example 3: softmax is compute-light relative to its traffic
+Softmax appears in attention as a normalization over length L. Think of one softmax “row” as a length-L vector.
+A rough per-row accounting
+To produce probabilities you typically do something like: max-reduction, exp, sum-reduction, divide. That is O(L)
+arithmetic. A coarse FLOP model is:
+FLOPssoftmax,row ≈ c L for a small constant c.
+For a standalone unfused softmax, an optimistic HBM model is “read scores, write probabilities”:
+bytessoftmax,row ≳ b(L + L) = 2bL.
+So:
+AIsoftmax,row ≈ cL 2bL = c 2b (a small constant).
+Scalable AI: Bridging Theory, Understanding, and Practice 59/75
+
+=== PAGE 68/86 ===
+Glue op example 3: Softmax
+Interpretation
+Scaling L alone does not move a standalone softmax rightward on the roofline. Both its arithmetic and
+streaming traffic scale linearly with L, so its AI stays roughly constant. This is why softmax is another
+“glue” op: it often sits under the memory roof unless fused with surrounding work.
+Scalable AI: Bridging Theory, Understanding, and Practice 60/75
+
+=== PAGE 69/86 ===
+But Wait! There is that L2 term!
+Notice the L2 term in the quadratic attention matmuls
+These matmuls contain no learned parameters, but they still cost compute. As L grows, they can
+eventually dominate the parameter-led linear-layer compute. Let’s locate the crossover.
+Scalable AI: Bridging Theory, Understanding, and Practice 61/75
+
+=== PAGE 70/86 ===
+Which term dominates? (MLP vs attention vs L2)
+Use the standard-MHA baseline for attention projections and keep the gated-MLP width F explicit. The
+first calculation uses the full L× L quadratic-attention convention.
+Linear-in-L compute per layer (forward)
+MLP + attention projections:
+FLOPslinear ≈ 6BLDF +8BLD2.
+Quadratic attention:
+FLOPsL2 ≈ 4BL2D.
+Crossover (when does L2 become comparable?)
+FLOPsL2
+FLOPslinear
+≈ 4L 8D +6F , FLOPsL2 ∼ FLOPslinear ⇒ L∼ 2D + 3 2 F.
+Examples: F = 4D⇒ L∼ 8D; parameter-matched gated F≈ 8D/3⇒ L∼ 6D. For D∼ 7000, this is
+roughly 42,000–56,000 tokens, depending on F.
+Optimized causal kernels roughly halve the quadratic term, moving the crossover to L∼ 4D + 3F (16D or 12D in the examples).
+Scalable AI: Bridging Theory, Understanding, and Practice 62/75
+
+=== PAGE 71/86 ===
+Many transformer ops are bandwidth-bound (unless fused)
+Therefore, common bandwidth-sensitive ops include:
+LayerNorm / RMSNorm: multiple passes over activations, low reuse
+Softmax: reductions + exponentials, often memory-dominated
+Elementwise activations (GELU/SwiGLU): low arithmetic intensity unless fused
+Residual adds: pure bandwidth (read + read + write)
+Embedding lookup: gather-like access pattern (bandwidth/cache sensitive)
+Why fusion matters
+If you can fuse several bandwidth ops into one kernel, you reduce intermediate reads/writes to HBM,
+increasing effective AI.
+Scalable AI: Bridging Theory, Understanding, and Practice 63/75
+
+=== PAGE 72/86 ===
+Part D: Profiling and MFU (Turning
+Measurements into Action)
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 73/86 ===
+What profiling should answer (three questions)
+1 Where is time spent? (module/kernel breakdown)
+2 Why is it slow? (compute-bound, bandwidth-bound, overhead-bound, comm-bound)
+3 What do we do about it? (kernel, schedule, or architecture change)
+A disciplined loop
+measure → hypothesis → intervention → re-measure
+If you cannot clearly state the hypothesis, you are not done diagnosing.
+Scalable AI: Bridging Theory, Understanding, and Practice 64/75
+
+=== PAGE 74/86 ===
+What to measure (end-to-end vs kernel-level)
+End-to-end metrics
+Training: step time, tokens/sec, samples/sec
+Inference: latency (TTFT + per-token), throughput (tokens/sec)
+Kernel/operator metrics
+Time per kernel (ms)
+Achieved compute throughput (FLOPs/s)
+Achieved memory bandwidth (bytes/s)
+Launch/overhead indicators (many tiny kernels, poor fusion)
+Why both matter
+End-to-end metrics tell you if you are improving. Kernel metrics tell you why.
+Scalable AI: Bridging Theory, Understanding, and Practice 65/75
+
+=== PAGE 75/86 ===
+From profiler numbers to a bottleneck hypothesis
+For an operator with known FLOPs and bytes:
+Achieved FLOPs/s≈ FLOPsop
+Top
+Achieved BW≈ bytesop
+Top
+.
+Compare against ceilings
+BW near peak, FLOPs far from peak→ bandwidth-bound
+FLOPs near peak, BW far from peak→ compute-bound
+Both far from peak → another efficiency limit is active; investigate small shapes/occupancy, launch
+overhead, dependencies/stalls, fusion, synchronization, or communication
+Roofline is the mental model
+You are always asking: Is my point stuck under the memory roof or under the compute roof?
+Scalable AI: Bridging Theory, Understanding, and Practice 66/75
+
+=== PAGE 76/86 ===
+MFU (Model FLOPs Utilization): definition and limits
+Definition
+Let G be the number of accelerators and let Cpeak be the per-accelerator relevant peak:
+MFU ≈ model FLOPs/step Tstep G Cpeak .
+Equivalently: system-wide achieved model FLOPs/s divided by GCpeak. If the numerator is per accelerator, omit G.
+What MFU tells you
+A compact summary of “how close to peak compute” you are.
+Useful for comparing systems or configurations when the FLOP-counting convention and peak definition are
+held fixed.
+What MFU does not tell you
+Low MFU could be caused by bandwidth limits, kernel launch overhead, unfused ops, communication, or
+imbalance. MFU is a symptom metric, not a diagnosis.
+Scalable AI: Bridging Theory, Understanding, and Practice 67/75
+
+=== PAGE 77/86 ===
+The Three Bottlenecks (and Typical
+Fixes)
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 78/86 ===
+Three headline bottlenecks for dense Transformers
+Bottleneck 1
+MLP / FFN
+compute + params
+Bottleneck 2
+Attention
+memory + bandwidth
+Bottleneck 3
+Sequence length
+L2 attention
+quadratic scaling
+All three can matter, but which one dominates depends on
+(i) model width D, (ii) context length L, and (iii) phase: training/prefill vs autoregressive decode.
+Goal
+For any workload, you should be able to say which bottleneck is currently active and which knob changes
+it.
+Scalable AI: Bridging Theory, Understanding, and Practice 68/75
+
+=== PAGE 79/86 ===
+Bottleneck 1: The FFN/MLP bottleneck (dense compute + parameters)
+What the accounting told us
+For a 3-matmul gated MLP and standard MHA:
+PMLP ≈ 3DF vs Pattn proj ≈ 4D2.
+For F = 4D, this is 12D2 vs. 4D2; for a parameter-matched gated width F≈ 8D/3, it is 8D2 vs. 4D2. So the
+MLP still typically carries more parameters than the attention projections.
+Why this becomes a bottleneck
+Dense MLP means every token pays for every parameter (no conditional computation). That is great for
+simplicity, but expensive at large D and many layers.
+Typical architectural fix
+Mixture-of-Experts (MoE): increase total parameters while activating only a subset per token. Trade-offs:
+routing overhead, communication, load balancing.
+Scalable AI: Bridging Theory, Understanding, and Practice 69/75
+
+=== PAGE 80/86 ===
+Bottleneck 2: The Attention / KV-cache bottleneck during decode
+This is especially important during autoregressive decoding: each step has very few new query tokens, while the
+model reuses the growing history through the KV cache.
+The core problem
+For one sequence, the stored keys and values across all layers are approximately:
+KV bytes per sequence≈ 2 Lctx nlayers NKVH b.
+During token generation, these cached K , V values are repeatedly streamed from HBM to attend over the existing
+context.
+Decode can also make the linear layers weight-bandwidth-sensitive because the effective token-batch BL is small and weight reuse is poor.
+Typical fixes
+Reduce NKV (MQA/GQA)
+Reduce b (KV quantization)
+Cache lower-dimensional representations (latent/compressed caches)
+Scalable AI: Bridging Theory, Understanding, and Practice 70/75
+
+=== PAGE 81/86 ===
+Bottleneck 3: The L2 attention bottleneck (very long context)
+The scaling (forward; standard-MHA projections, full-square attention baseline)
+FLOPsL2 ≈ 4BL2D, FLOPslinear ≈ 8BLD2 +6BLDF,
+so FLOPsL2
+FLOPslinear
+≈ 4L 8D +6F .
+The crossover is L∼ 2D + 3 2 F (for example, 8D when F = 4D and 6D when F≈ 8D/3).
+With an optimized causal triangular kernel, quadratic FLOPs are roughly halved and this crossover moves to L∼ 4D + 3F.
+Match the fix to the active resource
+If exact attention is I/O-limited: FlashAttention-style kernels reduce HBM traffic, but keep the
+O(L2D) arithmetic.
+Quadratic arithmetic itself is the bottleneck: change the algorithm, e.g.
+sparse/selective/hierarchical attention.
+Hybrid models: use linear-time sequence modules and invoke full attention selectively.
+Scalable AI: Bridging Theory, Understanding, and Practice 71/75
+
+=== PAGE 82/86 ===
+Summary table: bottlenecks, symptoms, and interventions
+Bottleneck What you observe Typical lever
+MLP / FFN High compute + many params per token MoE / conditional compute
+Attention High HBM usage due to KV caching and band-
+width during generation
+GQA/MQA, KV quant, compression
+L2 attention Cost explodes with long context I/O: FlashAttention; arithmetic:
+sparse/selective/hybrid attention
+Core takeaway
+Good performance work is: (count)→ (predict)→ (measure)→ (change the right thing).
+Scalable AI: Bridging Theory, Understanding, and Practice 72/75
+
+=== PAGE 83/86 ===
+Economics of Tokens and Wall-ClockTime
+Hardware ceilings, roofline thinking, and transformer bottlenecks
+
+=== PAGE 84/86 ===
+Turning FLOPs into wall-clock time (training)
+Use the dense parameter-led compute heuristic (with P interpreted as approximately non-embedding
+dense parameters):
+Training FLOPs≈ 6PNtok.
+If you train on G GPUs, each with peak Cpeak, and you achieve utilization u:
+Ttrain ≈ 6PNtok G· u· Cpeak .
+What changes wall-clock time the most?
+More GPUs G (parallelism and scaling efficiency matter)
+Higher utilization u (kernel quality, bandwidth limits, communication)
+Better algorithms (change P or effective FLOPs per token)
+Scalable AI: Bridging Theory, Understanding, and Practice 73/75
+
+=== PAGE 85/86 ===
+Putting it all together
+When you see a performance issue, ask in this order:
+1 What is the dominant operator? (attention matmuls? MLP matmuls? norms? KV reads?)
+2 What are its shapes? (B, L, D, F, N, NKV)
+3 Compute FLOPs and bytes. (even approximate is useful)
+4 Compute AI and compare to AI⋆. Remember: lower-bound bytes give an optimistic upper bound
+on AI.
+5 Form a hypothesis. (compute-bound vs bandwidth-bound vs overhead-bound)
+6 Pick the matching lever. (fusion, better kernel, batching, architecture change)
+If you cannot do steps 2–4, you are guessing
+This lecture is about eliminating guessing.
+Scalable AI: Bridging Theory, Understanding, and Practice 74/75
+
+=== PAGE 86/86 ===
+Key takeaways
+1 On one GPU, the two headline resources are compute throughput and HBM traffic; distributed
+execution adds communication.
+2 Arithmetic intensity AI = FLOPs/bytes is a roofline coordinate. If the byte count is only a lower
+bound, the computed AI is an optimistic upper bound.
+3 The roofline knee is AI⋆ = Cpeak/BWHBM, using the relevant compute roof for the
+operator/dtype.
+4 Dense MLP matmuls carry many parameters and can be compute-efficient at large token-batch, but
+decode can make linear layers weight-bandwidth-sensitive.
+5 The KV cache introduces a major autoregressive-decode bandwidth bottleneck at long context;
+GQA/MQA reduce it.
+6 Exact attention keepsO(L2D) arithmetic. FlashAttention reduces quadratic intermediate HBM
+traffic; changing the arithmetic scaling requires an algorithmic change.
+7 Profiling is a loop: measure→ hypothesis→ intervention→ re-measure.
+Scalable AI: Bridging Theory, Understanding, and Practice 75/75

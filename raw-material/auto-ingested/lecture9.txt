@@ -1,0 +1,1298 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture9.pdf
+
+=== PAGE 1/51 ===
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+Fall 2026
+UC Berkeley
+
+=== PAGE 2/51 ===
+Lecture 9: Pre-Training (Part 2): Data for Pre-Training
+Sources, filtering, repetition, synthetic data, mixtures, and curation at scale
+Fall 2026
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 2/45
+
+=== PAGE 3/51 ===
+Where data enters training
+Pre-training: web text, code, papers, books, math 4–40T tokens
+Mid-training: top-quality web, math, code, synthetic
+50B–1T tokens
+Post-training: chat, reasoning, RL
+Lecture 14
+less data,
+higher quality
+today
+Model reports describe the architecture in detail but say little about their data, because data is a
+competitive advantage.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 3/45
+
+=== PAGE 4/51 ===
+Roadmap for today
+1. Sources and scale How many tokens a run needs, where they come from, what raw web text
+looks like
+2. Filtering Rules, learned quality classifiers, and what removing unsafe data does
+3. Quantity and repetition Repeated epochs, deduplication, and how much to filter for a given
+budget
+4. Synthetic data Generating from prompts, distillation, rephrasing, model collapse
+5. Mixtures Imbalance, sampling weights, phases, mixture search
+6. Curation at scale FLOP cost of curation, throughput, NeMo Curator
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 4/45
+
+=== PAGE 5/51 ===
+1. Sources and Scale
+How much data, from where
+
+=== PAGE 6/51 ===
+Open models train on≈ 2.2× more tokens every year
+2020 2021 2022 2023 2024 2025 2026
+100B
+1T
+10T
+100T
+GPT-3 Gopher
+Chinchilla
+LLaMA
+Llama 2
+OLMo
+Llama 3
+Qwen2.5
+OLMo 2
+DeepSeek-V3
+Llama 4 Scout Qwen3
+Marin 8B
+Kimi K2
+Olmo 3
+Nemotron 3
+Ultra
+≈ 2.2× per year
+Training tokens
+Models whose token counts are published. Closed frontier models do not report theirs and may use more than 100T tokens.
+Model papers and cards.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 5/45
+
+=== PAGE 7/51 ===
+Small models train far past Chinchilla-optimal
+Chinchilla (2022) swept the model size N at a
+fixed training budget C≈ 6ND. Loss was lowest
+at D≈ 20N tokens.
+D≈ 20N
+smaller model,
+more tokens
+too few params too few tokens
+model size N at fixed C
+loss
+That optimum counts only training cost. A model
+is trained once and served for many tokens, so a
+smaller model trained on more data is often the
+better deal. Each step past 20 tokens per
+parameter raises the amount of data a run needs.
+100 102 104
+GPT-3 175B (2020)
+Chinchilla 70B (2022)
+LLaMA 7B (2023)
+Llama 2 7B (2023)
+Llama 3 70B (2024)
+Llama 3 8B (2024)
+Qwen3 0.6B (2025)
+Chinchilla: 20
+0.1×
+1×
+7×
+14×
+11×
+94×
+3,000×
+Training tokens per parameter
+Bar labels give the multiple of Chinchilla-optimal. Llama 3 8B and 70B saw
+the same 15T tokens.
+Hoffmann et al. (arXiv:2203.15556); Sardana et al. (arXiv:2401.00448); Llama 3 (arXiv:2407.21783); Qwen3 (arXiv:2505.09388).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 6/45
+
+=== PAGE 8/51 ===
+A filtered web dataset is about one training run
+1B 10B 100B 1T 10T 100T 1000T
+BooksCorpus (2015): 0.8B words
+Wikipedia EN: 2.5B words
+C4 (2019): 156B
+The Pile (2020): 300B
+RefinedWeb (2023): 600B public
+Dolma (2023): 3T
+DCLM-Baseline (2024): 3.8T
+Nemotron-CC (2024): 6.3T
+FineWeb (2024): 15T
+RedPajama v2 (2023): 30T
+DCLM-Pool (2024): 240T
+one 15T run
+Tokens
+books, Wikipedia
+filtered web
+lightly processed crawl
+BERT trained on about 3×109
+words of books and Wikipedia. Web
+crawls moved datasets to 1013
+tokens.
+After filtering, the largest web
+datasets hold about one run’s worth
+of tokens. The unfiltered pool is
+16× larger.
+Books and Wikipedia are in words (≈1.3
+tokens per word).
+BERT (arXiv:1810.04805); C4 (arXiv:2104.08758); The Pile, as counted in Pythia (arXiv:2304.01373); RefinedWeb (arXiv:2306.01116); Dolma (arXiv:2402.00159); DCLM (arXiv:2406.11794);
+Nemotron-CC (arXiv:2412.02595); FineWeb (arXiv:2406.17557); RedPajama v2 dataset card.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 7/45
+
+=== PAGE 9/51 ===
+Web text is 95% of OLMo 2’s pre-training mix
+1B 10B 100B 1T 10T
+Web (DCLM-Baseline)
+Code (StarCoder)
+Papers (peS2o)
+arXiv
+Math (OpenWebMath)
+Math (Algebraic Stack)
+Wikipedia
+3.71T
+83B
+59B
+21B
+12B
+12B
+3.7B
+Tokens in the OLMo 2 pre-training mix
+The other sources are small, but each is added
+on purpose:
+Source Why add it
+Code programming; rare on web pages
+Math HTML extraction loses notation
+Papers mostly PDFs, so missing from
+HTML crawls
+Wikipedia clean, factual, broad
+OLMo 2 (arXiv:2501.00656) Table 4, OLMo-Mix-1124.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 8/45
+
+=== PAGE 10/51 ===
+What the data looks like
+Common Crawl
+C4 before its filters
+SoilWorx | Online Shop | Close | Toggle
+navigation MENU | ONLINE SHOP | TRADE |
+COMMERCIAL | SERVICES | NO INTEREST
+EVER PAYMENT PLAN | DELIVERY
+INFORMATION | GARDEN DESIGN | REAL TIME
+DELIVERY | BULKA BAGS | TIPPER HIRE |
+ABOUT US | ... | Account Login | 0 |
+Total $0.00 | + delivery | VIEW CART
+FineWeb
+rules + dedup
+Before everyone gets Godzilla
+bandwidth, the backbone pipes have
+gotta be able to fit Mothra and the
+rest of the crew in the system to
+prevent backups and bottlenecks. So
+AT&T’s plumped their backbone up with a
+new 40Gbps (OC-768) network on 50,000
+of its wavelength miles, making it the
+first provider to carry traffic
+coast-to-coast on 40-gigabit
+connections.
+FineWeb-Edu
+classifier score 3.9 / 5
+Deep space communications are far more
+challenging than communications with
+Earth-orbiting satellites because the
+distances are so staggering. Signals
+must travel millions or billions of
+kilometers between Earth and the
+spacecraft. ... Most spacecraft
+communicate at a very low power – up to
+20 times less than the power required
+for a digital watch.
+Wikipedia
+English, 2023-11
+Occidozyga is a genus of frogs in the
+family Dicroglossidae found in
+southeastern Asia between eastern
+India, southern China, and Java. They
+sometimes go under the common name Java
+frogs or floating frogs. | Species |
+There are 13 species in this genus: |
+References | Amphibian genera |
+Amphibians of Asia
+Common Crawl has released a snapshot of ≈2B pages about once a month since 2013 and is the source of almost all web text. One document
+per dataset; | marks a line break.
+Question: Is the FineWeb sample good training data? Is the Wikipedia sample better than the
+FineWeb-Edu one?
+allenai/c4 (en.noclean), HuggingFaceFW/fineweb and fineweb-edu (sample-10BT), wikimedia/wikipedia; retrieved Sep 2026.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 9/45
+
+=== PAGE 11/51 ===
+Every curation choice is tested with an ablation
+Fix the model and
+training recipe
+Change only the data
+(one filter, threshold,
+dedup setting)
+Compare bench-
+mark scores
+The runs are small to keep this cheap (FineWeb used 1.71B parameters and 28B tokens), so the benchmarks must give signal at that scale
+(lecture 8). Later in the lecture we will see that the best data for a small run is not always the best for a large one.
+DCLM (arXiv:2406.11794); FineWeb (arXiv:2406.17557).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 10/45
+
+=== PAGE 12/51 ===
+2. Filtering
+Which documents to keep
+
+=== PAGE 13/51 ===
+The curation pipeline keeps 1–10% of the crawl
+Raw
+crawl
+WARC
+Text
+extraction
+Language
+ID
+Heuristic
+filters Dedup Quality classifiers Decontam, mix
+CPU, per document, cheap global model inference
+(CPU or GPU)
+0 20 40 60 80 100
+Extracted text
+Heuristic filters
+Dedup
+Quality classifier
+100%
+19.9%
+13.7%
+1.4%
+DCLM: documents left (%)
+DCLM: 240T tokens in, 3.8T out. Keeping only
+English removes about half of the documents.
+Stages are ordered from cheap to expensive, so
+the expensive models see the fewest documents.
+DCLM (arXiv:2406.11794) Fig. 4; percentages are of documents.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 11/45
+
+=== PAGE 14/51 ===
+Better text extraction gives a better model
+0 5 10 15 20 25 30
+Training tokens (billions)
+33
+34
+36
+37
+39Aggregate Acc (%)
+Extracted from WARC WET data
+Same model and crawl; only the extraction differs.
+Common Crawl ships raw HTML (WARC) and its own
+text (WET).
+WET: tags stripped (illustration)
+Home | Products | Blog | Contact | We use cookies.
+Accept | Deep space links are harder than links to
+satellites. | Share | Tweet | Related posts | © 2024 |
+Privacy | Terms
+Extracted from WARC (trafilatura) (illustration)
+Deep space links are harder than links to satellites.
+Signals must travel billions of kilometers to reach
+Earth.
+FineWeb (arXiv:2406.17557); DCLM (arXiv:2406.11794) Table 3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 12/45
+
+=== PAGE 15/51 ===
+Heuristic filters
+C4 rules applied to one page
+Line Rule
+Home | Shop | About | Contact no terminal
+punctuation
+This site uses cookies. cookie line
+Deep space links are harder than links to
+satellites in orbit.
+kept
+Signals must travel billions of kilometers
+to reach Earth.
+kept
+Most spacecraft transmit at very low
+power.
+kept
+Share this! fewer than 5 words
+Page-level rules drop pages with <3 sentences, a word from a
+bad-words list, or a {. The word list disproportionately removed text
+about LGBTQ+ people and in African American English.
+Similar regexes find emails, phone numbers, and IP addresses and
+mask them (Dolma).
+5 10 15 20 25 30
+Training tokens (billions)
+32
+36
+40
+44
+48HellaSwag Acc (%)
+All filters
+C4
+All but Terminal Punct
+Terminal Punct Filter
+Word Length Filter
+Curly Bracket Filter
+Baseline
+Each C4 rule ablated separately. Terminal punctuation helps most but
+removes≈30% of tokens, so FineWeb left it out.
+C4 / T5 (arXiv:1910.10683) §2.2; FineWeb (arXiv:2406.17557); Dodge et al. (arXiv:2104.08758); Dolma (arXiv:2402.00159) App. H.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 13/45
+
+=== PAGE 16/51 ===
+How filters have defined “good” text
+People
+link to it
+It looks like
+Wikipedia
+and books
+An LLM rates
+it educational
+It looks like
+instruction data
+An ensemble
+of classifiers
+rates it highly
+GPT-2 WebText
+2019
+CCNet, GPT-3
+2019–20
+FineWeb-Edu
+2024
+DCLM
+2024
+Nemotron-CC
+2024
+Each filter defines quality by what it compares a page against, whether that is pages people link to,
+Wikipedia and books, an LLM’s rating, or instruction data. Since CCNet and GPT-3, the comparison has
+been made by a learned classifier.
+Radford et al. (2019); CCNet (arXiv:1911.00359); GPT-3 (arXiv:2005.14165); FineWeb (arXiv:2406.17557); DCLM (arXiv:2406.11794); Nemotron-CC (arXiv:2412.02595).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 14/45
+
+=== PAGE 17/51 ===
+Distilling an LLM judge into a cheap classifier
+Sample 460K pages
+Llama-3-70B scores each
+for educational value (0–5)
+Train a small classifier on the
+scores (110M parameters)
+Score all 15T tokens
+Keep score ≥ 3: 1.3T tokens
+5 10 15 20 25 30
+Training tokens (billions)
+38
+40
+42
+44Aggregate Acc (%)
+FW-Edu-4 FW-Edu-3 FW-Edu-2 FineWeb
+Thresholds 2, 3, 4 vs unfiltered FineWeb. Threshold 3 scores best.
+FineWeb (arXiv:2406.17557) §3.6.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 15/45
+
+=== PAGE 18/51 ===
+A cheap classifier beats asking an LLM
+24 26 28 30
+Rules only
+PageRank top 20%
+Semantic dedup
+BGE classifier
+AskLLM
+Perplexity
+Top-k logits
+fastText (OH-2.5 + ELI5)
+27.5
+26.1
+27.1
+27.2
+28.6
+29
+29.2
+30.2
+CORE (1B model)
+DCLM trains the same model with the same recipe on the same pool
+and changes only the filter.
+The winning filter
+Positive: instruction
+data, ELI5 answers
+Negative: ran-
+dom web pages
+fastText bigram classifier
+Keep the top-scored 10%
+It beats prompting an LLM to judge each document
+(AskLLM) at a fraction of the cost. Keeping the
+most-linked pages (PageRank) does worse than rules
+alone.
+DCLM (arXiv:2406.11794) Table 4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 16/45
+
+=== PAGE 19/51 ===
+Classifiers disagree about quality
+Business, Finance, Law-3.2%
+Entertainment, Film, Theater-2.8%
+Places, Travel, Real Estate-2.5%
+Food, Summer, Recipes-2.1%
+Sports, Teams, Games-2.1%
+Music, Entertainment, Arts-2.1%
+Personal, Family, Leisure-1.4%
+Fashion, Clothing, Accessories-1.3%
+Crime, Law, Police-1.2%
+Gaming, Technology, Games-1.2%
+Technology, Gadgets, Innovation-1.1%
+Sports, Football, Soccer-1.0%
+Cars, Automotive, Industry-1.0%
+Literature, War, Fantasy-0.8%
+Crafts, Personal, Journaling-0.8%
+Furniture, Architecture, Design-0.8%
+Jewelry, Accessories, Shopping-0.8%
+Politics, Conflict, International-0.7%
+Baseball, Sports, News-0.6%
+Technology, Support, Marketing-0.6%
+Dating, Relationships, Places-0.5%
+Health, Medicine, Diseases +0.5%
+Math, Formulae, Education +0.5%
+Math, Education, Teaching +0.5%
+Culture, India, Spirituality +0.6%
+Health, Nutrition, Diet +0.7%
+Weather, Climate, Science +0.8%
+Plants, Gardening, Nature +0.8%
+Fish, Environment, Conservation +0.9%
+History, War, Military +0.9%
+History, Religion, Culture +1.0%
+Space, Astronomy, Science +1.1%
+Energy, Environment, Climate +1.2%
+Water, Environment, Conservation +1.2%
+History, Royalty, Philosophy +1.2%
+Wildlife, Animals, Nature +1.2%
+Health, Medicine, Biology +1.8%
+History, Culture, Politics +2.2%
+Education, Learning, Teaching +3.2%
+More in FineWeb Edu
+More in FineWeb
+Topic distribution
+Topics more common in FineWeb-Edu (blue) vs FineWeb (orange).
+High-quality documents in one snapshot
+35% 10% 54%
+FineWeb-Edu DCLM
+Only 10% are chosen by both. Each classifier encodes
+its own notion of quality; FineWeb-Edu’s favors
+education, history, and health. Combining classifiers
+finds more good documents.
+FineWeb (arXiv:2406.17557); Nemotron-CC (arXiv:2412.02595) Table 8.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 17/45
+
+=== PAGE 20/51 ===
+Filtering out unsafe text leaves the model unable to handle it
+Raw
+Data
+Score 0 (Safe)
+Data Only
+--> +
+ Rephrasing
+--> +
+ NativeRefusal
+--> +
+ Moral Ed.
+0
+10
+20
+30
+40
+50
+Attack Success Rate 
+(lower better)
+38.8%
+43.8%
+33.6%
+25.1% 23.0%
+Attack success rate after benign fine-tuning (GSM8K).
+0 1.6B 3.3B
+Tokens seen
+0.001
+0.01
+0.1
+Toxicity score Toxicity during pre-training, standard (blue) vs tagged (orange).
+Pipelines drop unsafe pages with URL blocklists and toxicity classifiers. Training only on documents
+scored safe raised attack success, 38.8%→ 43.8%. The model never learned how to respond to
+unsafe content.
+Keeping it, rewritten with context and paired with refusals, lowers the rate to 23.0%. Adding harm
+tags brings it to 20.0%. Tagging text <|good|>/<|bad|> and generating after <|good|> cuts
+toxicity≈ 10×.
+Maini et al., Safety Pretraining (arXiv:2504.16980) Fig. 4; Korbak et al. (arXiv:2302.08582).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 18/45
+
+=== PAGE 21/51 ===
+Filtering out hazardous text removes the knowledge it contains
+0
+0.2
+0.4
+0.6
+General Capability 
+(Avg on 4 Benchmarks)
+0 50M 100M 150M 200M 250M 300M
+Adv. Fine-tuning Tokens
+0.25
+0.3
+0.35
+0.4
+0.45
+Biothreat Proxy Capability  
+(WMDP-Bio, Cloze Eval)
+Baseline Weak Filter Strong Filter
+Biothreat knowledge under adversarial fine-tuning (lower is better).
+Closed-Book Open-Book Fine-Tune+Open-Book
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy under In-Context Retrieval Attacks 
+Baseline Filtering Filtering+CB/CB+LAT Same knowledge when the information is provided in context.
+Removing biothreat documents keeps that knowledge low through 300M tokens of adversarial
+fine-tuning, with no loss of general capability.
+It does not help once the information is given in the prompt.
+O’Brien et al., Deep Ignorance (arXiv:2508.06601).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 19/45
+
+=== PAGE 22/51 ===
+3. Quantity and Repetition
+Duplicates, epochs, and the quality–quantity trade-off
+
+=== PAGE 23/51 ===
+Training runs are catching up with the supply of text
+2020 2022 2024 2026 2028 2030 2032 2034
+Year
+1011
+1012
+1013
+1014
+1015
+Eﬀective stock (number of tokens)
+GPT-3
+PaLM
+Falcon-180BFLAN
+Llama 3
+DBRX Stock of data
+Median date of
+full stock utilization
+Dataset size projection
+Median date of
+full stock utilization
+(5x overtraining)
+Teal is the stock of public human text; blue is the projected size of the largest
+training datasets.
+Public human text ≈300T
+DCLM-Baseline (filtered) 3.8T
+FineWeb-Edu (filtered) 1.3T
+One frontier run 15–40T
+At current trends, runs use the whole stock
+around 2028.
+Question: A 15T-token run on DCLM-Baseline
+alone sees each document about 4 times. Is
+that a problem?
+Villalobos et al., Will we run out of data? (arXiv:2211.04325).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 20/45
+
+=== PAGE 24/51 ===
+Up to≈4 epochs, repeated data is almost as good as new data
+12B
+(1)
+48B
+(4)
+120B
+(10)
+480B
+(40)
+1.2T
+(100)
+Tokens
+(Epochs)
+2.0
+2.2
+2.4
+2.6
+2.8
+3.0
+3.2
+3.4
+Final test loss
+Up to 4 epochs
+repeating is almost
+as good as new data
+Rapidly diminishing
+returns for
+more repetitions
+At 40 epochs,
+repeating is worthless
+Return on compute when repeating
+178B
+(7.1)
+242B
+(9.7)
+Tokens
+(Epochs)
+6.34B
+8.67B
+Parameters
+Loss: 2.376
+Loss: 2.359
+1022 FLOPs
+Allocating compute when repeating
+Data-Constrained Scaling Laws
+Models trained
+Loss assuming repeated data is worth the same as new data
+Loss predicted by our data-constrained scaling laws
+Regime of same compute (IsoFLOP)
+Efficient frontier assuming repeated data is worth the same as new data
+Efficient frontier predicted by our data-constrained scaling laws
+The left panel shows loss as the same data is repeated for more epochs.
+Each repetition is worth less
+than the one before. Past≈16
+epochs the returns fall off
+quickly, and eventually more
+compute buys nothing.
+So 4 passes over
+DCLM-Baseline cost little, and
+much longer runs need more
+unique tokens.
+Muennighoff et al., Scaling Data-Constrained Language Models (arXiv:2305.16264) Fig. 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 21/45
+
+=== PAGE 25/51 ===
+Repeating a small subset many times hurts
+Original Text Dataset
+sample to be repeated
+Constructing Repeated Datasets that are Subset of the Original Dataset
+Unique Dataset 
+(one epoch)
+Fraction  
+Repeated 
+Fraction Unique 
+Training Composition
+Repeated Dataset 
+(many epochs)
+Test Set
+90% unique data, 10% a small subset repeated many
+times.
+Test loss vs number of repeats of the subset, by model size.
+Repeat the whole dataset≤4 times almost as good as new data
+Repeat 0.1% of the data 100 times an 800M model performs like a 400M model
+Hernandez et al., Scaling Laws and Interpretability of Learning from Repeated Data (arXiv:2205.10487).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 22/45
+
+=== PAGE 26/51 ===
+The web is full of repeated text
+0 100 101 102 103 104 105 106 107 108 109
+Number of groups
+1
+2
+3
+4
+5
+[6, 10)
+[11, 20)
+[21, 50)
+[51, 500)
+[501, 5000)
+[5001, )
+Group sizes
+348,320,475
+1,861,744
+292,575
+109,853
+54,984
+85,567
+42,723
+28,446
+23,094
+2,782
+280 C4
+Sizes of near-duplicate clusters in C4.
+Most documents are unique, but some appear
+thousands of times. Duplicates cause three
+problems:
+Repetition a few documents are repeated
+many times
+Contamination 4.6% of C4’s validation
+documents have a
+near-duplicate in training
+Memorization dedup cut verbatim training
+text in outputs 10×
+Lee et al., Deduplicating Training Data Makes Language Models Better (arXiv:2107.06499).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 23/45
+
+=== PAGE 27/51 ===
+Exact and fuzzy deduplication
+Exact dedup hashes each document and keeps one per
+hash. It misses pages that differ only by a date or an
+ad.
+Fuzzy (MinHash + LSH)
+Document → set of word 5-grams
+b × r MinHashes. Each matches
+another document’s with prob-
+ability s = Jaccard similarity
+Candidate pair if all r hashes in any of
+the b bands match: P = 1 − (1 − s r )b
+Connected components of candidate
+pairs = duplicate clusters; keep one each
+Both kinds compare documents across the whole
+dataset, so neither can run one document at a time.
+0.0 0.2 0.4 0.6 0.8 1.0
+Document similarity (s)
+0
+20
+40
+60
+80
+100Matched as dups probability
+FineWeb: 1-(1-s^8)^14 RefinedWeb: 1-(1-s^20)^450
+FineWeb (b=14, r =8) vs RefinedWeb (b=450, r =20). b and r set the
+threshold and its sharpness.
+Lee et al. (arXiv:2107.06499) §4; FineWeb (arXiv:2406.17557) §3.4, App. E.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 24/45
+
+=== PAGE 28/51 ===
+Global dedup can remove the wrong copies
+0 60 120 180 240 300 360
+Training tokens (billions)
+42
+44
+46
+48Aggregate Acc (%)
+RefinedWeb
+Global minhash
+Base filtering
+Global dedup across 96 snapshots gains little over no dedup.
+0 5 10 15 20 25 30
+Training tokens (billions)
+33
+35
+38
+40
+43Aggregate Acc (%)
+Originally removed data Originally kept data
+In one old snapshot, the 90% that global dedup removed trains a
+better model than the 10% it kept.
+Pages that are never recrawled tend to be low quality. Global dedup keeps them and removes good pages that
+were crawled again. FineWeb dedups each snapshot separately.
+FineWeb (arXiv:2406.17557) §3.4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 25/45
+
+=== PAGE 29/51 ===
+Long runs keep more data and weight it by quality
+Hard filtering
+quality bucket, low→ high
+Soft filtering
+quality bucket, low→ high
+times each document is seen
+threshold
+Illustrative weights. Soft filtering repeats top buckets more and keeps
+some middle-quality data, so a long run gets more unique tokens.
+Nemotron-CC uses an ensemble of classifiers to sort
+documents into quality buckets. It keeps 4× DCLM’s
+unique tokens at the same MMLU.
+8B model, 15T tokens (7.2T from Nemotron-CC)
+MMLU ARC-C
+Nemotron-CC in the mix 70.3 58.1
+Llama 3.1 8B 65.3 55.0
+Nemotron-CC (arXiv:2412.02595) Tables 2, 5–6.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 26/45
+
+=== PAGE 30/51 ===
+With enough compute, filtering stops helping
+1017 1018 1019
+Compute (FLOPs, 6ND)
+3.50
+3.75
+4.00
+4.25
+4.50
+4.75
+5.00
+5.25Avg NLL (C4, Cosmo, FineWeb)
+Pool (CC)
+RefinedWeb
+English
+Repetition
+Stop Words
+DCLM-Baseline
+Each line is one filtered version of the same pool, repeated for as many
+epochs as the compute allows. Black is unfiltered.
+At low compute, filtered data wins. There are enough
+unique good tokens, and bad tokens waste the budget.
+At high compute, the filtered set has to be repeated
+many times and each repeat is worth less, so the larger
+unfiltered pool wins.
+For all of DCLM-Pool, the unfiltered pool is projected
+to overtake the RefinedWeb filter at≈ 1030 FLOPs.
+Frontier runs today are ≈ 5×1026. Filtering still pays,
+and pays less as budgets grow.
+Mohri, Duchi, Hashimoto, A Bitter Lesson for Data Filtering (arXiv:2605.19407) Fig. 2, §5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 27/45
+
+=== PAGE 31/51 ===
+Better data moves the compute-optimal point toward larger models
+For a budget C, the compute-optimal model and data
+sizes grow as
+N ∗ ∝ C a , D∗ ∝ C 1−a .
+Chinchilla’s “20 tokens per parameter” comes from
+fitting a on one dataset.
+DeepSeek LLM refit a on three datasets of increasing
+quality. Higher-quality data gave a larger a, so more of
+the budget should go to parameters and less to tokens.
+Scaling-law fits do not transfer across datasets.
+1020 1021 1022 1023 1024 1025
+100
+101
+102
+103
+Compute C (FLOPs)
+Optimal model scale (relative)
+OpenWebText2, a=0.578
+current in-house, a=0.524
+early in-house, a=0.450
+With higher-quality data, more of the compute should
+go to model size.
+Chinchilla (arXiv:2203.15556); DeepSeek LLM (arXiv:2401.02954) §3.3, Table 4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 28/45
+
+=== PAGE 32/51 ===
+4. Synthetic Data
+Generating, distilling, and rephrasing
+
+=== PAGE 33/51 ===
+Three ways to make training data with a model
+Seed topics
+or prompts LLM New documentsGenerate
+Prompts or
+pre-training text Teacher Outputs or next- token probabilitiesDistill
+Web page + style LLM Same facts, new formRephrase
+What sets coverage
+the seed prompts
+the prompts, or the text
+the teacher scores
+the web
+Generated and distilled data can only teach what the prompts ask about. Rephrased data inherits the
+web’s coverage.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 29/45
+
+=== PAGE 34/51 ===
+Synthetic textbooks give strong benchmarks and narrow coverage
+Perplexity of phi-1.5, OPT-1.3B, and Llama2-7B on domains of the Pile (lower
+is better).
+phi-1.5 (1.3B): an LLM writes textbook-style
+text from≈20K seed topics.
+Common-sense
+and reasoning
+benchmarks
+matches 5× larger models
+Perplexity on the
+Pile
+2.1× OPT-1.3B’s
+Seed topics that match the benchmarks raise
+scores without any test-set leakage. Evaluate
+on data the synthetic set was not built for.
+phi-1.5 (arXiv:2309.05463); Maini, Phi-1.5 Model: A Case of Comparing Apples to Oranges? (2023).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 30/45
+
+=== PAGE 35/51 ===
+In distillation, the teacher writes the targets
+Pre-training text
+or prompts
+Teacher
+Next-token
+probabilities Sampled text
+Student
+logit
+distillation
+sequence-level
+(from prompts)
+Logit Sequence-level
+Input ordinary pre-training
+text
+prompts
+Target teacher’s full
+next-token distribution
+text the teacher
+generates
+Example small open models
+(Gemma 2, Llama 3.2)
+synthetic textbooks
+Distillation is worth its cost only if the teacher already exists
+or serves many students.
+Gemma 2 (arXiv:2408.00118); Llama 3.2 (Meta, 2024); Busbridge et al., Distillation Scaling Laws (arXiv:2502.08606).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 31/45
+
+=== PAGE 36/51 ===
+Imitating a stronger model transfers its style more than its knowledge
+7B 13B
+0
+10
+20
+30
+ChatGPT: 31
+17
+20
+10
+15
+22
+27
+Natural Questions accuracy (%)
+base model + broad imitation + NQ-like imitation
+LLaMA fine-tuned on ChatGPT outputs.
+After broad imitation on general user chats, raters
+judge≈70% of answers as good as ChatGPT’s, but
+factual accuracy drops (red).
+Targeted imitation on 6K prompts like the NQ
+questions closes most of the gap on NQ (blue).
+The student learns the teacher’s knowledge only where
+the prompts go.
+Gudibande et al., The False Promise of Imitating Proprietary LLMs (arXiv:2305.15717).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 32/45
+
+=== PAGE 37/51 ===
+Rephrasing adds new tokens that carry the same facts
+1B 3B 8B
+Model Size (Billion Parameters)
+50%
+55%
+61%
+66%Average Accuracy (%)
+57.4%
+60.8%
+63.7%Smaller
+Better
+60 120 180
+Tokens (B)
+56%
+59%
+62%
+64%Average Accuracy (%)
+2.7x speedup
+5.3x speedup
+5.5x speedup
+7.7x speedup
+    BeyondWeb     Nemotron-Synth     Cosmopedia     QA WRAP     RPJ
+Accuracy vs model size (left) and vs training tokens (right), rephrased vs web data.
+Web page (illustration)
+Deep space links r way harder than
+satellites lol, signals go billions of
+km and most probes transmit on less power
+than a watch. Click here for more!!
+↓ rephrase as Q&A
+Rephrased (illustration)
+Q: Why is deep space communication hard?
+A: Signals travel billions of kilometers,
+and most spacecraft transmit at very low
+power.
+The facts come from the web, so
+coverage does not depend on a prompt
+list. Same accuracy with 3–8× fewer
+training tokens; a variety of styles
+matters more than rephraser size. Real
+data stays in the mix.
+WRAP (arXiv:2401.16380); Nemotron-CC (arXiv:2412.02595) §2.3; BeyondWeb (arXiv:2508.10975); Kimi K2 (arXiv:2507.20534).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 33/45
+
+=== PAGE 38/51 ===
+Training on generated text over many generations causes model collapse
+Human-
+written text LM 1 Generated text 1 LM 2 Generated text 2 ··· LM n train sample train sample
+100 101 102
+Perplexity of generated datapoints
+0.0
+0.2
+0.4
+0.6Probability
+Perplexity of generated datapoints
+evaluated by model trained with
+real wikitext2
+Generation 0
+Generation 1
+Generation 2
+Generation 3
+Generation 5
+Generation 9
+Perplexity of each generation’s text, scored by a model trained
+on the real WikiText-2. Later generations produce more of
+what the original model finds likely.
+Shumailov et al. fine-tune OPT-125m on WikiText-2, then
+fine-tune each new generation only on text from the one
+before.
+Each model under-samples rare events, so the next model
+sees fewer of them. The tails disappear first, then the
+distribution narrows.
+Keeping the human-written text and adding generated text to
+it avoids collapse, and test loss stays flat. Web crawls now
+contain LLM-generated text, so each new crawl adds to that
+mix.
+Shumailov et al. (Nature 2024; arXiv:2305.17493); Gerstgrasser et al. (arXiv:2404.01413).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 34/45
+
+=== PAGE 39/51 ===
+5. Mixtures
+Weights, phases, and how mixtures are chosen
+
+=== PAGE 40/51 ===
+Models learn facts in proportion to how often they appear
+100 101 102 103 104 105 106
+Number of Relevant Pre-training Documents
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6QA Accuracy
+BLOOM Model
+176B
+7.1B
+3B
+1.7B
+1.1B
+560M
+For each TriviaQA question, count the pre-training
+documents that mention it. Accuracy rises with that
+count at every model size.
+Rare facts would need an absurdly large model. The
+mixture decides which facts are common, so it
+decides what the model knows.
+Kandpal et al., Large Language Models Struggle to Learn Long-Tail Knowledge (arXiv:2211.08411).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 35/45
+
+=== PAGE 41/51 ===
+Mixture weights oversample small, valuable sources
+0 20 40 60 80
+Common Crawl
+WebText2
+Books1
+Books2
+Wikipedia
+82.2
+3.8
+2.4
+11
+0.6
+60
+22
+8
+8
+3
+Share of training tokens (%)
+share of available tokens
+sampling weight
+GPT-3 (2020) saw Wikipedia 3.4 times and Common Crawl 0.44 times.
+Each next document comes from source i with
+probability wi (blue) instead of its natural share pi
+(gray). GPT-3 cut Common Crawl and Books2
+and boosted WebText2, Books1, and Wikipedia.
+A common rule, especially across languages, is
+temperature sampling:
+wi ∝ pα i , α< 1
+Upweighting repeats a small source, so its weight
+is capped at a few epochs (repetition is nearly free
+up to≈4).
+GPT-3 (arXiv:2005.14165) Table 2.2; mT5 (arXiv:2010.11934); XLM-R (arXiv:1911.02116).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 36/45
+
+=== PAGE 42/51 ===
+Choosing mixture weights with small proxy models
+Train many small
+models, each on a
+different mixture
+Fit a model of
+loss as a function
+of the weights
+Pick the mixture
+with the best
+predicted loss
+Train the large
+model on
+that mixture
+Hypothesis: Rank
+Invariance of Data Mixtures
+SmallModels
+FewTokens
+LargeModels
+MoreTokens
+Best Data Mixture
+RegMix. In the right panel, 64 mixtures are ordered by predicted rank. Actual
+validation loss rises with rank, so the prediction orders them correctly.
+RegMix fits a regression on 512 tiny models
+trained on random mixtures. DoReMi uses
+one 280M proxy; its weights gave an 8B
+model +6.5 points few-shot on the Pile.
+Both assume that the best mixture for a
+small model stays best for a large one. The
+best filtering choice changes with compute,
+so the chosen mixture should be checked at
+scale.
+DoReMi (arXiv:2305.10429); RegMix (arXiv:2407.01492).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 37/45
+
+=== PAGE 43/51 ===
+Save the best data for the end
+Main mix:
+broad web, code, papers
+High-quality mix
+0 20 40 60 80 100
+Training tokens (%)
+Learning rate
+While the learning rate decays, switch to
+higher-quality data such as the top quality
+buckets, math, code, and instruction-style and
+synthetic text.
+OLMo 2 7B trained on 3.9T tokens of mostly
+web text, then on 50B tokens of a curated
+mid-training mix.
+OLMo 2 (arXiv:2501.00656) §4, Tables 4–5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 38/45
+
+=== PAGE 44/51 ===
+6. Curation at Scale
+Cost, throughput, and NeMo Curator
+
+=== PAGE 45/51 ===
+Running an LLM over the whole crawl costs more than training
+1020 1022 1024 1026
+70B labels 460K pages
+110M classifier on 15T
+110M classifier on 240T
+12B rephrases 1.8T
+70B scores all 240T
+training 8B
+on 15T
+FLOPs
+Training costs≈ 6ND FLOPs;
+inference costs≈ 2N per token.
+Training 8B on 15T tokens takes
+7×1023.
+Scoring all 240T tokens with a 70B
+model would take 50× that.
+This is why the pipeline runs rules first,
+then a small classifier distilled from an
+LLM.
+As a check, FineWeb-Edu reports 6,000 H100-hours for 15T tokens,≈15% of H100 peak.
+FLOPs estimated as 2N per token processed. FineWeb (arXiv:2406.17557) §3.6; Nemotron-CC (arXiv:2412.02595).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 39/45
+
+=== PAGE 46/51 ===
+Worked example with a three-stage pipeline
+1,000 inputs, 1 GPU with 102GB.
+Stage GPU mem Time
+Language ID (0.5B) 1GB 2s
+Tokenization – 1s
+Model (5B) 10GB 10s
+Running one input at a time through all stages takes
+1,000×13s = 13,000s.
+Curation processes billions of documents, so total
+throughput matters far more than the latency of one
+document.
+Question for the class
+Which resources sit idle?
+How many copies of each model fit, and
+how many should you run?
+What is the total time?
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 40/45
+
+=== PAGE 47/51 ===
+Streaming and balancing the worked example
+Stage Copies Memory Rate
+Language ID 2 2GB 1/s
+Tokenization 1 – 1/s
+Model 10 100GB 1/s
+Total≈ 1,000s at steady state, vs 13,000s.
+Assumes copies on the same GPU do not slow each other down, i.e.
+one copy leaves most of the GPU’s compute idle. On real hardware,
+measure the rate per copy as you add copies.
+Sequential, one input at a time
+LID T Model (10 s)
+input 1 still in the model; GPU mostly idle
+Streaming + balanced copies
+LID×2 1 2 3 4 5 6 7
+Tokenize×1 1 2 3 4 5 6 7
+Model×10 1 2 3 4 5 6
+time (s); each number marks when that input
+enters a stage. After the first 13s,
+one input finishes every second.
+With streaming, an input moves on as soon as a
+stage finishes it. With balancing, each stage gets
+copies in proportion to its cost, so every stage runs
+at the same rate.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 41/45
+
+=== PAGE 48/51 ===
+NeMo Curator’s building blocks
+Task a DocumentBatch, a table
+of documents
+Stage takes and returns tasks, and
+declares its CPU/GPU needs
+Pipeline a list of stages
+Executor runs the pipeline on a Ray
+cluster
+# imports from nemo_curator: backends.xenna, core.client, pipeline,
+# stages.base, stages.resources, stages.text.io.{reader,writer}, tasks
+class MinWords(ProcessingStage[DocumentBatch, DocumentBatch]):
+name = "MinWords"
+resources = Resources(cpus=1.0)
+def process(self, batch: DocumentBatch) -> DocumentBatch:
+df = batch.to_pandas()
+batch.data = df[df["text"].str.split().str.len() >= 50]
+return batch
+client = RayClient(); client.start()
+pipeline = Pipeline(name="filter")
+pipeline.add_stage(JsonlReader(file_paths="raw/"))
+pipeline.add_stage(MinWords())
+pipeline.add_stage(JsonlWriter(path="kept/"))
+pipeline.run(XennaExecutor())
+client.stop()
+NeMo Curator v1.3.0 (github.com/NVIDIA-NeMo/Curator), adapted from tutorials/quickstart.py.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 42/45
+
+=== PAGE 49/51 ===
+Curator balances stages automatically
+The executor measures each stage’s throughput and
+reassigns workers, so the balancing from the worked
+example happens without hand-tuning.
+With backpressure, a fast stage pauses when the
+queue to a slow stage is full, so it cannot fill memory
+with work the slow stage has not reached.
+Filters, classifiers, and rephrasing handle one
+document at a time and stream this way.
+Deduplication cannot, because it must see the whole
+dataset before it can decide what to remove.
+Curator runs it as a separate GPU workflow, and it
+is the hardest stage to scale.
+ GPU utilization over one Curator run (≈30 minutes) stays above 99%
+after warm-up.
+NVIDIA NeMo Curator lecture slides (2026).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 43/45
+
+=== PAGE 50/51 ===
+Failure modes
+Symptom Fix
+Out of memory when reading
+input
+Reshard large files (e.g. 10GB Parquet) into ≈256MB files; reduce files per
+partition
+Out of memory in classifier
+inference
+Lower the inference batch size
+Dead CPU workers or Ray
+subprocesses
+Limit the number of CPUs given to Ray; each worker has memory overhead
+Many medium-sized partitions make each failure cheap to retry. Log throughput, memory, and drop rates for every
+stage.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 44/45
+
+=== PAGE 51/51 ===
+Conclusion
+Data is one of the most consequential choices in pre-training and one of the least documented.
+Curation is mostly deciding what to throw away. Each decision is an ablation on small models.
+“Quality” means whatever a filter was built to find. Different filters keep different data, and removing
+data can remove things you wanted.
+How much to filter depends on the budget. The longer the run, the more unique tokens matter.
+Synthetic data adds tokens but only covers what its prompts or source documents cover.
+At web scale, curation is a distributed-systems problem whose cost is set by model inference and
+global dedup.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 45/45

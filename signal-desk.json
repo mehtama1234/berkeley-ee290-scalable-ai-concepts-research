@@ -1,0 +1,30 @@
+{
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
+  "watch_urls": [
+    "https://scalable-ai.eecs.berkeley.edu/F2026/"
+  ],
+  "include_roots": [
+    "analysis",
+    "raw-material",
+    "research",
+    "intake"
+  ],
+  "ignore_dirs": [
+    ".git",
+    ".github",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "mml",
+    "tools",
+    "labs",
+    "data",
+    "site",
+    "kit",
+    ".pytest_cache"
+  ],
+  "wave_size": 4
+}

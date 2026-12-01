@@ -1,0 +1,1504 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture14.pdf
+
+=== PAGE 1/49 ===
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+Fall 2026
+UC Berkeley
+
+=== PAGE 2/49 ===
+Lecture 14. Reasoning Models
+How reasoning RL is run today, why it is an inference problem, and what it changes in the model
+Fall 2026
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 2/45
+
+=== PAGE 3/49 ===
+AlphaGo’s Move 37 was one of its own policy network rated 1 in 10,000
+Game 2 against Lee Sedol, 2016, after move 37 (circled).
+AlphaGo’s policy network, trained on human games, gave
+this move about a 1 in 10,000 chance. Search with a
+value network chose it anyway, and commentators who
+first called it a mistake later saw it shape the game.
+Question to think about
+Can RL on a language model come up with genuinely
+new ideas?
+Silver et al., AlphaGo (Nature 2016); C. Metz, Wired, March 2016. Board: Wesalius, Wikimedia Commons, CC BY-SA 4.0 (modified to show the position after move 37).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 3/45
+
+=== PAGE 4/49 ===
+Roadmap for today
+1. Reasoning models How the recipe changed from R1 to 2026
+2. The policy gradient and its fixes What each part of the GRPO objective is for
+3. RL at scale is an inference problem Long tails, stale samples, and two engines that disagree
+4. What RL does to a language model Sharpening or discovery, and what else changes
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 4/45
+
+=== PAGE 5/49 ===
+1. Reasoning Models
+How the recipe changed from R1 to 2026
+
+=== PAGE 6/49 ===
+How RL for language models got here
+2017 2018 2019 2020 2021 2022 2023 2024 2025 2026
+PPO
+RL from
+human
+preferences
+InstructGPT
+DPO
+GRPO
+o1
+DeepSeek-R1
+agent RL
+merged
+specialists
+a reward model learned
+from human comparisons
+short answers
+a checker on the final answer
+long chains of thought
+environments with tools
+many steps of tool use
+Schulman et al. (arXiv 1707.06347); Ziegler et al. (arXiv 1909.08593); Ouyang et al. (arXiv 2203.02155); Rafailov et al. (arXiv 2305.18290); DeepSeekMath (arXiv 2402.03300); DeepSeek-R1 (arXiv
+2501.12948); Kimi K2 (arXiv 2507.20534); DeepSeek-V4 (arXiv 2606.19348).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 5/45
+
+=== PAGE 7/49 ===
+Recent frontier recipes train RL specialists and distill them into one model
+2025 cold-start SFT reasoning RL rejection sampling and SFT general RL one model
+DeepSeek-R1
+2026 SFT
+math RL
+code RL
+agent RL
+general RL
+...
+on-policy distillation
+from all specialists one model
+per domain and per effort level
+DeepSeek-V4, Kimi K3, GLM-5.2
+DeepSeek-R1 ran its stages one after another, so a
+later RL stage could erode skills from an earlier one.
+DeepSeek-V3.2 combined its RL into one mixed stage
+to avoid this forgetting.
+The 2026 recipes run a separate RL job for each
+domain and effort level, often by different teams at
+once, and then distill all of them into the released
+model.
+DeepSeek-R1 (arXiv 2501.12948); DeepSeek-V3.2 (arXiv 2512.02556); DeepSeek-V4 (arXiv 2606.19348) §5.1; Kimi K3 (arXiv 2607.24653) §4.1; GLM-5.2 blog (2026).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 6/45
+
+=== PAGE 8/49 ===
+R1-Zero learned to check its own work from the reward alone
+0 2000 4000 6000 8000 10000
+Steps
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000The Frequency of Reflection Words
+0 2000 4000 6000 8000 10000
+Steps
+0
+200
+400
+600
+800
+1000
+1200
+1400The Frequency of Word 'Wait'
+Reflective words in DeepSeek-R1-Zero’s responses during RL (left), and the word “wait” alone (right).
+R1-Zero was trained with RL only, and nobody showed
+it examples of checking its work. After about 8,000
+steps it began to write “wait”, recheck, and fix its own
+mistakes, while its answers got longer and more
+accurate. DeepSeek described this as an “aha
+moment”.
+This looks like the kind of result Move 37 was. We will
+first look at the update that produced it, and at the
+end of the lecture ask whether RL taught the model to
+check its work or made a behavior it already had more
+common.
+DeepSeek-R1 (arXiv 2501.12948 v2) Fig. 9.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 7/45
+
+=== PAGE 9/49 ===
+2. The Policy Gradient and Its Fixes
+What each part of the GRPO objective is for
+
+=== PAGE 10/49 ===
+The policy gradient gives every token in a response the same credit
+correct, R = 1 Let x = ... wait ... so 12
+wrong, R = 0 Let x = ... so ... is 9
+no gradient at all without a baseline
+Every token in the correct response is pushed up by the same amount,
+including the filler and the false start.
+J(θ) = Ex, y∼πθ (·|x )
+[
+R(x, y )
+]
+∇θJ = E
+[
+R(x, y )
+∑
+t
+∇θ logπθ(yt | x, y<t )
+]
+This estimator is REINFORCE. Sampling a response
+and weighting its log-probability by the reward gives
+an unbiased estimate of the gradient.
+Each token adds another random term to the sum,
+so the noise grows with response length. With chains
+of thought of 10,000 tokens and a single 0 or 1 at
+the end, the raw estimate is too noisy to train on.
+Williams, REINFORCE (Machine Learning 1992).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 8/45
+
+=== PAGE 11/49 ===
+Subtracting a baseline lowers the noise without biasing the gradient
+Ey∼πθ
+[
+b(x )∇θ logπθ(y| x )
+]
+= 0 ⇒ A = R− b(x )
+Method Baseline b What it costs
+PPO a learned critic Vϕ for
+every prefix
+a second model the size of
+the policy
+GRPO mean reward of G samples
+for the same prompt
+G rollouts per prompt
+RLOO mean reward of the other
+G− 1 samples
+G rollouts per prompt
+REINFORCE++ mean reward over the
+whole batch
+one rollout per prompt
+GRPO also divides each advantage by the group’s standard deviation.
+When almost every sample is right, or almost every one is wrong, the
+std is small, so those groups get extra weight. Dr. GRPO removes
+this division.
+Any baseline that does not depend on the
+sampled response leaves the expected
+gradient unchanged. The group mean
+estimates how often the model solves the
+prompt, so GRPO does the critic’s job by
+sampling more.
+GRPO’s mean includes the sample itself, which
+shrinks the gradient by a factor of (G−1)/G.
+RLOO leaves the sample out.
++.63−.38−.38 +.63−.38 +.63−.38−.38
+3 of 8 correct, so b = 0.375
+advantage A = R− b
+Correct samples are now pushed up and
+wrong ones pushed down, and a prompt the
+model always solves gives A = 0.
+Schulman et al., GAE (arXiv 1506.02438); DeepSeekMath (arXiv 2402.03300); Liu et al., Dr. GRPO (arXiv 2503.20783); Ahmadian et al., RLOO (arXiv 2402.14740); Hu et al., REINFORCE++
+(arXiv 2501.03262).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 9/45
+
+=== PAGE 12/49 ===
+Reusing a batch of rollouts requires importance weights
+πold
+sampled
+the batch
+πθ
+being updated
+πref
+fixed anchor,
+often the
+SFT model
+ratioρ =πθ /πold
+KL penalty, if used
+Three different policies appear in one update. At scale there is a
+fourth, the inference engine’s copy ofπold.
+Ey∼πθ [f (y )] = Ey∼πold
+[ πθ(y )
+πold(y ) f (y )
+]
+A rollout batch takes minutes to hours to generate,
+so it is reused for several updates. After the first
+update the samples come from an older policy, and
+the ratio corrects for it.
+Over a whole response the ratio is a product of
+thousands of token ratios, which can explode or
+vanish. PPO and GRPO use only each token’s own
+ratio. This is the approximation behind TRPO’s
+surrogate objective. It ignores how earlier tokens
+changed the context, so it is accurate only while πθ
+stays close to πold.
+The KL penalty keeps πθ near πref. Many reasoning
+recipes drop it. DAPO’s argument is that a model
+learning long chains of thought has to move far from
+the SFT model.
+Schulman et al., TRPO (arXiv 1502.05477); Schulman et al., PPO (arXiv 1707.06347); Yu et al., DAPO (arXiv 2503.14476).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 10/45
+
+=== PAGE 13/49 ===
+PPO and GRPO clip the ratio so one batch cannot move a token too far
+1+ϵ
+ratioρ
+A> 0
+1−ϵ
+ratioρ
+A< 0
+Objective for one token. On the flat parts the gradient is zero.
+1
+G
+G∑
+i=1
+1
+|oi |
+∑
+t
+min
+(
+ρi,t Ai , clip(ρi,t ,1−ϵ,1+ϵ)Ai
+)
+If a token was good (A> 0), its gain stops once its
+probability has risen to 1 + ϵ times its old value. If it
+was bad, the penalty stops once its probability has
+fallen to 1−ϵ times its old value. Past those points
+the token gives no gradient for the rest of the batch.
+The clip only stops movement in the direction the
+advantage pushes. A token that moved the other
+way still gets a gradient.
+With ϵ = 0.2 this is a cheap stand-in for TRPO’s
+trust region. Later methods change this step. GSPO
+clips one ratio per response, and CISPO caps the
+weight instead of zeroing the gradient.
+Shao et al., DeepSeekMath (arXiv 2402.03300) §4; Schulman et al., PPO (arXiv 1707.06347).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 11/45
+
+=== PAGE 14/49 ===
+Recent fixes each target one part of the GRPO objective
+1
+G
+G∑
+i=1/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+which groups
+1
+|oi |
+∑
+t/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+averaging
+min
+(
+ρi,t/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+ratio
+Ai/bracehtipupleft/bracehtipdownright/bracehtipdownleft/bracehtipupright
+baseline
+, clip(ρi,t ,1−ϵ,1+ϵ)/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+clip
+Ai
+)
+Part Problem Fixes
+which groups groups with identical rewards cost rollouts and give no gradient difficulty filters, dynamic sampling
+averaging dividing by length lets long wrong answers off lightly token-level loss, Dr. GRPO
+clip a symmetric clip keeps rare tokens from gaining probability clip-higher
+ratio a few outlier token ratios dominate a long response GSPO, CISPO
+baseline PPO’s learned critic is costly and hard to fit to long chains GRPO’s group mean; GLM-5.2
+brings a critic back for agent RL
+DAPO (arXiv 2503.14476); Dr. GRPO (arXiv 2503.20783); GSPO (arXiv 2507.18071); MiniMax-M1 (arXiv 2506.13585).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 12/45
+
+=== PAGE 15/49 ===
+DAPO’s changes to GRPO took a 32B model from 30 to 50 on AIME
+GRPO
+overlong filter clip-higher
+soft length penaltytoken-level lossdynamic sampling
+0
+20
+40
+30
+36 38 41 42
+50
+AIME 2024 avg@32
+Each bar adds one change to the bar on its left, so each gain depends on the
+order the changes were added. Qwen2.5-32B base model.
+Overlong filter masks the loss of truncated
+responses, which would otherwise be punished
+for running out of room.
+Clip-higher raises the upper clip from 0.2 to
+0.28 so rare tokens can gain probability.
+Without it, entropy collapsed.
+Soft length penalty lowers the reward as a
+response nears the length limit.
+Token-level loss averages over all tokens in the
+batch instead of per response.
+Dynamic sampling refills batches after
+dropping zero-advantage groups.
+Yu et al., DAPO (arXiv 2503.14476) Table 1 and Fig. 2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 13/45
+
+=== PAGE 16/49 ===
+Open recipes converged on the same few choices during 2025
+offline difficulty filter
+online difficulty filter
+no KL penalty
+clip-higher
+token-level loss
+length control
+DeepSeek-R1 Kimi k1.5 DAPO
+Open
+Reasoner
+Zero
+INTELLECT-
+2
+Llama-
+Nemotron MiMo
+Skywork
+OR-1 Magistral GLM-4.5
+2025
+Jan Mar May Jun Aug
+DeepSeek-R1 used plain GRPO with a KL penalty. Every later recipe here filtered problems by difficulty, and most
+dropped the KL penalty and averaged the loss over tokens.
+A small gray dot means the report does not use or does not describe the choice.
+Reports for each model (arXiv 2501.12948, 2501.12599, 2503.14476, 2503.24290, 2505.22312, 2505.07608, 2506.10910, 2505.07291, 2505.00949, 2508.06471).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 14/45
+
+=== PAGE 17/49 ===
+Only problems the model sometimes solves produce a gradient
+always solved
+sometimes solved
+never solved
+advantage 0
+signal
+advantage 0
+Eight samples per prompt. Green is correct.
+If all eight samples get the same reward, every
+advantage is zero. The group costs a full set of
+rollouts and gives no gradient.
+So recipes drop problems the model always or never
+solves before training, and drop such groups again
+while forming each batch.
+INTELLECT-2 (arXiv 2505.07291) §3.3; MiMo (arXiv 2505.07608) §3.2; DAPO (arXiv 2503.14476).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 15/45
+
+=== PAGE 18/49 ===
+Averaging per response lets long wrong answers off lightly
+100 tokens each token gets−1/100
+1,000 tokens
+each token gets−1/1000
+Two wrong answers to the same prompt, both with A =−1.
+0 50 100 150
+0.2
+0.4
+0.6
+Training dynamics
+1. Reward
+0 50 100 150
+400
+600
+800
+1000
+2. Output Length
+Dr. GRPO (Ours)
+GRPO (Shao et al., 2024)
+0 50 100 150
+Policy iteration step
+200
+300
+400
+Evaluation results
+3. Output Length (Correct)
+0 50 100 150
+Policy iteration step
+1.0k
+1.4k
+1.8k
+4. Output Length (Incorrect)
+0 50 100 150
+Policy iteration step
+10
+20
+5. Average Benchmark Score (%)
+Gray is GRPO and red is Dr. GRPO.
+GRPO divides each response’s loss by its own length.
+A long wrong answer spreads its penalty over more
+tokens, so each token is pushed down less, and the
+model can drift toward long wrong answers.
+Under GRPO the length of wrong answers grew to
+about 2,000 tokens. Without the division it fell back
+to about 950, at the same reward.
+DAPO’s token-level loss divides by the total number
+of tokens in the batch, and Dr. GRPO divides by a
+constant. Either way every token gets the same
+weight.
+Liu et al., Dr. GRPO (arXiv 2503.20783) Fig. 5; Yu et al., DAPO (arXiv 2503.14476).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 16/45
+
+=== PAGE 19/49 ===
+A symmetric clip holds back rare tokens
+0 500 1000 1500 2000 2500 3000
+Step
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+0.35
+0.40AIME avg@32
+w/ Clip-Higher
+w/o Clip-Higher
+0 500 1000 1500 2000 2500 3000
+Step
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7Generation Entropy
+w/ Clip-Higher
+w/o Clip-Higher
+AIME accuracy (left) and entropy (right) with and without clip-higher.
+The clip bounds the ratio, so it limits how much a
+token’s probability can grow relative to where it
+started. The table gives the highest probability a
+token can reach in one batch.
+Start ϵ = 0.2 ϵhigh = 0.28
+0.5 0.6 0.64
+0.01 0.012 0.0128
+A likely token can gain 0.1 per batch and a rare one
+only 0.002.
+DAPO argues that exploration depends on these rare
+tokens. With a symmetric clip, entropy fell to
+almost zero and accuracy stalled near 25%. DAPO
+raised only the upper clip.
+Yu et al., DAPO (arXiv 2503.14476) §3.1 and Fig. 2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 17/45
+
+=== PAGE 20/49 ===
+GSPO uses one probability ratio for each whole response
+Training Compute
+0.50
+0.55
+0.60
+0.65
+0.70Training Reward
+GSPO 
+GRPO (w/ Routing Replay)
+Training Compute
+70
+75
+80AIME'24
+Training Compute
+55
+60
+65LiveCodeBench
+Training Compute
+1800
+1900
+2000CodeForces
+Training reward against compute (top) and benchmark scores
+(bottom), Qwen3-30B-A3B.
+The reward belongs to the whole response, but
+GRPO clips each token separately, so a few outlier
+ratios can dominate the update.
+si =
+(|oi |∏
+t=1
+ρi,t
+)1/|oi |
+= exp
+( 1
+|oi |
+∑
+t
+logρi,t
+)
+GSPO clips this one number per response, which
+matches the unit the reward was given for.
+In mixture-of-experts models a token can be routed
+to different experts at rollout and at training. GRPO
+needed routing replay, which reuses the rollout’s
+expert choices during training, to stay stable. GSPO
+did not, and reached the same reward with less
+compute.
+Zheng et al., Group Sequence Policy Optimization (arXiv 2507.18071) Fig. 1 and §5.3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 18/45
+
+=== PAGE 21/49 ===
+CISPO bounds the weight on a token and keeps its gradient
+1+ϵ
+no gradient
+ratioρ
+weight on∇ logπ
+PPO and GRPO
+ρmax
+ratioρ
+CISPO
+Weight on a token’s gradient when A> 0. Past the clip, PPO drops
+the token and CISPO keeps it with a capped weight.
+MiniMax found that the clipped tokens were often
+rare words such as “However”, “Recheck”, and
+“Wait”. They start with low probability, so their ratio
+grows fast after the first update and the clip
+removes them from later updates.
+∇J = E
+[
+sg
+(
+min(ρi,t , ρmax )
+)
+Ai ∇ logπθ(oi,t )
+]
+Here sg means stop-gradient, so the capped weight
+is treated as a constant and every token keeps
+contributing.
+On Qwen2.5-32B, CISPO matched DAPO’s AIME
+accuracy in half the training steps.
+MiniMax-M1 (arXiv 2506.13585) Fig. 2 and §3.1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 19/45
+
+=== PAGE 22/49 ===
+Most reasoning recipes dropped the critic, and GLM-5.2 brought one back
+Accuracy on MATH. Green is GRPO, blue is PPO withλ = 1, and
+purple is PPO withλ = 0.95.
+With the usual GAE setting (λ = 0.95), PPO was
+clearly worse than GRPO. With λ = 1 it came close.
+GRPO matched it without training a critic, which is a
+second model the size of the policy. Open Reasoner
+Zero and VAPO kept a critic and still trained well.
+0 200 400 600 800 1000
+Training Step
+40
+45
+50
+55
+60
+65
+70
+75Accuracy(%)
+BeyondAIME
+SAO
+GRPO (w/ DIS)
+Vanilla GRPO
+Single rollouts with a critic (SAO) against plain GRPO and GRPO
+with the paper’s off-policy correction (DIS).
+A GRPO group waits for its slowest rollout, which is
+costly for long agent tasks. GLM-5.2 went back to one
+rollout per prompt with a value model. Vanilla GRPO
+collapsed after about 160 steps, and corrected GRPO
+ended a few points below.
+DeepSeek-R1 (arXiv 2501.12948 v2) Fig. 4; Kimi k1.5 (arXiv 2501.12599) §2.3; Open Reasoner Zero (arXiv 2503.24290); VAPO (arXiv 2504.05118); Hou et al., Single-Rollout Asynchronous
+Optimization (arXiv 2607.07508) Fig. 3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 20/45
+
+=== PAGE 23/49 ===
+3. RL at Scale Is an Inference Problem
+Long tails, stale samples, and two engines that disagree
+
+=== PAGE 24/49 ===
+At some labs, RL compute now approaches pre-training compute
+Epoch AI’s projection from early 2025. The reasoning band is
+illustrative and meets the pre-training frontier around 2026.
+What labs have said about RL compute
+DeepSeek-R1, Jan 2025
+RL about 5%
+of pre-training
+Grok 4, Jul 2025
+RL “at pre-training scale”
+DeepSeek-V3.2, Dec 2025
+post-training above
+10% of pre-training
+Composer 1.5, Feb 2026
+post-training
+above pre-training
+In Moonshot’s production runs, including Kimi K2,
+generating rollouts took 63% to 87% of each RL
+iteration. At that share, inference efficiency becomes
+a large part of training cost.
+Epoch AI, How Far Can Reasoning Models Scale? (2025), CC BY; DeepSeek-R1 Nature supplement (2025); xAI Grok 4 launch (July 2025); DeepSeek-V3.2 (arXiv 2512.02556); Cursor, Introducing
+Composer 1.5 (Feb 2026); Seer (arXiv 2511.14617) Table 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 21/45
+
+=== PAGE 25/49 ===
+One RL step runs a serving system and a training system
+Inference engine
+generates rollouts
+Verifier or sandbox
+scores each rollout
+Trainer
+updates the weightsprompts
+responses rewards
+new weights
+both compute each token’s probability
+long tail
+in a synchronous step
+the slowest rollout
+sets the step time
+agent RL can launch
+millions of sandboxes
+the two engines disagree, so
+on-policy training is slightly off-policy
+if generation runs ahead of training,
+samples come from older weights
+The inference engine and the trainer are separate software, often on separate GPUs. Each slide in this section is a
+problem at one place in this loop.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 22/45
+
+=== PAGE 26/49 ===
+The longest rollout sets the step time
+Every GPU waits for the slowest
+GPU 1
+GPU 2
+GPU 3
+GPU 4
+GPU 5
+GPU 6
+GPU 7
+GPU 8
+step ends
+With a generation budget
+GPU 1
+GPU 2
+GPU 3
+GPU 4
+GPU 5
+GPU 6
+GPU 7
+GPU 8
+step ends
+unfinished responses
+continue next step
+Illustration. Blue is generation and gray is idle time.
+Response lengths in a batch vary by more than ten
+times, and a synchronous step ends only when the
+slowest response does. In Moonshot’s production runs,
+the last 10% of requests took up to half of the rollout
+time.
+Kimi k1.5 caps each step’s generation budget.
+Responses that hit the cap are saved and continued in
+the next step, so a step no longer waits for the longest
+response to finish. A continued response is then
+written by more than one version of the weights, which
+is the staleness problem two slides ahead.
+Kimi k1.5 (arXiv 2501.12599) §2.6.2; Seer (arXiv 2511.14617) §4.2.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 23/45
+
+=== PAGE 27/49 ===
+Generation and training either share GPUs or split them
+Shared GPUs
+all GPUs generate train generate train
+switch
+Separate pools
+inference GPUs
+training GPUs
+generate batch 1 generate batch 2 generate batch 3
+train on 1 train on 2 train on 3
+new weights arrive
+mid-batch
+Illustration of two steps in each layout.
+Sharing GPUs avoids leaving one pool idle while the
+other works, but every step pays to swap memory
+between the two systems. Separate pools run at once,
+so part of a batch can come from weights one update
+old. GLM shares GPUs for reasoning RL and splits
+them for agent RL, where rollouts are slow.
+After every update the new weights must move from
+the trainer’s layout to the inference engine’s. Kimi’s
+checkpoint engine updates all 1T parameters of K2 in
+under 30 seconds.
+Kimi k1.5 (arXiv 2501.12599) Fig. 4; GLM-4.5 (arXiv 2508.06471) §3.5; Kimi K2 (arXiv 2507.20534) §3.3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 24/45
+
+=== PAGE 28/49 ===
+Asynchronous RL needs a staleness limit and a correction
+1 2 4 8 16 unlimited
+0
+20
+40
+maximum staleness (policy versions)
+AIME 2024
+plain PPO objective corrected objective
+Dashed line is fully synchronous training (42.0). 1.5B model, AReaL. The
+plain objective is erratic across settings, including 23.3 at a staleness of 4.
+If generation keeps running while the trainer
+updates, some samples come from older
+weights, and plain PPO treats them as if they
+were recent.
+AReaL’s corrected objective weights each
+sample by how far the policy that generated it
+is from a recent one, and clips against that
+recent policy. With a bound on staleness,
+accuracy stayed near the synchronous result up
+to about 8 versions.
+Short responses finish first, so a naive
+asynchronous batch is biased toward short
+answers. Like Kimi’s partial rollouts,
+DeepSeek-V4 resumes interrupted responses
+instead of restarting them.
+Fu et al., AReaL (arXiv 2505.24298) Table 2; DeepSeek-V4 (arXiv 2606.19348) §5.2.3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 25/45
+
+=== PAGE 29/49 ===
+Rollouts run at serving precision to shorten the tail
+faster decoding, more disagreement with the trainer
+BF16
+16 bits
+FP8
+8 bits
+INT4, FP4
+4 bits
+usual training
+precision
+GLM-4.5
+and GLM-5
+rollouts
+Kimi K2 Thinking
+(INT4), DeepSeek-
+V4 (FP4), Kimi
+K3 (MXFP4)
+Kimi K2 Thinking and K3 also train at the rollout’s precision.
+Low-precision rollouts decode faster, which shortens
+the long tail. Serving optimizations moved into the
+rollout engine too. GLM-5 uses multi-token
+prediction for speculative decoding and splits prefill
+from decode, and MiniMax shares the computation
+for common multi-turn prefixes.
+These are the techniques from the numerics and
+inference lectures, applied inside training.
+The cost is that an FP8 rollout engine and a BF16
+trainer no longer compute the same probabilities.
+Kimi trains with the rollout’s quantization (QAT) to
+keep the two close.
+GLM-5 (arXiv 2602.15763) §3.6; Kimi K2 Thinking model card; DeepSeek-V4 (arXiv 2606.19348) §5.2; Kimi K3 (arXiv 2607.24653) §4.1.4; MiniMax Forge (2026).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 26/45
+
+=== PAGE 30/49 ===
+The inference engine and the trainer disagree about token probabilities
+0.0 0.2 0.4 0.6 0.8 1.0
+Inference Probability
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Training Probability
+Correlation: 0.987319
+MiniMax-M1 Before Fix
+Perfect Precision (y=x)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Absolute Probability Difference
+0.0 0.2 0.4 0.6 0.8 1.0
+Inference Probability
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Training Probability
+Correlation: 0.997135
+MiniMax-M1 After Fix
+Perfect Precision (y=x)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Absolute Probability Difference
+Each point is one token, scored by the inference engine and by the trainer.
+Before (left) and after (right) computing the output layer in FP32.
+Inference engines use different kernels, batch
+shapes, and often lower precision than the
+trainer. The same token gets a slightly different
+probability in each.
+This is the fourth policy from the
+importance-weight slide, the inference engine’s
+copy of πold. Training that is nominally
+on-policy is slightly off-policy, and the errors
+accumulate over thousands of tokens.
+MiniMax traced their mismatch to the output
+layer. Computing it in FP32 raised the
+correlation from 0.987 to 0.997, and only then
+did reward rise. ScaleRL found the same change
+raised the final score from 0.52 to 0.61.
+MiniMax-M1 (arXiv 2506.13585) Fig. 3; ScaleRL (arXiv 2510.13786) Fig. 5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 27/45
+
+=== PAGE 31/49 ===
+Nondeterminism in one kernel can collapse a run
+same query
+rollout picks keys
+3, 17, 40, ...
+trainer picks keys
+3, 17, 41, ...
+different
+attention,
+different
+probabilities
+Sparse attention selects the top keys for each query. Ties and kernel
+order can change the selection.
+One approach is to make the two engines agree. In
+GLM-5 a nondeterministic top-k in the
+sparse-attention indexer caused a sharp entropy drop
+within a few RL steps. A deterministic top-k and a
+frozen indexer fixed it.
+Thinking Machines showed that batch-invariant
+kernels make the two engines match exactly, so RL
+becomes truly on-policy. DeepSeek-V4 made its
+kernels give bitwise-identical results regardless of
+batch size, from pre-training through serving.
+DeepSeek-V3.2 also reapplies the sampler’s top-p
+mask during training, so both sides consider the
+same set of tokens.
+GLM-5 (arXiv 2602.15763) §3.2; He et al., Defeating Nondeterminism in LLM Inference (Thinking Machines, Sep 2025); DeepSeek-V4 (arXiv 2606.19348) §3.3; DeepSeek-V3.2 (arXiv 2512.02556)
+§3.1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 28/45
+
+=== PAGE 32/49 ===
+Several labs limit the tokens the two engines disagree on
+1 C
+r =πtrain/πrollout
+weight on the token
+Cap the ratio
+TIS, OLMo 3, ScaleRL, MiniMax
+1
+2 1 2
+r =πtrain/πrollout
+Zero the token outside a band
+IcePop (Ring-1T), GLM-5, Kimi K2.5
+The previous slide made the engines agree. Here the
+loss handles what disagreement remains. Truncated
+importance sampling (TIS) caps the ratio, and IcePop,
+from Ant’s Ring-1T, zeros tokens outside a band.
+DeepSeek-V3.2 masks whole sequences that drifted
+and had negative advantage, and GSPO uses one ratio
+for the whole sequence. These are the ratio and clip
+from the GRPO objective, now also correcting for the
+inference engine.
+Yao et al., TIS (blog, Aug 2025); Ring-1T (arXiv 2510.18855); OLMo 3 (arXiv 2512.13961); ScaleRL (arXiv 2510.13786); MiniMax-M1 (arXiv 2506.13585); GLM-5 (arXiv 2602.15763) §3.2; Kimi
+K2.5 (arXiv 2602.02276); DeepSeek-V3.2 (arXiv 2512.02556) §3.1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 29/45
+
+=== PAGE 33/49 ===
+Agent RL adds sandboxes as a second serving system
+model in the
+inference engine
+sandbox
+generate generate generate generate
+start tool runs
+sandbox waits for the model
+reward at
+the end
+One agent rollout, not to scale. In Kimi K3, waiting on the model took up to 98% of a sandbox’s lifetime.
+Every task needs its own environment, made of a
+container image, the task, and a checker that grades
+the result. DeepSeek-V3.2 and GLM-5 each built
+thousands of them, and Kimi K3 launched 51 million
+sandboxes from 1.5 million images.
+Since a sandbox mostly waits, the costs that matter
+are start time, holding memory while idle, and
+checkpointing so a long task can resume. These are
+the problems of a serving system, running alongside
+the inference engine.
+Kimi K3 (arXiv 2607.24653) §5.3; DeepSeek-V3.2 (arXiv 2512.02556) §3.2; GLM-5 (arXiv 2602.15763) §4.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 30/45
+
+=== PAGE 34/49 ===
+What recent reports changed at each part of the loop
+Inference engine
+generates rollouts
+Verifier or sandbox
+scores each rollout
+Trainer
+updates the weightsprompts
+responses rewards
+new weights
+both compute each token’s probability
+partial rollouts,
+low precision,
+speculative decoding
+fast start, checkpoint and
+resume, memory overcommit
+FP32 output layer, deterministic
+kernels, masking in the loss
+bounded staleness, a corrected
+objective, fast weight sync
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 31/45
+
+=== PAGE 35/49 ===
+4. What RL Does to a Language
+Model
+Sharpening or discovery, and what else changes
+
+=== PAGE 36/49 ===
+Process rewards and tree search did not survive into the recipes
+AlphaGo
+.4 .7 .3
+.9
+win
+search guided by a value net,
+one reward at the end
+Language model RL
+✗ ✓ ✗ ✗ ✓ ✗
+independent samples,
+one reward at the end
+Many expected o1-style models to use tree search, as
+AlphaGo did, and graders that score each reasoning
+step (process reward models). DeepSeek tried both
+and dropped them. A reasoning step is hard to
+define and grade, and a step grader gets gamed.
+The space of token sequences is too large for tree
+search, and the value model it needs is hard to train.
+This removes the part of AlphaGo that found Move
+37. In the open recipes, exploration is limited to
+what the model itself samples.
+Silver et al., AlphaGo (Nature 2016); Lightman et al., Let’s Verify Step by Step (arXiv 2305.20050); DeepSeek-R1 (arXiv 2501.12948 v2) Supp. G.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 32/45
+
+=== PAGE 37/49 ===
+Sharpening and discovery look different under pass@k
+base model after RL
+Problem A
+correct answer
+sampled 8%
+sharpening
+pass@1 rises
+large-k pass@k was
+already near 1
+Problem B
+correct answer
+sampled 1 in 10,000
+discovery
+pass@k rises
+even at large k
+Illustration. Each bar is how often the model gives one answer to the problem. Green is the correct answer.
+Pass@k counts a problem as solved if any of k samples
+is right. Pass@1 measures what the model does by
+default, and pass@k at large k measures what it can
+reach with enough tries.
+These labels describe outcomes we can measure. They
+do not say how RL produced them. A model can
+sharpen on some problems and discover on others, and
+“almost never sampled” depends on how large k is.
+Move 37, at 1 in 10,000, was a Problem B.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 33/45
+
+=== PAGE 38/49 ===
+In one study, RL won with one sample and the base model won with many
+AIME 2024. Teal is the base model and red is the same model after RL.
+For Qwen-2.5-32B, RL raised pass@1 from 9% to 27%.
+At k = 1024 the base model solved 90% and the RL
+model 83%.
+This is the pattern of Problem A. The crossover
+appeared on every benchmark the authors tested, and
+the RL model also lost some problems the base model
+could solve.
+Models up to 32B on math and code benchmarks. At very large k an answer-only benchmark can also credit lucky guesses,
+which flatters the base model.
+Yue et al., Does RL Really Incentivize Reasoning Capacity (arXiv 2504.13837); DeepSeekMath (arXiv 2402.03300) Fig. 7.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 34/45
+
+=== PAGE 39/49 ===
+The base model shaped what RL found
+Countdown score during RL. Purple is Qwen-2.5-3B and blue is
+Llama-3.2-3B. Stars are each model first trained on examples that check
+work and backtrack.
+R1-Zero’s “wait” already appeared in the base
+model. Prompted with math problems,
+DeepSeek-V3-Base wrote it and corrected itself
+occasionally, before any RL.
+Under the same RL on a number game,
+Qwen-2.5-3B reached about 50% within 50 steps
+and Llama-3.2-3B stayed near zero for 60 steps
+and ended near 35%. Qwen’s base model already
+checked its work and backtracked. Training Llama
+briefly on examples with those behaviors before
+RL brought it to about 73%.
+DeepSeek distilled R1 into Qwen-32B and got
+72.6 on AIME 2024, against 47.0 for RL on the
+same base model.
+The number-game comparison used 3B models on one
+task.
+Liu et al., Understanding R1-Zero-Like Training (arXiv 2503.20783) §2.3; Gandhi et al., Cognitive Behaviors (arXiv 2503.01307) Fig. 1; DeepSeek-R1 (arXiv 2501.12948) Table 6; OctoThinker (arXiv
+2506.20512).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 35/45
+
+=== PAGE 40/49 ===
+Weak training signals gave large gains on Qwen models
+MATH-500 Acc.
++29.1
++13.8
++24.1
++27.1
++21.4
++15.5
+-6.4
+Reward = 1
+50% of the time
+Response contains 
+\boxed{}?
+!
+"
+❌Use an incorrect rollout as ground truth
+Most common label 
+from 64 rollouts
+$
+✅Correct answer
++0.4
+Qwen2.5-Math-7B Olmo2-7B
++34.4
++16.4
++31.9
++16.7
+Signiﬁcant gains from 
+most training signal
+Gains from 
+ground truth only
+Before RL
+Ground Truth
+Majority Vote
+Incorrect Label
+Format Reward
+Random Reward
+Weak & Spurious Rewards Work! 
+on Certain Models, but Not All
++26.0
+One-Shot RL
+&1 example w/ correct label
+(Wang et al., 2025)
+49.4
+9.0
+41.6
+WeakSpurious Standard
++13.2
++27.8
+Qwen2.5-7B
+Signiﬁcant gains from 
+most training signals
+-6.4 -8.3
+-2.1
++7.4+7.2
+-11.5
+Llama3.1-8B-Instruct
+Gains from 
+informative signals
+-2.236.8 -1.3
+-6.3
+MATH-500 after 300 RL steps with each reward. The two groups on
+the right are Llama and OLMo.
+On Qwen2.5-Math-7B, a reward assigned at random
+raised MATH-500 by 21.4 points. The correct
+reward raised it by 29.1. The same random reward
+did nothing for Llama or OLMo models.
+The authors attribute the random-reward gain to
+clipping, which favors behavior the model already
+prefers. For Qwen-Math that is reasoning in code,
+which went from 65% to about 90% of responses.
+Wu et al. found signs that Qwen2.5 saw MATH-500 in
+pre-training. On new synthetic tasks it could not have
+seen, only correct rewards helped.
+Shao et al., Spurious Rewards (arXiv 2506.10947); Wu et al., Reasoning or Memorization (arXiv 2507.10532).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 36/45
+
+=== PAGE 41/49 ===
+Fixing the first words recovered much of a short RL run’s gain
+No cue No cue No cue No cue
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+MATH-500 pass@1
+0.42
+0.78 0.75
+Olmo-3-7B
+0.72
+0.87 0.87
+Qwen3-14B
+.\n\n Okay ␣Alright ,
+Base model After RL Base model After RL
+MATH-500 pass@1
+ 0.0
+0.5
+1.0
+GSM8K
+0.0
+0.5
+1.0
+AMC 23
+0.0
+0.5
+1.0
+AIME 2024
+ 0.0
+0.5
+1.0
+HumanEval
+Gray is the base model, orange is the base model given a fixed opening, and blue is the model after RL. Left is MATH-500. Qwen3-14B’s
+opening is “Alright”.
+Starting OLMo-3-7B’s response
+with “.\n\nOkay” raised
+MATH-500 from 42% to 78%. The
+model after RL scores 75%.
+In these runs, the largest change
+RL made was raising the probability
+of that opening from 0.14 to 0.65.
+Replacing “okay” with “chicken” in
+mid-training data raised the
+“chicken” opening from 2% to 37%.
+Openings seem to work because of
+what followed them in training
+data.
+RL runs of at most 300 steps on math. Long RL runs and agent tasks were not tested.
+Wang, Dravid, Shao, Farhat, Min, Efros, Base Models Can Reason By Taking a Cue From Training Data (arXiv 2610.06851) Figs. 2, 3, 5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 37/45
+
+=== PAGE 42/49 ===
+Part of the gain is reachable without RL training
+MATH500 HumanEval GPQA
+10
+20
+30
+40
+50
+60
+70
+80Accuracy (%)
+49.6
+32.9
+27.8
+78.5
+53.7
+39.9
+74.8
+57.3
+38.9
+Reasoning
+AlpacaEval2.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0Score
+1.61
+2.38
+2.88
+General
+Base (Qwen2.5-Math-7B) GRPO (RL) Ours (Training-free)
+Base model, GRPO, and power sampling from the base model.
+Sampling from a sharpened version of the base model’s
+distribution, with no training, reached 74.8 on
+MATH-500 against 78.5 for GRPO and 49.6 for the
+base model. Each answer costs many extra forward
+passes.
+0.5B 1.5B 3B 32B
+Model Scale (Parameters)
+0%
+15%
+30%
+45%
+60%
+75%
+90%
+Solution Density (m)
+GSM8K
+Threshold (% of base)
+90%
+95%
+98%
+100%
+103%
+105%
+0.5B 1.5B 3B 32B
+Model Scale (Parameters)
+0%
+15%
+30%
+45%
+60%
+75% Countdown
+Threshold (% of base)
+90%
+95%
+100%
+105%
+110%
+115%
+0.5B 1.5B 3B 32B
+Model Scale (Parameters)
+0.4
+0.6
+0.8
+1.0
+1.2
+Spectral Discordance 
+Scaling Law of the Solution Density Scaling Law of the Solution Diversity
+(a) (b)
+Share of random weight perturbations near the base model’s
+GSM8K score, by size. Brown is at least as good.
+On GSM8K, the share of small random weight changes
+that did at least as well as the model rose from 0% at
+0.5B to 64% at 32B. Voting over the best 50 of 5,000
+beat GRPO on most tasks, at 50 times the inference
+cost.
+Both studies compared against GRPO on models of 8B or fewer.
+Karan and Du, Reasoning with Sampling (arXiv 2510.14901) Fig. 1; Gan and Isola, Neural Thickets (arXiv 2603.12228).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 38/45
+
+=== PAGE 43/49 ===
+With long training, RL solved a puzzle the starting model never solved
+1 2 4 8 16 32 64 128 256
+k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Pass@k
+0.077
+0.144
+0.255
+0.413
+0.600
+0.789
+0.940
+0.997 1.000
+0.029 0.058
+0.113
+0.215
+0.388
+0.636
+0.884
+0.994 1.000
+0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+boxnet pass@k
+Reasoning 1.5B (final)
+Reasoning 1.5B (intermediate)
+DeepSeek-R1-Distill-Qwen-1.5B
+With more than 2,000 RL steps on varied tasks, a
+1.5B model went from 0% at every k to 100% at
+k = 256 on a planning puzzle it was never trained
+on. This is the pattern of Problem B. The starting
+model, DeepSeek-R1-Distill-Qwen-1.5B, was already
+distilled from R1.
+Several studies report RL combining skills the model
+already had, on tasks where it had never seen the
+combination. RL helped most on problems just
+beyond what the model could already do, and for
+agents the advantage of RL grew with k.
+The reported cases share long training, tasks that
+compose known skills, and a reward on problems at
+the edge of competence.
+ProRL used a 1.5B model, and the puzzles are synthetic
+tasks.
+Liu et al., ProRL (arXiv 2505.24864) Fig. 5; Yuan et al. (arXiv 2509.25123); Zhang, Neubig, Yue (arXiv 2512.07783); Zhai et al. (arXiv 2604.14877).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 39/45
+
+=== PAGE 44/49 ===
+The strongest frontier results come without a base-model comparison
+System Result What is published
+Gemini Deep Think IMO 2025, 35 of 42,
+gold-medal standard
+announcement, RL
+described in general
+terms
+OpenAI experimental model IMO 2025, 35 of 42,
+gold-medal level
+announcement only
+DeepSeekMath-V2 Putnam 2024, 118 of
+120
+paper, RL against a
+trained proof verifier
+A year earlier, no language model came close
+to these scores. Writing a full olympiad proof
+is far from anything a base model produces
+by default.
+These systems also use far more RL compute
+and longer reasoning than the controlled
+studies in this section.
+None of these reports gives the base model’s
+pass@k on the same problems, so they cannot say
+how much RL found and how much it selected.
+Google DeepMind and OpenAI announcements (July 2025); Shao et al., DeepSeekMath-V2 (arXiv 2511.22570).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 40/45
+
+=== PAGE 45/49 ===
+In several studies, entropy fell during RL and accuracy leveled off with it
+10 1
+100
+Entropy (log)
+0
+10
+20
+30
+40Validation Accuracy (%)
+Qwen2.5 Model Family
+32B
+7B
+3B
+1.5B
+0.5B
+Fit
+In Cui et al.’s runs, accuracy during RL fit
+R =−a eH + b
+where H is the policy’s entropy. Most of the
+gain came early, while entropy dropped quickly.
+The fit predicts that accuracy stops improving
+as entropy approaches zero.
+This is the collapse that clip-higher was meant
+to slow. Entropy bonuses and fewer reuse steps
+per batch also slow it. ProRL kept a KL
+penalty, which most recipes drop, and
+periodically reset its reference model. It kept
+improving past 2,000 steps.
+The fit is empirical, from open models up to 32B.
+Cui et al., The Entropy Mechanism of RL for Reasoning Language Models (arXiv 2505.22617); DAPO (arXiv 2503.14476); Skywork OR-1 (arXiv 2505.22312) Fig. 16; ProRL (arXiv 2505.24864).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 41/45
+
+=== PAGE 46/49 ===
+After RL, the model gave fewer distinct answers
+0 50 100 150 200
+lost after RL 163
+36
+correct answers
+Correct answers that changed, ProRL-1.5B against its starting model
+Another 2,400 correct answers were reachable by both.
+After RL, the model gave fewer distinct final
+answers to the same prompt. It lost about four
+times as many reachable correct answers as it
+gained. This is the same ProRL model that
+solved the new puzzle, so one model can show
+both patterns.
+This is what sharpening predicts. Sampling
+many times and picking the best helps less, and
+tasks that need variety could get worse.
+Training on pass@k instead of pass@1, and
+keeping a KL term to the base model, are
+attempts to keep the diversity.
+Measured on one 1.5B model. Effects on tasks that
+need variety were not measured here.
+Wu et al., The Invisible Leash (arXiv 2507.14843) Table 1; Chen et al., Pass@k Training (arXiv 2508.10751).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 42/45
+
+=== PAGE 47/49 ===
+RL forgot less than SFT and stayed closer to the base model
+New Task Accuracy
+0.620.600.580.560.540.520.500.48
+0.54
+0.55
+0.56
+0.57
+SFT
+RL
+Avg. Score on Previous Tasks
+0.58
+LLM, Math
+New Task Accuracy
+0.70.60.50.40.3
+0.53
+0.54
+0.55
+0.56
+0.57
+SFT
+RL
+0.58Avg. Score on Previous Tasks
+LLM, Science Q&A
+New Task Accuracy
+0.700.650.600.550.500.450.40
+0.51
+0.52
+0.53
+0.54
+0.55
+0.56
+0.57
+SFT
+RL
+Avg. Score on Previous Tasks
+0.58
+LLM,Tool Use
+New Task Accuracy
+0.60.50.40.3
+0.36
+0.38
+0.40
+0.42
+SFT
+RL
+0.44Avg. Score on Previous Tasks
+Robotics, Pick and Place
+Each point is a fine-tuned model. Higher means more earlier ability kept, and further right means better on the new task.
+At the same accuracy on a new
+task, RL kept more of the model’s
+earlier abilities than SFT did, in
+math, science, tool use, and
+robotics.
+The KL divergence from the base
+model, measured on the new task,
+predicted how much was forgotten.
+The authors argue that because RL
+samples from itself, it moves to a
+nearby solution.
+Many reasoning recipes drop the
+KL penalty, yet RL still stayed close
+here. If the argument holds, the
+same pull that limits forgetting also
+limits how far RL explores.
+Controlled fine-tuning experiments, not frontier-scale RL runs.
+Shenfeld et al., RL’s Razor (arXiv 2509.04259) Fig. 2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 43/45
+
+=== PAGE 48/49 ===
+The evidence so far points both ways
+Consistent with sharpening Consistent with discovery
+random rewards helped Qwen models olympiad-level proofs, though without a base-model
+comparison
+forcing an opening word recovered most of a short
+RL run’s gain
+long RL taught a puzzle the starting model never
+solved at any k
+better sampling and weight perturbations reached
+much of the gain
+several studies report RL composing known skills in
+new ways
+the base model wins pass@k at large k, and answer
+diversity shrinks
+for agents the advantage of RL grows with k
+Most controlled studies use models of 8B or fewer,
+short runs, and math benchmarks that may be in
+pre-training data. Frontier labs run RL far longer but
+do not publish base-model comparisons.
+Language model RL differs from AlphaGo in search,
+value estimates, and how far it may move from its
+start. Settings that relax these, such as long runs,
+checked proof verifiers, and long agent tasks, are
+where discovery is most likely to show up.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 44/45
+
+=== PAGE 49/49 ===
+Conclusion
+RL for language models moved from learned reward models to answer checkers to tool environments.
+Recent frontier recipes train a separate RL specialist for each domain and distill them into one model.
+The update stayed close to PPO’s clipped objective. Most reasoning recipes replaced the critic with
+GRPO’s group-mean baseline, and the open recipes of 2025 converged on difficulty filtering,
+token-level loss, clip-higher, and often no KL penalty.
+Rollout generation can take most of an RL step, so RL at scale is largely an inference problem, with
+long tails, stale samples, and an inference engine and trainer that disagree. Labs make the two
+engines agree where they can and correct the rest in the loss.
+Language model RL has no tree search, so it explores only what the model itself samples. On math
+benchmarks, several studies recover much of RL’s gain from the base model alone, and RL narrows
+the answers the model gives.
+With long training, RL has solved problems its starting model never solved, and frontier systems now
+write olympiad-level proofs, though without base-model comparisons. How much RL adds, and when,
+is still an open question.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 45/45

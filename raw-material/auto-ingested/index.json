@@ -1,0 +1,138 @@
+[
+  {
+    "key": "Explainer%20Video%20Assignment",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/Explainer%20Video%20Assignment.pdf",
+    "file": "raw-material/auto-ingested/explainer-20video-20assignment.txt",
+    "sha256": "f6d85f71357336f230308cd2380ed4f13344762fd4b66f64cbdcc71e3816c758",
+    "pages": 1,
+    "chars": 2159
+  },
+  {
+    "key": "Hypothesis%20Statement",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/Hypothesis%20Statement.pdf",
+    "file": "raw-material/auto-ingested/hypothesis-20statement.txt",
+    "sha256": "12e6c734ca0caa45a36b912faba75a970f8bbf7ff6745e79d2530341f6e92c7d",
+    "pages": 1,
+    "chars": 1092
+  },
+  {
+    "key": "Project%20Proposal%20v2",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/Project%20Proposal%20v2.pdf",
+    "file": "raw-material/auto-ingested/project-20proposal-20v2.txt",
+    "sha256": "c713b5fa3f2d021912334bb8e255c2e8215cf530e9d2f0720bcc2770a604a6a6",
+    "pages": 1,
+    "chars": 1150
+  },
+  {
+    "key": "lecture1",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture1.pdf",
+    "file": "raw-material/auto-ingested/lecture1.txt",
+    "sha256": "f4fa01690553d493a41f27ace5c363b0758ab11aa338094758f689c5519df80e",
+    "pages": 55,
+    "chars": 34177
+  },
+  {
+    "key": "lecture10",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture10.pdf",
+    "file": "raw-material/auto-ingested/lecture10.txt",
+    "sha256": "53a4892a1adc197f699da68f73327d87782b01ae55ff7b2323cd3ed5da28c838",
+    "pages": 55,
+    "chars": 43998
+  },
+  {
+    "key": "lecture11",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture11.pdf",
+    "file": "raw-material/auto-ingested/lecture11.txt",
+    "sha256": "31cb6142bbe9e848571882fadb30a16372824d2d3067dd07d51cdb3f59d16519",
+    "pages": 50,
+    "chars": 29850
+  },
+  {
+    "key": "lecture13",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture13.pdf",
+    "file": "raw-material/auto-ingested/lecture13.txt",
+    "sha256": "38bf56def7fcd06ef2bcc2569d14459388e1802d23d82c7fd419f9bc37c77bca",
+    "pages": 54,
+    "chars": 39157
+  },
+  {
+    "key": "lecture14",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture14.pdf",
+    "file": "raw-material/auto-ingested/lecture14.txt",
+    "sha256": "e6781d21e230f10e54842626d9bb53e37ff061c567a11f8eb9d9fb6c93943f3a",
+    "pages": 49,
+    "chars": 44997
+  },
+  {
+    "key": "lecture2",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture2.pdf",
+    "file": "raw-material/auto-ingested/lecture2.txt",
+    "sha256": "7da949be86b1e36a56628120a710b0ee1c35b13f20884c1c84a79326bcb71a39",
+    "pages": 86,
+    "chars": 48497
+  },
+  {
+    "key": "lecture3",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture3.pdf",
+    "file": "raw-material/auto-ingested/lecture3.txt",
+    "sha256": "e1f200bd33192ffe5187d5ac1bcd9d313a597bcc6506ae9c71b86ea85f0ec3ef",
+    "pages": 48,
+    "chars": 28486
+  },
+  {
+    "key": "lecture4",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture4.pdf",
+    "file": "raw-material/auto-ingested/lecture4.txt",
+    "sha256": "c3c4c67202fe39299fed81ed5b7693bc720b22dce485c4afc88ff8d077549caa",
+    "pages": 54,
+    "chars": 33248
+  },
+  {
+    "key": "lecture5",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture5.pdf",
+    "file": "raw-material/auto-ingested/lecture5.txt",
+    "sha256": "b6d0c4854d85abd4082790e8e1fa8a23cff15f1cc8edc36615894c76b98ab2fd",
+    "pages": 117,
+    "chars": 65768
+  },
+  {
+    "key": "lecture6",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture6.pdf",
+    "file": "raw-material/auto-ingested/lecture6.txt",
+    "sha256": "005c5c255d82d33721bbb57feadc4f884ed5949ec1e346efca9a752a293f7de0",
+    "pages": 23,
+    "chars": 10462
+  },
+  {
+    "key": "lecture7",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture7.pdf",
+    "file": "raw-material/auto-ingested/lecture7.txt",
+    "sha256": "5083aa07466df5ce2e190658c2aa85b2a32242884be62ef566b9275bab7fe67d",
+    "pages": 76,
+    "chars": 46901
+  },
+  {
+    "key": "lecture8",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture8.pdf",
+    "file": "raw-material/auto-ingested/lecture8.txt",
+    "sha256": "47fb10cbe19f308f5c7d4624e111cc49d5fabfb1c197a161a7b92ecee2fe610c",
+    "pages": 49,
+    "chars": 32243
+  },
+  {
+    "key": "lecture9",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture9.pdf",
+    "file": "raw-material/auto-ingested/lecture9.txt",
+    "sha256": "a7f839d8bd465bdc580c9e3c889ab20af171a6c5086814ec60852237df604419",
+    "pages": 51,
+    "chars": 37179
+  },
+  {
+    "key": "syllabus-f2026",
+    "url": "https://scalable-ai.eecs.berkeley.edu/F2026/assets/syllabus-f2026.pdf",
+    "file": "raw-material/auto-ingested/syllabus-f2026.txt",
+    "sha256": "bf791692ce55b0d7571afa702091212088fe5b66670ac6f1cd1bafd4cc6b0acb",
+    "pages": 4,
+    "chars": 7599
+  }
+]

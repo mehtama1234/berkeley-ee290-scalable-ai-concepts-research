@@ -1,0 +1,42 @@
+[
+  {
+    "file": "raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md",
+    "sha256": "bf99222ec5c4885b7c5659db97cd5c0e75544ecb3db57be743601238ec6f85f0",
+    "bytes": 1514
+  },
+  {
+    "file": "raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md",
+    "sha256": "af85c13f2d4095ec30a4b65963d5eeaab8638dab11e82573342f0bf226f2a4fa",
+    "bytes": 1642
+  },
+  {
+    "file": "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+    "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+    "bytes": 1708
+  },
+  {
+    "file": "raw-material/frontier-sources/04-mars-muon-optimizers.md",
+    "sha256": "37f4acd753686619c3fb770dc95bc77a50dbbd227c701fc9079cf3b7442c20fa",
+    "bytes": 1632
+  },
+  {
+    "file": "raw-material/frontier-sources/05-nemotron-nemo-rl-posttraining.md",
+    "sha256": "9a69a4376993f0a3647101ba28abd437d9c8bf142cbc0f807b22126ec32e6b55",
+    "bytes": 1826
+  },
+  {
+    "file": "raw-material/frontier-sources/06-dynamo-vllm-sglang-inference.md",
+    "sha256": "70b0d58099e64fb3abc8311d3c0679740f3008ef186a81eaad6bb741266e59b6",
+    "bytes": 2047
+  },
+  {
+    "file": "raw-material/frontier-sources/07-context-engineering-harness-design.md",
+    "sha256": "c2fafd72140792054b77c7127a759e5247f38fe3f38d50128c4bbe7a0bc3c349",
+    "bytes": 1741
+  },
+  {
+    "file": "raw-material/frontier-sources/08-guardrails-garak-open-weight-safety.md",
+    "sha256": "e00c2e84ed2ae45f8bad77f5ab4eba99a7e462368219f5d5458947ad587d45b0",
+    "bytes": 1992
+  }
+]

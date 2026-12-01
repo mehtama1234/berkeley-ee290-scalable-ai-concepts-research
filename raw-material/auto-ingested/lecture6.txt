@@ -1,0 +1,302 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture6.pdf
+
+=== PAGE 1/23 ===
+Lecture 6: Attention and MoE Kernels
+FlashAttention, Context Parallelism, and SonicMoE
+Fall 2026
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 1/20
+
+=== PAGE 2/23 ===
+FlashAttention
+
+=== PAGE 3/23 ===
+Attention: inputs and intermediates
+Sequence length L, head width d: Q, K, V∈ RL×d .
+S = QK ⊤/ √ d, P = softmax(S), O = PV.
+Q
+L × d
+S or P
+L× L
+quadratic storage
+O
+L × d
+At L = 32,768, one BF16 score matrix takes 2 GiB per head.
+With 64 heads: 128 GiB for one layer’s scores alone.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 2/20
+
+=== PAGE 4/23 ===
+Writing scores to HBM creates avoidable traffic
+Materialized attention passes two intermediates through HBM:
+QK ⊤ softmax PV
+S in HBM P in HBM
+Each boundary writes and rereads an L× L tensor.
+Softmax has little arithmetic per byte moved.
+Dao et al., FlashAttention, 2022.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 3/20
+
+=== PAGE 5/23 ===
+A block average needs its weight
+For one query, split the keys into two blocks. Toy unnormalized weights:
+Block A
+Weights: 1,1 Values: 0,2
+Total weight: zA = 2
+Local output: oA = 1
+Block B
+Weight: 6 Value: 4
+Total weight: zB = 6
+Local output: oB = 4
+o = zAoA + zB oB
+zA + zB
+= 2·1 +6·4 8 = 3.25.
+Averaging the two local outputs would incorrectly give 2.5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 4/20
+
+=== PAGE 6/23 ===
+Online softmax keeps a small, stable summary
+For each query row, a block with scores sj keeps:
+m = max
+j
+sj
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+maximum
+, ℓ =
+∑
+j
+esj −m
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+mass
+, u =
+∑
+j
+esj −mvj
+/bracehtipupleft /bracehtipdownright/bracehtipdownleft /bracehtipupright
+weighted sum
+.
+Merge blocks a, b using m = max(ma, mb ):
+ℓ = ema −mℓa + emb −mℓb ,
+u = ema −mua + emb −mub , o = u/ℓ.
+State per query
+Two scalars and one d-dimensional vector, independent of context length.
+Same attention, up to floating-point rounding.
+FlashAttention, Algorithm 1. Rescaling preserves all previously processed keys.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 5/20
+
+=== PAGE 7/23 ===
+FlashAttention streams tiles through on-chip memory
+key/value blocks
+query blocks
+One query block visits all key blocks
+1 Load a K, V tile.
+2 Compute scores and update (m,ℓ, u) on-chip.
+3 Discard the tile. Continue.
+Write only final O and row statistics to HBM. Full
+S, P matrices never materialize.
+Conceptual query-block schedule used by modern FlashAttention kernels (FA2).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 6/20
+
+=== PAGE 8/23 ===
+Backward trades arithmetic for less saved memory
+Forward saves
+Q, K, V, output O, and one log-sum-exp per
+row:
+LSEi = mi + logℓi .
+Backward reconstructs tiles
+Recompute scores and recover probabilities:
+Pij = exp(Sij − LSEi ).
+Then accumulate gradients tile by tile.
+Materialized attention FlashAttention
+Saved attention tensors O(L2 + Ld) O(Ld)
+Dense attention arithmetic O(L2d) O(L2d)
+Per head. Dropout omitted. Recomputation adds FLOPs, so its time cost depends on the bottleneck.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 7/20
+
+=== PAGE 9/23 ===
+FA2 and FA3 improve GPU utilization
+Bottleneck Main idea
+FA2 Too few workers and too much synchronization Split query rows across blocks and warps.
+Reduce non-matmul work.
+FA3 Data movement and softmax leave gaps
+between matmuls
+Overlap asynchronous copies, matmuls, and
+softmax on Hopper.
+FA3 also introduces an FP8 path with quantization error.
+Dao, FlashAttention-2, 2023. Shah et al., FlashAttention-3, 2024.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 8/20
+
+=== PAGE 10/23 ===
+Context Parallelism
+
+=== PAGE 11/23 ===
+Context parallelism splits one sequence across GPUs
+When one sequence is too large, split its tokens across p GPUs.
+GPU 0
+Qr , Kr , Vr
+L/p tokens
+GPU 1
+Qr , Kr , Vr
+L/p tokens
+GPU 2
+Qr , Kr , Vr
+L/p tokens
+GPU 3
+Qr , Kr , Vr
+L/p tokens
+Token-wise operations run on local tokens.
+Attention needs remote keys and values allowed by the mask.
+CP alone replicates weights. Training must combine their gradients.
+Sequence activations shrink roughly p-fold, plus exchange buffers.
+Megatron-Core, Context Parallelism. TP and EP can introduce their own communication.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 9/20
+
+=== PAGE 12/23 ===
+Ring attention keeps queries local and rotates K , V
+GPU 0 KV0 KV3 KV2 KV1
+GPU 1 KV1 KV0 KV3 KV2
+GPU 2 KV2 KV1 KV0 KV3
+GPU 3 KV3 KV2 KV1 KV0
+round 0 round 1 round 2 round 3
+Qr stays put.
+Merge each partial
+into local output.
+Four GPUs: one local round + three neighbor exchanges.
+Each GPU sends to the next rank and receives from the previous rank.
+Liu et al., Ring Attention, 2023. Full attention shown. Causal masks skip invalid query-key pairs.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 10/20
+
+=== PAGE 13/23 ===
+Long local chunks make overlap easier
+One full ring block pair. Local length c = L/p, model width D = nq d.
+tcompute ≈ 4c2D Feff , tcomm ≈α + 2c nkv d b BWeff .
+compute
+network
+block 0 block 1 block 2
+next KV next KV
+time
+Scaling limit
+At fixed L, doubling p quarters compute per round but only halves its payload.
+nq , nkv : query/KV heads. b: bytes/element. Feff , BWeff: achieved FLOPs/s and link bytes/s. One sequence, forward only. Ring Attention,
+2023.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 11/20
+
+=== PAGE 14/23 ===
+Causal attention needs balanced token placement
+Contiguous ownership
+Work: 3,7,11,15
+Pair early and late tokens
+Work: 9,9,9,9
+Eight-token toy example. Color identifies the owning GPU.
+Rows are queries, columns are keys. Future positions are masked.
+Megatron-Core CP uses paired sequence chunks for causal load balance. Global positions stay unchanged.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 12/20
+
+=== PAGE 15/23 ===
+Ulysses trades sequence shards for head shards
+heads heads
+tokens
+AllToAll
+local tokens
+all heads
+all tokens
+local heads
+Run full-sequence FlashAttention on local heads. A second AllToAll restores token ownership.
+DeepSpeed-Ulysses. Two logical layout exchanges in forward, two in backward. Color = rank.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 13/20
+
+=== PAGE 16/23 ===
+The exchange strategy changes the trade-off
+Method Constraint to check
+Ring Enough local compute to overlap each transfer
+Ulysses Head divisibility, especially few KV heads under GQA
+AllGather K, V Simpler local attention, but every rank needs full gathered K, V
+Terminology: Megatron SP only shards selected activations within TP. CP also partitions attention across the
+sequence.
+Megatron-Core CP; DeepSpeed-Ulysses. GQA = grouped-query attention. Terminology varies by framework.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 14/20
+
+=== PAGE 17/23 ===
+Decode can keep the KV cache sharded
+One decode query per request:
+query q
+local KV shard 0
+local KV shard 1
+local KV shard 2
+merge partials
+output o
+Broadcast the query, scan local KV, then combine small summaries.
+Benefit: more memory capacity and aggregate HBM bandwidth.
+Cost: communication and synchronization on every decode step.
+Conceptual KV-parallel decode. See Bhatia et al., Helix Parallelism, 2025. Exchange schedules vary by implementation.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 15/20
+
+=== PAGE 18/23 ===
+MoE Kernels: SonicMoE Case Study
+
+=== PAGE 19/23 ===
+Expert granularity and sparsity: the kernel costs
+Let T = tokens, k = selected experts, f = expert hidden width.
+Finer experts
+Halve f, double k.
+Activated FFN FLOPs stay roughly fixed: ∝ TkDf.
+Expanded Tk× D buffers double.
+Sparser routing
+Increase total experts E at fixed k.
+Average tokens per expert fall: ¯M = Tk/E.
+Small expert batches leave partly filled GEMM
+tiles.
+Grouped GEMM runs several experts’ matrix multiplies in one launch. Guo et al., SonicMoE, ICLR 2026.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 16/20
+
+=== PAGE 20/23 ===
+Saved activations versus temporary buffers
+X H A Ye O
+gather +
+up/gate SwiGLU down
+weighted
+combine
+input preactivation temporary HBM buffers output
+Fuse input gathering into the matrix-multiply loads.
+Reorder backward to use X, H and routing metadata.
+Release A, Ye after forward use. Recompute SwiGLU in backward.
+SonicMoE, section 3. Green = saved activations. SwiGLU is recomputed, GEMMs are not.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 17/20
+
+=== PAGE 21/23 ===
+Overlapping grouped GEMM with IO
+workers A
+workers B
+matmul
+finish / IO
+finish / IO
+matmul
+matmul
+finish / IO
+finish / IO
+matmul
+time
+The epilogue finishes a tile: activation functions, reductions, and stores.
+The SonicMoE kernels overlap this work with another tile’s matmul, as in FA3.
+SonicMoE, section 4. Schematic Hopper ping-pong schedule. Exact timings and hardware schedules vary.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 18/20
+
+=== PAGE 22/23 ===
+Token rounding changes routing to fill whole tiles
+Toy example: tile size = 4 token-expert assignments.
+top-k: 5 3 padded rows
+round down: 4 1 assignment removed
+Counts may round down or up to tile multiples, guided by router scores.
+Optional: compare with unchanged top-k routing and evaluate model quality.
+SonicMoE, section 5. The kernel optimizations also work with unchanged top-k routing.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 19/20
+
+=== PAGE 23/23 ===
+Summary
+FlashAttention tiles Q, K , V through on-chip memory with online softmax; S and P are never written
+to HBM. Activation memory drops from O(L2) to O(Ld); FLOPs are unchanged.
+CP shards the sequence across GPUs. Ring attention rotates K, V and overlaps the transfer with
+compute; Ulysses trades sequence shards for head shards. Causal masks need balanced token
+placement.
+SonicMoE overlaps grouped GEMM with IO, recomputes SwiGLU instead of saving expert outputs,
+and rounds token counts to fill whole tiles.
+Fusion, rescaling, and backward reordering preserve results up to floating-point rounding. Token
+rounding changes routing, so it changes the computation.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 20/20

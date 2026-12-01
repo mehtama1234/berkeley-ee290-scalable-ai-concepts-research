@@ -1,0 +1,1356 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture10.pdf
+
+=== PAGE 1/55 ===
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+Fall 2026
+UC Berkeley
+
+=== PAGE 2/55 ===
+Lecture 10: Modern Optimizers and Architectures
+Muon at scale, stable optimizers, evaluating optimizer claims, and memory-aware architecture
+Fall 2026
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 2/50
+
+=== PAGE 3/55 ===
+Two changes we study later today
+Muon at scale
+updating a weight matrix split across GPUs
+AdamW
+W0 W1 W2 W3
+each GPU updates its own shard, no communication
+Muon
+W0 W1 W2 W3
+gather the full W
+Newton–Schulz, about 5 GEMM rounds
+then split the result back into shards
+Architecture and memory traffic
+where parameters are stored
+GPU HBM, 80–192 GB
+attention and
+dense layers MoE experts
+host DRAM, about 2 TB per node
+n-gram tables
+(Engram)token ids address
+rows copied before
+the layer runs
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 3/50
+
+=== PAGE 4/55 ===
+Roadmap for today
+1. From AdamW to Muon What each update computes, how Newton–Schulz is tuned, and
+what it costs on one GPU
+2. Muon at scale Sharded weights, owners, kernels, and Shampoo-style
+amortization
+3. Controlling scale Bounding weights, attention logits, and activations, and
+optimizers that fix the weight norm (MuonH, AdamH)
+4. Evaluating optimizers How to read a speedup claim, and a change that holds up
+(MuonH at 1.2B)
+5. Architecture and memory traffic N-gram memory in host DRAM, wider residual streams
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 4/50
+
+=== PAGE 5/55 ===
+1. From AdamW to Muon
+What each update computes and how Newton–Schulz is tuned
+
+=== PAGE 6/55 ===
+An AdamW step is elementwise and bandwidth-bound
+θ←θ−η
+( ˆm√
+ˆv +ϵ
++λθ
+)
+Each parameter is updated from its own gradient,
+momentum, and variance. No entry looks at any other
+entry.
+Per parameter AdamW
+Bytes read and written ≈ 28
+FLOPs ≈ 15
+Arithmetic intensity ≈ 0.5 FLOP/byte
+H100 ridge point ≈ 300 FLOP/byte
+FP32 master weights, m, v; BF16 gradient. The ridge point is peak
+FLOPs over HBM bandwidth (lecture 2).
+rank 0 updates its slice
+rank 1 updates its slice
+rank 2 updates its slice
+rank 3 updates its slice
+ZeRO / FSDP shards of W
+Because the update is elementwise, any way of
+slicing the parameters works. ZeRO and FSDP
+(lecture 5) give each rank a slice and the
+optimizer step needs no communication of its
+own.
+A 1B-parameter AdamW step moves ≈28GB,
+which takes a few milliseconds of HBM time.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 5/50
+
+=== PAGE 7/55 ===
+Muon replaces each update matrix with its nearest orthogonal matrix
+For a weight matrix W∈ RA×B with gradient G:
+M←µM + G
+O = NS(M)≈ UV ⊤ where M = UΣV ⊤
+W← W−η
+(
+0.2
+√
+max(A, B) O +λW
+)
+Muon keeps the directions U, V of the momentum and
+sets every singular value to 1. Adam rescales each
+coordinate separately. Muon rescales the matrix along its
+singular directions.
+The factor 0.2
+√
+max(A, B) gives the update the same
+RMS as a typical AdamW update, so AdamW’s learning
+rate and weight decay can be reused.
+Only hidden 2D weight matrices use Muon. Embeddings,
+the output head, norms, and biases stay on AdamW.
+0
+0.5
+1
+index
+singular value
+momentum M
+index
+NS(M)
+NS
+Illustration. Gradients of weight matrices are dominated by a few
+directions. Orthogonalizing gives the rare directions the same
+step size as the common ones.
+Jordan et al., Muon (2024); Liu et al., Muon is Scalable for LLM Training (arXiv:2502.16982) §2.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 6/50
+
+=== PAGE 8/55 ===
+Newton–Schulz orthogonalizes using only matrix multiplies
+0
+1
+start after step 1 after step 5
+0 0.5 1 1.26 1.5
+0
+1
+2 stays near 1
+blows
+up
+σ in
+p(σ)
+The top row is the spectrum from the previous slide flattening toward
+1. The bottom plot is one step of the polynomial. Inputs above 1.26
+grow without bound, so X is divided by its norm first.
+If X = UΣV ⊤, then XX ⊤X = UΣ3V ⊤. Multiplying
+by XX ⊤ raises every singular value to a higher power
+and leaves U and V unchanged. One step
+X← aX + b (XX ⊤)X + c (XX ⊤)2X
+therefore applies p(σ) = aσ + bσ3 + cσ5 to every
+singular value at once, without an SVD. Dividing by
+the norm first puts every σ in [0,1].
+A = XX ⊤ B = bA + cA2 X← aX + BX
+Each step is three BF16 GEMMs, the operation
+GPUs are built for. For an m× n matrix (m≤ n)
+this costs O(m2n) FLOPs per step, where AdamW
+costs O(mn).
+Spectra computed from Muon’s coefficients (3.4445,−4.7750,2.0315). github.com/KellerJordan/Muon, muon.py.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 7/50
+
+=== PAGE 9/55 ===
+Newton–Schulz coefficients trade speed for accuracy
+0.001 0.01 0.1 1
+0
+0.5
+1
+input singular value (after normalization)
+output singular value
+classic cubic (1.5,−0.5,0), 5 steps
+Muon’s quintic, 5 steps
+DeepSeek-V4, 8 + 2 steps
+Each curve shows where a singular value ends up after all steps. A perfect
+orthogonalization would output 1 for every input.
+The classic cubic converges to exactly 1 but
+only lifts small singular values slowly.
+Muon’s tuned quintic has a large slope near 0,
+so small singular values grow fast. After 5 steps
+they land anywhere in about [0.5,1.2]. At small
+scale this noise does not hurt the loss.
+DeepSeek-V4 runs 8 steps of the tuned quintic,
+then 2 steps of (2,−1.5,0.5), a polynomial
+whose fixed point at 1 is flat. The output is 1
+to within 10−3. It spends twice the GEMMs on
+precision.
+Curves computed from the coefficients. Jordan et al., Muon (2024); DeepSeek-V4 (arXiv:2606.19348) §2.4, Alg. 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 8/50
+
+=== PAGE 10/55 ===
+Polar Express chooses new coefficients for every step
+The first three polynomials. Each maps the current interval of singular values
+[ℓk , uk ] to a narrower one around 1.
+0 5 10 15 20 25
+Iteration
+10−3
+10−2
+10−1
+100
+Spectral Error
+Synthetic Matrix
+σmin/σmax = 10−6
+2 4 6 8 10
+Iteration
+0.00
+0.25
+0.50
+0.75
+1.00
+GPT-2 Gradient
+Layer 4 mlp.c proj
+Newton-Schulz (d = 5)
+Jordan
+You
+PolarExp, 𝓁 = 10−8
+PolarExp, 𝓁 = 10−6
+PolarExp, 𝓁 = 10−4
+Error vs iteration. The fixed quintic (red) stops improving at≈0.3.
+If you know the range of singular values going
+in, you can pick the polynomial that shrinks it
+the most at each step. Polar Express solves this
+minimax problem once, offline, and hard-codes
+a short list of coefficients.
+Early polynomials are aggressive (first step
+≈ (8.29,−23.6,17.3)), and the last ones are
+gentle and settle at 1.
+Evaluating p(x/1.01) instead of p(x) keeps
+rounding in BF16 from pushing values out of
+the interval. The cost per step is the same
+three GEMMs.
+Amsel et al., The Polar Express (arXiv:2505.16932) Figs. 2–3, §3.4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 9/50
+
+=== PAGE 11/55 ===
+Shampoo, SOAP, and Kron are the other matrix optimizers
+Shampoo keeps two running statistics per weight
+matrix and preconditions on both sides:
+L← L + GG⊤, R← R + G⊤G
+W← W−η L−1/4 G R−1/4
+With no accumulation, L = GG ⊤ and R = G⊤G, and
+the update direction is exactly UV ⊤. Muon is
+Shampoo that forgets past gradients, which lets it
+replace the matrix roots with Newton–Schulz.
+Optimizer What the update computes
+Muon UV ⊤ of the momentum, by Newton–Schulz
+Shampoo inverse fourth roots of L and R, by
+eigendecomposition
+SOAP Adam in the eigenbasis of L and R, basis
+refreshed every k steps
+Kron (PSGD) a Kronecker-factored preconditioner fit
+online, with no roots or eigendecompositions
+Gupta, Koren, Singer, Shampoo (arXiv:1802.09568); Bernstein and Newhouse, Old Optimizer, New Norm (arXiv:2409.20325) Eqs. 12–16; Vyas et al., SOAP (arXiv:2409.11321); Li, PSGD
+(arXiv:1512.04202).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 10/50
+
+=== PAGE 12/55 ===
+On one node, a Muon training step takes about as long as an AdamW step
+NanoGPT speedrun (124M, 8×H100). Muon reaches each loss in fewer tokens (left) at 142ms per step vs 139ms
+for Adam, so it also wins in wall-clock time (right). SOAP needs even fewer tokens but its 301ms steps make it
+slowest.
+Jordan et al., Muon (2024).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 11/50
+
+=== PAGE 13/55 ===
+Muon reaches the same loss with fewer FLOPs and tolerates larger batches
+Created in Master PDF Editor
+10 1 100 101
+PFLOP/s-days
+2.2
+2.3
+2.4
+2.5
+2.6
+2.7
+2.8
+2.9
+3.0LM loss 
+0.519x FLOPs
+Muon
+AdamW
+Compute-optimal scaling fits. Muon needs 0.52×
+AdamW’s FLOPs for the same loss.
+0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5
+Total Time (Hours)
+20
+40
+60
+80
+100
+120Number of Devices
+Compute Resources vs Training Time Tradeoff for Loss 1.3 Nats (Python)
+AdamW
+Muon
+Devices vs time to reach a fixed loss. Muon’s curve is lower and further left.
+A larger critical batch size matters for systems. With more devices, the global batch grows, and past the critical
+batch size each token does less work. Muon keeps its data efficiency at larger batches, so a run can use more data
+parallelism before it stops paying off. We return to the 2× figure when we look at how optimizer comparisons are
+run.
+Moonlight (arXiv:2502.16982) Fig. 1; Essential AI, Practical Efficiency of Muon for Pretraining (arXiv:2505.02222) Fig. 1, §2.4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 12/50
+
+=== PAGE 14/55 ===
+2. Muon at Scale
+The update is now a sequence of GEMMs
+
+=== PAGE 15/55 ===
+Computed once, Newton–Schulz adds under 1% of the FLOPs
+For an m× n weight (m≤ n) and a batch of B tokens:
+forward + backward = 6 mnB
+one NS step≤ 6 m2n
+NS FLOPs
+training FLOPs ≤ T m B
+with T Newton–Schulz steps. The update is paid once per
+batch, so a larger batch hides it.
+Model m B (tokens) Tm/B
+NanoGPT 124M 768 0.5M 0.7%
+Llama 3 405B 16,384 16M 0.5%
+Question: If the FLOPs are this small, why did
+every lab that trained with Muon at scale write
+about its optimizer infrastructure?
+The estimate makes three assumptions.
+1 Each matrix is orthogonalized once, not once
+per rank.
+2 The whole matrix is on one GPU.
+3 The GEMMs run at full tensor-core speed.
+At scale none of these holds by default. The next
+slides take them in turn.
+Jordan et al., Muon (2024), “Runtime analysis”.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 13/50
+
+=== PAGE 16/55 ===
+Newton–Schulz needs the whole matrix, but each rank holds a slice
+AdamW
+rank 0: update slice
+rank 1: update slice
+rank 2: update slice
+rank 3: update slice
+Muon
+XX ⊤ needs every roweach slice on its own
+AdamW updates each entry using only that
+entry’s gradient and state, so every rank can
+update its own slice.
+Muon’s update multiplies the matrix by its
+transpose. Every entry of NS(M) depends on
+every row of M, so a rank cannot compute its
+part of the update from its slice alone.
+This breaks assumption 2.
+Essential AI, Layer Sharding for Large-Scale Training with Muon (blog, May 2025).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 14/50
+
+=== PAGE 17/55 ===
+Flat sharded buffers split matrices across ranks
+A B C D
+DP rank 0 DP rank 1 DP rank 2 DP rank 3
+1 bucket, 4 ranks
+A B C D
+bucket 1 bucket 2
+2 buckets, 4 ranks each
+Megatron’s distributed optimizer and ZeRO flatten all
+parameters into one buffer and cut it into equal shards
+(lecture 5). The cuts ignore matrix boundaries, so B
+and D each land on two ranks. AdamW does not care.
+Buckets let communication overlap the backward pass,
+but they add more cuts, and every split matrix needs a
+gather before Newton–Schulz. FSDP2 goes further
+and splits every matrix across every rank.
+B. Wang (NVIDIA), Emerging Optimizers, guest lecture, Scalable AI, Spring 2026.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 15/50
+
+=== PAGE 18/55 ===
+The simplest fix repeats Newton–Schulz on every data-parallel rank
+Reduce-scatter
+gradients (as
+in ZeRO-1)
+Update mo-
+mentum on
+the local shard
+Gather the full
+matrix (BF16) Newton–Schulz
+Keep the local
+shard of O,
+discard the rest
+All-gather up-
+dated parameters
+added by Muon
+Moonlight’s Distributed Muon does this. Each
+rank gathers the full matrix, runs Newton–Schulz,
+and keeps only its own shard. The extra gather is
+in BF16, so communication is at most 1.25× that
+of ZeRO-1 AdamW.
+Every rank repeats the same Newton–Schulz,
+which breaks assumption 1.
+Optimizer cost
+Moonlight (m = 2,048) 1–3% of step
+Llama 3 405B (m = 16,384), 128
+FSDP ranks
+0.5%×128≈ 64%
+The repeated work is cheap for a small model and
+prohibitive for a wide model sharded over many ranks.
+Moonlight (arXiv:2502.16982) §2.3, Alg. 1; Jordan et al., Muon (2024), “Runtime analysis” (B = 16M); Essential AI, Layer Sharding (blog, 2025).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 16/50
+
+=== PAGE 19/55 ===
+Give each matrix one owner
+W0 W1 W2 W3 W4 W5 W6 W7
+sorted by size
+rank 0: W0, W4 rank 1: W1, W5 rank 2: W2, W6 rank 3: W3, W7
+Round-robin owners. Sort parameters by size. With
+N ranks, rank r orthogonalizes parameters
+r, r+N, r+2N,... and an all-gather shares the results.
+Each matrix is orthogonalized once and the work is
+split N ways, which restores assumption 1.
+Balancing owners. Matrix sizes differ, so some owners
+get more work than others and the all-gather is uneven.
+DeepSeek-V4 packs dense matrices onto ranks with a
+knapsack solver (under 10% padding) and stacks
+same-shaped matrices into one batched GEMM.
+github.com/KellerJordan/Muon; Megatron-LM layer_wise_optimizer.py; DeepSeek-V4 (arXiv:2606.19348) §3.4.1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 17/50
+
+=== PAGE 20/55 ===
+Moving whole matrices costs less than distributing every GEMM
+Strategy How it works NS FLOPs / rank Traffic Share of step
+Replicated every rank repeats it all 1 43%
+Sharded matmul distributed GEMMs 1/S 6.25 26%
+Layer sharding whole matrices to owners 1/S ≈0.1 (GPU) 10%
+S ranks. Traffic in model-sized gathers. Share of step is Muon’s share of step time for a 2B model on 8 MI300Xs.
+Sharded matmul communicates inside each of the 3T
+GEMMs. Layer sharding communicates once before
+and once after. This is the same trade-off as in tensor
+parallelism (lecture 5).
+With this engineering in Megatron-Core, Kimi K2 on
+256 GB300s runs at 1,029 model TFLOP/s per GPU
+with Muon and 1,051 with AdamW, about 2% slower.
+Essential AI, Layer Sharding for Large-Scale Training with Muon (blog, May 2025); NVIDIA, Emerging-Optimizers in Megatron-Core (blog, Apr 2026).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 18/50
+
+=== PAGE 21/55 ===
+Custom kernels make Newton–Schulz about twice as fast
+Optimizer step time on one B300. Muon’s
+step is 5–11× AdamW’s.
+Newton–Schulz time, Kimi K2
+pipeline stage 1, H100. Blue is
+PyTorch, orange uses custom kernels,
+purple is Gram Newton–Schulz.
+This is assumption 3. Plain PyTorch
+does not run these GEMMs at full speed.
+XX ⊤ is symmetric, so a kernel can
+compute only half of its tiles.
+Gram Newton–Schulz iterates on the
+small m× m matrix XX ⊤ and multiplies
+by the rectangular X only at the ends.
+With a large pre-training batch,
+Newton–Schulz was about 2% of Kimi
+K2’s step. In fine-tuning with a small
+batch it was 17% for Llama 3 70B,
+where these kernels matter most.
+Zhang, Amsel, Chen, Dao, Gram Newton–Schulz (Dao AI Lab blog, 2026); Flash-Muon (github.com/nil0x9/flash-muon); Dion3 (arXiv:2608.11612) §4–5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 19/50
+
+=== PAGE 22/55 ===
+Dion reduces communication with a low-rank orthogonal update
+2048 4096 8192 16384 32768
+Matrix size n
+10 3
+10 2
+10 1
+100
+Time per step [s]
+Square Matrix Benchmark
+(n × n matrices)
+Muon
+Dion (1/4)
+Dion (1/16)
+Muon Dion (1) Dion (1/4) Dion (1/16)
+10 1
+100
+405B Model
+(FSDP=128, TP=8, PP=16)
+Optimizer step time. Left, single square matrices. Right, the full 405B configuration;
+Dion (1/16) keeps rank r = d/16.
+Dion replaces Newton–Schulz with one
+step of power iteration per update, keeping
+a rank-r factorization warm between steps.
+Error feedback carries the discarded part to
+the next step.
+Muon Dion
+Traffic O(mn) O((m + n)r)
+Sharded gather first works on shards
+Owners and layer sharding adapt the parallel layout to Muon. Dion adapts the optimizer to the existing layout.
+Ahn et al., Dion (arXiv:2504.05295) Fig. 1, §4–5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 20/50
+
+=== PAGE 23/55 ===
+Shampoo and SOAP refresh an expensive preconditioner every few steps
+Shampoo’s inverse roots of L and R need an
+eigendecomposition, which is far slower than a GEMM. The
+usual fix is to recompute them only every few steps and reuse
+the stale roots in between.
+Distributed Shampoo (Meta, ResNet-50 on 8 V100s)
+Recompute roots every Step-time overhead
+1 step 53%
+20 steps 12.8%
+50 steps 5.2%
+100 steps 2.0%
+SOAP runs Adam in Shampoo’s eigenbasis, so a stale basis
+costs less loss than a stale Shampoo root (right).
+Final loss vs refresh interval. Orange is SOAP, green is
+Shampoo, dashed blue is AdamW.
+Shi et al., Distributed Shampoo (arXiv:2309.06497) §4, App. D.2.1, Table 4; Vyas et al., SOAP (arXiv:2409.11321) Fig. 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 21/50
+
+=== PAGE 24/55 ===
+Preconditioner work can run on the idle host CPUs
+9èĆä
+̐̑
+Anil et al. computed Shampoo’s inverse roots on the
+host CPUs in FP64 while the accelerators kept training
+with the previous preconditioner. The new one is copied
+over when ready.
+Transformer on WMT: 1.95× fewer steps, 16%
+slower per step, 40% less wall-clock time.
+The same idea returns in the architecture section.
+Work whose inputs are known early can move to the
+host.
+Anil et al., Scalable Second Order Optimization for Deep Learning (arXiv:2002.09018) §5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 22/50
+
+=== PAGE 25/55 ===
+What each optimizer costs
+State per param Update compute Fits ZeRO / FSDP slices Usual fix
+AdamW m, v elementwise,
+bandwidth-bound
+yes none needed
+Muon m 3T GEMMs per matrix,
+every step
+no, needs whole matrices owners, batched NS,
+symmetric kernels
+Dion m, low-rank factor power iteration, rank r yes none needed
+Shampoo m, L, R eigendecomposition no refresh every k steps, block,
+distribute, or move to CPU
+SOAP m, v, L, R Adam in a rotated basis,
+basis refreshed every k
+steps
+no same as Shampoo
+All matrix optimizers pay per matrix, per step. They are cheap in total FLOPs and expensive in how the work has to be
+placed.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 23/50
+
+=== PAGE 26/55 ===
+3. Controlling Scale
+Normalized updates do not shrink on their own, so weights, logits, and activations need
+explicit bounds
+
+=== PAGE 27/55 ===
+Without weight decay, the weights keep growing
+0 10000 20000 30000 40000 50000 60000
+Training Iterations
+2.25
+2.30
+2.35
+2.40
+2.45
+2.50
+2.55
+Validation Loss
+0 10000 20000 30000 40000 50000 60000
+Training Iterations
+0.020
+0.015
+0.010
+0.005
+0.000
+0.005
+0.010
+0.015
+Difference in Val Loss (Vanilla Muon - Muon w/ weight decay)
+Vanilla Moun wins 
+0.023 at iteration 24000
+Moun w/ weight decay 
+ wins 0.017 at iteration 66000
+AdamW
+Muon w/o weight decay
+Muon w/ weight decay
+Validation loss. Muon without weight decay (red) leads early and falls behind
+by the end. Muon with weight decay (blue) stays ahead of AdamW with weight
+decay (green).
+Adam and Muon both normalize their updates,
+so the step size does not shrink as the gradient
+shrinks. Without weight decay, the weights and
+layer outputs grow for the whole run, past the
+range where BF16 is precise.
+Muon makes this more pressing. Its update sets
+every singular value to 1, so each step pushes
+on all directions of a matrix at once. Moonlight
+adds AdamW-style decoupled weight decay and
+matches the update RMS to AdamW’s.
+The rest of this section covers three things that
+need a bound: attention logits, activations, and
+the weights themselves.
+Moonlight (arXiv:2502.16982) §2.2, Fig. 2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 24/50
+
+=== PAGE 28/55 ===
+Attention logits explode more often under Muon
+0 2500 5000 7500 10000 12500 15000
+Training Steps
+0
+200
+400
+600
+800
+1000
+1200Max Logits
+Vanilla run with Muon
+Largest attention logit, vanilla Muon, 53B MoE.
+0 50000 100000 150000 200000
+Training Steps
+0
+20
+40
+60
+80
+100Max Logits
+Kimi K2 with MuonClip Kimi K2 with QK-Clip (τ = 100).
+Kimi K2 bounds the logits with QK-Clip, which rescales weights after each optimizer step. For every head h whose
+largest pre-softmax logit S h max in the batch exceeds τ, it sets γ = τ/S h max and multiplies that head’s Wq and Wk by√γ.
+QK-Norm (lecture 8) would also bound the logits, but MLA (lecture 4) never materializes the full keys, so K2
+could not use it. 12.7% of heads were clipped early in training. After that the clip never fired.
+Monitoring is free, since the fused attention kernel already tracks each row’s maximum for its online softmax
+(lecture 6).
+Kimi K2 (arXiv:2507.20534) §2.1, Alg. 1, Fig. 2, App. D.2; Megatron-LM multi_latent_attention.py (clip_qk).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 25/50
+
+=== PAGE 29/55 ===
+A gate after attention removes attention sinks and outlier activations
+Attention to the first token by layer. Baseline (top) averages 46.7%; with the
+output gate (bottom) it is 4.8%.
+Large values also show up in activations, with any
+optimizer. Multiply each head’s attention output
+elementwise by σ(xWg ). A head with nothing to
+contribute can output zero instead of dumping its
+attention on the first token.
+Baseline Gated
+Max activation 1053 94
+48 layers, LR 8×10−3 diverges trains
+Smaller outliers make BF16, FP8, and FP4
+formats (lecture 8) easier to scale. Qwen3-Next
+uses the gate; gpt-oss and DeepSeek-V4 clamp
+SwiGLU outputs for the same reason.
+Qiu et al., Gated Attention for Large Language Models (arXiv:2505.06708) Fig. 2, Tables 2 and 4; gpt-oss (arXiv:2508.10925) §2; DeepSeek-V4 (arXiv:2606.19348) §4.2.3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 26/50
+
+=== PAGE 30/55 ===
+Stability fixes in recent Muon runs
+0
+ 2
+ 4
+ 6
+ 8
+ 10
+ 12
+ 14 16
+Tokens (Trillion)
+1.3
+1.4
+1.5
+1.6
+1.7
+1.8
+1.9
+2.0Loss
+Kimi K2 per-step training loss, unsmoothed, over 15.5T
+tokens. There are no spikes.
+Run What kept it stable
+Moonlight weight decay, update RMS matched to AdamW
+Kimi K2 QK-Clip on MLA heads
+GLM-4.5 QK-Norm; Muon on all matrices except
+embeddings
+GLM-5 Muon applied to each head’s Q, K, V separately
+DeepSeek-V4 RMSNorm on queries and KV entries; 8+2 NS
+schedule; SwiGLU outputs clamped to [−10,10]
+Switching a run from AdamW to Muon midway can fail. Marin
+tried it on its 32B run and the loss rose. Moving to a backbone
+with QK-Norm fixed the instability.
+Kimi K2 (arXiv:2507.20534) Fig. 3; GLM-4.5 (arXiv:2508.06471); GLM-5 technical report (Feb 2026), as summarized in B. Wang’s guest lecture; DeepSeek-V4 (arXiv:2606.19348) §2.4, §4.2.3; Marin
+32B retrospective (marin.readthedocs.io).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 27/50
+
+=== PAGE 31/55 ===
+Two of the fixes change the effective learning rate
+Fix Knob it adds Acts through η?
+Update RMS matching update scale yes, it multiplies η
+Decoupled weight decay λ yes, through ηλ
+QK-Clip logit cap τ no, a bound
+SwiGLU clamp clamp range no, a bound
+Logits and activations get hard bounds, which are set once and rarely touched. The weights get no bound of their
+own. Their norm is controlled indirectly through η and λ, so a new learning rate or a new model size means
+retuning both. The next slides look at what weight decay actually controls, and then replace it with a direct
+bound on the weight norm.
+Moonlight (arXiv:2502.16982) §2.2; Kimi K2 (arXiv:2507.20534) §2.1; DeepSeek-V4 (arXiv:2606.19348) §4.2.3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 28/50
+
+=== PAGE 32/55 ===
+Weight decay sets the angular step size
+Two AdamW runs with the sameηλ. Losses match (right) while the query and key weight norms differ by 2× (left).
+With decoupled weight decay, a weight’s norm settles
+where growth from updates balances shrinkage from
+decay. At that point, how far the weight rotates per
+step depends mainly on the product ηλ.
+Behind normalization layers, the weight’s direction
+matters and its scale does not. So weight decay is an
+indirect way of setting the angular learning rate, and it
+takes a long time to reach its equilibrium.
+Wen, Dang, Lyu, Ma, Liang, Fantastic Pretraining Optimizers II: Hyperball Optimization (arXiv:2606.16899) §5, Fig. 10.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 29/50
+
+=== PAGE 33/55 ===
+MuonH and AdamH keep every weight matrix at a fixed norm
+Wt+1 = R· Wt −ηt R ut /∥ut ∥F‖‖Wt −ηt R ut /∥ut ∥F ‖‖ F , R =∥W0∥F
+AdamH ut = ˆmt /(√ˆvt +ϵ)
+MuonH ut = msign(Mt )≈ NS(Mt )
+Take a step of length ηt R, then project back onto the sphere of
+radius R. There is no weight decay, and ηt is directly the relative
+step∥∆W∥F /∥W∥F (good values 0.0025–0.01).
+Applied to attention and MLP matrices. Embeddings, norm gains,
+and scalars use Adam.
+Systems cost is two Frobenius norms per matrix per step. On a sharded matrix
+each norm is one scalar all-reduce.
+Fantastic Pretraining Optimizers II (arXiv:2606.16899) Eq. 1, Alg. 1, Fig. 1; Fantastic Pretraining Optimizers 2.1 (blog, Dec 2025).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 30/50
+
+=== PAGE 34/55 ===
+With a fixed norm, the best learning rate barely moves with depth
+Loss vs learning rate for depths 4 to 512 (width 128, 10B tokens each). Stars mark the best rate at each depth.
+The best learning rate drifts by≈1.4× across depth and across width for AdamH and MuonH, and by 3–4× for
+AdamW and MuonW. A rate tuned on a small model is closer to right on the large one, which is the goal of µP,
+reached here by fixing the norm.
+Fantastic Pretraining Optimizers II (arXiv:2606.16899) Fig. 5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 31/50
+
+=== PAGE 35/55 ===
+4. Evaluating Optimizers
+How to read a speedup claim, and a change that holds up
+
+=== PAGE 36/55 ===
+In a 30B MoE run, Muon had lower loss and no spikes
+Training loss. Orange is AdamW, black is Muon.
+Gradient norm, same runs.
+NVIDIA trained a 3B-active, 30B-total MoE
+on 1T tokens with a 24M-token batch.
+AdamW’s loss and gradient norm spike
+repeatedly. Muon’s do not, and its final
+validation loss is lower (1.195 vs 1.206).
+The runs differ in more than the optimizer.
+The Muon run also used QK layer norm and
+split Q, K, V for Newton–Schulz.
+The logged wall-clock was 5.1 days for Muon
+vs 1.7 for AdamW at the same step, on an
+experimental branch.
+Question: How much of this result can be
+credited to Muon? The rest of this section is
+about what to check before answering.
+B. Wang (NVIDIA), Emerging Optimizers, guest lecture, Scalable AI, Spring 2026. Internal TensorBoard logs.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 32/50
+
+=== PAGE 37/55 ===
+A controlled comparison of eleven optimizers
+Models 130M, 300M, 520M, 1.2B (Llama-style)
+Data 1, 2, 4, 8× Chinchilla (20 tokens per parameter)
+Scalar AdamW, NAdamW, Mars, Cautious, Lion,
+Adam-mini, Sophia
+Matrix Muon, Scion, Kron, SOAP
+Tuning coordinate descent over every hyperparameter,
+per optimizer, per scale
+Speedup is measured in data. Fit AdamW’s loss as a
+function of tokens, then ask how many tokens AdamW
+would need to reach the other optimizer’s final loss.
+1 2 4 8
+Tokens / Chinchilla 
+2
+4
+6
+8
+10
+Tokens Needed by
+ AdamW / Chinchilla
+DAdamW vs DOptimizer (Model Size: 520M)
+Adam-Mini
+NAdamW
+Cautious
+Mars
+Lion
+Muon
+Soap
+Kron
+Speedup
+1.0 1.2×
+1.2 1.3×
+1.3 1.4×
+520M. AdamW-equivalent tokens vs actual tokens. The shaded
+bands mark 1.0–1.4×.
+Wen, Hall, Ma, Liang, Fantastic Pretraining Optimizers and Where to Find Them (arXiv:2509.02046) Tables 2–3, Fig. 3.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 33/50
+
+=== PAGE 38/55 ===
+Tuning one learning rate gives AdamW a 2× speedup
+2000 4000 6000 8000 10000
+Step
+3.5
+3.6
+3.7
+3.8
+3.9
+4.0Loss
+Tuning LR of AdamW 
+leads to 2x speedup
+Loss on C4/EN on 130M models
+AdamW w/ lr 6e-4
+Mars
+Nesterov AdamW
+AdamW w/ lr 8e-3
+130M. Raising AdamW’s peak rate from GPT-3’s 6× 10−4 to
+8× 10−3 halves the steps to a given loss.
+0.0 0.2 0.4 0.6 0.8 1.0
+Weight Decay
+3.32
+3.33
+3.34
+3.35
+3.36
+3.37Loss
+wd  0.6 is optimal for Lion
+C4/EN Loss vs Weight Decay
+Lion
+AdamW
+The best weight decay is 0.1 for AdamW and 0.6 for Lion.
+A new optimizer compared against an untuned AdamW can show a 2× speedup that comes entirely from the
+baseline. Copying the baseline’s hyperparameters to the new optimizer is also unfair, since each optimizer has its
+own best values.
+Fantastic Pretraining Optimizers (arXiv:2509.02046) Fig. 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 34/50
+
+=== PAGE 39/55 ===
+Loss curves cross during learning-rate decay
+0 20000 40000 60000 80000
+Step
+2.9
+3.0
+3.1
+3.2
+3.3
+3.4
+3.5
+3.6Loss
+Early loss curve
+ may mislead
+520M 8x Chinchilla loss on C4/EN
+NAdamW
+AdamW
+Muon
+520M, 8× Chinchilla.
+Muon leads for most of the run. During the final
+decay, AdamW and NAdamW catch up and end
+at the same loss.
+The same happens inside one optimizer. For
+Muon, no weight decay looks best early, and
+weight decay 0.1 is best at the end.
+Compare optimizers only at the end of a full
+schedule, each with its own decay.
+Fantastic Pretraining Optimizers (arXiv:2509.02046) Fig. 5.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 35/50
+
+=== PAGE 40/55 ===
+Speedups shrink as models grow
+130M 300M 520M 1.2B
+Model Size
+1.0
+1.1
+1.2
+1.3
+1.4
+1.5Speedup w.r.t. AdamW
+Optimizers' speedup w.r.t. AdamW 
+ decreases with model size
+Speedup vs Model Size (8x Chinchilla)
+AdamW
+NAdamW
+Muon
+Soap
+Speedup over tuned AdamW at 8× Chinchilla.
+Against a tuned AdamW, no optimizer beats
+≈ 1.4×. Muon and SOAP fall from≈ 1.4× at
+130M to≈ 1.1× at 1.2B.
+Below 520M, matrix optimizers (Muon, SOAP,
+Kron, Scion) give≈ 1.3×. Tuned scalar
+optimizers give under 1.2×, and Lion and
+Adam-mini stay within 5% of AdamW.
+Question: Their fitted scaling law predicts
+Muon slightly behind AdamW at 7B, yet
+trillion-parameter production runs chose Muon.
+What could explain the difference?
+Fantastic Pretraining Optimizers (arXiv:2509.02046) Fig. 1, App. A.1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 36/50
+
+=== PAGE 41/55 ===
+The best optimizer depends on tokens per parameter
+1 2 4 8 16
+Chinchilla Ratio
+3.00
+3.05
+3.10
+3.15
+3.20
+3.25Loss
+C4/EN Loss for 300M Model
+Muon
+AdamW
+NAdamW
+Soap
+300M, final loss vs data budget.
+Muon is best from 1 to 4× Chinchilla. At 8× and
+beyond, SOAP and Kron pass it.
+Muon throws away the singular values of the
+momentum. SOAP and Kron keep a running
+estimate of the gradient’s second moments, which
+takes more steps to become accurate and helps more
+in long runs.
+Lecture 9 showed that modern small models train at
+100× Chinchilla or more, a regime where no one has
+run this comparison.
+Fantastic Pretraining Optimizers (arXiv:2509.02046) Fig. 4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 37/50
+
+=== PAGE 42/55 ===
+Questions to ask of an optimizer result
+Question Why it matters
+Was the baseline tuned as hard as
+the new method?
+One learning rate is worth 2× on AdamW
+Does each optimizer have its own
+hyperparameters?
+Best weight decay differs by 6× between AdamW and Lion
+Is it compared at the end of a
+decayed schedule?
+Curves cross during decay
+At what model size, and does the
+gap shrink with size?
+1.4× at 130M became 1.1× at 1.2B
+At what tokens per parameter? The winner changes between 4× and 8× Chinchilla
+Is the speedup in tokens or in
+wall-clock time?
+A 2× slower step cancels a 2× token saving
+Was the architecture tuned for
+AdamW?
+Norm placement, warmup, and other defaults were tuned for AdamW over a decade,
+so a new optimizer runs on its competitor’s recipe
+A second benchmark (Semenov et al.) reached the same conclusions about tuning and horizon, with a different ranking of
+the winners.
+Fantastic Pretraining Optimizers (arXiv:2509.02046); Semenov, Pagliardini, Jaggi, Benchmarking Optimizers for LLM Pretraining (arXiv:2509.01440).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 38/50
+
+=== PAGE 43/55 ===
+Checking Moonlight’s 2× claim
+Created in Master PDF Editor
+10 1 100 101
+PFLOP/s-days
+2.2
+2.3
+2.4
+2.5
+2.6
+2.7
+2.8
+2.9
+3.0LM loss 
+0.519x FLOPs
+Muon
+AdamW
+Muon needs 0.52× AdamW’s training FLOPs
+for the same loss.
+Question Moonlight’s scaling-law runs
+Baseline tuned? yes, AdamW grid-searched at each
+compute-optimal size
+Own hyperparameters? no, Muon reused AdamW’s through RMS
+matching
+Model size 399M to 1.5B
+Tokens per parameter ≈22–26, near Chinchilla, where Muon does
+best
+End of a decayed schedule? not reported; runs were “trained to
+convergence”
+Tokens or wall-clock? training FLOPs
+The baseline was tuned and Muon was not, which favors AdamW. The runs also sit where Muon does best, at
+small sizes near Chinchilla. With every AdamW hyperparameter tuned by coordinate descent, the controlled
+benchmark measured about 1.3–1.4× at similar sizes. Neither study goes past 1.5B.
+Moonlight (arXiv:2502.16982) §2.2, §3.2, Table 2, Fig. 3, App. B; Fantastic Pretraining Optimizers (arXiv:2509.02046) Fig. 1.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 39/50
+
+=== PAGE 44/55 ===
+A fixed norm raises Muon’s speedup at 1.2B from 10% to 20–30%
+1.2B, AdamW-equivalent tokens vs actual tokens, with the same speedup bands as before. Left, weight-decay baselines; right, MuonW vs
+MuonH.
+This result comes from the same controlled benchmark, with every optimizer tuned. MuonW (Muon with weight
+decay) gives ≈10% over AdamW at 1.2B. MuonH, the fixed-norm variant from earlier, gives 20–30%, and the gap
+grows with the data budget. MuonH starts at a higher loss and overtakes during the decay, which is one more
+reason to compare only final checkpoints.
+Fantastic Pretraining Optimizers II (arXiv:2606.16899) Fig. 2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 40/50
+
+=== PAGE 45/55 ===
+5. Architecture and Memory Traffic
+Where parameters and activations sit in the memory hierarchy
+
+=== PAGE 46/55 ===
+Parameters can live in three tiers of memory
+HBM
+80–288GB per GPU, 3–8TB/s
+Host DRAM
+1–2TB per node, PCIe≈64GB/s per GPU
+NVMe
+tens of TB, a few GB/s per drive
+Host memory is about 10× larger than HBM
+and about 50× slower to reach.
+A parameter can live in host memory if the
+GPU knows which rows it needs early enough to
+copy them before the layer runs.
+Dense and MoE weights fail this test. Every
+dense weight is used every step, and which
+experts a token uses depends on the hidden
+state at that layer.
+Typical H100/B200 node figures; PCIe Gen5 x16.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 41/50
+
+=== PAGE 47/55 ===
+Engram adds hashed n-gram lookup tables to a MoE
+Vocab Embedding
+Alexander the GreatOnly could tame the horse Bucephalus
+Transformer Block
+.
+2-Gram Embedding 3-Gram Embedding
+h
+Concat
+Linear
+hHash Hash
+Scaled Dot Product
+Input Hidden
+Linear
+Engram
+Attention
+MoE
+Conv
+the Great Alexander the Great
+For each position, take the last 2 and 3 tokens.
+Several hash functions map each n-gram to a row
+in its own table, and the rows are concatenated.
+The hidden state decides how much of the
+retrieved vector to use through a sigmoid gate,
+then it is added to the residual stream. Engram
+sits at a few early layers, before attention.
+Frequent local patterns (names, phrases, code
+idioms) become a table lookup, so attention and
+experts do not have to rebuild them.
+DeepSeek, Conditional Memory via Scalable Lookup (Engram, arXiv:2601.07372) Fig. 1, §2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 42/50
+
+=== PAGE 48/55 ===
+The best split of sparse parameters gives about a quarter to memory
+40% 50% 60% 70% 80% 90% 100%
+Allocation Ratio (ρ)
+1.710
+1.715
+1.720
+1.725
+1.730
+1.735
+1.740
+1.745
+Validation Loss
+6e20
+2e20
+Pure MoE
+106 107
+Number of Embedding Slots (Log Scale)
+1.74
+1.75
+1.76
+1.77
+1.78
+1.79
+1.80
+1.81
+Validation Loss
+Engram
+OverEncoding
+Pure MoE
+1.795
+1.800
+1.805
+1.810
+1.815
+1.820
+1.825
+1.830
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Validation Loss
+Loss vs ρ, the share of inactive parameters given to experts, at two
+compute budgets. ρ = 100% is a pure MoE.
+At fixed total parameters and FLOPs, loss is lowest at
+ρ≈ 75–80%.
+26.7B total, 3.8B active, 262B tokens
+MoE Engram
+Routed experts 72 55
+Engram parameters – 5.7B
+MMLU 57.4 60.4
+BBH 50.9 55.9
+HumanEval 37.8 40.8
+Multi-query NIAH 84.2 97.0
+Engram (arXiv:2601.07372) Fig. 3, Tables 1–2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 43/50
+
+=== PAGE 49/55 ===
+Addresses from token ids let the table live in host memory
+On Device
+Computation
+On Host
+Communication
+Vocab Embedding
+Input IDs
+Transformer Block
+Transformer Block
+with Engram
+Transformer Block
+Transformer Block
+with Engram
+Offloaded
+Engram
+(Memory Hierarchy)
+Vocab Embedding
+Transformer Block
+(a) Engram at training (b) Engram at inference
+Engram
+Attention
+MoE
+Engram
+Attention
+MoE
+All2All
+Input IDs
+(a) Training shards tables across GPUs. (b) Inference fetches rows
+from host memory using only the input ids.
+The row indices depend only on the input tokens, so
+they are known before the forward pass starts. The
+copy over PCIe overlaps the layers that run before the
+Engram layer.
+100B-parameter table entirely in host DRAM
+(H800)
+Backbone tok/s Change
+4B dense 9,032→ 8,858 −1.9%
+8B dense 6,316→ 6,140 −2.8%
+In training, the tables are sharded across GPUs and
+rows are exchanged with an all-to-all, as in expert
+parallelism.
+Engram (arXiv:2601.07372) Fig. 2, §2.5, §6.4, Table 4.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 44/50
+
+=== PAGE 50/55 ===
+Placement trades model quality for time to hide the copy
+1.808
+3B MoE Baseline
+1 2 3 4 5 6 7 8 9 10 11 12 Ablation
+Variations
+Layer Index
+1.768
+1.770
+1.773
+1.775
+1.778
+1.780
+1.783
+w/o gating
+w/o multi branch
+w/o token compress
++ 4-gram
+w/o short conv
+3B MoE + 1.6B Engram (Layer Sweep)
+3B MoE + 1.6B Engram
+Validation Loss
+Loss vs the layer where a single Engram module is inserted (12-layer 3B
+MoE).
+A deeper layer gives the prefetch more time to finish,
+but the model does best with the lookup early (layer
+2).
+Question: How much PCIe bandwidth does the
+lookup need?
+Illustrative sizes. 3 n-gram orders × 8 hash heads ×
+2 layers is 48 rows per token. At 512 FP8 values per
+row that is 24KB per token. At 20,000 tokens/s per
+GPU the lookup reads≈0.5GB/s, under 1% of a
+PCIe link.
+Word frequencies are Zipfian, so a small cache of
+hot rows in HBM would serve most lookups.
+Engram (arXiv:2601.07372) Fig. 5, §6.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 45/50
+
+=== PAGE 51/55 ===
+Production models now keep lookup tables off the accelerator
+Model Table size Where the table lives and what was found
+DeepSeek-V4.1-Flash (Sep
+2026)
+196B, FP8, 2 layers host memory, prefetched by background RDMA; first
+production Engram
+Qwen3.8-Flash-Next (Aug
+2026)
+51B, 1 layer off the accelerator, at layer 2 so the copy overlaps layer 1.
+Lower loss, but no clear downstream gain over the MoE
+baseline
+Google Gemma 3n per-layer embeddings CPU or fast storage; 5B total, ≈2B in accelerator memory
+DeepSeek-V4.1-Flash (arXiv:2609.19969) §2.4.2, §3.1.3; Qwen3.8 (arXiv:2608.30320) §2.3.1, Tables 7–8; Gemma 3n documentation (ai.google.dev).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 46/50
+
+=== PAGE 52/55 ===
+Prefetching needs the address before the layer runs
+Sparse component Address comes from Where it can live
+N-gram tables (Engram, SCONE, Over-Encoding) input token ids host DRAM or NVMe,
+prefetched
+Hash routing (first MoE layers of DeepSeek-V4) input token ids expert choice known in advance
+Learned MoE routing hidden state at that layer HBM; experts moved by
+all-to-all
+Product-key memory layers (Meta, UltraMem) hidden-state query HBM, with fast gather kernels
+KV cache position HBM, or offloaded by the
+serving engine
+Whether a table can leave the GPU depends on when its address is known. Meta’s memory layers scale to 128B
+memory parameters, but their lookups depend on the hidden state, so they need custom gather kernels (3TB/s on
+H100) and stay on the GPU.
+Engram (arXiv:2601.07372); DeepSeek-V4 (arXiv:2606.19348) §2.1; Berges et al., Memory Layers at Scale (arXiv:2412.09764); UltraMem (arXiv:2411.12364).
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 47/50
+
+=== PAGE 53/55 ===
+Hyper-connections widen the residual stream
+(a) Residual Connection (b) Hyper-Connections(HC) (c) Manifold-Constrained HC (mHC)
+Layerℱ
+x!
+x!"#
+Res Mapping
+ℋ! $%&
+Pre Mapping
+ℋ! ’$%
+Post Mapping
+ℋ! ’(&)
+Layer ℱ
+x!"#
+h! $%&
+x!
+h! ’(&)
+h! *+
+h! (,)
+Res Mapping
+𝒫ℳ!"#(ℋ! $%&)
+Pre Mapping
+𝒫ℳ$!"(ℋ! ’$%)
+Post Mapping
+𝒫ℳ$%#&(ℋ! ’(&))
+Layer ℱ
+x!"#
+h! $%&
+x!
+h! ’(&)
+h! *+
+h! (,)
+(a) Residual. (b) Hyper-connections keep n
+streams mixed by learned matrices. (c) mHC
+constrains the mixing.
+0 10 20 30 40 50 60
+Layer Index l
+100
+101
+Amax Gain Magnitude
+(a) Single-Layer Mapping
+Hres l  Forward Signal Gain
+Hres l  Backward Gradient Gain
+0 10 20 30 40 50 60
+Layer Index l
+101
+102
+103
+104
+105
+Amax Gain Magnitude
+(b) Composite Mapping
+∏l
+i = 1Hres l + 1 − i Forward Signal Gain
+∏61 − l
+i = 1 Hres 61 − i Backward Gradient Gain
+0 10 20 30 40 50 60
+Layer Index l
+0.0
+0.5
+1.0
+1.5
+2.0Amax Gain Magnitude
+(a) Single-Layer Mapping
+PMres (Hres l ) Forward Signal Gain
+PMres (Hres l ) Backward Gradient Gain
+0 10 20 30 40 50 60
+Layer Index l
+0.0
+0.5
+1.0
+1.5
+2.0Amax Gain Magnitude
+(b) Composite Mapping
+∏l
+i = 1PMres (Hres l + 1 − i) Forward Signal Gain
+∏61 − l
+i = 1 PMres (Hres 61 − i) Backward Gradient Gain
+Gain of the composed residual mixing by layer (27B). Unconstrained (left, log scale)
+peaks near 3000; mHC (right) stays below 1.6.
+Multiplying n× n mixing matrices across 60 layers can amplify the signal by thousands. mHC projects each
+residual mixing matrix onto the doubly stochastic matrices (rows and columns sum to 1) with 20 Sinkhorn–Knopp
+iterations, so the product cannot grow. DeepSeek-V4 uses mHC with n = 4.
+DeepSeek, mHC: Manifold-Constrained Hyper-Connections (arXiv:2512.24880) Figs. 1, 3, 7; DeepSeek-V4 (arXiv:2606.19348) §2.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 48/50
+
+=== PAGE 54/55 ===
+A wider residual stream costs memory traffic
+Per token, per layer, hidden size C
+Residual mHC, n=4
+Elements read 2C ≈ 21C
+Elements written C ≈ 13C
+Pipeline activations C 4C
+The mixing is a few small matrix products, so it is
+bandwidth-bound, like the residual add and RMSNorm
+from lecture 3.
+DeepSeek’s fixes
+Fuse the mixing, norm, and Sinkhorn steps into a
+few kernels.
+Do not store the wide stream. Recompute it for
+blocks of layers aligned with pipeline stages.
+Overlap the 4× larger pipeline sends with
+compute in DualPipe.
+The result is 6.7% extra time at n = 4.
+V4.1 moves part of the mixing one block later and
+halves the activation traffic again. Qwen3.8 stores its
+widened residual in FP8.
+mHC (arXiv:2512.24880) Table 2, §4.3; DeepSeek-V4.1-Flash (arXiv:2609.19969) §2.4.1; Qwen3.8 (arXiv:2608.30320) §2.2.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 49/50
+
+=== PAGE 55/55 ===
+Conclusion
+Matrix optimizers add few FLOPs. Their cost is that each update needs a whole matrix, which
+changes how the optimizer is sharded and scheduled.
+The systems fixes reuse a few ideas. Give each matrix one owner, batch same-shaped work, and do
+expensive work less often or off the critical path.
+Large runs stay stable by controlling weight norms, attention logits, and activations explicitly.
+Optimizer speedups depend on baseline tuning, model size, and training length. Against a tuned
+AdamW, the gains are real but modest and shrink with scale.
+Architecture choices increasingly follow the memory hierarchy. Tables indexed by token id can live off
+the GPU, and a wider residual stream costs memory traffic.
+Scalable AI: Bridging Theory, Understanding, and Practice Fall 2026 50/50

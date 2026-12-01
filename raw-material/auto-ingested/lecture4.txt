@@ -1,0 +1,795 @@
+SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture4.pdf
+
+=== PAGE 1/54 ===
+Scalable AI: Bridging Theory,
+Understanding, and Practice
+Fall 2026
+UC Berkeley
+
+=== PAGE 2/54 ===
+Lecture 4: Architectures to Break Bottlenecks
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+Scalable AI: Bridging Theory, Understanding, and Practice 2/49
+
+=== PAGE 3/54 ===
+Learning goals
+By the end of this lecture you should be able to:
+1 Spot the right bottleneck: decide whether you are compute-limited or bandwidth/capacity-limited.
+2 Do accounting for modern architectural knobs: estimate how MoE, MLA, and sparse/hybrid
+designs change FLOPs and/or bytes moved.
+3 Explain the systems tax: routing + AllToAll for MoE, reconstruction compute for MLA, and
+cache/batching constraints for sparse attention.
+4 Choose interventions intentionally: match your constraint (FFN, KV, or L2) to the architecture
+that directly changes the dominant term.
+Scalable AI: Bridging Theory, Understanding, and Practice 3/49
+
+=== PAGE 4/54 ===
+Roadmap for today
+Part A: The framing (what we mean by “sparsity” here)
+A roofline-style view: runtime is driven by FLOPs and bytes moved
+Four meanings of sparsity
+Notation we will use consistently
+Part B: MoE to break the FFN bottleneck
+Dense FFN reminder (why it dominates parameters)
+Conditional computation: total vs activated parameters
+Routing math, load balancing, and why it is a throughput feature
+Expert parallelism and a simple AllToAll volume model
+Scalable AI: Bridging Theory, Understanding, and Practice 4/49
+
+=== PAGE 5/54 ===
+Roadmap for today
+Part C: MLA to break the KV bottleneck
+Why decode is dominated by “bytes of KV per generated token”
+Two knobs: head-space sharing (GQA/MQA) vs latent-space caching (MLA)
+Part D: Sparse attention & hybrid stacks to break the L2 wall
+Why FlashAttention is necessary but not sufficient at L∼ 105−106
+DSA: fast indexer→ top-k token selection
+NSA: hierarchical sparse attention (window + select + compress) with gating
+Hybrid stacks: pay for attention only in a few layers (constant-state layers elsewhere)
+Scalable AI: Bridging Theory, Understanding, and Practice 5/49
+
+=== PAGE 6/54 ===
+Important Note
+Important Note
+In this lecture, we will cover several architecture knobs and what they are designed to improve.
+This is by no means exhaustive. Please don’t worry about memorizing anything – rather, the goal is
+to provide intuitions for why these tweaks were made to the architecture.
+It will give you the tools necessary to analyze and systematically understand future innovations and
+why certain labs make the decisions they do.
+Keep this in mind as we cover the material.
+Scalable AI: Bridging Theory, Understanding, and Practice 6/49
+
+=== PAGE 7/54 ===
+Part A: Framing and notation
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+
+=== PAGE 8/54 ===
+A roofline-style framing for architectures
+For any workload, the first-order performance picture is:
+Ttotal ≳ max
+( FLOPs
+Cpeak
+, bytes moved BWHBM
+)
+.
+This lecture is about architectural interventions that change the two quantities inside that max:
+Compute sparsity reduces FLOPs (do less math).
+State compression / sharing reduces bytes (move fewer bytes per token).
+Long-context mechanisms reduce the effective L2 term (avoid “touching everything” at long L).
+Our next lecture is about parallelism interventions that change the two quantities inside that max.
+Main idea
+Modern large models are not always just “bigger Transformers.” They are selective about where they
+spend compute and bandwidth.
+Scalable AI: Bridging Theory, Understanding, and Practice 7/49
+
+=== PAGE 9/54 ===
+What we mean by “sparsity”
+We will use “sparsity” in four distinct meanings:
+1 Parameter sparsity (MoE): many parameters exist, but only a small subset is activated per token.
+2 State compression / sharing (KV): store less per token (MLA) or share more across heads
+(GQA/MQA).
+3 Computation sparsity (DSA/NSA): for each query token, attend to a structured subset of past
+tokens/blocks.
+4 Architectural sparsity (hybrids): not every layer is full attention; most layers are linear-time
+constant-state sequence layers, with only a few attention layers for global routing.
+Why this taxonomy helps
+If you know which kind of sparsity you are using, you can predict what will change: FLOPs, bytes moved,
+cache layouts, or communication.
+Scalable AI: Bridging Theory, Understanding, and Practice 8/49
+
+=== PAGE 10/54 ===
+Part B: Mixture of Experts (MoE) to
+break the FFN bottleneck
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+
+=== PAGE 11/54 ===
+Notation & conventions (used throughout)
+These are notations we use consistently throughout the lecture. There are other section-specific notations that will be introduced in the
+relevant sections during the lecture.
+Symbol Meaning (units / shape)
+Ttotal Total runtime / step time / end-to-end latency (s)
+FLOPs Floating-point operations required by the workload (ops)
+bytes moved Total bytes transferred to/from high-bandwidth memory (bytes)
+Cpeak Peak compute throughput of the device or cluster (FLOPs/s)
+BWHBM Effective bandwidth between compute and HBM (bytes/s)
+P Parameter count (number of learned weights; dimensionless)
+b Bytes per stored element (BF16: 2, FP8: 1, FP32: 4)
+x, ut , ht Activations / token representations (vectors); subscript t is token index
+W Weight matrix / linear map (dimensions are stated where used)
+σ(·) Elementwise nonlinearity (e.g., SiLU);⊙ denotes elementwise product
+Top-k(·) Set of indices of the k largest entries (ties broken arbitrarily)
+Scalable AI: Bridging Theory, Understanding, and Practice 9/49
+
+=== PAGE 12/54 ===
+Notation for Part B.1 (batching, shapes, dense FFN bookkeeping)
+Symbol Meaning (and units / shape)
+B Batch size (number of sequences processed in parallel)
+L Sequence length / context length (tokens per sequence)
+Btok = B· L Token-batch size when flattening a prefill microbatch (common reshape)
+D Model width / hidden size (activation dimension)
+nlayers Number of transformer blocks in the stack
+N Number of query attention heads
+H Per-head dimension (when applicable); standard attention uses D = N· H
+F Dense FFN hidden dimension (often F≈ 4D)
+Fe Per-expert FFN hidden dimension (for MoE experts)
+x∈ RD Input to an FFN (one token’s hidden state)
+W1, W2 ∈ RF×D FFN “up” projections (SwiGLU-style gating)
+W3 ∈ RD×F FFN “down” projection
+PFFN,dense Dense FFN parameter count (per layer)
+FLOPsFFN,fwd Dense FFN forward FLOPs (per layer; dominant matmul terms)
+Scalable AI: Bridging Theory, Understanding, and Practice 10/49
+
+=== PAGE 13/54 ===
+Dense gated FFN reminder (SwiGLU-style)
+A standard gated FFN maps x∈ RD to:
+FFN(x) = W3
+(
+σ(W1x)⊙ (W2x)
+)
+,
+with
+W1,W2 ∈ RF×D , W3 ∈ RD×F .
+Parameters and compute (dominant terms)
+Parameter count (one FFN):
+PFFN,dense ≈ 3DF.
+Forward FLOPs (three big matmuls, using Btok = B·L):
+FLOPsFFN,fwd ≈ 6BtokDF.
+If F≈ 4D, then PFFN,dense ≈ 12D2 and FLOPsFFN,fwd ≈ 24BtokD2.
+Dense FFNs are efficient GEMMs — but they couple capacity to per-token cost.
+Scalable AI: Bridging Theory, Understanding, and Practice 11/49
+
+=== PAGE 14/54 ===
+Notation for Part B.2 (MoE routing, load balancing, and communication)
+Symbol Meaning
+MoE structure and accounting
+Ns Number of shared experts (always active)
+Nr Number of routed experts (conditional; indexed by i∈{1,..., Nr })
+Kr Routed experts activated per token (top-Kr routing)
+St Set of routed experts selected for token t;|St | = Kr
+PFFN,total Total FFN parameters per MoE layer (all experts)
+PFFN,active/token Activated FFN parameters per token (shared + selected routed experts)
+Router outputs and gating
+ut ∈ RD Token representation entering the MoE FFN in a transformer block
+st ∈ RNr Router scores/logits over routed experts for token t
+Wrouter Router weight matrix (typically Wrouter ∈ RNr ×D )
+pi,t Normalized routing probability/affinity for expert i on token t
+ei ∈ RD Learned expert embedding (for affinity-style routers)
+gi,t Combine weight for expert i on token t (nonzero only if i∈ St )
+Load balancing + systems
+ni # tokens dispatched to expert i in one step/microbatch
+bi Expert-specific routing bias used for feedback control
+γ Bias-controller step size
+AllToAll Collective communication used to dispatch/collect expert activations under expert parallelism
+ℓ LatentMoE: routed latent dimension (ℓ< D) for smaller expert payloads
+Scalable AI: Bridging Theory, Understanding, and Practice 12/49
+
+=== PAGE 15/54 ===
+MoE: decouple total capacity from activated compute
+An MoE FFN replaces the single dense FFN with many expert FFNs:
+Nr routed experts (conditional; only top-Kr active per token)
+Ns shared experts (always active; optional but common)
+Assume each expert has intermediate size Fe (same shape as the dense FFN, but smaller). Then per layer:
+PFFN,total ≈ (Ns +Nr )·3DFe , PFFN,active/token ≈ (Ns +Kr )·3DFe .
+The point
+MoE introduces a third axis in the scaling trade space:
+quality≈ f (active compute, tokens, total capacity).
+Scalable AI: Bridging Theory, Understanding, and Practice 13/49
+
+=== PAGE 16/54 ===
+MoE forward pass: what actually happens
+A convenient decomposition of one MoE layer:
+1 Router scores experts: compute scores si,t for expert i and token t.
+2 Top-Kr selection: select a small subset St ⊆{1,..., Nr } with|St | = Kr .
+3 Dispatch: send each token activation to the ranks that host its selected experts.
+4 Expert compute: each expert runs a standard gated FFN on its assigned token batch.
+5 Combine: weighted sum of expert outputs (plus any shared expert outputs).
+A typical output formula (with shared + routed experts)
+For token representation ut ∈ RD :
+h′ t = ut +
+Ns∑
+i=1
+FFN(s) i (ut ) + ∑
+i∈St
+gi,t FFN(r ) i (ut ),
+where the gate gi,t is nonzero only for the selected routed experts.
+Scalable AI: Bridging Theory, Understanding, and Practice 14/49
+
+=== PAGE 17/54 ===
+Routing math: scores, top-Kr, and gating weights
+There are many router variants. Two common patterns:
+Classic softmax router
+st = Wrouterut ∈ RNr , pi,t = exp(si,t )∑
+j exp(sj,t ) , St = Top-Kr (pt ).
+Combine weights are typically proportional to pi,t over the selected set.
+A sigmoid-affinity router (DeepSeek-style)
+Use a learned expert embedding ei ∈ RD and compute:
+si,t =σ(u⊤ t ei ).
+Select St = Top-Kr ({si,t }i ) and normalize within the selected set:
+gi,t = si,t∑
+j∈St sj,t
+for i∈ St .
+Scalable AI: Bridging Theory, Understanding, and Practice 15/49
+
+=== PAGE 18/54 ===
+Discussion: pros and cons
+Let’s assume each expert lives on one GPU:
+What are the benefits of having experts that each token does not need to go to all GPUs?
+What are the downsides or potential problems?
+Scalable AI: Bridging Theory, Understanding, and Practice 16/49
+
+=== PAGE 19/54 ===
+Why load balancing is a throughput feature
+If the router collapses onto a small subset of experts:
+those experts become hot spots,
+those ranks become stragglers,
+step time becomes “whoever is slowest.”
+Let n(b) i be the number of tokens assigned to expert i for batch b. A rough utilization proxy is:
+utilization≈
+Eb
+[
+n(b) i
+]
+Eb
+[
+maxi n(b) i
+].
+If maxi ni is much larger than the mean, you are paying for idle GPUs.
+Systems interpretation
+In MoE, imbalance is a throughput bug. It affects inference performance and quality.
+Scalable AI: Bridging Theory, Understanding, and Practice 17/49
+
+=== PAGE 20/54 ===
+One practical load-balancing mechanism: a routing bias controller
+You can treat expert traffic like a control problem. One simple mechanism: add an expert-specific bias bi to the
+routing decision.
+Bias-adjusted selection rule
+si,t + bi ∈ Top-Kr (t) ⇒ expert i selected for token t.
+At the end of each training step, update bi using a fixed step size γ:
+overloaded⇒ bi ← bi −γ, underloaded⇒ bi ← bi +γ.
+Why this works
+Think of bi as a feedback controller: it pushes traffic away from hot experts without needing a large auxiliary loss
+coefficient.
+Scalable AI: Bridging Theory, Understanding, and Practice 18/49
+
+=== PAGE 21/54 ===
+Case study: DeepSeek-style MoE
+Use D = 7168, Fe = 2048, Ns = 1, Nr = 256, Kr = 8.
+Each expert FFN has approximately:
+Pexpert ≈ 3DFe ≈ 3·7168·2048≈ 44M params.
+So per MoE layer:
+PFFN,total ≈ (1 +256)·44M≈ 11.3B, PFFN,active/token ≈ (1 +8)·44M≈ 0.40B.
+Interpretation
+Each token activates only a few percent of the FFN parameters in that layer, while the model can still index a very
+large FFN capacity across experts.
+Scalable AI: Bridging Theory, Understanding, and Practice 19/49
+
+=== PAGE 22/54 ===
+Baseline vs MoE: total vs activated FFN parameters
+Design point Total FFN params Active params/token Interpretation
+Dense FFN baseline (F≈ 4D) ≈ 12D2 same as total Dense couples “total parameters” and “per-token com-
+pute”
+MoE layer (Ns +Nr experts, top-Kr ) ≈ (Ns + Nr )· 3DFe ≈ (Ns + Kr )· 3DFe More total capacity without proportional per-token FFN
+cost
+What changes in practice
+You trade “one big FFN matmul” for “many smaller FFNs + routing + communication.” If Expert Parallel (the way you parallelize MoE
+FFNs) is fast and balanced, MoE is a win; if not, the tax dominates.
+Scalable AI: Bridging Theory, Understanding, and Practice 20/49
+
+=== PAGE 23/54 ===
+Kimi K2: pushing sparsity harder under fixed activated compute
+A common scaling move is: keep Kr fixed (activated experts per token), and increase Nr (more total expert
+capacity). Kimi K2 is a clean example because it reports a side-by-side comparison against a DeepSeek-style
+configuration.
+Field DeepSeek-V3 Kimi K2
+# layers (nlayers) 61 61
+Total parameters 671B 1.04T
+Activated parameters (per token) 37B 32B
+Routed experts (Nr ) 256 384
+Experts active per token (Kr ) 8 8
+Shared experts (Ns ) 1 1
+Attention heads (N) 128 64
+# dense layers 3 1
+Scalable AI: Bridging Theory, Understanding, and Practice 21/49
+
+=== PAGE 24/54 ===
+Nemotron 3 Nano: MoE as a default efficiency tool (even at smaller scale)
+Nemotron 3 Nano is a hybrid Mamba–Transformer MoE model that emphasizes throughput and long-context
+efficiency.
+Reported configuration highlights
+Total parameters: 31.6B (3.2B activated per forward pass; 3.6B incl. embeddings)
+Reported context length: up to 1M tokens on some long-context benchmarks
+Model width: D = 2688
+Expert FFN dimension: Fe = 1856
+Routed experts: Nr = 128 Active experts/token: Kr = 6
+Shared experts: Ns = 2
+Interpretation
+This is the same core MoE logic: keep activated compute small (few active experts) while buying extra capacity
+(many experts).
+Scalable AI: Bridging Theory, Understanding, and Practice 22/49
+
+=== PAGE 25/54 ===
+Nemotron 3 perspective: MoE is also about the routed payload
+In practice, MoE performance is often decided by movement as much as by GEMM efficiency: small batches are
+weight-bandwidth-limited; large batches can become communication-limited.
+AllToAll volume (worst-case).
+MoE comm per layer∼ 2 Btok D b Kr ⇒ per token per layer∼ 2DbKr .
+For D=7168, b=2, Kr =8: 2DbKr ≈ 224 KiB.
+Nemotron 3 also tries to mitigate the AllToAll volume by using a smaller latent dimension ℓ < D for the expert
+communication.
+LatentMoE (the idea)
+Route and compute in a smaller latent dimension ℓ < D so the routed payload scales with ℓ:
+MoE comm∼ 2 Btok ℓ b Kr (instead of 2 Btok D b Kr ).
+Scalable AI: Bridging Theory, Understanding, and Practice 23/49
+
+=== PAGE 26/54 ===
+Part C: Multi-Head Latent Attention(MLA) to break the KV bottleneck
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+
+=== PAGE 27/54 ===
+Notation for Part C (attention tensors, KV cache, and MLA internals)
+Symbol Meaning (and units / shape)
+B Batch size (number of sequences)
+L Sequence length / context length (tokens per sequence)
+D Model width / hidden size
+nlayers Number of transformer blocks in the stack
+N Number of query attention heads
+H Head dimension for standard attention; typically D = N· H
+NKV Number of key/value heads (MHA: NKV = N; GQA/MQA: NKV ≪ N)
+nattn Number of self-attention layers in a hybrid stack
+Q Queries (all heads), typically Q∈ RB×L×N×H
+K, V Cached keys/values, typically K, V∈ RB×L×NKV ×H
+Kt , Vt Keys/values for a single token position t (one layer): Kt , Vt ∈ RNKV ×H
+dc Cached content latent dimension in MLA
+d R h Cached RoPE-related key/query dimension in MLA
+ct , rt MLA cached latents for token t: ct ∈ Rdc , rt ∈ RdR h
+Wc Down-projection to content latent (typically Wc ∈ Rdc ×D )
+W ↑ K , W ↑ V Up-projections that reconstruct head-space K, V from ct
+Scalable AI: Bridging Theory, Understanding, and Practice 24/49
+
+=== PAGE 28/54 ===
+KV reduction: two knobs that look similar but behave differently
+At long context, the decode bottleneck is often reading KV from HBM.
+There are two cleanly different ways to shrink KV:
+1 Head-space sharing (GQA/MQA): reduce NKV (store fewer KV heads).
+2 Latent-space caching (MLA): reduce what is stored per token by caching a latent and
+reconstructing head-space tensors on demand.
+Key distinction
+GQA/MQA store the same kind of cache, just fewer heads. MLA stores a different representation.
+Scalable AI: Bridging Theory, Understanding, and Practice 25/49
+
+=== PAGE 29/54 ===
+Cheat-sheet: how KV bytes scale
+Mechanism What is shared/compressed? Decode-time KV bytes (scaling)
+MHA (baseline) Nosharing; eachqueryheadhasitsownKVhead(NKV = N) bytes≈ 2L nlayers NKV H b≈ 2L nlayers D b
+GQA Query heads grouped; KV shared within each group (NKV ≪
+N)
+bytes≈ 2L nlayers NKV H b = (NKV /N)· (2L nlayers D b)
+MQA Extreme GQA: a single KV head (NKV = 1) bytes≈ (1/N)· (2L nlayers D b)
+MLA Cache a latent content vector plus a small RoPE-related part bytes≈ L nlayers (dc + d R h ) b
+Interpretation
+GQA/MQA buy a factor of NKV /N (sharing). MLA buys an absolute shrink in “state per token” (compression).
+Scalable AI: Bridging Theory, Understanding, and Practice 26/49
+
+=== PAGE 30/54 ===
+Visual: head-space sharing (MHA→ GQA→ MQA)
+Q1
+Q2
+Q3
+Q4
+K/V1
+K/V2
+K/V3
+K/V4
+MHA
+NKV = N
+Q1
+Q2
+Q3
+Q4
+K/V1
+K/V2
+group 1
+group 2
+GQA
+NKV ≪ N
+Q1
+Q2
+Q3
+Q4
+K/V
+MQA
+NKV = 1
+What changed?
+Only the number of KV heads: the cached state scales with NKV, not N.
+Scalable AI: Bridging Theory, Understanding, and Practice 27/49
+
+=== PAGE 31/54 ===
+Visual: latent-space caching (MLA) trades bytes for compute
+token state
+ut ∈ RD
+down-project
+(compute)
+content latent
+ct ∈ Rdc
+RoPE part
+rt ∈ Rd R h
+cached per token
+per layer
+(decode state)
+reconstruct
+(compute)
+head-space
+Kt , Vt
+(used in attention)
+stream to HBM
+stream to HBM
+stream from HBM
+One-line summary
+Cache (dc +d R h ) elements/token/layer (small), then reconstruct head-space tensors on demand (extra
+GEMMs). We basically reduce streaming to/from HBM traffic but we eat more compute. It’s a trade-off.
+Scalable AI: Bridging Theory, Understanding, and Practice 28/49
+
+=== PAGE 32/54 ===
+Baseline: MHA/GQA KV cache size (bytes)
+For one layer, caching keys and values for L tokens with NKV KV heads of dimension H:
+KV elements per layer≈ 2L NKV H.
+Across nlayers layers:
+KV bytes≈ 2L nlayers NKV H b.
+For standard MHA, NKV = N and typically N· H≈ D, so:
+KV bytes≈ 2L nlayers D b.
+Interpretation
+You can shrink KV by reducing NKV (sharing) or by shrinking “state per token” (compression).
+Scalable AI: Bridging Theory, Understanding, and Practice 29/49
+
+=== PAGE 33/54 ===
+Knob 1: GQA/MQA (head-space sharing)
+Everything about queries stays the same:
+Q∈ RB×L×N×H .
+Only keys/values have fewer heads:
+K, V∈ RB×L×NKV ×H , NKV ≪ N.
+What you buy
+KV cache and decode bandwidth drop roughly linearly with NKV:
+KV bytes∝ NKVH.
+Important clarity point
+GQA/MQA reduce KV bytes, but the attention outputs are still produced for N query heads. You are mostly
+optimizing state and bandwidth, not eliminating attention computation.
+Scalable AI: Bridging Theory, Understanding, and Practice 30/49
+
+=== PAGE 34/54 ===
+Knob 2: MLA (latent-space caching)
+MLA changes what is cached per token. Instead of caching head-space K , V, cache a smaller latent state and reconstruct
+tensors on demand.
+Compression (what you store). For token state ut ∈ RD , compute and cache
+ct = Wc ut ∈ Rdc , rt = RoPE(Wr ut )∈ Rd R h .
+Reconstruction (what you rebuild). When you run attention, reconstruct content KV and append the RoPE key:
+kC t,i = W ↑ K ,i ct , vt,i = W ↑ V ,i ct , kt,i = [kC t,i ; rt ].
+Cache scaling rule
+KV bytes≈ L nlayers (dc + d R h ) b.
+Scalable AI: Bridging Theory, Understanding, and Practice 31/49
+
+=== PAGE 35/54 ===
+A subtle but important point: MLA decouples dimensions
+In standard attention, it is common to assume D = N· H. In MLA, the internal dimensions are intentionally
+decoupled.
+Why you should care
+If you blindly substitute D = N· H into MLA cache math, you will get nonsense. MLA chooses separate latent
+sizes (dc , d R h , and sometimes query-specific latents) to trade off:
+cache bytes per token,
+reconstruction compute,
+model quality.
+Scalable AI: Bridging Theory, Understanding, and Practice 32/49
+
+=== PAGE 36/54 ===
+Concrete KV cache math at L = 128k (back-of-envelope)
+Use a representative backbone scale: D = 7168, nlayers = 61, L = 128,000.
+If you had standard MHA in BF16
+KV bytes≈ 2L nlayers D b = 2·128,000·61·7168·2≈ 208 GiB.
+That is per sequence.
+MLA in BF16 (back-of-envelope)
+Cache (dc + d R h ) elements/token/layer. With dc = 512, d R h = 64:
+KV bytes≈ L nlayers (576) b = 128,000·61·576·2≈ 8.4 GiB.
+Scalable AI: Bridging Theory, Understanding, and Practice 33/49
+
+=== PAGE 37/54 ===
+The trade: reconstruction compute vs bandwidth saved
+MLA introduces extra compute:
+down-project to latents (during prefill and while generating),
+up-project latents to head-space tensors inside attention.
+Why this can still be a win
+Decode is often bandwidth-bound: cutting KV bytes by an order of magnitude can reduce latency more than the
+added reconstruction GEMMs increase it.
+This is the same move as FlashAttention, but applied to decode state rather than the attention score matrix:
+spend a little more compute ⇒ move a lot fewer bytes.
+Engineering reality
+The win depends on kernel support, cache formats, and whether reconstruction can be fused or overlapped.
+Scalable AI: Bridging Theory, Understanding, and Practice 34/49
+
+=== PAGE 38/54 ===
+Part D: Sparse attention and hybrid
+stacks to break the L2 wall
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+
+=== PAGE 39/54 ===
+Notation for Part D (sparse attention and hybrids)
+Symbol Meaning
+B Batch size (number of sequences)
+L Sequence length / context length (tokens per sequence)
+D Model width / hidden size
+t Query token position; s < t denotes a past token position
+ksel # selected past tokens/blocks per query token (top-k selection)
+St Selected index set for query token t;|St | = ksel
+HI # “indexer” heads in DSA-style selection
+It,s Indexer relevance score between query token t and past token s
+qI t,j Indexer query vector for head j at query position t
+k I s Indexer key vector for past position s
+w I t,j Per-query mixing weight for indexer head j (often nonnegative)
+ht Query-side representation used by the main attention kernel
+cs Cached content vector read for selected past positions (could be KV or MLA content)
+nattn (Hybrid stacks) # attention layers; remaining layers are linear-time constant-state layers
+Scalable AI: Bridging Theory, Understanding, and Practice 35/49
+
+=== PAGE 40/54 ===
+Why FlashAttention is necessary but not sufficient
+FlashAttention-style kernels are IO-aware and avoid materializing the L× L attention matrix in HBM. That is
+essential, but it does not remove the quadratic dependence on L.
+A rough forward scaling for the attention score matmul is:
+QK ⊤ ∼ 2 B L2 D FLOPs.
+At L∼ 105–106, that term becomes operationally dominant even with excellent kernels.
+So what has to change?
+You either:
+make attention sparse (each query touches far fewer than L keys), or
+stop doing attention in most layers (hybrids).
+Scalable AI: Bridging Theory, Understanding, and Practice 36/49
+
+=== PAGE 41/54 ===
+Three broad ways people escape the L2 regime
+At a systems level, there are three broad strategies:
+1 Exact attention, better kernels: improve constants and IO (FlashAttention and variants), but still
+L2.
+2 Sparse attention within a layer: compute attention on a structured subset (DSA/NSA).
+3 Hybrid stacks across depth: use linear-time constant-state layers in most blocks; keep only a few
+attention layers for global routing.
+This section
+We will cover (2) in detail (DSA and NSA) and use hybrid stacks as a concrete example of (3).
+Scalable AI: Bridging Theory, Understanding, and Practice 37/49
+
+=== PAGE 42/54 ===
+Mental model: what set of past tokens can a query read?
+q
+top-ksel
+tokens/blocks
+DSA
+index→ select
+q
+summary
+window
++ select
++ compress
+NSA
+3 branches + gating
+SSM / Mamba
+SSM / Mamba
+Attention
+SSM / Mamba
+SSM / Mamba
+Attention
+SSM / Mamba
+constant
+state
+KV
+only here
+Hybrid
+few attention layers
+DSA: sparse within a layer | NSA: structured sparse paths | Hybrids: sparse across depth
+Scalable AI: Bridging Theory, Understanding, and Practice 38/49
+
+=== PAGE 43/54 ===
+DSA: sparse attention via a fast “lightning” indexer + top-ksel selection
+DeepSeek Sparse Attention (DSA) is “retrieval inside attention”: score past tokens cheaply, then attend only to a
+small selected set.
+Lightning indexer: head-wise retrieval scoring
+For query token t, compute a query-dependent head-gating vector
+w I t = 1√HI Ww ht ∈ RHI , w I t,j = (w I t )j ,
+where w I t,j is the gate for index head j.
+Each index head produces a cheap non-negative match score
+mt,s,j = ReLU
+(
+⟨qI t,j , kI s ⟩ ) .
+The final retrieval score is a mixture over heads:
+It,s =
+HI∑
+j=1
+w I t,j mt,s,j = (w I t )⊤mt,s , mt,s ∈ RHI .
+w I t depends only on the query token t (shared across all s).
+It gates which cheap index heads matter for this query.
+Scalable AI: Bridging Theory, Understanding, and Practice 39/49
+
+=== PAGE 44/54 ===
+DSA: sparse attention via a fast “lightning” indexer + top-ksel selection
+Sparse attention on selected entries
+Let St = Top-ksel(It,:) be the highest-scoring past positions. Run full attention only on these:
+ut ← Attn(ht , {cs | s∈ St }) .
+Two-stage pipeline: (1) score all past tokens cheaply, (2) pay full attention cost for only ksel retrieved KV entries.
+Scalable AI: Bridging Theory, Understanding, and Practice 40/49
+
+=== PAGE 45/54 ===
+DSA: what it changes in the L2 term (and what it costs)
+A crude complexity comparison for the score matmul term:
+full: QK ⊤∼ 2BL2D −→ sparse: QK ⊤ sparse ∼ 2BL ksel D.
+For fixed ksel, the quadratic term becomes linear in L. Indexer is still quadratic but it’s very cheap:
+DSA
+In real systems, DSA typically adds:
+an additional cached key buffer for the indexer (separate from the main KV/MLA cache),
+top-k selection kernels and irregular memory access,
+batching complications (prefill and decode have different indexer behavior),
+different cache formats / quantization schemes for different buffers.
+Scalable AI: Bridging Theory, Understanding, and Practice 41/49
+
+=== PAGE 46/54 ===
+Why DSA is implemented in an MQA-friendly way (and what it costs)
+Sparse attention reduces compute only if it also plays nicely with KV sharing and cache layouts.
+Alignment principle
+If different query heads (or different heads within a GQA group) select different tokens, the system must fetch the
+union of those KV entries. That can preserve math savings but erase the intended KV traffic savings.
+One concrete design choice
+For kernel-level efficiency, a common implementation choice is to run DSA in an MQA-like mode where each
+selected KV entry is shared across many queries. This makes the sparse selection pattern compatible with “share
+once, use many times” in the attention kernel.
+Scalable AI: Bridging Theory, Understanding, and Practice 42/49
+
+=== PAGE 47/54 ===
+NSA: native sparse attention (hierarchical paths + gating)
+NSA starts from a practical failure mode of simple sparsity: dropping either global context or local detail. The fix
+is hierarchical structure.
+Three-branch structure
+For each query token, compute attention along three paths:
+1 Sliding window: recent local context
+2 Token selection: important blocks/tokens (fine-grained)
+3 Token compression: coarse summaries for global context
+Then combine outputs with a learned gating mechanism.
+Why this is nice
+You get a structured way to keep both “what just happened” and “what matters globally” without paying full L2.
+Scalable AI: Bridging Theory, Understanding, and Practice 43/49
+
+=== PAGE 48/54 ===
+Hybrid stacks (Nemotron 3): pay the attention tax only a few times
+Hybrid models interleave attention with linear-time constant-state sequence layers (e.g., SSM/Mamba-style blocks).
+Nemotron 3 sketch. Predominantly interleave MoE layers with cheaper Mamba-2 layers, and include only a small number of
+self-attention layers. Example: Nemotron 3 Nano uses nattn = 6 attention layers out of nlayers = 52.
+Two direct wins
+Compute: most layers are O(L) instead of O(L2).
+State: KV cache exists only for the nattn attention layers.
+Serving implication
+Mixed state: KV cache for attention layers and SSM state for sequence layers (often with different kernel/quantization
+sensitivities).
+Scalable AI: Bridging Theory, Understanding, and Practice 44/49
+
+=== PAGE 49/54 ===
+How to choose: DSA vs NSA vs Hybrid stacks (less clutter, clearer cues)
+DSA
+index→ top-ksel
+Use when
+Relevance is very sparse: a few far
+tokens matter.
+You want retrieval-like access patterns
+at long L.
+Watch out for
+Recall risk: if top-k misses, you lose
+the signal.
+Serving tax: fast top-k + gathers +
+irregular reads.
+Key knobs: ksel, block size,
+group-consistent selection under
+GQA/MQA.
+NSA
+window + select + compress + gating
+Use when
+You need both local detail and global
+context.
+Relevance is not extremely sparse
+(many tokens contribute).
+Watch out for
+Tuning risk: too much compression→
+blur; too little→ slow.
+More moving parts:
+window/select/compress + gating
+kernels.
+Key knobs: window w, selection budget
+ksel, compression rate, gating stability.
+Hybrid stacks
+few attention layers + many O(L) layers
+Use when
+Attention is too expensive across
+depth, not just within one layer.
+You can change the backbone and
+retrain (SSM/Mamba-style layers).
+Watch out for
+Global mixing risk: too few attention
+layers→ weak routing.
+Mixed runtime: KV state (attn layers)
++ SSM state (everywhere).
+Key knobs: nattn and placement; (often)
+GQA/MLA inside the kept attention
+layers.
+Scalable AI: Bridging Theory, Understanding, and Practice 45/49
+
+=== PAGE 50/54 ===
+Putting it together: one modern stack (DeepSeek-V3 family)
+A useful way to read recent long-context models is: each mechanism targets a different dominant term.
+A representative combination
+1 MoE for the FFN bottleneck: routed expert capacity grows while activated compute stays bounded (e.g.,
+256 routed experts with top-Kr =8).
+2 MLA for the KV bottleneck: cache a latent per token per layer (e.g., dc =512, d R h =64) and reconstruct on
+demand.
+3 Sparse attention as a long-context add-on: add a fast indexer + top-ksel selection mechanism via
+continued training to avoid paying full L2 at extreme context.
+Why this composition makes sense
+You want to be selective along three axes at once: which FFN parameters, what decode state, and which past
+tokens.
+Scalable AI: Bridging Theory, Understanding, and Practice 46/49
+
+=== PAGE 51/54 ===
+Summary & wrap-up
+MoE, Latent KV, and Sparse (or Hybrid) Long-Context
+
+=== PAGE 52/54 ===
+Putting it together: one bottleneck→ one knob
+Pressure point What you should change Typical architecture knobs
+FFN compute/params Reduce activated FFN compute per
+token while increasing total capacity
+MoE (top-Kr ), shared experts; Latent-
+MoE (shrink routed payload ℓ)
+KV cache / decode BW Reduce bytes of KV streamed per gen-
+erated token
+GQA/MQA (NKV ↓); MLA
+(dc +d R h ↓); hybrids (nattn ↓)
+Long-context L2 Reduce how many keys each query to-
+ken touches, or reduce attention layers
+DSA/NSA (ksel ≪ L); hybrids (few
+attention layers, mostly O(L) layers)
+Common theme
+All three are “selectivity” tricks: select experts, select state dimensions, or select tokens/layers.
+Scalable AI: Bridging Theory, Understanding, and Practice 47/49
+
+=== PAGE 53/54 ===
+The systems stack requirements
+These architectures are only fast if the systems stack supports them:
+MoE: high-bandwidth AllToAll (expert parallelism), robust load balancing, and good topology mapping.
+LatentMoE: reduces routed payload size, easing EP bandwidth and improving latency.
+MLA: kernel support for latent cache formats + reconstruction; quantization that preserves quality.
+Sparse attention: fast top-k selection kernels; cache layouts that work with continuous batching.
+Hybrids: runtime support for mixed state (KV + SSM), heterogeneous kernels and quantization.
+Preview of the next step
+The next lecture formalizes parallelism strategies (tensor/pipeline/data/context/expert) and how these
+architectures change communication patterns.
+Scalable AI: Bridging Theory, Understanding, and Practice 48/49
+
+=== PAGE 54/54 ===
+Key takeaways
+1 Architectures change the dominant term. MoE targets FFN coupling; MLA targets KV bytes;
+sparse/hybrids target L2.
+2 The systems tax is the whole story. Routing, AllToAll, reconstruction GEMMs, and cache
+layouts decide whether the idea is a win.
+3 Selectivity is the unifying principle. Modern models spend compute and bandwidth only where it
+matters.
+Scalable AI: Bridging Theory, Understanding, and Practice 49/49
