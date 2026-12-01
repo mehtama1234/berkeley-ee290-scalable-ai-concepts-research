@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-01T21:15:15+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_roofline_io_and_kernel_tiling",
+      "topic": "Roofline Ceilings, FlashAttention Tiling & SonicMoE Token Rounding",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "h100_ridge_point_flop_per_byte": 295.2,
+        "gemm_M1_utilization_pct": 0.3,
+        "gemm_M1024_utilization_pct": 100.0,
+        "naive_single_head_score_matrix_gib_at_32k": 2.0,
+        "naive_vs_flash_hbm_reduction_x": 28.6,
+        "grouped_gemm_padding_waste_pct": 43.3,
+        "tile_aware_rounding_compute_reduction_x": 1.77
+      },
+      "takeaway": "At M=1, a 4096x4096 BF16 GEMM reaches only 0.3% of peak H100 FLOP/s (ridge point 295.2 FLOP/byte). At L=32768, naive attention writes a 2.0 GiB score matrix per head; SRAM tiling cuts HBM traffic by 28.6x, and tile-aware MoE rounding removes 43.3% padding waste."
+    },
+    {
+      "lab_id": "lab02_moe_latent_kv_and_sparse_long_context",
+      "topic": "MoE Capacity-Compute Decoupling & KV-Cache Compression (MHA vs GQA vs MLA vs Hybrid)",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "mha_kv_gib_at_128k": 240.0,
+        "gqa8_kv_gib_at_128k": 30.0,
+        "mla_kv_gib_at_128k": 8.44,
+        "hybrid_kv_gib_at_128k": 3.05,
+        "mla_vs_mha_compression_x": 28.4,
+        "max_128k_concurrency_in_40gib_mha_vs_mla_vs_hybrid": "0 vs 4 vs 13",
+        "moe_30b_a3b_flop_reduction_x": 10.0,
+        "moe_30b_a3b_weight_vram_gib": 55.9,
+        "expert_routing_skew_slowdown_x": 2.31
+      },
+      "takeaway": "At 128K context, MHA needs 240.0 GiB/request (0 requests fit in 40 GiB KV budget), whereas MLA cuts KV by 28.4x (4 requests) and Hybrid cuts to 3.05 GiB (13 requests). Meanwhile, a 30B-A3B MoE cuts active FLOPs 10x but still requires 55.9 GiB VRAM and suffers 2.31x straggler slowdown under skewed routing."
+    },
+    {
+      "lab_id": "lab03_multi_dimensional_parallelism_and_communication",
+      "topic": "5D Parallelism Memory Sharding, Interconnect Cliffs & Pipeline Bubbles",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "model_70b_static_state_gib": 1043.1,
+        "dp_per_gpu_gib": 1043.1,
+        "fsdp64_per_gpu_gib": 16.3,
+        "fits_80gib_gpu_with_fsdp64": true,
+        "layer_compute_ms": 7.17,
+        "tp8_nvlink_comm_ms": 2.09,
+        "tp8_infiniband_comm_ms": 18.79,
+        "tp8_ib_vs_compute_stall_ratio": 2.62,
+        "pp8_bubble_M8_pct": 46.7,
+        "pp8_bubble_M64_pct": 9.9
+      },
+      "takeaway": "A 70B model requires 1043 GiB of static state (impossible under pure DP on 80 GiB GPUs, reduced to 16.3 GiB/GPU under 64-way FSDP). Running TP=8 across inter-node InfiniBand takes 18.79 ms vs 7.17 ms of layer compute (2.62x stall), while increasing PP=8 microbatches from M=8 to M=64 cuts pipeline bubbles from 46.7% to 9.9%."
+    },
+    {
+      "lab_id": "lab04_pretraining_data_scaling_and_matrix_optimizers",
+      "topic": "Inference-Aware Overtraining, Repetition Decay & Matrix-Preconditioned Updates",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "chinchilla_opt_N_billions": 10.0,
+        "chinchilla_opt_D_over_N": 69.9,
+        "lifecycle_opt_N_billions_at_20T_inf": 3.0,
+        "lifecycle_opt_D_over_N": 1560.2,
+        "lifecycle_compute_saving_x": 2.16,
+        "effective_tokens_after_8_epochs_on_1T_unique": 6.59,
+        "repetition_efficiency_at_8x": 0.82,
+        "ill_conditioned_loss_scalar_vs_equalized": "0.1492 vs 0.0083"
+      },
+      "takeaway": "At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x."
+    }
+  ]
+}
