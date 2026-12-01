@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T21:15:15+00:00",
-  "lab_count": 4,
+  "generated_at": "2026-12-01T21:18:20+00:00",
+  "lab_count": 8,
   "labs": [
     {
       "lab_id": "lab01_roofline_io_and_kernel_tiling",
@@ -67,6 +67,71 @@
         "ill_conditioned_loss_scalar_vs_equalized": "0.1492 vs 0.0083"
       },
       "takeaway": "At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x."
+    },
+    {
+      "lab_id": "lab05_posttraining_rlvr_and_reasoning_inference",
+      "topic": "Reasoning RL Rollout Stragglers & GRPO Zero-Advantage Batch Waste",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "mean_rollout_tokens": 3172.5,
+        "max_straggler_tokens": 16000,
+        "sync_rollout_idle_pct": 80.2,
+        "capped_4k_rollout_util_pct": 55.3,
+        "sync_vs_capped_step_speedup_x": 3.91,
+        "rollout_wall_clock_share_pct": 99.2,
+        "grpo_G8_zero_advantage_waste_at_p005_pct": 66.3,
+        "grpo_G8_zero_advantage_waste_at_p045_pct": 1.0
+      },
+      "takeaway": "Under heavy-tailed reasoning lengths (mean 3172, max 16000 tokens), synchronous RLVR leaves GPUs 80.2% idle waiting on stragglers, with rollout inference consuming 99.2% of step wall-clock time. On overly hard prompts (p=0.05), 66.3% of G=8 GRPO groups produce zero reward variance vs 1.0% at p=0.45."
+    },
+    {
+      "lab_id": "lab06_disaggregated_inference_and_kv_serving",
+      "topic": "Disaggregated Prefill-Decode Serving, RDMA KV Transfer & Host-CPU Router Bottleneck",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "colocated_p99_itl_ms": 338.0,
+        "disaggregated_p99_itl_ms": 18.0,
+        "p99_itl_reduction_x": 18.8,
+        "kv_16k_size_gb": 4.03,
+        "rdma_400g_kv_transfer_ms": 80.5,
+        "eth_10g_kv_transfer_ms": 3221.2,
+        "rdma_beats_recompute_prefill": true,
+        "eth_10g_breaks_disaggregation": true,
+        "gil_router_gpu_starvation_pct": 62.5,
+        "multicore_vs_gil_throughput_x": 2.43
+      },
+      "takeaway": "Disaggregating prefill from decode slashes p99 decode ITL by 18.8x (338 ms -> 18 ms) because 400G RDMA transfers a 4.03 GB 16K KV cache in 80.5 ms (< 320 ms prefill), whereas 10G Ethernet (3221 ms) breaks disaggregation. Even with fast GPUs, a single-core Python GIL router leaves 62.5% of GPU serving capacity starved."
+    },
+    {
+      "lab_id": "lab07_context_engineering_and_harness_design",
+      "topic": "Open-Loop Error Compounding vs. Verified Harness & Context Compaction",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "steps": 20,
+        "single_step_reliability": 0.9,
+        "open_loop_success_pct": 12.2,
+        "verified_harness_success_pct": 88.0,
+        "reliability_gain_x": 7.24,
+        "raw_20step_prompt_tokens": 325000,
+        "compacted_20step_prompt_tokens": 50000,
+        "compaction_token_reduction_x": 6.5,
+        "cost_per_success_reduction_x": 40.9
+      },
+      "takeaway": "Over 20 steps at 90% per-step reliability, an open-loop agent succeeds only 12.2% of the time, whereas a step-verified harness with local retries lifts end-to-end success to 88.0% (7.24x). Combining verification with state compaction cuts total prompt tokens per successful task by 40.9x."
+    },
+    {
+      "lab_id": "lab08_deployment_guardrails_and_open_weight_safety",
+      "topic": "Layered Runtime Guardrails vs. Open-Weight Fine-Tuning Safeguard Decay",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "hosted_base_refusal_avg_bypass_pct": 37.5,
+        "hosted_layered_stack_avg_bypass_pct": 1.8,
+        "hosted_risk_reduction_x": 20.6,
+        "open_weight_rlhf_survival_at_50_ft_steps_pct": 3.6,
+        "open_weight_tar_survival_at_200_ft_steps_pct": 64.1,
+        "tar_benign_retain_accuracy_tax_pct": 10.6
+      },
+      "takeaway": "Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost."
     }
   ]
 }

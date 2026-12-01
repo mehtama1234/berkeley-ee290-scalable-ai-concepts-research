@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:context-engineering-and-harness-design",
+  "kind": "domain_synthesis",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "title": "Why does stuffing more raw history into an agent make it fail more often?",
+  "question_and_purpose": "Why do long multi-step agents go off the rails when you dump every log into a giant window without checks?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "steps",
+    "clutter",
+    "checks",
+    "summary",
+    "drift"
+  ],
+  "layer_1_plain_answer": "Small mistakes multiply across many steps, so a model that is right nine times out of ten still fails most twenty-step jobs. Dumping raw clutter into memory hides key rules and causes drift, unless you keep a clean summary and run checks after each step. If a job takes only one step or the checks are unreliable, extra loops just add delay.",
+  "why_ladder": {
+    "what_changed": "Context engineering compacts working state and caches stable prefixes per turn, while harness engineering wraps the model in deterministic step-level verifiers, execution sandboxes, and bounded local retries.",
+    "why_it_helps": "Catching and retrying an error immediately after step t turns exponential open-loop failure (p^T) into high per-step survival, while compacting raw logs prevents noisy tokens from diluting attention and inflating prefill cost.",
+    "why_that_matters": "Addresses the feedback_or_delay limit: without fast local error detection, early mistakes propagate silently across downstream steps and burn massive token budgets.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "A carpenter measuring and checking level after every wall stud instead of nailing an entire house frame blind and discovering at the roof that wall one was crooked.",
+    "disproof_test": "On single-step prompts (T=1) with no error compounding, or when a harness verifier has high noise and cannot reliably distinguish valid from invalid intermediate states, adding harness loops increases latency and token spend without raising success rate."
+  },
+  "familiar_situation": {
+    "example": "A surgical checklist and clean instrument tray where the team verifies each stage before moving on and clears used gauze off the table instead of burying the tools under trash.",
+    "what_analogy_does_not_preserve": "A human surgeon keeps persistent physical memory of the room across steps, whereas an LLM has zero state outside the exact token window supplied on the current API call."
+  },
+  "concepts": [
+    {
+      "word": "steps",
+      "meaning": "Sequential actions where each output becomes the input to the next turn."
+    },
+    {
+      "word": "clutter",
+      "meaning": "Unfiltered raw logs and stale failed attempts left inside the context window."
+    },
+    {
+      "word": "checks",
+      "meaning": "Deterministic tests, schemas, or sandbox runs that verify an action immediately."
+    },
+    {
+      "word": "summary",
+      "meaning": "A compact, curated record of verified state passed to the next turn."
+    },
+    {
+      "word": "drift",
+      "meaning": "Gradual loss of coherence as early errors and noise compound over turns."
+    }
+  ],
+  "relationships": [
+    "Leaving early mistakes unchecked makes failure probability compound exponentially with the number of steps.",
+    "Piling raw clutter into the prompt dilutes instruction signal and drives context drift.",
+    "Pairing fast local checks with a clean state summary cuts total token waste per completed job."
+  ],
+  "mechanism": [
+    "Assemble only high-signal instructions, retrieved facts, and compacted state on each turn (context engineering).",
+    "Execute each model action inside a deterministic sandbox and run an automated verifier immediately (harness engineering).",
+    "Retry locally within a bounded budget on verification failure so broken state never poisons downstream steps."
+  ],
+  "boundary": "Harnesses only beat open-loop calls when tasks span multiple dependent steps and when fast, accurate verifiers exist to judge intermediate progress.",
+  "precise_terms": [
+    {
+      "term": "Open-Loop Exponential Error Compounding (p^T)",
+      "plain_anchor": "multiplying small per-step mistakes across many unchecked steps"
+    },
+    {
+      "term": "Context Compaction",
+      "plain_anchor": "replacing raw turn clutter with a short verified state summary"
+    },
+    {
+      "term": "Verification Harness",
+      "plain_anchor": "the outer software loop running checks, sandboxes, and bounded retries around the model"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/context-engineering-and-harness-design.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Strong harness gains on coding and software workflows (Anthropic Mar 2026, LangChain Feb 2026) do not prove that generic one-size-fits-all harnesses beat lightweight prompts on simple or unverifiable creative tasks.",
+    "source_sha256": "d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92"
+  },
+  "challenge": "Objection: Doesn't running a verifier and retrying steps double my API bill? Check: At p=0.90 over 20 steps, open-loop succeeds only 12.2% of the time (~8 full failed runs per success), so paying ~15% extra for local checks cuts cost per successful task by >10x.",
+  "transfer": {
+    "scenario": "An automated factory assembly line has 20 stations each with 90% accuracy, zero inspection gates between stations, and stacks every defective part back onto the conveyor belt alongside good parts.",
+    "question": "Roughly what share of finished products pass final inspection, and how do mid-line test gates plus clearing scrap change cost per good unit?"
+  },
+  "rubric": {
+    "strong": "Calculates exponential drop (0.9^20 ~ 12.2% yield) and explains that station-level test gates with immediate rework plus removing scrap (compaction) sharply lower total cost per good unit despite per-station check overhead.",
+    "partial": "Suggests adding inspections without quantifying exponential yield collapse or explaining why scrap clutter hurts later stations.",
+    "misconception": "Assumes 90% station accuracy yields ~90% finished products and that skipping mid-line checks saves money."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
