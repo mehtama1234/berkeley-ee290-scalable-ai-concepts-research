@@ -1,0 +1,128 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W",
+  "files": {
+    "context-engineering-and-harness-design-clean-writeup.md": {
+      "id": "1h7viSHKaqqinUdHUcRSe6mnbdKimtHi6ryM6c8jFQoQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:10+00:00"
+    },
+    "context-engineering-and-harness-design-notebooklm-source.md": {
+      "id": "1A9hgipryWh6pGkNY2g4fzfCyG8q46d9RL2B3imGpH84",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:11+00:00"
+    },
+    "deployment-guardrails-and-open-weight-safety-clean-writeup.md": {
+      "id": "1-oe5BXpNbq-qu8sOOckVJBmRDzd68OecDB5b3cBrNJM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:14+00:00"
+    },
+    "deployment-guardrails-and-open-weight-safety-notebooklm-source.md": {
+      "id": "1vnLf5HBlZiGkyN1jXFyXIYq1Vu3yn_pBbBChgKYqFO4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:16+00:00"
+    },
+    "disaggregated-inference-and-kv-serving-clean-writeup.md": {
+      "id": "1MyaN8TJz_LjPasJU1lKJWPG5H6bFnNq8t2rpOthuxCM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:18+00:00"
+    },
+    "disaggregated-inference-and-kv-serving-notebooklm-source.md": {
+      "id": "1sAqWx68VxCuowUGi-5L2on8D8S4pBA8At8pY8kkH3-Q",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:20+00:00"
+    },
+    "moe-latent-kv-and-sparse-long-context-clean-writeup.md": {
+      "id": "1jdxBBYnh7Af9wKkz3JqiOEHwXha-sOgD2iL2I2PdJ5c",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:23+00:00"
+    },
+    "moe-latent-kv-and-sparse-long-context-notebooklm-source.md": {
+      "id": "1FP9YT16uwOn1aiqHIszOCyZbQLhiDsusGQK8y5di3A4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:25+00:00"
+    },
+    "multi-dimensional-parallelism-and-communication-clean-writeup.md": {
+      "id": "1gU_RAw1fPNHGYclb9xqIAYCb-dxx3_EuUeygrPSJm8A",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:27+00:00"
+    },
+    "multi-dimensional-parallelism-and-communication-notebooklm-source.md": {
+      "id": "1ooEizlNWo2Y4Xfk0sBkLYwj6Vf7JUNpTDaquZq5qdl0",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:29+00:00"
+    },
+    "posttraining-rlvr-and-reasoning-inference-clean-writeup.md": {
+      "id": "1cBajICq0P08ceFoLCzwfAm_TXf2HDbmSyjBN_fR9AHk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:31+00:00"
+    },
+    "posttraining-rlvr-and-reasoning-inference-notebooklm-source.md": {
+      "id": "1Ov2gWp4LVzc9U8BhW74LSH3PXF1qLSbTdKGt0g2-7OU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:33+00:00"
+    },
+    "pretraining-data-scaling-and-matrix-optimizers-clean-writeup.md": {
+      "id": "10t2BSxbRL9aJ9gWYPubBdDDpCG8RUcgx_3BW3F3wuYA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:36+00:00"
+    },
+    "pretraining-data-scaling-and-matrix-optimizers-notebooklm-source.md": {
+      "id": "14bS1RrteSOSDAFI9RN6Z692eJPwuFAGQ-NqzQRK2pYo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:38+00:00"
+    },
+    "roofline-io-and-kernel-tiling-clean-writeup.md": {
+      "id": "1MAGXpgUN6Z_YVxbW_NUVwOJwjA0CEj0Pg-GxpBo640w",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:40+00:00"
+    },
+    "roofline-io-and-kernel-tiling-notebooklm-source.md": {
+      "id": "1HGnlLaixSkmk2eOECBjC-lZojUY4wqA7FAxmaWO9GXw",
+      "as_gdoc": true,
+      "updated_at": "2026-12-01T21:19:42+00:00"
+    },
+    "context-engineering-and-harness-design-podcast-prompt.txt": {
+      "id": "1slqpnQJg3K7vZXYmcSfoWUDx0EMKeBeD",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:43+00:00"
+    },
+    "deployment-guardrails-and-open-weight-safety-podcast-prompt.txt": {
+      "id": "1MiEzLeCVMun7DC1U6Jgh7RS1h2rWtDwT",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:44+00:00"
+    },
+    "disaggregated-inference-and-kv-serving-podcast-prompt.txt": {
+      "id": "1DbgHrqPrqwjPBMrGUlaJSS9EQKJNyeK_",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:44+00:00"
+    },
+    "moe-latent-kv-and-sparse-long-context-podcast-prompt.txt": {
+      "id": "1Smn8hKpBiHQw365BOdHefl7x8BCIItpC",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:45+00:00"
+    },
+    "multi-dimensional-parallelism-and-communication-podcast-prompt.txt": {
+      "id": "1hDX1a7prCphZNoCN9w7-79ZnFsXNuDcQ",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:46+00:00"
+    },
+    "posttraining-rlvr-and-reasoning-inference-podcast-prompt.txt": {
+      "id": "1NAPHscq4zlFVu_zsQimLCjhUSM8zQ8Ko",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:47+00:00"
+    },
+    "pretraining-data-scaling-and-matrix-optimizers-podcast-prompt.txt": {
+      "id": "1wMuie0MFwVzGjdkYVqI6Dpu0z9420KOw",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:48+00:00"
+    },
+    "roofline-io-and-kernel-tiling-podcast-prompt.txt": {
+      "id": "1IBmoqSRoTIFGvYFwcjC55hMC22-Xnz68",
+      "as_gdoc": false,
+      "updated_at": "2026-12-01T21:19:48+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W",
+  "updated_at": "2026-12-01T21:19:48+00:00"
+}
