@@ -1,29 +1,31 @@
 {
-  "generated_at": "2026-12-01T21:10:24+00:00",
+  "generated_at": "2026-12-01T21:18:29+00:00",
   "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
   "source_type": "course",
   "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
-  "files_scanned": 17,
+  "files_scanned": 34,
   "new_files": 17,
   "changed_files": 0,
-  "unchanged_files": 0,
-  "existing_mml_packets": 0,
-  "cluster_count": 1,
+  "unchanged_files": 17,
+  "existing_mml_packets": 8,
+  "cluster_count": 3,
   "wave_size": 4,
   "waves": [
     {
       "wave": 1,
       "clusters": [
-        "raw-material"
+        "raw-material",
+        "research-deep-surveys",
+        "analysis"
       ]
     }
   ],
   "clusters": [
     {
       "cluster": "raw-material",
-      "file_count": 17,
-      "new_or_changed": 17,
-      "total_kb": 500.7,
+      "file_count": 25,
+      "new_or_changed": 8,
+      "total_kb": 514.5,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
@@ -50,7 +52,54 @@
         "raw-material/auto-ingested/lecture8.txt",
         "raw-material/auto-ingested/lecture9.txt",
         "raw-material/auto-ingested/project-20proposal-20v2.txt",
-        "raw-material/auto-ingested/syllabus-f2026.txt"
+        "raw-material/auto-ingested/syllabus-f2026.txt",
+        "raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md",
+        "raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md",
+        "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+        "raw-material/frontier-sources/04-mars-muon-optimizers.md",
+        "raw-material/frontier-sources/05-nemotron-nemo-rl-posttraining.md",
+        "raw-material/frontier-sources/06-dynamo-vllm-sglang-inference.md",
+        "raw-material/frontier-sources/07-context-engineering-harness-design.md",
+        "raw-material/frontier-sources/08-guardrails-garak-open-weight-safety.md"
+      ]
+    },
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 8,
+      "total_kb": 38.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/context-engineering-and-harness-design.md",
+        "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md",
+        "research/deep-surveys/disaggregated-inference-and-kv-serving.md",
+        "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+        "research/deep-surveys/multi-dimensional-parallelism-and-communication.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/context-engineering-and-harness-design.md",
+        "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md",
+        "research/deep-surveys/disaggregated-inference-and-kv-serving.md",
+        "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+        "research/deep-surveys/multi-dimensional-parallelism-and-communication.md",
+        "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md",
+        "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md",
+        "research/deep-surveys/roofline-io-and-kernel-tiling.md"
+      ]
+    },
+    {
+      "cluster": "analysis",
+      "file_count": 1,
+      "new_or_changed": 1,
+      "total_kb": 14.7,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
       ]
     }
   ]
