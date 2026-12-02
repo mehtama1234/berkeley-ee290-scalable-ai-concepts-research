@@ -1,85 +1,54 @@
-# Platform Visionary: AetherStack — The First-Principles Unified AI Platform
+# AetherStack North Star
 
-> **Thesis:** Modern AI infrastructure fails at the **seams**. Organizations build pre-training clusters, RL post-training pipelines, inference serving fleets, agent harnesses, and security scanners as five disconnected silos—and pay a **2× to 40× compounding tax** at every handoff.
->
-> **AetherStack** is a visionary, first-principles AI Platform Architecture that unifies all five planes into a single **closed-loop compounding flywheel**, where every product plane is explicitly engineered to break one of the **6 Fundamental Physical & Economic Limits** verified in UC Berkeley Scalable AI (EE 290/194, Fall 2026) and our 13 pinned frontier papers.
+**Help the team operating a coding agent choose the change that lowers the cost of getting an acceptable patch to its user by the promised deadline.** Explain which workloads benefit, where the choice reverses, and what measurement would change the recommendation.
 
----
+## The capacity review
 
-## 1. The 5 Unified Product Planes (North Stars, SOTA Bets & Kill Criteria)
+The afternoon queue is growing. The platform owner can add serving capacity, retain fewer idle KV caches, or ask the agent team to compact context before tool calls. The agent owner can also change verification and retry policy. They share a budget and a deadline. They need to decide what to try before committing capacity or rolling out a new harness.
 
-### Plane 1: Silicon-Aware Kernel & Model Runtime (*"Zero Idle Tensor Cores, Zero Bloated KV"*)
-- **Fundamental Limits Attacked:** `waiting_or_movement` & `boundary_constraint`
-- **Themes Anchored:** T1 (`roofline-io-and-kernel-tiling`), T2 (`moe-latent-kv-and-sparse-long-context`)
-- **Verified SOTA Stack:**
-  - Roofline-guided kernel autotuning & SRAM-tiled exact attention (FlashAttention: **28.6×** HBM reduction at 32K).
-  - IO-overlapped MoE kernels + tile-aware token rounding (SonicMoE, ICLR 2026: **45%** less activation memory, **1.86×** Hopper throughput, **43.3%** padding waste eliminated).
-  - Low-rank KV compression (DeepSeek-V3 MLA: **28.4×** KV reduction at 128K) & Hybrid Mamba-Transformer state compression (Nemotron 3 Nano: **3.05 GiB** at 128K).
-- **North-Star KPIs:** Sustained MFU `>= 55%` on dense & MoE; `>= 10×` concurrent 128K sessions per 80 GiB GPU vs. MHA baseline.
-- **Disproof / Kill Criterion:** Do not deploy MoE on single-user low-batch tiers where resident VRAM (`55.9 GiB` for 30B-A3B) cannot be amortized across concurrent requests.
+The choices interact. Retaining KV through a test run can save prefill on the next turn while crowding out another session. A summary can shorten the next prompt and lose a repository constraint that takes several turns to recover. A retry can repair a patch or repeat a correlated mistake. A change can improve a request metric while more users receive late or unacceptable patches.
 
-### Plane 2: Lifecycle-Optimal Training Fabric (*"Optimize Lifetime Cost, Not Training-Only FLOPs"*)
-- **Fundamental Limits Attacked:** `waiting_or_movement` & `sample_support`
-- **Themes Anchored:** T3 (`multi-dimensional-parallelism-and-communication`), T4 (`pretraining-data-scaling-and-matrix-optimizers`)
-- **Verified SOTA Stack:**
-  - **Serving-Backward Sizing Engine:** Jointly optimizes `(N, D, k)` for `C_train + C_inf` and test-time `pass@k` ($T^2$ Scaling Laws Apr 2026 + Sardana et al.: **2.16×** lifecycle compute saving at 20T serving tokens).
-  - **Topology-Aware 5D Parallelism Orchestrator:** Enforces `TP` strictly inside NVLink nodes (`2.09 ms` vs. `18.79 ms` InfiniBand cliff), FSDP/ZeRO-3 sharding (`1,043 → 16.3 GiB/GPU`), and `M >> PP` microbatching (`46.7% → 9.9%` bubble), wrapped with automated straggler ejection & fast checkpointing.
-  - **Data-Support & Matrix-Optimizer Engine:** Multi-stage deduplication (tracking repetition decay across 4–40T tokens) + Muon / MARS-M variance-reduced matrix preconditioning with optimizer continuity into fine-tuning.
-- **North-Star KPIs:** Cluster effective goodput `>= 88%` across 1,000+ GPUs; verified lifecycle $/unit-quality beating Chinchilla baseline by `>= 2×`.
-- **Disproof / Kill Criterion:** Fall back to Chinchilla-balanced `D ≈ 20N` when forecasted serving demand is negligible (`D_inf << D_train`, e.g., internal one-off research models).
+Start with teams that control both the harness and the serving stack, have reproducible repository snapshots, and can judge patch acceptance. The unit of analysis is the submitted task, including its failed attempts and tool waits. The decision owner signs off on the baseline policy, budget, deadline, acceptance rule, and eligible task population before comparison.
 
-### Plane 3: Rollout-Native Post-Training & Verifier Studio (*"Turn Reasoning RL Into a Straggler-Free Verifier Factory"*)
-- **Fundamental Limit Attacked:** `feedback_or_delay`
-- **Themes Anchored:** T5 (`posttraining-rlvr-and-reasoning-inference`)
-- **Verified SOTA Stack:**
-  - **Async Rollout Engine:** Built directly on Plane 4's disaggregated inference workers with dynamic length capping + continuous prompt refill—eliminating the **80.2%** synchronous GPU idle tax (`lab05`, **3.91×** step speedup).
-  - **Curriculum Difficulty Router:** Continuously tracks per-prompt pass rate `p` and prioritizes the informative middle band (`0.2 <= p <= 0.8`), eliminating **66.3%** zero-advantage GRPO group waste.
-  - **Sandboxed Verifier Marketplace (NeMo Gym Pattern):** Plug-in deterministic checkers for code, math, SQL, API tool calls, and GUI environments (modeled on Nemotron 3 Nano's `11.1 → 47.4` OSWorld jump).
-- **North-Star KPIs:** Rollout GPU idle fraction `< 15%`; zero-advantage group waste `< 10%`; verifiable pass@1 lift per 1K GPU-hours.
-- **Disproof / Kill Criterion:** Never apply RLVR blindly to subjective domains lacking a cheat-proof verifier; route those to hybrid rubric/preference pipelines with strict reward-hacking monitors.
+## What current tools answer
 
-### Plane 4: Disaggregated SLO Serving Plane (*"Predictable TTFT & ITL at Any Context Length"*)
-- **Fundamental Limit Attacked:** `waiting_or_movement`
-- **Themes Anchored:** T6 (`disaggregated-inference-and-kv-serving`)
-- **Verified SOTA Stack:**
-  - **RDMA Prefill-Decode Disaggregation (NVIDIA Dynamo 1.0):** Dedicated compute-bound prefill pool + memory-bandwidth-bound decode pool with 400G+ RDMA KV transfer (**18.8×** p99 ITL reduction: `338 ms → 18 ms`, `lab06`).
-  - **Hybrid Paged + Radix Prefix KV Fabric:** Virtualized KV pages (vLLM) + radix prefix trees (SGLang) for multi-turn/agentic prefix reuse.
-  - **Native Non-GIL Control Plane (Rust/C++/Go):** Eliminates the Python GIL single-core router ceiling observed in `sglang#21061` (**62.5%** GPU starvation eliminated).
-- **North-Star KPIs:** p99 ITL `<= 25 ms` under mixed 1K–128K traffic; host-CPU control-plane utilization `< 50%` at peak GPU saturation; RDMA KV transfer `< 25%` of prefill time.
-- **Disproof / Kill Criterion:** Auto-collapse to colocated serving when median prompt length `< 128` tokens or when cluster interconnect lacks RDMA (`< 100 Gbps`).
+| Existing evidence | What it contributes | Question left for the decision owner |
+| --- | --- | --- |
+| NVIDIA AIConfigurator and Dynamo planner | Hardware-informed configuration search, traffic replay and serving-policy comparisons. The planner documents that better goodput per GPU can coincide with fewer requests meeting their SLA. | Does the serving winner deliver more acceptable patches by the deadline on our task mix? [AIConfigurator](https://developer.nvidia.com/blog/removing-the-guesswork-from-disaggregated-serving/) · [Planner configuration](https://docs.nvidia.com/dynamo/dev/reference/components/planner-configuration) |
+| Production KV residency traces | Microsoft documents long intervals during which sessions retain reusable state between model calls. Its memory estimates depend on the assumed model layout. | When do our tool waits make retaining, evicting or recomputing state preferable? [KV residency study](https://arxiv.org/abs/2610.22863) |
+| AGSERVE and MLPerf agentic inference | AGSERVE evaluates session cost, latency and quality together. MLCommons describes preserving inter-turn delays and evaluating outputs from the performance run. | Will the ranking transfer to a later workload with our acceptance checks, hardware and deadline? [AGSERVE](https://papers.nips.cc/paper_files/paper/2025/file/04132e28265a355456f86a1c3fec3bcd-Paper-Conference.pdf) · [MLCommons](https://mlcommons.org/2026/07/agentic-inference-for-mlperf-inference/) |
 
-### Plane 5: Verified Agent Harness & Continuous Security OS (*"Turn $p^T$ Collapse Into Auditable, Defended Workflows"*)
-- **Fundamental Limits Attacked:** `feedback_or_delay` & `incentive_or_proxy_gap`
-- **Themes Anchored:** T7 (`context-engineering-and-harness-design`), T8 (`deployment-guardrails-and-open-weight-safety`)
-- **Verified SOTA Stack:**
-  - **Context Compaction Engine:** Treats the context window as a curated L1 cache—pruning raw logs into verified state checkpoints (**6.5×** fewer prompt tokens over 20 steps, `lab07`).
-  - **Deterministic Step-Verification Harness:** Wraps every agent turn in sandboxed execution + schema/unit-test checks + bounded local retries (lifting 20-step success **12.2% → 88.0%** and cutting tokens per successful task **40.9×**, `lab07`).
-  - **Continuous Security Loop (Garak + NeMo Guardrails):** Automated 50+ module offensive scanning in CI/CD against the *full* RAG + tool stack, paired with programmable runtime input/output/tool rails (**20.6×** residual bypass reduction: `37.5% → 1.8%`, `lab08`) and explicit governance gates for open-weight releases (accounting for TAR's **10.6%** retain-accuracy tax and 2026 adaptive bypasses).
-- **North-Star KPIs:** End-to-end multi-step task completion `>= 85%`; total tokens per *successful* task; zero unpatched Garak critical hits in production.
-- **Disproof / Kill Criterion:** Bypass heavy verification loops on single-turn (`T=1`) low-risk queries where extra latency adds cost without error-compounding benefit.
+**Research hypothesis.** A recommendation calibrated on earlier coding sessions will reduce the cost of a deployment decision on held-out sessions compared with the team’s existing rule and its serving planner. Prior work motivates the experiment. It supplies no expected percentage saving for this workload.
 
----
+## What counts as success
 
-## 2. The 3 Cross-Plane Compounding Flywheels
+Compute **total attributable spend across the cohort divided by the count of distinct tasks that both pass acceptance and finish by their deadline**. Count each submitted task once. Charge failed attempts, retries, paid model calls, tool execution and allocated idle capacity. Use a consistent attribution window and avoid double-counting API fees and underlying GPU expense. With zero qualifying completions the ratio is undefined.
+
+Report the numerator, denominator, all submitted tasks, acceptance rate, deadline attainment and human interventions together. A rejected patch delivered quickly counts toward deadline attainment only. A correct but late patch counts toward acceptance only. Show outcomes by task family, tool-wait duration and traffic regime. Keep the same eligibility rules across policies so dropping difficult tickets cannot manufacture an improvement.
+
+## The experiment that could prove or kill it
+
+1. **Reconstruct a decision.** Collect a partner’s current policy and alternatives, time-stamped arrivals and tool waits, model calls, cache events, resource use, repository snapshots, acceptance outcomes and costs. Public Copilot traces can exercise the replay pipeline. Partner outcomes connect a trace to patch quality and spend. [Azure public traces](https://github.com/Azure/AzurePublicDataset)
+2. **Register the prediction.** Fit on an earlier time window. Freeze policy settings, task inclusion, acceptance checks, cost attribution, and the deadline. Before inspecting held-out outcomes, record the predicted winner, the uncertainty, the workload conditions that would reverse it, and the team’s minimum worthwhile gain and maximum acceptable quality loss.
+3. **Match the test to the intervention.** Replay recorded arrivals, tool waits and prefixes to estimate capacity or cache-policy effects at fixed demand. Validate queueing and tail latency against observed runs. If the intervention changes the text, retry path, model outputs, or the user’s response to latency, rerun matched tasks from the same repository and environment snapshots. Use repeated runs to capture variability. Review sampled accepted and rejected patches alongside executable tests.
+4. **Score the choice.** Compare the incumbent team rule, the serving planner’s recommendation and AetherStack’s choice on a later workload. Compare only policies satisfying the predeclared acceptance and deadline requirements. Report excess spend per qualifying task relative to the best tested feasible policy, with uncertainty across tasks or time blocks. Report an infeasible recommendation as a failure. If evidence cannot distinguish contenders, report that uncertainty and the smallest informative trial.
+5. **Make a product decision.** Continue when a held-out advantage clears the team’s predeclared threshold and changes an actual deployment decision. Seek replication on a different workload before generalizing. If simpler methods reach the same decisions within uncertainty, the gain disappears under human review, or evidence collection costs more than the decision is worth, stop the production-platform expansion. Publish where the prediction failed and retain the teaching workbench.
+
+## Role of the workbench and the five planes
+
+The shipped workbench supports experiment design. The decision view routes an intervention to the appropriate test and computes a descriptive outcome from user-entered cohort totals. The eight Zero-GPU labs isolate mechanisms and reversible breakpoints. Their inputs can explain a direction of change. Production p99, acceptance, and realized spend require workload measurements. Source hashes establish provenance. Held-out predictions test validity.
+
+Serving and harness are the first pair to investigate. Bring in the runtime when measurements identify a memory or kernel limit. Bring in training and RLVR when a partner controls those decisions and the observed workload makes them material. The architecture below maps candidate handoffs for that longer research program.
 
 ```mermaid
 flowchart LR
-    P4["Plane 4: Disaggregated Serving Plane"] -->|"1. Live Traffic, Prefix & Cost Telemetry"| P2["Plane 2: Lifecycle-Optimal Training Fabric"]
-    P2 -->|"Overtrained MLA/MoE Checkpoints"| P1["Plane 1: Silicon-Aware Kernel Runtime"]
-    P1 -->|"High-MFU Kernels (FlashAttn + SonicMoE)"| P4
-    P4 -->|"2. Async Straggler-Free Rollout Capacity"| P3["Plane 3: Rollout-Native Post-Training Studio"]
-    P3 -->|"RLVR-Specialized Reasoning Weights"| P4
-    P4 -->|"Low-Latency Inference"| P5["Plane 5: Verified Agent Harness & Security OS"]
-    P5 -->|"3. Harness Verifier Failures + Garak Exploits"| P3
+    P4[Serving] -->|"Serving volume and context distribution"| P2[Training fabric]
+    P2 -->|"Checkpoint and KV layout"| P1[Kernel runtime]
+    P1 -->|"Kernel and memory behavior"| P4
+    P4 -->|"Available rollout capacity"| P3[Post-training]
+    P3 -->|"Updated reasoning weights"| P4
+    P4 -->|"Latency and available context"| P5[Agent harness]
+    P5 -->|"Reviewed verifier failures"| P3
 ```
 
-1. **Flywheel 1 (Serving Telemetry → Lifecycle Sizing):** Plane 4's real token volume, context-length distribution, and prefix-hit ratio continuously compute the exact $T^2$ overtraining target `(N*, D*)` and MLA/hybrid ratio for Plane 2's next pre-training run.
-2. **Flywheel 2 (Shared Inference Engine → Rollout-Native RLVR):** Plane 3 never builds a separate slow rollout stack—it leases elastic decode capacity from Plane 4's disaggregated serving pool with live weight-delta streaming, turning idle off-peak serving GPUs into async RLVR rollout workers.
-3. **Flywheel 3 (Production Harness & Security Hits → Verifiable RLVR Data):** Every step failure caught by Plane 5's deterministic harness and every exploit surfaced by Garak probes becomes a **high-signal, mid-difficulty verifiable task** fed directly back into Plane 3's RLVR curriculum and Plane 5's runtime guardrails.
-
----
-
-## 3. Three-Horizon Execution Roadmap
-- **Horizon 1 (Ship Now — Verified SOTA Consolidation):** Unify all 13 pinned papers, 8 Zero-GPU physics/economics labs, and the 5-Plane Visionary into a live **AetherStack Architecture & Tradeoff Workbench** (FastAPI backend + React/TS frontend) so engineers can simulate every hardware/serving/RLVR/harness tradeoff before spending a dollar of GPU compute.
-- **Horizon 2 (Cross-Plane Co-Design):** Wire live telemetry connectors (Prometheus/eBPF/NCCL/vLLM/Dynamo metrics) into the 5-Plane control plane so breakpoint alerts (e.g., GIL saturation, RDMA cliff, zero-advantage GRPO collapse) trigger automated topology/routing adjustments.
-- **Horizon 3 (Berkeley L26–L28 Research Greenfields):** Extend the platform to next-generation accelerators (Blackwell/Rubin/LPX-class inference chips), verifier-free self-evolution, and joint hardware-algorithm test-time compute co-design.
+The research deliverable is a public record of predictions made before measurement, outcomes observed afterward, and conditions under which an apparently convincing recommendation reversed.

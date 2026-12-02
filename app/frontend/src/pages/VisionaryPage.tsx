@@ -1,4 +1,5 @@
 import { FlywheelDiagram } from "../components/FlywheelDiagram";
+import { CodingDecision } from "../components/CodingDecision";
 import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
@@ -34,13 +35,38 @@ export function VisionaryPage({
   return (
     <>
       <Title
-        section="Platform architecture"
-        title="Why do siloed AI stacks lose 2×–40× at the seams?"
+        section="Coding-agent capacity review"
+        title="Which change delivers acceptable patches on time at lower cost?"
       >
         <p>
-          Memory, latency and verification costs carry across every handoff.
+          Compare serving and harness policies on the same coding tasks,
+          including the cost of failures and retries.
         </p>
       </Title>
+      <CodingDecision />
+      <section>
+        <h2>Where existing tools help</h2>
+        <p>
+          Dynamo can compare serving configurations. Bring its winning
+          configuration into the task-level comparison and check how many
+          accepted patches arrive by the deadline.{" "}
+          <a href="https://docs.nvidia.com/dynamo/dev/reference/components/planner-configuration">
+            Planner documentation
+          </a>
+        </p>
+        <p>
+          Session-aware serving and agentic benchmarks already evaluate
+          multi-turn behavior. The research question is whether a policy ranking
+          transfers to a later workload under your costs and acceptance rules.{" "}
+          <a href="https://papers.nips.cc/paper_files/paper/2025/file/04132e28265a355456f86a1c3fec3bcd-Paper-Conference.pdf">
+            AGSERVE
+          </a>{" "}
+          ·{" "}
+          <a href="https://mlcommons.org/2026/07/agentic-inference-for-mlperf-inference/">
+            MLCommons agentic inference
+          </a>
+        </p>
+      </section>
       <div className="stats">
         {[
           [health.course_pdf_count, "Pinned course PDFs"],
@@ -57,6 +83,10 @@ export function VisionaryPage({
       <FlywheelDiagram vision={vision} />
       <section>
         <h2>Cross-plane what-if</h2>
+        <p>
+          This teaching model uses fixed lab assumptions. Queueing, patch
+          acceptance and production tail latency require workload measurements.
+        </p>
         <div className="controls">
           {Object.entries(toggles).map(([k, v]) => (
             <label key={k}>
@@ -76,9 +106,9 @@ export function VisionaryPage({
             <div className="stats">
               {[
                 [calc.bottleneck_plane, "Bottleneck plane"],
-                [calc.lifecycle_cost_index, "Lifecycle cost index"],
-                [calc.p99_itl_ms, "p99 ITL · ms"],
-                [calc.task_success_pct, "Task success · %"],
+                [calc.lifecycle_cost_index, "Lifecycle cost index · modeled"],
+                [calc.p99_itl_ms, "Lab decode interval · ms"],
+                [calc.task_success_pct, "Modeled task success · %"],
               ].map(([v, k]) => (
                 <div key={k}>
                   <strong>{pretty(Number(v))}</strong>

@@ -1,6 +1,6 @@
 import { href } from "../api/client";
 const routes = [
-  ["/", "Visionary flywheel"],
+  ["/", "Coding-agent decisions"],
   ["/papers", "Papers & findings"],
   ["/lab", "Tradeoff lab"],
   ["/planes", "Product planes"],

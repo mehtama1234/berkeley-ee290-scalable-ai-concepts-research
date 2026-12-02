@@ -134,18 +134,18 @@
   "horizons": [
     {
       "id": "horizon-1",
-      "name": "Horizon 1 — Verified SOTA Workbench (Ship Now)",
-      "goal": "Deploy AetherStack Workbench (FastAPI + React/TS) with SHA-256 pinned paper catalog, 5-Plane Visionary, and 8 interactive Zero-GPU tradeoff simulators."
+      "name": "Reconstruct a coding-agent decision",
+      "goal": "Collect the incumbent policy, workload, acceptance outcomes, deadline and attributable costs."
     },
     {
       "id": "horizon-2",
-      "name": "Horizon 2 — Cross-Plane Live Control Plane",
-      "goal": "Wire live NCCL/eBPF/Dynamo/vLLM/Garak telemetry into automated breakpoint alerts and elastic serving-to-RLVR GPU leasing."
+      "name": "Predict and test on held-out tasks",
+      "goal": "Register the predicted winner and reversal condition. Replay fixed serving traffic or rerun matched coding tasks when agent behavior changes."
     },
     {
       "id": "horizon-3",
-      "name": "Horizon 3 — Berkeley L26-L28 Research Greenfields",
-      "goal": "Extend co-design to next-gen inference accelerators, verifier-free self-evolution, and joint hardware-algorithm test-time compute scaling."
+      "name": "Replicate or stop expansion",
+      "goal": "Seek a decision-changing gain against the team rule and serving planner. Publish failures of transfer and retain the teaching workbench if simpler methods suffice."
     }
   ]
 }

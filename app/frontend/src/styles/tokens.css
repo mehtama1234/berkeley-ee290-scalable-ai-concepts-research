@@ -419,3 +419,24 @@ table {
     gap: 7px;
   }
 }
+.grid fieldset {
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 16px;
+}
+.cohort-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4em, 30%);
+  gap: 8px;
+  margin: 8px 0;
+  align-items: center;
+}
+.cohort-field input {
+  width: 100%;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 5px;
+}

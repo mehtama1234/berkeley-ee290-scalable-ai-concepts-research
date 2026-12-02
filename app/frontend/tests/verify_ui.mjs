@@ -10,8 +10,14 @@ try {
   const dist = new URL("../dist/", import.meta.url);
   for (const file of await readdir(dist, { recursive: true })) {
     if (!/\.(js|css|html)$/.test(file)) continue;
-    const asset = await readFile(new URL(file.replaceAll("\\", "/"), dist), "utf8");
-    assert.doesNotMatch(asset, /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(?:googleapis|gstatic)\.com)/i);
+    const asset = await readFile(
+      new URL(file.replaceAll("\\", "/"), dist),
+      "utf8",
+    );
+    assert.doesNotMatch(
+      asset,
+      /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(?:googleapis|gstatic)\.com)/i,
+    );
   }
   for (const [width, height] of [
     [1280, 800],
@@ -49,11 +55,38 @@ try {
       ]) {
         await page.goto(origin + path);
         await page.locator("h1").waitFor();
-        if (path === "/")
+        if (path === "/") {
           await page
             .getByText("Lifecycle cost index", { exact: false })
             .first()
             .waitFor();
+          await page
+            .getByLabel("Candidate intervention")
+            .selectOption({ label: "Compact context" });
+          await page
+            .getByRole("heading", { name: "Rerun matched coding tasks" })
+            .waitFor();
+          const cohort = page.getByRole("group", { name: "Incumbent policy" });
+          for (const [field, value] of [
+            ["Total attributable spend (USD)", "24"],
+            ["Submitted tasks", "6"],
+            ["Accepted tasks", "4"],
+            ["Tasks finished by deadline", "4"],
+            ["Accepted and on time", "3"],
+            ["Tasks needing human intervention", "1"],
+          ]) {
+            await cohort.getByLabel(field, { exact: true }).fill(value);
+          }
+          await cohort
+            .getByText("$8.00 per accepted, on-time task", { exact: true })
+            .waitFor();
+          await cohort.getByLabel("Accepted and on time").fill("0");
+          await cohort
+            .getByText("Check the counts.", { exact: false })
+            .waitFor();
+          await cohort.getByLabel("Accepted tasks", { exact: true }).fill("0");
+          await cohort.getByText("Undefined cost", { exact: false }).waitFor();
+        }
         if (path === "/lab") {
           await page.locator(".chart svg").first().waitFor();
           const before = await page.locator(".chart").innerHTML();
@@ -134,11 +167,24 @@ try {
       .click();
     await page.locator(".alert").waitFor();
   }
-  await page.getByRole("link", {name:"Visionary flywheel",exact:true}).click();
-  await page.getByText("Cross-plane what-if", {exact:true}).waitFor();
+  await page
+    .getByRole("link", { name: "Coding-agent decisions", exact: true })
+    .click();
+  await page.getByText("Cross-plane what-if", { exact: true }).waitFor();
   await page.getByLabel("Step-verified harness").check();
-  const expected = await (await page.request.post(origin+"/api/v1/vision/flywheel-calc", {data:{use_harness:true}})).json();
-  await page.getByText(expected.task_success_pct.toLocaleString("en-US",{maximumFractionDigits:2}),{exact:true}).waitFor();
+  const expected = await (
+    await page.request.post(origin + "/api/v1/vision/flywheel-calc", {
+      data: { use_harness: true },
+    })
+  ).json();
+  await page
+    .getByText(
+      expected.task_success_pct.toLocaleString("en-US", {
+        maximumFractionDigits: 2,
+      }),
+      { exact: true },
+    )
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log(
     visits +
