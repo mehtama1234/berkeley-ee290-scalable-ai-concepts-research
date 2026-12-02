@@ -236,6 +236,7 @@ function ReplayResults({ data }: { data: Replay }) {
       </details>
       <FiveDayValidation />
       <h3>What partner data must establish</h3>
+      <p><a href={directory + "partner-trial.md"} download="partner-trial.md">Download the partner trial protocol and evidence requirements</a></p>
       <ul>
         <li>
           <b>Memory price and actual reuse.</b> Measure shared KV blocks,
