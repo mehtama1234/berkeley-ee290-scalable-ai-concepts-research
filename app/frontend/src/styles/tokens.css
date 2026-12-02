@@ -440,3 +440,17 @@ table {
   border-radius: 4px;
   padding: 5px;
 }
+.cache-price {
+  display: block;
+  max-width: 38rem;
+}
+.cache-price strong {
+  float: right;
+}
+.cache-price input {
+  display: block;
+  width: 100%;
+}
+#cache-retention .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}

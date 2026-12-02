@@ -56,6 +56,27 @@ try {
         await page.goto(origin + path);
         await page.locator("h1").waitFor();
         if (path === "/") {
+          const replay = page.locator("#cache-retention");
+          const winner = replay.getByTestId("holdout-winner");
+          await winner
+            .getByText("Retain 30 seconds", { exact: true })
+            .waitFor();
+          await replay.getByRole("slider").press("Home");
+          await winner.getByText("Retain 5 minutes", { exact: true }).waitFor();
+          await replay.getByRole("slider").press("End");
+          await winner
+            .getByText("Evict immediately", { exact: true })
+            .waitFor();
+          await replay
+            .getByText("528 of 32,161 calls", { exact: false })
+            .waitFor();
+          await replay.getByText("Inspect sampling and exclusions").click();
+          await replay
+            .getByRole("cell", { name: "19,801", exact: true })
+            .waitFor();
+          await replay
+            .getByRole("heading", { name: "What partner data must establish" })
+            .waitFor();
           await page
             .getByText("Lifecycle cost index", { exact: false })
             .first()
@@ -171,6 +192,10 @@ try {
     .getByRole("link", { name: "Coding-agent decisions", exact: true })
     .click();
   await page.getByText("Cross-plane what-if", { exact: true }).waitFor();
+  await page
+    .getByTestId("holdout-winner")
+    .getByText("Retain 30 seconds", { exact: true })
+    .waitFor();
   await page.getByLabel("Step-verified harness").check();
   const expected = await (
     await page.request.post(origin + "/api/v1/vision/flywheel-calc", {
