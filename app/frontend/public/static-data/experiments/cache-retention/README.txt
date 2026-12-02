@@ -6,6 +6,16 @@ Reproduce with Python 3.11 or later in this directory:
   python replay.py trace-cache .
   python plot.py
 
+Frozen validation on June 2–6: place validate_week.py, frozen-inputs.json,
+serial-results.json and the original overlap-aware results.json alongside
+the original replay and downloader. Run:
+  python validate_week.py trace-cache --fetch
+The runner checks frozen source hashes, downloads missing samples, verifies
+raw sample hashes, excludes previously seen session IDs and writes
+five-day-results.json. Preserve the original archive order and compare the
+per-date sample hashes with the published results when reproducing the run.
+See five-day-protocol.txt for the protocol recorded before scoring.
+
 Data attribution: Banruo Liu, Haoran Qiu, Íñigo Goiri, Rodrigo Fonseca,
 Ricardo Bianchini and Esha Choukse, "Agentic Coding in the Wild:
 Characterizing GitHub Copilot Traces at Production Scale" (2026).

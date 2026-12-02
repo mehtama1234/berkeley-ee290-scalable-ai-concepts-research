@@ -57,6 +57,25 @@ try {
         await page.locator("h1").waitFor();
         if (path === "/") {
           const replay = page.locator("#cache-retention");
+          const week = replay.getByTestId("five-day-validation");
+          await week
+            .getByRole("table", { name: "Five-day policy win counts" })
+            .waitFor();
+          await week
+            .getByLabel("Overlap reuse assumption")
+            .selectOption("maximum_credit");
+          await week.getByText("Inspect each validation day").click();
+          assert.equal(
+            await week
+              .locator(
+                "table[aria-label='Daily replay winners and switch points'] tbody tr",
+              )
+              .count(),
+            5,
+          );
+          await week
+            .getByLabel("Overlap reuse assumption")
+            .selectOption("main");
           const winner = replay.getByTestId("holdout-winner");
           await winner
             .getByText("Retain 30 seconds", { exact: true })
@@ -192,6 +211,7 @@ try {
     .getByRole("link", { name: "Coding-agent decisions", exact: true })
     .click();
   await page.getByText("Cross-plane what-if", { exact: true }).waitFor();
+  await page.getByRole("table", { name: "Five-day switch movement" }).waitFor();
   await page
     .getByTestId("holdout-winner")
     .getByText("Retain 30 seconds", { exact: true })

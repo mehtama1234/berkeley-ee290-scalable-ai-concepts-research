@@ -6,6 +6,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "public/static-data
 from replay import score_chain
 
 
+def test_five_day_results_match_frozen_prices_and_daily_totals():
+    import json
+    from validate_week import ROOT, DAYS, frozen_inputs
+    result = json.loads((ROOT/"five-day-results.json").read_text())
+    original = json.loads((ROOT/"results.json").read_text())
+    assert result["frozen_hashes"] == frozen_inputs()
+    assert result["prices"] == [p for p,_ in original["calibration_predictions"]]
+    assert list(result["days"]) == DAYS
+    assert [m["day"] for m in result["source"]] == DAYS
+    for mode in ["main","maximum_credit"]:
+        counts = [[0,0,0] for _ in result["prices"]]
+        for date in DAYS:
+            day = result["days"][date]
+            assert day["audit"]["records"] == 1000
+            credit = day[mode]["credited_tokens"]
+            idle = day["idle_token_seconds"]
+            for i,p in enumerate(result["prices"]):
+                best = max(range(3), key=lambda j:credit[j]-idle[j]*p)
+                assert result["ttls"][best] == day[mode]["winners"][i]
+                counts[i][best] += 1
+            for i,j in [(0,1),(1,2)]:
+                pair = f"{result['ttls'][i]}-{result['ttls'][j]}"
+                assert day[mode]["switches"][pair] == (credit[j]-credit[i])/(idle[j]-idle[i])
+        assert result["summary"][mode]["win_counts"] == counts
+
+
 def event(start, finish, state, cached=0):
     return start, finish, state, 0, cached
 

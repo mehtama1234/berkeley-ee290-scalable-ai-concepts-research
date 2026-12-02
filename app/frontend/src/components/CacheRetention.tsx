@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { FiveDayValidation } from "./FiveDayValidation";
 
 const directory = base + "static-data/experiments/cache-retention/";
 const format = (value: number, digits = 0) =>
@@ -233,6 +234,7 @@ function ReplayResults({ data }: { data: Replay }) {
           </table>
         </div>
       </details>
+      <FiveDayValidation />
       <h3>What partner data must establish</h3>
       <ul>
         <li>
