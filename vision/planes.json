@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "platform_name": "AetherStack",
+  "tagline": "First-Principles Unified AI Platform — Engineered Around the 6 Fundamental Limits",
+  "source_course": "UC Berkeley EE 290/194 Scalable AI (Fall 2026)",
+  "planes": [
+    {
+      "id": "plane-1-silicon-aware-runtime",
+      "order": 1,
+      "name": "Silicon-Aware Kernel & Model Runtime",
+      "north_star": "Zero idle Tensor Cores, zero bloated KV.",
+      "fundamental_limits": ["waiting_or_movement", "boundary_constraint"],
+      "theme_slugs": ["roofline-io-and-kernel-tiling", "moe-latent-kv-and-sparse-long-context"],
+      "lab_ids": ["lab01_roofline_io_and_kernel_tiling", "lab02_moe_latent_kv_and_sparse_long_context"],
+      "sota_stack": [
+        "FlashAttention SRAM tiling + online softmax (28.6x HBM traffic reduction at 32K)",
+        "SonicMoE IO-compute overlap + tile-aware token rounding (45% less activation memory, 1.86x Hopper throughput)",
+        "DeepSeek-V3 Multi-Head Latent Attention (28.4x KV compression at 128K)",
+        "Hybrid Mamba-Transformer + 30B-A3B MoE (Nemotron 3 Nano class, 256K context)"
+      ],
+      "kpis": [
+        "Sustained MFU >= 55% on dense & MoE layers",
+        ">= 10x concurrent 128K sessions per 80 GiB GPU vs MHA baseline",
+        "Grouped GEMM padding waste < 5%"
+      ],
+      "kill_criterion": "Do not deploy sparse MoE on low-batch single-user tiers where full resident VRAM (e.g., 55.9 GiB for 30B-A3B) cannot be amortized."
+    },
+    {
+      "id": "plane-2-lifecycle-training-fabric",
+      "order": 2,
+      "name": "Lifecycle-Optimal Training Fabric",
+      "north_star": "Optimize total lifetime compute (train + serve), not training-only FLOPs.",
+      "fundamental_limits": ["waiting_or_movement", "sample_support"],
+      "theme_slugs": ["multi-dimensional-parallelism-and-communication", "pretraining-data-scaling-and-matrix-optimizers"],
+      "lab_ids": ["lab03_multi_dimensional_parallelism_and_communication", "lab04_pretraining_data_scaling_and_matrix_optimizers"],
+      "sota_stack": [
+        "Serving-backward T2 & Sardana lifecycle sizing (2.16x total compute saving at 20T serving tokens)",
+        "Topology-aware 5D parallelism: intra-node NVLink TP + inter-node FSDP/PP/EP (64-way FSDP: 1043 -> 16.3 GiB/GPU)",
+        "Multi-stage deduplicated corpora (4-40T tokens) tracking repetition decay",
+        "Matrix-orthogonalized & variance-reduced optimizers (Muon / MARS-M) with fine-tuning continuity"
+      ],
+      "kpis": [
+        "Cluster effective goodput >= 88% across 1,000+ GPUs",
+        "Pipeline bubble < 10% (M >= 64 microbatches)",
+        ">= 2x lower lifetime $/quality vs training-only Chinchilla sizing"
+      ],
+      "kill_criterion": "Fall back to Chinchilla-balanced D ~= 20N when forecasted lifetime serving volume is negligible (D_inf << D_train)."
+    },
+    {
+      "id": "plane-3-rollout-posttraining-studio",
+      "order": 3,
+      "name": "Rollout-Native Post-Training & Verifier Studio",
+      "north_star": "Turn reasoning RL from a straggler bottleneck into a continuous verifier factory.",
+      "fundamental_limits": ["feedback_or_delay"],
+      "theme_slugs": ["posttraining-rlvr-and-reasoning-inference"],
+      "lab_ids": ["lab05_posttraining_rlvr_and_reasoning_inference"],
+      "sota_stack": [
+        "Async length-capped rollout engine leased from Plane 4 (3.91x step speedup vs 80.2% sync straggler idle)",
+        "Mid-difficulty curriculum router targeting 0.2 <= p <= 0.8 (cuts GRPO zero-advantage waste from 66.3% to ~1%)",
+        "Sandboxed deterministic verifier marketplace (NeMo RL + NeMo Gym pattern; OSWorld 11.1 -> 47.4)"
+      ],
+      "kpis": [
+        "Rollout GPU idle fraction < 15%",
+        "Zero-advantage GRPO group waste < 10%",
+        "Verified pass@1 gain per 1K GPU-hours"
+      ],
+      "kill_criterion": "Never apply RLVR blindly to subjective domains lacking a cheat-proof deterministic verifier."
+    },
+    {
+      "id": "plane-4-disaggregated-serving-plane",
+      "order": 4,
+      "name": "Disaggregated SLO Serving Plane",
+      "north_star": "Predictable TTFT and ITL at any prompt length.",
+      "fundamental_limits": ["waiting_or_movement"],
+      "theme_slugs": ["disaggregated-inference-and-kv-serving"],
+      "lab_ids": ["lab06_disaggregated_inference_and_kv_serving"],
+      "sota_stack": [
+        "NVIDIA Dynamo 1.0 prefill-decode disaggregation over 400G+ RDMA (18.8x p99 ITL reduction: 338 -> 18 ms)",
+        "Hybrid PagedAttention + RadixAttention prefix KV cache",
+        "Native non-GIL multi-core request router (Rust/C++/Go) eliminating 62.5% GPU starvation from Python GIL"
+      ],
+      "kpis": [
+        "p99 ITL <= 25 ms under mixed 1K-128K prompts",
+        "RDMA KV transfer < 25% of prefill compute time",
+        "Host-CPU router utilization < 50% at peak GPU saturation"
+      ],
+      "kill_criterion": "Auto-collapse to colocated serving when median prompt length < 128 tokens or interconnect lacks RDMA (< 100 Gbps)."
+    },
+    {
+      "id": "plane-5-verified-harness-security-os",
+      "order": 5,
+      "name": "Verified Agent Harness & Continuous Security OS",
+      "north_star": "Turn brittle p^T loops into auditable, defended production workflows.",
+      "fundamental_limits": ["feedback_or_delay", "incentive_or_proxy_gap"],
+      "theme_slugs": ["context-engineering-and-harness-design", "deployment-guardrails-and-open-weight-safety"],
+      "lab_ids": ["lab07_context_engineering_and_harness_design", "lab08_deployment_guardrails_and_open_weight_safety"],
+      "sota_stack": [
+        "Context compaction L1-cache manager (6.5x fewer raw prompt tokens over 20 steps)",
+        "Step-level deterministic verification harness + bounded local retries (12.2% -> 88.0% 20-step success; 40.9x fewer tokens/success)",
+        "Continuous offensive probing (NVIDIA Garak, 50+ modules) + runtime NeMo Guardrails + tool sandboxes (20.6x bypass reduction)",
+        "Open-weight governance gate accounting for TAR's 10.6% retain tax and 2026 adaptive bypasses"
+      ],
+      "kpis": [
+        "20-step verified task completion >= 85%",
+        "Residual 4-vector security bypass < 2%",
+        "Zero unpatched Garak critical hits in production"
+      ],
+      "kill_criterion": "Bypass heavy step-verification loops on single-turn (T=1) low-risk queries where error compounding does not occur."
+    }
+  ],
+  "flywheels": [
+    {
+      "id": "flywheel-1-telemetry-to-sizing",
+      "name": "Serving Telemetry -> Lifecycle Sizing",
+      "from_plane": "plane-4-disaggregated-serving-plane",
+      "to_plane": "plane-2-lifecycle-training-fabric",
+      "mechanism": "Live serving token volume, context lengths, and prefix hit rates compute the exact T2 overtraining ratio (N*, D*) and MLA/hybrid ratio for the next pre-training run."
+    },
+    {
+      "id": "flywheel-2-serving-to-rlvr",
+      "name": "Disaggregated Serving -> Async RLVR Rollouts",
+      "from_plane": "plane-4-disaggregated-serving-plane",
+      "to_plane": "plane-3-rollout-posttraining-studio",
+      "mechanism": "Off-peak decode workers serve async, length-capped RLVR rollouts with delta weight streaming, eliminating dedicated rollout fleet duplication and 80% straggler idle."
+    },
+    {
+      "id": "flywheel-3-harness-to-rlvr",
+      "name": "Harness & Garak Failures -> Verifiable RLVR Curriculum",
+      "from_plane": "plane-5-verified-harness-security-os",
+      "to_plane": "plane-3-rollout-posttraining-studio",
+      "mechanism": "Every step error caught by Plane 5's deterministic harness and every exploit caught by Garak probes becomes a high-signal verifiable training task for Plane 3 and a runtime rule in Plane 5."
+    }
+  ],
+  "horizons": [
+    {
+      "id": "horizon-1",
+      "name": "Horizon 1 — Verified SOTA Workbench (Ship Now)",
+      "goal": "Deploy AetherStack Workbench (FastAPI + React/TS) with SHA-256 pinned paper catalog, 5-Plane Visionary, and 8 interactive Zero-GPU tradeoff simulators."
+    },
+    {
+      "id": "horizon-2",
+      "name": "Horizon 2 — Cross-Plane Live Control Plane",
+      "goal": "Wire live NCCL/eBPF/Dynamo/vLLM/Garak telemetry into automated breakpoint alerts and elastic serving-to-RLVR GPU leasing."
+    },
+    {
+      "id": "horizon-3",
+      "name": "Horizon 3 — Berkeley L26-L28 Research Greenfields",
+      "goal": "Extend co-design to next-gen inference accelerators, verifier-free self-evolution, and joint hardware-algorithm test-time compute scaling."
+    }
+  ]
+}

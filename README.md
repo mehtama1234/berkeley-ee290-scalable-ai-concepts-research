@@ -22,6 +22,8 @@
 | 8 | Deployment Guardrails & Open-Weight Safety | `incentive_or_proxy_gap` | [Survey](research/deep-surveys/deployment-guardrails-and-open-weight-safety.md) | [Brief](mml/deployment-guardrails-and-open-weight-safety.md) | Layered rails cut hosted bypass 37.5% → 1.8% (20.6×); RLHF drops to 3.6% at 50 FT steps vs TAR 64.1% at 200 steps (10.6% retain tax) |
 
 ## Key Artifacts
+- **Papers & Findings Registry:** [`papers/CATALOG.md`](papers/CATALOG.md) · [`papers/catalog.json`](papers/catalog.json) · [`findings/BY-THEME.md`](findings/BY-THEME.md) · [`findings/BY-LIMIT.md`](findings/BY-LIMIT.md) · [`findings/CONTRADICTIONS-AND-GAPS.md`](findings/CONTRADICTIONS-AND-GAPS.md)
+- **Platform Visionary & System Design (Codex-Ready):** [`vision/NORTH-STAR-VISION.md`](vision/NORTH-STAR-VISION.md) · [`vision/planes.json`](vision/planes.json) · [`vision/BACKEND-SYSTEM-DESIGN.md`](vision/BACKEND-SYSTEM-DESIGN.md) · [`vision/FRONTEND-SYSTEM-DESIGN.md`](vision/FRONTEND-SYSTEM-DESIGN.md) · [`vision/CODEX-HANDOFF-SPEC.md`](vision/CODEX-HANDOFF-SPEC.md)
 - **3-Lens Frontier Survey:** [`analysis/survey/themes-and-3-lens-survey.md`](analysis/survey/themes-and-3-lens-survey.md)
 - **Active Learning Workbench:** [`site/learn.html`](site/learn.html)
 - **NotebookLM Podcast Kits (24 files):** [`data/exports/notebooklm/INDEX.md`](data/exports/notebooklm/INDEX.md)
