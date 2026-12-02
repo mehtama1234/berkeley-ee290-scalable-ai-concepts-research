@@ -21,6 +21,11 @@ interface WindowResult {
   policies: Policy[];
   pairwise_break_even: Record<string, number>;
   session_bootstrap_95: Record<string, [number, number]>;
+  serial_coverage: number;
+  serial_cross: Record<string, number>;
+  sensitivity_cross: Record<string, number>;
+  sensitivity_winners: number[];
+  regimes: { price: number; predicted_ttl: number; winning_ttl: number }[];
 }
 interface Replay {
   days: Record<string, WindowResult>;
@@ -37,7 +42,7 @@ function ranking(day: WindowResult, price: number) {
 }
 
 function ReplayResults({ data }: { data: Replay }) {
-  const [price, setPrice] = useState(0.45);
+  const [price, setPrice] = useState(4.5);
   const [early, late] = Object.keys(data.days).sort();
   const train = data.days[early],
     test = data.days[late];
@@ -55,7 +60,10 @@ function ReplayResults({ data }: { data: Replay }) {
         <input
           type="range"
           min="0"
-          max="10"
+          max={Math.max(
+            10,
+            Math.ceil(1000 * test.pairwise_break_even["0-30"]) + 1,
+          )}
           step=".01"
           value={price}
           onChange={(e) => setPrice(Number(e.target.value))}
@@ -111,6 +119,8 @@ function ReplayResults({ data }: { data: Replay }) {
               <th>As idle memory gets more expensive</th>
               <th>June 1 switch</th>
               <th>June 7 switch</th>
+              <th>June 7 serial-only baseline</th>
+              <th>June 7 with overlap credit</th>
               <th>June 7 bootstrap interval (95%)</th>
             </tr>
           </thead>
@@ -123,6 +133,8 @@ function ReplayResults({ data }: { data: Replay }) {
                 <th scope="row">{name}</th>
                 <td>{format(1000 * train.pairwise_break_even[key], 3)}</td>
                 <td>{format(1000 * test.pairwise_break_even[key], 3)}</td>
+                <td>{format(1000 * test.serial_cross[key], 3)}</td>
+                <td>{format(1000 * test.sensitivity_cross[key], 3)}</td>
                 <td>
                   {test.session_bootstrap_95[key]
                     .map((v) => format(v * 1000, 3))
@@ -134,11 +146,41 @@ function ReplayResults({ data }: { data: Replay }) {
         </table>
       </div>
       <p>
-        At the three prices selected from June 1, the predicted winners matched
-        the holdout. The default price of 0.45 illustrates a disagreement
-        between days found after scoring. The intervals resample eligible
-        sessions within June 7.
+        The main replay grants zero reuse credit when either busy period
+        bordering a return contains concurrent calls. The sensitivity column
+        grants the maximum credit allowed by the same token-count proxy at those
+        boundaries. Both scenarios charge the same idle residency. Intervals
+        resample eligible June 7 sessions under the main assumption.
       </p>
+      <h3>Did the original predictions transfer?</h3>
+      <p>
+        {test.regimes.filter((r) => r.predicted_ttl === r.winning_ttl).length}{" "}
+        of {test.regimes.length} original winners matched at the frozen prices.
+        The middle price falls inside the bootstrap interval for the first
+        switch.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Original scenario price</th>
+              <th>Original prediction</th>
+              <th>Expanded holdout</th>
+              <th>With overlap credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {test.regimes.map((r, i) => (
+              <tr key={r.price}>
+                <td>{format(1000 * r.price, 3)}</td>
+                <td>{label(r.predicted_ttl)}</td>
+                <td>{label(r.winning_ttl)}</td>
+                <td>{label(test.sensitivity_winners[i])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <h3>How much of the trace qualified?</h3>
       <p>
         <strong>
@@ -146,8 +188,11 @@ function ReplayResults({ data }: { data: Replay }) {
           {format((100 * audit.included_calls) / audit.raw_calls, 2)}%)
         </strong>{" "}
         qualified across {audit.included_sessions} of {format(audit.records)}{" "}
-        sampled holdout sessions. There were {audit.recurring_calls} returning
-        calls. This narrow serial subset limits transfer to a busy fleet.
+        sampled holdout sessions, up from {format(test.serial_coverage)} calls
+        in the serial-only replay. Each qualifying call is a distinct endpoint
+        of a scored gap or terminal tail. Of {format(audit.recurring_calls)}{" "}
+        scored returns, {format(audit.overlap_boundary_returns)} border a
+        concurrent busy period.
       </p>
       <details>
         <summary>Inspect sampling and exclusions</summary>
@@ -155,8 +200,11 @@ function ReplayResults({ data }: { data: Replay }) {
           The replay uses the first 1,000 release records in archive order per
           date. Each session/model chain starts cold. A returning call receives
           at most its reported cached tokens, bounded by its prompt and the
-          preceding state. The last idle tail is charged through expiry or
-          midnight.
+          preceding state. Calls overlapping in time form a single busy period.
+          We model one slot for the last finisher and charge it until the first
+          next arrival, expiry or midnight. Internal calls help locate idle
+          time; they do not each earn cache hits. Boundaries with tied endpoints
+          are censored.
         </p>
         <div className="scroll">
           <table>
@@ -170,8 +218,7 @@ function ReplayResults({ data }: { data: Replay }) {
             <tbody>
               {Object.entries({
                 raw_calls: "Sampled calls",
-                overlapping_chain_calls:
-                  "Excluded · overlapping calls in chain",
+                timing_only_calls: "Timing only · no unique scored endpoint",
                 invalid_chain_calls: "Excluded · invalid chain metadata",
                 cross_window_chain_calls: "Excluded · chain crossed window",
                 included_calls: "Eligible calls",
@@ -222,6 +269,7 @@ function ReplayResults({ data }: { data: Replay }) {
           {[
             ["README.txt", "Replay method"],
             ["results.json", "Results and sample hashes"],
+            ["serial-results.json", "Frozen serial-only comparison"],
             ["fetch_trace.py", "Sample downloader"],
             ["replay.py", "Replay script"],
             ["plot.py", "Plot script"],

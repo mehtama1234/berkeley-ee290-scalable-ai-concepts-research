@@ -1,0 +1,242 @@
+{
+  "source": [
+    {
+      "day": "2026-06-01",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-01.tar.gz",
+      "shards": [
+        "date=2026-06-01/shard-0000.jsonl.gz",
+        "date=2026-06-01/shard-0089.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "24a630a51668cc023aff14e18ba46d3e0b50e4a0585482547f7f1b222cf3deae"
+    },
+    {
+      "day": "2026-06-07",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-07.tar.gz",
+      "shards": [
+        "date=2026-06-07/shard-0000.jsonl.gz",
+        "date=2026-06-07/shard-0002.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "fa08ecaaecdf19ee9019c0a5fcd90d12ab5b4b3ebc402db75a4fa10bed8607b4"
+    }
+  ],
+  "days": {
+    "2026-06-01": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 28762,
+        "invalid_chain_calls": 10501,
+        "overlapping_chain_calls": 17342,
+        "recurring_calls": 329,
+        "included_calls": 619,
+        "cross_window_chain_calls": 300,
+        "included_sessions": 284
+      },
+      "policies": [
+        {
+          "ttl_seconds": 0,
+          "credited_tokens": 0,
+          "idle_token_seconds": 0.0
+        },
+        {
+          "ttl_seconds": 30,
+          "credited_tokens": 3770633,
+          "idle_token_seconds": 978265656.0115693
+        },
+        {
+          "ttl_seconds": 300,
+          "credited_tokens": 7697139,
+          "idle_token_seconds": 8225475577.1225395
+        }
+      ],
+      "pairwise_break_even": {
+        "0-30": 0.0038544059855612546,
+        "30-300": 0.0005417955382473703,
+        "0-300": 0.0009357682638324283
+      },
+      "session_bootstrap_95": {
+        "0-30": [
+          0.002217326643446546,
+          0.00584601988440361
+        ],
+        "30-300": [
+          0.00021579892707579174,
+          0.0009746760422875245
+        ],
+        "0-300": [
+          0.0005369783446678,
+          0.0013364426604673752
+        ]
+      },
+      "regimes": [
+        {
+          "price": 0.00027089776912368513,
+          "predicted_ttl": 300,
+          "winning_ttl": 300,
+          "net_token_equivalents": [
+            0.0,
+            3505623.0161761474,
+            5468876.016176147
+          ],
+          "regret": 0.0
+        },
+        {
+          "price": 0.0010835910764947405,
+          "predicted_ttl": 30,
+          "winning_ttl": 30,
+          "net_token_equivalents": [
+            0.0,
+            2710593.0647045905,
+            -1215912.9352954105
+          ],
+          "regret": 0.0
+        },
+        {
+          "price": 0.007708811971122509,
+          "predicted_ttl": 0,
+          "winning_ttl": 0,
+          "net_token_equivalents": [
+            0.0,
+            -3770633.0,
+            -55711505.59709806
+          ],
+          "regret": 0.0
+        }
+      ],
+      "descriptive_cohorts": {
+        "one_included_call": {
+          "sessions": 212,
+          "winners": [
+            0,
+            0,
+            0
+          ]
+        },
+        "multiple_included_calls": {
+          "sessions": 72,
+          "winners": [
+            300,
+            300,
+            30
+          ]
+        }
+      }
+    },
+    "2026-06-07": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 32161,
+        "overlapping_chain_calls": 19801,
+        "invalid_chain_calls": 11356,
+        "recurring_calls": 272,
+        "included_calls": 528,
+        "cross_window_chain_calls": 476,
+        "included_sessions": 252
+      },
+      "policies": [
+        {
+          "ttl_seconds": 0,
+          "credited_tokens": 0,
+          "idle_token_seconds": 0.0
+        },
+        {
+          "ttl_seconds": 30,
+          "credited_tokens": 4977187,
+          "idle_token_seconds": 859152429.4642377
+        },
+        {
+          "ttl_seconds": 300,
+          "credited_tokens": 7252166,
+          "idle_token_seconds": 7022158009.91159
+        }
+      ],
+      "pairwise_break_even": {
+        "0-30": 0.0057931361529219485,
+        "30-300": 0.000369134664946201,
+        "0-300": 0.001032754601899268
+      },
+      "session_bootstrap_95": {
+        "0-30": [
+          0.001837350303360076,
+          0.009627704525781107
+        ],
+        "30-300": [
+          9.588236133247321e-05,
+          0.0007598103677187427
+        ],
+        "0-300": [
+          0.0003300323513726192,
+          0.0018885745307072755
+        ]
+      },
+      "regimes": [
+        {
+          "price": 0.00027089776912368513,
+          "predicted_ttl": 300,
+          "winning_ttl": 300,
+          "net_token_equivalents": [
+            0.0,
+            4744444.523520944,
+            5349879.060680934
+          ],
+          "regret": 0.0
+        },
+        {
+          "price": 0.0010835910764947405,
+          "predicted_ttl": 30,
+          "winning_ttl": 30,
+          "net_token_equivalents": [
+            0.0,
+            4046217.094083775,
+            -356981.757276264
+          ],
+          "regret": 0.0
+        },
+        {
+          "price": 0.007708811971122509,
+          "predicted_ttl": 0,
+          "winning_ttl": 0,
+          "net_token_equivalents": [
+            0.0,
+            -1645857.5332729025,
+            -46880329.729920276
+          ],
+          "regret": 0.0
+        }
+      ],
+      "descriptive_cohorts": {
+        "one_included_call": {
+          "sessions": 196,
+          "winners": [
+            0,
+            0,
+            0
+          ]
+        },
+        "multiple_included_calls": {
+          "sessions": 56,
+          "winners": [
+            300,
+            300,
+            30
+          ]
+        }
+      }
+    }
+  },
+  "calibration_predictions": [
+    [
+      0.00027089776912368513,
+      300
+    ],
+    [
+      0.0010835910764947405,
+      30
+    ],
+    [
+      0.007708811971122509,
+      0
+    ]
+  ]
+}

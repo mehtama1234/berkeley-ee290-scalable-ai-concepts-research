@@ -19,13 +19,22 @@ Method: first 1,000 records in archive order from each date. This deterministic
 prefix is not a fresh random sample. Calibration is June 1 UTC. Holdout is
 June 7 UTC. Session IDs are deduplicated across the two windows. Group calls
 by session and anonymized model. A chain is excluded in full if its timing
-or token data are invalid, any calls overlap, or it crosses a window boundary.
+or token data are invalid or it crosses a window boundary.
 Each eligible chain starts cold. Input release timestamps denote call starts.
 
-After each call, provisionally retain prompt plus completion token positions
-until next same-chain start, expiry or midnight, whichever comes first.
+Merge overlapping half-open call intervals into busy periods using the maximum
+finish so far. No idle charge accumulates within a busy period. Model a single
+slot containing the unique last finisher's prompt plus completion positions
+until next same-chain arrival, expiry or midnight, whichever comes first.
+Skip a gap if the last finisher or next starter is tied. Only count distinct
+calls participating in a scored boundary or final tail as qualified. Other
+valid calls can establish timing without being counted as scored endpoints.
 Charge the final idle tail too. At a timely return credit at most the next
 call's recorded cached tokens, next prompt size, and preceding state size.
+On returns touching a multi-call busy period the main estimate grants zero
+credit. The sensitivity estimate grants the entire bounded proxy on these
+returns. Both use the same single-slot residency. These are two attribution
+scenarios conditional on this slot policy, not bounds on real fleet cost.
 No credit at TTL=0. These are reuse proxies: no block hashes, cache ownership
 or counterfactual hits are available. Calls can receive shared-prefix hits or
 miss reusable tokens under the original system. No physical KV allocation,
@@ -35,8 +44,9 @@ Maximize credited tokens minus idle token-seconds times a scenario price.
 For each policy pair, the break-even price is incremental credit divided
 by incremental residency. results.json uses prefill-token equivalents per
 ONE idle token-second. The figure and chat use the price per 1,000.
-Prices for prediction are half and twice the calibration 30-to-300-second
-switch, and twice its 0-to-30-second switch. Fit and freeze before holdout.
+Copy serial-results.json beside replay.py. It pins the original sample hashes,
+prices and winners (from the serial calibration). The overlap-aware rerun
+keeps these prices and the original holdout, which was inspected previously.
 Session bootstrap intervals resample the eligible sessions within each date
 1,000 times. They exclude sampling bias, proxy uncertainty and day-to-day
 variation. Session length subgroups describe realized demand and are not

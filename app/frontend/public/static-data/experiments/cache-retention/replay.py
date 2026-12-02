@@ -37,13 +37,62 @@ def compact_sessions(source):
             yield sid, calls
 
 
+def score_chain(events, end):
+    """Replay one last-finisher cache slot only across observable idle gaps.
+
+    Multi-call busy periods identify activity, not a cache parent. For those
+    boundaries the main scenario grants zero credit; sensitivity grants up to
+    the serial proxy. Censor boundaries with competing simultaneous endpoints.
+    """
+    blocks = []
+    stop = -math.inf
+    for idx, event in enumerate(events):
+        if not blocks or (event[0] >= stop and event[0] != events[blocks[-1][0]][0]):
+            blocks.append([])
+        blocks[-1].append(idx)
+        stop = max(stop, event[1])
+    score = np.zeros((3, 2))
+    extra = np.zeros(3)
+    used = set()
+    audit = Counter()
+    for i, block in enumerate(blocks):
+        finish = max(events[j][1] for j in block)
+        last = [j for j in block if events[j][1] == finish]
+        following = blocks[i+1] if i+1 < len(blocks) else []
+        arrival = events[following[0]][0] if following else end
+        first = [j for j in following if events[j][0] == arrival]
+        if len(last) != 1 or len(first) > 1:
+            audit["tied_boundaries_skipped"] += 1
+            continue
+        state = sum(events[last[0]][2:4])
+        gap = arrival - finish
+        assert gap >= 0
+        used.add(last[0])
+        credit = 0
+        uncertain = bool(first) and (len(block)>1 or len(following)>1)
+        if first:
+            used.add(first[0])
+            nxt = events[first[0]]
+            credit = min(state, nxt[2], nxt[4])
+            audit["recurring_calls"] += 1
+            audit["overlap_boundary_returns"] += int(uncertain)
+        for k,ttl in enumerate(TTLS):
+            score[k,1] += state * min(ttl,gap)
+            if ttl and gap <= ttl:
+                if uncertain:
+                    extra[k] += credit
+                else:
+                    score[k,0] += credit
+    audit["timing_only_calls"] = len(events) - len(used)
+    return score, extra, len(used), audit
+
+
 def replay_day(path, day, previous):
-    """Use only complete, serial session/model chains with valid cache accounting."""
     start = datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
     end = start + 86400
     audit = Counter()
     seen = set()
-    rows, sizes = [], []
+    rows, sizes, extras = [], [], []
     with path.open("rb") as sessions:
         for sid, session_calls in compact_sessions(sessions):
             audit["records"] += 1
@@ -56,6 +105,7 @@ def replay_day(path, day, previous):
                 groups[call.get("model")].append(call)
                 audit["raw_calls"] += 1
             score = np.zeros((3, 2))  # credited prefix tokens and idle token-seconds
+            extra = np.zeros(3)
             count = 0
             for model, calls in groups.items():
                 try:
@@ -80,27 +130,20 @@ def replay_day(path, day, previous):
                 if events[0][0] < start or max(e[1] for e in events) > end:
                     audit["cross_window_chain_calls"] += len(calls)
                     continue
-                if any(b[0] < a[1] for a,b in zip(events,events[1:])):
-                    audit["overlapping_chain_calls"] += len(calls)
-                    continue
-                count += len(events)
-                for i,(_,finish,p,o,_) in enumerate(events):
-                    nxt = events[i+1] if i+1 < len(events) else None
-                    gap = (nxt[0] if nxt else end) - finish
-                    prefix = min(p+o,nxt[2],nxt[4]) if nxt else 0
-                    audit["recurring_calls"] += int(nxt is not None)
-                    for k,ttl in enumerate(TTLS):
-                        score[k,1] += (p+o) * min(ttl,gap)
-                        if ttl > 0 and gap <= ttl:
-                            score[k,0] += prefix
+                contribution, sensitivity, n_used, diagnostics = score_chain(events, end)
+                score += contribution
+                extra += sensitivity
+                count += n_used
+                audit.update(diagnostics)
             if count:
                 rows.append(score)
+                extras.append(extra)
                 sizes.append(count)
                 audit["included_calls"] += count
     audit["included_sessions"] = len(rows)
     assert audit["raw_calls"] == sum(audit[k] for k in (
-        "included_calls","invalid_chain_calls","cross_window_chain_calls","overlapping_chain_calls"))
-    return np.stack(rows), np.array(sizes), dict(audit), seen
+        "included_calls","invalid_chain_calls","cross_window_chain_calls","timing_only_calls"))
+    return np.stack(rows), np.array(sizes), dict(audit), seen, np.sum(extras,axis=0)
 
 
 def crosses(totals):
@@ -118,19 +161,21 @@ def winner(totals, price):
 def run(cache, output):
     seen = set()
     result = {"source":json.loads((cache/"manifest.json").read_text()),"days":{}}
+    serial = json.loads((Path(__file__).with_name("serial-results.json")).read_text())
+    if result["source"] != serial["source"]:
+        raise ValueError("Sample fingerprints differ from the frozen serial replay")
+    result["calibration_predictions"] = serial["calibration_predictions"]
+    prices,predicted = zip(*result["calibration_predictions"])
     for ix,day in enumerate(DAYS):
         path = cache/(day+".jsonl")
         with path.open("rb") as f:
             assert hashlib.file_digest(f,"sha256").hexdigest() == result["source"][ix]["sample_sha256"]
-        sessions, sizes, audit, ids = replay_day(path, day, seen)
+        sessions, sizes, audit, ids, extra = replay_day(path, day, seen)
         seen.update(ids)
         totals = sessions.sum(axis=0)
         cross = crosses(totals)
-        if ix == 0:
-            # Freeze economic regimes using calibration data alone.
-            prices = sorted([0.5*cross["30-300"], 2*cross["30-300"], 2*cross["0-30"]])
-            predicted = [winner(totals,x) for x in prices]
-            result["calibration_predictions"] = list(zip(prices,predicted))
+        optimistic = totals.copy()
+        optimistic[:,0] += extra
         rng = np.random.default_rng(20261202)
         samples = [crosses(sessions[rng.integers(len(sessions),size=len(sessions))].sum(axis=0))
                    for _ in range(1000)]
@@ -147,7 +192,11 @@ def run(cache, output):
         result["days"][day] = dict(audit=audit,policies=[
             dict(ttl_seconds=t,credited_tokens=int(row[0]),idle_token_seconds=float(row[1]))
             for t,row in zip(TTLS,totals)], pairwise_break_even=cross,session_bootstrap_95=ci,
-            regimes=regimes,descriptive_cohorts=cohorts)
+            regimes=regimes,descriptive_cohorts=cohorts,
+            serial_coverage=serial["days"][day]["audit"]["included_calls"],
+            serial_cross=serial["days"][day]["pairwise_break_even"],
+            sensitivity_cross=crosses(optimistic),
+            sensitivity_winners=[winner(optimistic,p) for p in prices])
     output.mkdir(parents=True,exist_ok=True)
     (output/"results.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
     print(json.dumps(result["days"],indent=2))

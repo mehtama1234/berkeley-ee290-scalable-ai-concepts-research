@@ -68,11 +68,11 @@ try {
             .getByText("Evict immediately", { exact: true })
             .waitFor();
           await replay
-            .getByText("528 of 32,161 calls", { exact: false })
+            .getByText("15,852 of 32,161 calls", { exact: false })
             .waitFor();
           await replay.getByText("Inspect sampling and exclusions").click();
           await replay
-            .getByRole("cell", { name: "19,801", exact: true })
+            .getByRole("cell", { name: "4,477", exact: true })
             .waitFor();
           await replay
             .getByRole("heading", { name: "What partner data must establish" })
