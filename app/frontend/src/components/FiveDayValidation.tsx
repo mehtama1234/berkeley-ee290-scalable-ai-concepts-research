@@ -70,7 +70,7 @@ export function FiveDayValidation() {
             calibration and June 7 was previously inspected; neither date votes
             here.
           </p>
-          <label>
+          <label className="replay-assumption">
             Overlap reuse assumption{" "}
             <select
               value={mode}
