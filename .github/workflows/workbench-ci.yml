@@ -23,7 +23,7 @@ jobs:
       - run: |
           pip install -r app/backend/requirements.txt
           pip install numpy ijson
-          PYTHONDONTWRITEBYTECODE=1 pytest app/frontend/tests/test_cache_replay.py
+          PYTHONDONTWRITEBYTECODE=1 pytest app/frontend/tests/
           pytest app/backend/tests
           for packet in mml/*.json; do python .validator/engine/why_ladder.py validate "$packet"; done
           python labs/run_all_labs.py

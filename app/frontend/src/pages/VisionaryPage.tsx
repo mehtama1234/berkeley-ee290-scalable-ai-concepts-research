@@ -1,6 +1,7 @@
 import { FlywheelDiagram } from "../components/FlywheelDiagram";
 import { CodingDecision } from "../components/CodingDecision";
 import { CacheRetention } from "../components/CacheRetention";
+import { PublicPatchTrial } from "../components/PublicPatchTrial";
 import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
@@ -44,6 +45,7 @@ export function VisionaryPage({
           including the cost of failures and retries.
         </p>
       </Title>
+      <PublicPatchTrial />
       <CacheRetention />
       <CodingDecision />
       <section>

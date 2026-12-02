@@ -56,6 +56,13 @@ try {
         await page.goto(origin + path);
         await page.locator("h1").waitFor();
         if (path === "/") {
+          const trial = page.locator("#public-patch-trial");
+          await trial.getByRole("table", {name: "Measured public task costs"}).waitFor();
+          await trial.getByText("Inspect patches and server counters").click();
+          await trial.getByLabel("Measured policy").selectOption("evict");
+          await trial.getByText(/bitcount .* run 1/).click();
+          await trial.getByText(/Call 1: slot/).first().waitFor();
+          await trial.getByText("Inspect patches and server counters").click();
           const replay = page.locator("#cache-retention");
           const week = replay.getByTestId("five-day-validation");
           await week
@@ -211,6 +218,7 @@ try {
     .getByRole("link", { name: "Coding-agent decisions", exact: true })
     .click();
   await page.getByText("Cross-plane what-if", { exact: true }).waitFor();
+  await page.getByRole("table", { name: "Measured public task costs" }).waitFor();
   await page.getByRole("table", { name: "Five-day switch movement" }).waitFor();
   await page
     .getByTestId("holdout-winner")
