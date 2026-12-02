@@ -1,0 +1,39 @@
+name: AetherStack workbench
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  workbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+      - uses: actions/checkout@v4
+        with:
+          repository: mehtama1234/frontier-signal-atlas
+          ref: b04de9ef90e746a97f2b9460eb9ad442e4497ee7
+          path: .validator
+      - run: |
+          pip install -r app/backend/requirements.txt
+          pytest app/backend/tests
+          for packet in mml/*.json; do python .validator/engine/why_ladder.py validate "$packet"; done
+          python labs/run_all_labs.py
+          python app/backend/export_static.py
+      - working-directory: app/frontend
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+          npx playwright install --with-deps chromium
+      - run: |
+          uvicorn app.backend.main:app --port 8000 &
+          trap 'kill $!' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/api/v1/health
+          node app/frontend/tests/verify_ui.mjs

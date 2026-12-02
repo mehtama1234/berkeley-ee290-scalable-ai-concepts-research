@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const origin = process.env.WORKBENCH_URL || "http://127.0.0.1:8000";
+const browser = await chromium.launch();
+const errors = [];
+let visits = 0;
+try {
+  const dist = new URL("../dist/", import.meta.url);
+  for (const file of await readdir(dist, { recursive: true })) {
+    if (!/\.(js|css|html)$/.test(file)) continue;
+    const asset = await readFile(new URL(file.replaceAll("\\", "/"), dist), "utf8");
+    assert.doesNotMatch(asset, /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(?:googleapis|gstatic)\.com)/i);
+  }
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ])
+    for (const colorScheme of ["light", "dark"]) {
+      const ctx = await browser.newContext({
+        viewport: { width, height },
+        colorScheme,
+      });
+      const page = await ctx.newPage();
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
+      page.on("pageerror", (err) => errors.push(err.message));
+      page.on("requestfailed", (req) =>
+        errors.push("Failed request " + req.url()),
+      );
+      page.on("response", (res) => {
+        if (res.status() >= 400) errors.push(res.status() + " " + res.url());
+      });
+      page.on("request", (req) => {
+        if (!req.url().startsWith(origin) && !req.url().startsWith("data:"))
+          errors.push("External " + req.url());
+      });
+      const planes = await (
+        await ctx.request.get(origin + "/api/v1/vision/planes")
+      ).json();
+      for (const path of [
+        "/",
+        "/papers",
+        "/lab",
+        ...planes.planes.map((p) => "/planes/" + p.id),
+        "/learn",
+      ]) {
+        await page.goto(origin + path);
+        await page.locator("h1").waitFor();
+        if (path === "/")
+          await page
+            .getByText("Lifecycle cost index", { exact: false })
+            .first()
+            .waitFor();
+        if (path === "/lab") {
+          await page.locator(".chart svg").first().waitFor();
+          const before = await page.locator(".chart").innerHTML();
+          await page
+            .getByRole("slider", { name: "batch_M", exact: true })
+            .press("Home");
+          await page.getByText("Breakpoint tripped", { exact: true }).waitFor();
+          assert.notEqual(await page.locator(".chart").innerHTML(), before);
+          await page
+            .getByRole("button", { name: "Reset to verified baseline" })
+            .click();
+          await page.locator(".alert").waitFor({ state: "hidden" });
+          for (let i = 2; i <= 8; i++) {
+            await page
+              .getByRole("button", { name: "Lab 0" + i, exact: true })
+              .click();
+            await page.locator(".chart").waitFor();
+            await page
+              .getByRole("button", { name: "Trigger breakpoint preset" })
+              .click();
+            await page.locator(".alert").waitFor();
+            await page.waitForLoadState("networkidle");
+          }
+        }
+        if (path === "/learn") {
+          for (const item of await page.locator("article").all()) {
+            await item.getByRole("button").click();
+            await item.getByText("NotebookLM kit", { exact: true }).click();
+            assert.equal(
+              await item.locator('a[href*="static-data/documents"]').count(),
+              4,
+            );
+          }
+        }
+        assert.equal(
+          await page.locator("html").getAttribute("data-theme"),
+          colorScheme,
+        );
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          path + " overflows at " + width,
+        );
+        visits++;
+      }
+      await ctx.close();
+    }
+  // Simulate an HTML-only static host. Verify every offline scenario against the API.
+  const page = await browser.newPage();
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.route("**/api/v1/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
+  );
+  await page.goto(origin + "/#/lab");
+  for (let i = 1; i <= 8; i++) {
+    await page.getByRole("button", { name: "Lab 0" + i, exact: true }).click();
+    await page.locator(".chart svg").first().waitFor();
+    const id = "lab0" + i;
+    const live = await (
+      await page.request.post(origin + "/api/v1/labs/" + id + "/simulate", {
+        data: { params: {} },
+      })
+    ).json();
+    for (const p of live.series) {
+      const value = await page
+        .locator(".chart svg")
+        .nth(live.series.indexOf(p))
+        .getAttribute("aria-label");
+      assert(
+        Math.abs(Number(value.split(" scenario ")[1]) - p.simulated) <
+          1e-7 * Math.max(1, p.simulated),
+        id + " " + p.metric,
+      );
+    }
+    await page
+      .getByRole("button", { name: "Trigger breakpoint preset" })
+      .click();
+    await page.locator(".alert").waitFor();
+  }
+  await page.getByRole("link", {name:"Visionary flywheel",exact:true}).click();
+  await page.getByText("Cross-plane what-if", {exact:true}).waitFor();
+  await page.getByLabel("Step-verified harness").check();
+  const expected = await (await page.request.post(origin+"/api/v1/vision/flywheel-calc", {data:{use_harness:true}})).json();
+  await page.getByText(expected.task_success_pct.toLocaleString("en-US",{maximumFractionDigits:2}),{exact:true}).waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    visits +
+      " live route/viewport/theme checks and 8 offline labs passed. Zero errors or overflow.",
+  );
+} finally {
+  await browser.close();
+}

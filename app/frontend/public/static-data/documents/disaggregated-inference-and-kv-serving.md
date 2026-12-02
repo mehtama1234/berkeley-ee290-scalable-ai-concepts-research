@@ -1,0 +1,32 @@
+# Deep Survey 06: Disaggregated Prefill-Decode Serving & KV-Cache Scheduling
+
+- **Theme Slug:** `disaggregated-inference-and-kv-serving`
+- **Fundamental Limit:** `waiting_or_movement`
+- **Pinned Local Sources:**
+  - `raw-material/auto-ingested/syllabus-f2026.txt` (UC Berkeley EE 290/194 Fall 2026, Part 4: L18–L20 — *High-Performance Inference Frameworks: Dynamo, TRT-LLM, vLLM, and SGLang*)
+  - `raw-material/auto-ingested/lecture2.txt` (L2: *Roofline thinking and training vs. serving token economics*)
+  - `raw-material/frontier-sources/06-dynamo-vllm-sglang-inference.md` (NVIDIA Dynamo 1.0 GA GTC 2026; vLLM PagedAttention vs. SGLang RadixAttention high-concurrency benchmark `sglang#21061`)
+
+---
+
+## 1. First-Principles Derivation: Why Prefill and Decode Clash on One GPU
+LLM inference consists of two physically opposite workloads (`06-dynamo-vllm-sglang-inference.md`):
+1. **Prefill (Prompt Processing):** Processes all $L_{\text{in}}$ prompt tokens in parallel. Large matrix-matrix multiplies push arithmetic intensity above the GPU ridge point (**compute-bound**). Prefill governs **Time-to-First-Token (TTFT)** and prefers smaller Tensor Parallelism (TP) to minimize communication overhead.
+2. **Decode (Token Generation):** Generates one output token per step per active request. Each step reads the entire model weights + accumulated KV cache from HBM for just $B$ tokens (**memory-bandwidth-bound**). Decode governs **Inter-Token Latency (ITL)** and benefits from larger batch sizes $B$ and larger TP (pooling HBM bandwidth across GPUs).
+
+When prefill and decode are **colocated** on the same GPU pool, every incoming long-context prompt preempts or piggybacks on active decode iterations, causing severe ITL latency spikes (head-of-line blocking) while decode steps leave Tensor Cores underutilized.
+
+## 2. Disaggregation, KV Paging & Prefix Trees
+- **Disaggregated Serving (NVIDIA Dynamo 1.0):** Splits the serving cluster into dedicated **prefill workers** and **decode workers**, transferring computed KV caches across pools over high-speed **RDMA** (`06-dynamo-vllm-sglang-inference.md`). Each pool scales independently with its own optimal TP degree, eliminating prefill-induced decode stalls as long as RDMA KV-transfer time is smaller than the stall it avoids.
+- **PagedAttention (vLLM):** Virtualizes KV caches into fixed-size non-contiguous memory blocks, eliminating contiguous pre-allocation fragmentation so more concurrent decode requests fit in VRAM.
+- **RadixAttention (SGLang):** Organizes cached KV blocks in a radix prefix tree so multi-turn chats, shared system prompts, and agentic tree-of-thought branches reuse already-prefilled KV prefixes without recomputation.
+
+## 3. Three-Lens Frontier Triangulation
+- **Academia:** DistServe and subsequent disaggregated serving formulations proved that colocated continuous batching cannot simultaneously satisfy tight TTFT and ITL SLOs under mixed prompt/output lengths without over-provisioning GPUs.
+- **Industrial Lab:** By 2026, nearly every major serving stack—NVIDIA Dynamo 1.0 (GA at GTC 2026), TensorRT-LLM, vLLM, and SGLang—supports prefill-decode disaggregation, KV-aware routing, and prefix caching.
+- **Industry Production Reality:** Real-world clusters frequently fail outside the GPU kernel. In a March 2026 high-concurrency stress test (`sglang#21061`, `06-dynamo-vllm-sglang-inference.md`), vLLM completed **16,369 requests** (**363.76 req/s**, **0.414s** avg latency, **251.12%** host CPU across ~2.5 cores), while SGLang completed **6,750 requests** (**150.00 req/s**, **1.013s** avg latency) because its Python router hit a **127.09% single-core host CPU / GIL bottleneck**—starving the GPU from the host control plane.
+- **Gap Diagnosis:** Teams benchmark single-request tokens/sec or peak offline throughput, overlooking that production serving SLOs are broken by prefill-decode interference, KV-cache transfer latency over slow networks, or single-threaded host-CPU scheduling under high concurrency.
+
+## 4. Disproof & Verification Criteria
+- **Falsification Test:** If prompt lengths are uniformly tiny ($L_{\text{in}} \le 64$ tokens) so prefill finishes in sub-millisecond time—or if cross-node KV transfer runs over slow Ethernet where RDMA transfer takes longer than recomputing prefill—disaggregation adds network overhead without improving TTFT or ITL.
+- **Zero-GPU Lab Anchor:** `labs/lab06_disaggregated_inference_and_kv_serving.py` compares colocated vs. disaggregated TTFT and p99 ITL under mixed short/long prompts, models RDMA vs. slow-network KV transfer breakeven, and simulates host-CPU router saturation capping GPU throughput.
