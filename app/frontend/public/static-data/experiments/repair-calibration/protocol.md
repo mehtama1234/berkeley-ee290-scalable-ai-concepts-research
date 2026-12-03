@@ -1,0 +1,7 @@
+# Capability calibration before a contended cache trial
+
+Freeze Python/1 through Python/8 from HumanEvalPack revision 9a41762f73a8cb23bb5811b73d5aab164efcf378 as calibration only. Python/0 was inspected for schema and is excluded. All remaining tasks stay outside calibration. The public benchmark may have appeared in model training.
+
+Use Qwen2.5-Coder-7B-Instruct Q4_K_M with greedy decoding on the standard public CPU runner. Each attempt proposes one exact substring replacement. Run the upstream checks in an isolated container. Permit one retry after a failed test or invalid edit. The prompt supplies the buggy source and specification. The reference and full test suite are reserved for adjudication. Verify the reference passes and the original fails for each task. Keep every task and failed attempt in the ledger. Measure latency from first model request through adjudication.
+
+Proceed to design a held-out comparison only if all controls pass, at least two tasks pass immediately, at least four pass within two attempts, and at least one failed first attempt is recovered on retry. Otherwise stop this harness before evaluation and publish the failure mode. These are screen criteria, not estimates of fleet capability. The calibration measures neither cache-policy effects nor deployment spend. A shared allocator, work-conserving contention, actual tool waits, and measured prices are required for the relevant evaluation.
