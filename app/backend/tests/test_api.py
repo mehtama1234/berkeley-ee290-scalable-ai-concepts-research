@@ -14,7 +14,7 @@ def client():
 def test_health(client):
     health = client.get("/api/v1/health").json()
     assert health["sha256_integrity_ok"], health["integrity_errors"]
-    assert [health[k] for k in ("papers_count","labs_count","mml_count")] == [13,8,8]
+    assert [health[k] for k in ("papers_count","labs_count","mml_count")] == [13,9,8]
 
 
 def test_damage_detected(tmp_path):

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T21:19:59+00:00",
-  "lab_count": 8,
+  "generated_at": "2026-12-03T05:46:41+00:00",
+  "lab_count": 9,
   "labs": [
     {
       "lab_id": "lab01_roofline_io_and_kernel_tiling",
@@ -132,6 +132,22 @@
         "tar_benign_retain_accuracy_tax_pct": 10.6
       },
       "takeaway": "Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost."
+    },
+    {
+      "lab_id": "lab09_horizon3_hardware_testtime_codesign",
+      "topic": "Horizon 3 Greenfields: W4A16/FP4 Accelerator Roofline x T2 Test-Time Co-Design",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "h100_bf16_critical_batch": 295.2,
+        "w4a16_critical_batch": 73.8,
+        "bf16_util_at_B64_pct": 21.7,
+        "w4a16_util_at_B64_pct": 86.7,
+        "large_70b_1shot_success_pct": 62.0,
+        "small_7b_w4a16_pass_at_8_pct": 92.8,
+        "cost_per_success_70b_vs_7b_t2_x": 12.9,
+        "noisy_verifier_success_pct": 60.3
+      },
+      "takeaway": "Weight-only W4A16 cuts interactive critical batch 4x (295.2 -> 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Pairing a compact overtrained 7B W4A16 model with k=8 verified test-time samples beats a 1-shot 70B BF16 model in accuracy (92.8% vs 62.0%) while cutting cost per accepted solution by 12.90x — provided a deterministic verifier exists."
     }
   ]
 }

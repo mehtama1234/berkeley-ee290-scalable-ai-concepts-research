@@ -27,7 +27,7 @@ jobs:
           pip install -r app/backend/requirements.txt
           pip install numpy ijson
           PYTHONDONTWRITEBYTECODE=1 pytest app/frontend/tests/
-          pytest app/backend/tests services/guardrails/test_guardrails.py
+          pytest app/backend/tests services/guardrails/test_guardrails.py services/orchestrator/test_orchestrator.py
           (cd services/router-go && go test -v -race ./... && go vet ./...)
           python scripts/e2e_flywheel_smoke.py
           for packet in mml/*.json; do python .validator/engine/why_ladder.py validate "$packet"; done
