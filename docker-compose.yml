@@ -1,0 +1,32 @@
+services:
+  router-go:
+    image: golang:1.24-alpine
+    working_dir: /workspace/services/router-go
+    volumes:
+      - .:/workspace
+    command: ["go", "run", ".", "--addr", "0.0.0.0:8090", "--prefill-workers", "4", "--decode-workers", "4", "--rdma-gbps", "400"]
+    ports:
+      - "8090:8090"
+
+  guardrails:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: ["python3", "services/guardrails/sidecar.py", "--host", "0.0.0.0", "--port", "8091"]
+    ports:
+      - "8091:8091"
+
+  workbench-api:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: >
+      sh -c "pip install --quiet -r app/backend/requirements.txt &&
+             uvicorn app.backend.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - router-go
+      - guardrails

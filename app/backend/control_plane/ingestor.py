@@ -59,6 +59,7 @@ _METRIC_TO_FIELD: dict[str, str] = {
     "agent_multistep_failure_rate_pct": "plane5_multistep_failure_rate_pct",
     "aetherstack_plane5_agent_steps_t": "plane5_agent_steps_t",
     "aetherstack_plane5_garak_critical_hits": "plane5_garak_critical_hits",
+    "aetherstack_garak_critical_hits": "plane5_garak_critical_hits",
     "garak_critical_hits_total": "plane5_garak_critical_hits",
     "garak_critical_hits": "plane5_garak_critical_hits",
     "aetherstack_plane5_ast_preflight_enabled": "plane5_ast_preflight_enabled",

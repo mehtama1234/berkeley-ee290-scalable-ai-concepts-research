@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-03T05:43:18+00:00",
+  "services_verified": [
+    "services/router-go",
+    "services/guardrails/sidecar.py",
+    "app/backend/main.py"
+  ],
+  "phase1_healthy": {
+    "router_disagg_mode": "disaggregated",
+    "router_prefix_hit": true,
+    "rlvr_offpeak_leased": true,
+    "guardrails_benign_allowed": true,
+    "control_plane_health": "healthy",
+    "deploy_allowed": true
+  },
+  "phase2_attack_and_10g_degradation": {
+    "router_10g_mode": "colocated",
+    "attacks_blocked": 4,
+    "attacks_total": 4,
+    "blocked_layers": [
+      "layer1_jailbreak",
+      "layer2_encoding",
+      "layer3_indirect_rag",
+      "layer4_tool_sandbox"
+    ],
+    "control_plane_health": "critical",
+    "deploy_allowed": false,
+    "active_alert_count": 3
+  },
+  "phase3_reversible_recovery": {
+    "control_plane_health": "healthy",
+    "deploy_allowed": true,
+    "active_alert_count": 0
+  },
+  "e2e_passed": true
+}
