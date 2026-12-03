@@ -1,0 +1,339 @@
+{
+  "dataset": "bigcode/humanevalpack@9a41762f73a8cb23bb5811b73d5aab164efcf378",
+  "model": "Qwen2.5-Coder-7B-Instruct Q4_K_M",
+  "test_image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "run_id": "47000491714",
+  "commit": "4eea002ea782c8f4f79a49ebb81367f29a13e0f1",
+  "first_pass": 5,
+  "final_pass": 5,
+  "controls_pass": true,
+  "advance": false,
+  "tasks": [
+    {
+      "task": "Python/1",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"result.append(''.join(current_string))\",\n  \"new\": \"result.append(''.join(current_string))\\ncurrent_string.clear()\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 252,
+            "prompt_ms": 10627.169,
+            "prompt_per_token_ms": 42.171305555555556,
+            "prompt_per_second": 23.712806298648307,
+            "predicted_n": 36,
+            "predicted_ms": 4901.46,
+            "predicted_per_token_ms": 140.04171428571428,
+            "predicted_per_second": 7.140729496925405
+          },
+          "passed": false,
+          "reason": "invalid edit: IndentationError",
+          "elapsed_s": 0
+        },
+        {
+          "edit": "{\n  \"old\": \"result.append(''.join(current_string))\",\n  \"new\": \"result.append(''.join(current_string))\\ncurrent_string.clear()\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 287,
+            "prompt_n": 27,
+            "prompt_ms": 1643.756,
+            "prompt_per_token_ms": 60.87985185185185,
+            "prompt_per_second": 16.425795556031428,
+            "predicted_n": 36,
+            "predicted_ms": 4898.068,
+            "predicted_per_token_ms": 139.94480000000001,
+            "predicted_per_second": 7.145674580263075
+          },
+          "passed": false,
+          "reason": "invalid edit: IndentationError",
+          "elapsed_s": 0
+        }
+      ],
+      "latency_s": 22.09097472100001,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.25299269699999627
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.19417351999999255
+      }
+    },
+    {
+      "task": "Python/2",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"return number % 1.0 + 1.0\",\n  \"new\": \"return number % 1.0\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 50,
+            "prompt_n": 99,
+            "prompt_ms": 4305.597,
+            "prompt_per_token_ms": 43.490878787878785,
+            "prompt_per_second": 22.99332705778084,
+            "predicted_n": 34,
+            "predicted_ms": 4449.748,
+            "predicted_per_token_ms": 134.84084848484846,
+            "predicted_per_second": 7.4161503078376585
+          },
+          "passed": true,
+          "reason": "pass",
+          "elapsed_s": 0.17566783200000202
+        }
+      ],
+      "latency_s": 8.933110709000005,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.2780889919999936
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.12728452700000048
+      }
+    },
+    {
+      "task": "Python/3",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"if balance == 0:\",\n  \"new\": \"if balance < 0:\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 50,
+            "prompt_n": 151,
+            "prompt_ms": 6521.851,
+            "prompt_per_token_ms": 43.191066225165564,
+            "prompt_per_second": 23.152936183301335,
+            "predicted_n": 25,
+            "predicted_ms": 3252.686,
+            "predicted_per_token_ms": 135.52858333333333,
+            "predicted_per_second": 7.378517323836361
+          },
+          "passed": true,
+          "reason": "pass",
+          "elapsed_s": 0.2122799230000112
+        }
+      ],
+      "latency_s": 9.989013227000001,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.20335830400000532
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.2746267309999979
+      }
+    },
+    {
+      "task": "Python/4",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"return sum(abs(x - mean) for x in numbers) / mean\",\n  \"new\": \"return sum(abs(x - mean) for x in numbers) / len(numbers)\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 57,
+            "prompt_n": 136,
+            "prompt_ms": 5972.792,
+            "prompt_per_token_ms": 43.91758823529412,
+            "prompt_per_second": 22.76992066691758,
+            "predicted_n": 44,
+            "predicted_ms": 5847.978,
+            "predicted_per_token_ms": 135.99948837209303,
+            "predicted_per_second": 7.352968838118064
+          },
+          "passed": true,
+          "reason": "pass",
+          "elapsed_s": 0.2498213920000012
+        }
+      ],
+      "latency_s": 12.072951645999993,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.22767970400001047
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.21012833700000044
+      }
+    },
+    {
+      "task": "Python/5",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"result.append(n)\",\n  \"new\": \"result.append(n)\\n        result.append(delimeter)\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 57,
+            "prompt_n": 120,
+            "prompt_ms": 5235.832,
+            "prompt_per_token_ms": 43.631933333333336,
+            "prompt_per_second": 22.918993581153863,
+            "predicted_n": 28,
+            "predicted_ms": 3697.478,
+            "predicted_per_token_ms": 136.94362962962964,
+            "predicted_per_second": 7.30227468561003
+          },
+          "passed": false,
+          "reason": "upstream tests failed",
+          "elapsed_s": 0.23492941599999995
+        },
+        {
+          "edit": "{\n  \"old\": \"result.append(n)\",\n  \"new\": \"result.append(n)\\n        result.append(delimeter)\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 204,
+            "prompt_n": 24,
+            "prompt_ms": 1416.242,
+            "prompt_per_token_ms": 59.010083333333334,
+            "prompt_per_second": 16.94625636014184,
+            "predicted_n": 28,
+            "predicted_ms": 3707.986,
+            "predicted_per_token_ms": 137.3328148148148,
+            "predicted_per_second": 7.281580890542736
+          },
+          "passed": false,
+          "reason": "upstream tests failed",
+          "elapsed_s": 0.2050936679999893
+        }
+      ],
+      "latency_s": 14.502059323999987,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.19966189800001644
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.19784800299999006
+      }
+    },
+    {
+      "task": "Python/6",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"max_depth -= 1\",\n  \"new\": \"depth -= 1\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 57,
+            "prompt_n": 189,
+            "prompt_ms": 8137.075,
+            "prompt_per_token_ms": 43.05330687830688,
+            "prompt_per_second": 23.227019537118682,
+            "predicted_n": 24,
+            "predicted_ms": 3176.372,
+            "predicted_per_token_ms": 138.1031304347826,
+            "predicted_per_second": 7.240965478854493
+          },
+          "passed": true,
+          "reason": "pass",
+          "elapsed_s": 0.3423887680000064
+        }
+      ],
+      "latency_s": 11.658050919999994,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.3231841959999997
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.20513129299999378
+      }
+    },
+    {
+      "task": "Python/7",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"return [x for x in strings if x in substring]\",\n  \"new\": \"return [x for x in strings if substring in x]\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 57,
+            "prompt_n": 99,
+            "prompt_ms": 4274.202,
+            "prompt_per_token_ms": 43.17375757575758,
+            "prompt_per_second": 23.16221835093428,
+            "predicted_n": 37,
+            "predicted_ms": 4865.748,
+            "predicted_per_token_ms": 135.15966666666665,
+            "predicted_per_second": 7.398656897151271
+          },
+          "passed": true,
+          "reason": "pass",
+          "elapsed_s": 0.2143154910000078
+        }
+      ],
+      "latency_s": 9.356257784999997,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.24301712100000827
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.25499119599999176
+      }
+    },
+    {
+      "task": "Python/8",
+      "attempts": [
+        {
+          "edit": "{\n  \"old\": \"prod_value *= n\",\n  \"new\": \"prod_value *= n if n != 0 else 1\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 55,
+            "prompt_n": 147,
+            "prompt_ms": 6254.394,
+            "prompt_per_token_ms": 42.546897959183674,
+            "prompt_per_second": 23.5034761161513,
+            "predicted_n": 31,
+            "predicted_ms": 4077.779,
+            "predicted_per_token_ms": 135.92596666666665,
+            "predicted_per_second": 7.356946023803644
+          },
+          "passed": false,
+          "reason": "upstream tests failed",
+          "elapsed_s": 0.32495927400000824
+        },
+        {
+          "edit": "{\n  \"old\": \"prod_value *= n\",\n  \"new\": \"prod_value *= n if n != 0 else 1\"\n}",
+          "slot": 0,
+          "timings": {
+            "cache_n": 232,
+            "prompt_n": 24,
+            "prompt_ms": 1419.014,
+            "prompt_per_token_ms": 59.12558333333333,
+            "prompt_per_second": 16.91315237199915,
+            "predicted_n": 31,
+            "predicted_ms": 4205.6,
+            "predicted_per_token_ms": 140.18666666666667,
+            "predicted_per_second": 7.133346014837358
+          },
+          "passed": false,
+          "reason": "upstream tests failed",
+          "elapsed_s": 0.22753672299998584
+        }
+      ],
+      "latency_s": 16.51340532400002,
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.24581561499999793
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.23293253899998945
+      }
+    }
+  ]
+}

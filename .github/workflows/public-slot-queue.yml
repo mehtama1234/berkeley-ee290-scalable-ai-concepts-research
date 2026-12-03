@@ -1,0 +1,51 @@
+name: Work-conserving slot contention
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/aetherstack-workbench]
+    paths:
+      - '.github/workflows/public-slot-queue.yml'
+      - 'app/frontend/public/static-data/experiments/public-patch-trial/queue_probe.py'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned model, runtime and public tasks
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b12931/llama-b12931-bin-ubuntu-x64.tar.gz
+          echo 'f4c0dab286fa2fa5a9ed515f19d518c05eaf819ff2b06a86844e71b66418a92f  llama.tar.gz' | sha256sum -c -
+          mkdir engine
+          tar -xzf llama.tar.gz -C engine --strip-components=1
+          curl -fLsS --retry 3 -o model.gguf https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf
+          echo '1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32  model.gguf' | sha256sum -c -
+          git init -q suite
+          git -C suite fetch -q --depth=1 https://github.com/jkoppel/QuixBugs.git 4257f44b0ff1181dedaedee6a447e133219fcebf
+          git -C suite checkout -q --detach FETCH_HEAD
+      - name: Measure admission delay and returning-owner recomputation
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p slots
+          export LD_LIBRARY_PATH="$PWD/engine:${LD_LIBRARY_PATH:-}"
+          engine/llama-server -m model.gguf -c 4096 -np 2 -t 2 -tb 2 -ngl 0 --host 127.0.0.1 --port 8391 --slot-save-path "$PWD/slots" --cache-ram 0 --no-cache-idle-slots --metrics > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            if curl -fsS http://127.0.0.1:8391/health 2>/dev/null; then break; fi
+            if ! kill -0 "$pid"; then tail -50 server.log; exit 1; fi
+            sleep 1
+          done
+          python -u "$GITHUB_WORKSPACE/app/frontend/public/static-data/experiments/public-patch-trial/queue_probe.py" suite "$pid" queue.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-queue-measurements
+          path: |
+            ${{ runner.temp }}/queue.json
+            ${{ runner.temp }}/server.log

@@ -1,0 +1,2400 @@
+{
+  "suite_commit": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": 4,
+  "peak_server_rss": "VmHWM:\t  688992 kB",
+  "run_id": "46989674301",
+  "experiment_commit": "64a4090f5c903cda3ecde2878e846e8ea958ea47",
+  "summary": {
+    "native": {
+      "submitted": 8,
+      "accepted": 0,
+      "on_time": 8,
+      "qualified": 0,
+      "reused": 3166,
+      "prefilled": 1732,
+      "retries": 8,
+      "cpu_s": 40.88981492899999,
+      "runner_s": 157.97391661900002,
+      "cpu_per_qualified": null,
+      "runner_s_per_qualified": null
+    },
+    "evict": {
+      "submitted": 8,
+      "accepted": 0,
+      "on_time": 8,
+      "qualified": 0,
+      "reused": 0,
+      "prefilled": 4898,
+      "retries": 8,
+      "cpu_s": 83.07483696600002,
+      "runner_s": 168.51545948299992,
+      "cpu_per_qualified": null,
+      "runner_s_per_qualified": null
+    },
+    "30s": {
+      "submitted": 8,
+      "accepted": 0,
+      "on_time": 8,
+      "qualified": 0,
+      "reused": 2421,
+      "prefilled": 2477,
+      "retries": 8,
+      "cpu_s": 50.835226027999994,
+      "runner_s": 162.911112683,
+      "cpu_per_qualified": null,
+      "runner_s_per_qualified": null
+    },
+    "300s": {
+      "submitted": 8,
+      "accepted": 0,
+      "on_time": 8,
+      "qualified": 0,
+      "reused": 3166,
+      "prefilled": 1732,
+      "retries": 8,
+      "cpu_s": 40.982153805999985,
+      "runner_s": 158.01840353100005,
+      "cpu_per_qualified": null,
+      "runner_s_per_qualified": null
+    }
+  },
+  "decision": {
+    "evict": {
+      "paired_cpu_difference_range": [
+        8.990650142000028,
+        12.091671028000006
+      ],
+      "lower_cost_by_pair": [
+        false,
+        false
+      ],
+      "advance": false
+    },
+    "30s": {
+      "paired_cpu_difference_range": [
+        2.0720991610000272,
+        3.1978146110000054
+      ],
+      "lower_cost_by_pair": [
+        false,
+        false
+      ],
+      "advance": false
+    },
+    "300s": {
+      "paired_cpu_difference_range": [
+        -0.031172778000010837,
+        0.06100814399999699
+      ],
+      "lower_cost_by_pair": [
+        false,
+        false
+      ],
+      "advance": false
+    }
+  },
+  "blocks": [
+    {
+      "policy": "native",
+      "pair": 0,
+      "repetition": 0,
+      "runner_s": 38.19749664,
+      "server_cpu_s": 7.5600000000000005,
+      "driver_cpu_s": 0.009417997999999997,
+      "test_cpu_s": 4.053561,
+      "cpu_s": 11.622978998,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "native",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 9.072719121000006,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0017874600000027385,
+              "finish_s": 2.4318496890000176,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 2012.732,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 4.431948894000016,
+              "finish_s": 4.740257222000025,
+              "slot": 1,
+              "reused": 154,
+              "prefilled": 18,
+              "prefill_ms": 182.196,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 6.744047090000009,
+              "finish_s": 7.069027005999999,
+              "slot": 1,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 198.598,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "native",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.197258706000014,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0016050340000219876,
+              "finish_s": 2.4317583130000173,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 2011.713,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 37.431928236000005,
+              "finish_s": 37.777271376000016,
+              "slot": 0,
+              "reused": 160,
+              "prefilled": 18,
+              "prefill_ms": 177.933,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 37.801864687000005,
+              "finish_s": 38.17255423900002,
+              "slot": 0,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 203.066,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "pair": 0,
+      "repetition": 0,
+      "runner_s": 40.493724130999965,
+      "server_cpu_s": 16.57,
+      "driver_cpu_s": 0.009790626999999996,
+      "test_cpu_s": 4.0547699999999995,
+      "cpu_s": 20.634560627,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "evict",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 11.270710156999996,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 2.425084589999983,
+              "tokens": 154
+            },
+            {
+              "at_s": 7.755988408000007,
+              "tokens": 178
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0008717639999815674,
+              "finish_s": 2.424999842999995,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 2009.677,
+              "generated": 12,
+              "output": "The bug in the given code is that the line `n"
+            },
+            {
+              "start_s": 4.425157329000001,
+              "finish_s": 5.752232642999985,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 172,
+              "prefill_ms": 1201.991,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 7.756836545999988,
+              "finish_s": 9.267083302999993,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 201,
+              "prefill_ms": 1384.242,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "evict",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 40.49355106399997,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 2.4258028769999953,
+              "tokens": 160
+            },
+            {
+              "at_s": 38.85843550300001,
+              "tokens": 186
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0006472809999991114,
+              "finish_s": 2.425720743999989,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 2009.984,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 37.42587261400001,
+              "finish_s": 38.833709966000015,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 178,
+              "prefill_ms": 1241.599,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 38.85918684000001,
+              "finish_s": 40.46899604499998,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 210,
+              "prefill_ms": 1442.088,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "30s",
+      "pair": 0,
+      "repetition": 0,
+      "runner_s": 39.24445551500003,
+      "server_cpu_s": 9.71,
+      "driver_cpu_s": 0.009179714999999991,
+      "test_cpu_s": 4.05588,
+      "cpu_s": 13.775059715000001,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "30s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 9.088611318000005,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0008648269999866898,
+              "finish_s": 2.4432505300000003,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 1012.795,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 4.443381055000032,
+              "finish_s": 4.754205089000038,
+              "slot": 0,
+              "reused": 154,
+              "prefilled": 18,
+              "prefill_ms": 185.556,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 6.757928607999986,
+              "finish_s": 7.084873738999988,
+              "slot": 0,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 199.483,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "30s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 39.244271878999996,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 32.422386168,
+              "tokens": 160
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.00066914300003873,
+              "finish_s": 2.4222765990000426,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 1035.605,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 37.42241367500003,
+              "finish_s": 38.818819088,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 178,
+              "prefill_ms": 1230.008,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 38.844144484000026,
+              "finish_s": 39.21911476500003,
+              "slot": 1,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 206.853,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "300s",
+      "pair": 0,
+      "repetition": 0,
+      "runner_s": 38.214982728999985,
+      "server_cpu_s": 7.619999999999997,
+      "driver_cpu_s": 0.008225142000000005,
+      "test_cpu_s": 4.055762,
+      "cpu_s": 11.683987141999998,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "300s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 9.078688908999993,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.000650404999987586,
+              "finish_s": 2.430539127999964,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 1002.473,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 4.430665831999988,
+              "finish_s": 4.729448482000009,
+              "slot": 0,
+              "reused": 154,
+              "prefilled": 18,
+              "prefill_ms": 173.056,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 6.733088089999967,
+              "finish_s": 7.074925560999986,
+              "slot": 0,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 214.297,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "300s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.214784555999984,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0008254439999859642,
+              "finish_s": 2.451590253000006,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 1053.604,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 37.451721925000015,
+              "finish_s": 37.791590843999984,
+              "slot": 1,
+              "reused": 160,
+              "prefilled": 18,
+              "prefill_ms": 173.138,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 37.816667430999985,
+              "finish_s": 38.18956426099999,
+              "slot": 1,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 205.274,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "30s",
+      "pair": 1,
+      "repetition": 0,
+      "runner_s": 40.56693162200003,
+      "server_cpu_s": 11.970000000000006,
+      "driver_cpu_s": 0.008285403999999996,
+      "test_cpu_s": 0.09235900000000186,
+      "cpu_s": 12.070644404000008,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "30s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.777152393999984,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.000574792999998408,
+              "finish_s": 3.260682652000014,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2837.166,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 5.260818012000016,
+              "finish_s": 5.481527303000007,
+              "slot": 0,
+              "reused": 191,
+              "prefilled": 18,
+              "prefill_ms": 177.346,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 5.504898690999994,
+              "finish_s": 5.753697783999996,
+              "slot": 0,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 205.218,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "30s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 40.5667818,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 33.26087338000002,
+              "tokens": 240
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0007232400000134476,
+              "finish_s": 3.2607605329999956,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2837.44,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 38.26088768699998,
+              "finish_s": 40.198074804999976,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 258,
+              "prefill_ms": 1809.869,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 40.22164221899999,
+              "finish_s": 40.54326707500002,
+              "slot": 1,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 208.814,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "300s",
+      "pair": 1,
+      "repetition": 0,
+      "runner_s": 38.954448723999974,
+      "server_cpu_s": 8.739999999999995,
+      "driver_cpu_s": 0.007938014999999993,
+      "test_cpu_s": 0.09371899999999656,
+      "cpu_s": 8.841657014999992,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "300s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.775106876999985,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0005636870000103045,
+              "finish_s": 3.2602703719999795,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2830.358,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 5.260393206000003,
+              "finish_s": 5.480954980999968,
+              "slot": 0,
+              "reused": 191,
+              "prefilled": 18,
+              "prefill_ms": 176.01,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 5.504475389999982,
+              "finish_s": 5.751555912000015,
+              "slot": 0,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 202.486,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "300s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.95425656100002,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0007406920000221362,
+              "finish_s": 3.260355646999983,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2830.661,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 38.26049092300002,
+              "finish_s": 38.56973677299999,
+              "slot": 1,
+              "reused": 240,
+              "prefilled": 18,
+              "prefill_ms": 181.198,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 38.59418784500002,
+              "finish_s": 38.93032430400001,
+              "slot": 1,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 222.538,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "native",
+      "pair": 1,
+      "repetition": 0,
+      "runner_s": 38.95586689300001,
+      "server_cpu_s": 8.770000000000003,
+      "driver_cpu_s": 0.008042792999999993,
+      "test_cpu_s": 0.09478700000000018,
+      "cpu_s": 8.872829793000003,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "native",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.795724828000004,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.000761524000040481,
+              "finish_s": 3.2669712969999978,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2842.24,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 5.267105641000001,
+              "finish_s": 5.48832347900003,
+              "slot": 0,
+              "reused": 191,
+              "prefilled": 18,
+              "prefill_ms": 176.675,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 5.512123623000036,
+              "finish_s": 5.77122616500003,
+              "slot": 0,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 202.58,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "native",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.955643114,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.000537975000042934,
+              "finish_s": 3.2673982360000196,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2842.543,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 38.26752669199999,
+              "finish_s": 38.583861082,
+              "slot": 1,
+              "reused": 240,
+              "prefilled": 18,
+              "prefill_ms": 189.305,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 38.60790444400004,
+              "finish_s": 38.93150972500001,
+              "slot": 1,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 209.985,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "pair": 1,
+      "repetition": 0,
+      "runner_s": 42.32493111500003,
+      "server_cpu_s": 20.86,
+      "driver_cpu_s": 0.009731031000000001,
+      "test_cpu_s": 0.09421800000000147,
+      "cpu_s": 20.963949031000002,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "evict",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 8.457103874999973,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 3.2583958629999756,
+              "tokens": 191
+            },
+            {
+              "at_s": 6.781223749999981,
+              "tokens": 211
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0005591930000150569,
+              "finish_s": 3.2580532559999824,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2836.171,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 5.258153450999998,
+              "finish_s": 6.757245987999966,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 209,
+              "prefill_ms": 1454.535,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 6.782054163999987,
+              "finish_s": 8.433479580999972,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 234,
+              "prefill_ms": 1607.659,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "evict",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 42.324768408999944,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 3.2587263009999674,
+              "tokens": 240
+            },
+            {
+              "at_s": 40.21791121399997,
+              "tokens": 263
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0007578139999964151,
+              "finish_s": 3.258654336999996,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2836.447,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 38.258786611000005,
+              "finish_s": 40.19385480799997,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 258,
+              "prefill_ms": 1805.51,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 40.21875943099997,
+              "finish_s": 42.30053167699998,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 286,
+              "prefill_ms": 1967.266,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "300s",
+      "pair": 0,
+      "repetition": 1,
+      "runner_s": 42.07228285100007,
+      "server_cpu_s": 7.569999999999993,
+      "driver_cpu_s": 0.007975785999999985,
+      "test_cpu_s": 4.054725999999999,
+      "cpu_s": 11.632701785999991,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "300s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 42.07209949100002,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0008316079999985959,
+              "finish_s": 2.425335314999984,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 2008.664,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 37.425463224000055,
+              "finish_s": 37.73957227100004,
+              "slot": 1,
+              "reused": 154,
+              "prefilled": 18,
+              "prefill_ms": 188.865,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 39.743193335,
+              "finish_s": 40.068509984,
+              "slot": 1,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 198.452,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "300s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.193602995999981,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0006634200000235069,
+              "finish_s": 2.425256816000001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 2008.335,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 4.425387710999985,
+              "finish_s": 4.769936209999969,
+              "slot": 0,
+              "reused": 160,
+              "prefilled": 18,
+              "prefill_ms": 175.311,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 4.79466642400007,
+              "finish_s": 5.16888579700003,
+              "slot": 0,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 204.127,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "30s",
+      "pair": 0,
+      "repetition": 1,
+      "runner_s": 43.08047112899999,
+      "server_cpu_s": 9.620000000000005,
+      "driver_cpu_s": 0.008984864000000009,
+      "test_cpu_s": 4.056057000000003,
+      "cpu_s": 13.685041864000008,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "30s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 43.08025361099999,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 32.420955897,
+              "tokens": 154
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0009721580000814356,
+              "finish_s": 2.4208418770000435,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 989.467,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 37.42099098699998,
+              "finish_s": 38.746819730000084,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 172,
+              "prefill_ms": 1199.805,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 40.75059772700001,
+              "finish_s": 41.07656268000005,
+              "slot": 1,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 199.875,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "30s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.20503718100008,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0007547950000343917,
+              "finish_s": 2.44155132700007,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 1048.939,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 4.44167510300008,
+              "finish_s": 4.780606842999987,
+              "slot": 0,
+              "reused": 160,
+              "prefilled": 18,
+              "prefill_ms": 173.249,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 4.805709000000093,
+              "finish_s": 5.179740552999988,
+              "slot": 0,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 203.531,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "pair": 0,
+      "repetition": 1,
+      "runner_s": 44.266931401999955,
+      "server_cpu_s": 16.540000000000006,
+      "driver_cpu_s": 0.010094844999999991,
+      "test_cpu_s": 4.053498000000001,
+      "cpu_s": 20.60359284500001,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "evict",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 44.26667592000001,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 2.415859914999942,
+              "tokens": 154
+            },
+            {
+              "at_s": 40.739117480999994,
+              "tokens": 178
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0007196450000037657,
+              "finish_s": 2.415642620999961,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 2003.456,
+              "generated": 12,
+              "output": "The bug in the given Python function `bitcount` is"
+            },
+            {
+              "start_s": 37.415771404,
+              "finish_s": 38.73632338799996,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 172,
+              "prefill_ms": 1194.763,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 40.740003838999996,
+              "finish_s": 42.26313242399999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 201,
+              "prefill_ms": 1382.559,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "evict",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 7.477787688999911,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 2.4156638649999422,
+              "tokens": 160
+            },
+            {
+              "at_s": 5.847131171000001,
+              "tokens": 186
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.00045386399995095417,
+              "finish_s": 2.4155589899999086,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 2003.138,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 4.415704247999997,
+              "finish_s": 5.822499311999991,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 178,
+              "prefill_ms": 1238.908,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 5.848022427999922,
+              "finish_s": 7.453301640999939,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 210,
+              "prefill_ms": 1436.791,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "native",
+      "pair": 0,
+      "repetition": 1,
+      "runner_s": 42.064676133000034,
+      "server_cpu_s": 7.549999999999983,
+      "driver_cpu_s": 0.007999702999999997,
+      "test_cpu_s": 4.054942999999998,
+      "cpu_s": 11.61294270299998,
+      "tasks": [
+        {
+          "task": "bitcount",
+          "policy": "native",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 42.064495136000005,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0007859280000275248,
+              "finish_s": 2.4158954050000148,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 143,
+              "prefill_ms": 2002.571,
+              "generated": 12,
+              "output": "The bug in the given code is that the line `n"
+            },
+            {
+              "start_s": 37.41602246900004,
+              "finish_s": 37.71820334200004,
+              "slot": 0,
+              "reused": 154,
+              "prefilled": 18,
+              "prefill_ms": 177.379,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            },
+            {
+              "start_s": 39.72198602800006,
+              "finish_s": 40.06125569300002,
+              "slot": 0,
+              "reused": 178,
+              "prefilled": 23,
+              "prefill_ms": 200.426,
+              "generated": 7,
+              "output": "n ^= n - 1"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            },
+            {
+              "attempt": 2,
+              "edit": "n ^= n - 1",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": null,
+              "cases": 9,
+              "feedback": "test timeout"
+            }
+          ]
+        },
+        {
+          "task": "gcd",
+          "policy": "native",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.180705035000074,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0005043170000362807,
+              "finish_s": 2.415992566,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 149,
+              "prefill_ms": 2002.864,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return gcd"
+            },
+            {
+              "start_s": 4.416113176000067,
+              "finish_s": 4.7567844370000785,
+              "slot": 1,
+              "reused": 160,
+              "prefilled": 18,
+              "prefill_ms": 173.72,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            },
+            {
+              "start_s": 4.782373568000025,
+              "finish_s": 5.1564091700000745,
+              "slot": 1,
+              "reused": 186,
+              "prefilled": 24,
+              "prefill_ms": 204.234,
+              "generated": 9,
+              "output": "return gcd(a % b, b)"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            },
+            {
+              "attempt": 2,
+              "edit": "return gcd(a % b, b)",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 6,
+              "feedback": "RecursionError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "pair": 1,
+      "repetition": 1,
+      "runner_s": 41.42987283499997,
+      "server_cpu_s": 20.77000000000001,
+      "driver_cpu_s": 0.009818463,
+      "test_cpu_s": 0.09291600000000244,
+      "cpu_s": 20.87273446300001,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "evict",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 41.429691047000006,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 3.250847503999921,
+              "tokens": 191
+            },
+            {
+              "at_s": 39.76089855800001,
+              "tokens": 211
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.000786278999953538,
+              "finish_s": 3.250652450999951,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2826.167,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 38.250774664000005,
+              "finish_s": 39.73755427799995,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 209,
+              "prefill_ms": 1442.464,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 39.76166031499997,
+              "finish_s": 41.405813645999956,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 234,
+              "prefill_ms": 1600.407,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "evict",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 9.29989935499998,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 3.2506726719999506,
+              "tokens": 240
+            },
+            {
+              "at_s": 7.201471476999927,
+              "tokens": 263
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.000545505999980378,
+              "finish_s": 3.2505648709999377,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2825.899,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 5.250684981999939,
+              "finish_s": 7.177806798000006,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 258,
+              "prefill_ms": 1800.675,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 7.202198468999995,
+              "finish_s": 9.276117399999976,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 286,
+              "prefill_ms": 1961.516,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "native",
+      "pair": 1,
+      "repetition": 1,
+      "runner_s": 38.755876952999984,
+      "server_cpu_s": 8.680000000000007,
+      "driver_cpu_s": 0.007850434999999989,
+      "test_cpu_s": 0.09321299999999866,
+      "cpu_s": 8.781063435000005,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "native",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.75569318099997,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0008221089999551623,
+              "finish_s": 3.243508593999991,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 1265.911,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 38.243641239,
+              "finish_s": 38.463251756999966,
+              "slot": 1,
+              "reused": 191,
+              "prefilled": 18,
+              "prefill_ms": 175.725,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 38.487115937,
+              "finish_s": 38.73210165800003,
+              "slot": 1,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 201.216,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "native",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.905923012000017,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0005748160000393909,
+              "finish_s": 3.2221696870000187,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 1566.173,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 5.22230316699995,
+              "finish_s": 5.531112143999962,
+              "slot": 0,
+              "reused": 240,
+              "prefilled": 18,
+              "prefill_ms": 180.865,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 5.5547453309999355,
+              "finish_s": 5.882247415999927,
+              "slot": 0,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 215.266,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "300s",
+      "pair": 1,
+      "repetition": 1,
+      "runner_s": 38.77668922700002,
+      "server_cpu_s": 8.719999999999999,
+      "driver_cpu_s": 0.008013862999999982,
+      "test_cpu_s": 0.09579400000000504,
+      "cpu_s": 8.823807863000004,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "300s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 38.776505036,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0008426340000369237,
+              "finish_s": 3.2628751550000743,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 2835.186,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 38.263002154000105,
+              "finish_s": 38.48292703200002,
+              "slot": 1,
+              "reused": 191,
+              "prefilled": 18,
+              "prefill_ms": 176.057,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 38.50712188800003,
+              "finish_s": 38.75219491600001,
+              "slot": 1,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 201.194,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "300s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.94184482300011,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0006976190001068971,
+              "finish_s": 3.262654108000106,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 2834.916,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 5.262786629000061,
+              "finish_s": 5.572221588000048,
+              "slot": 0,
+              "reused": 240,
+              "prefilled": 18,
+              "prefill_ms": 181.068,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 5.596453481000026,
+              "finish_s": 5.917139579000036,
+              "slot": 0,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 208.422,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "30s",
+      "pair": 1,
+      "repetition": 1,
+      "runner_s": 40.01925441699996,
+      "server_cpu_s": 11.199999999999989,
+      "driver_cpu_s": 0.008793045,
+      "test_cpu_s": 0.09568699999999097,
+      "cpu_s": 11.30448004499998,
+      "tasks": [
+        {
+          "task": "is_valid_parenthesization",
+          "policy": "30s",
+          "slot": 1,
+          "scheduled_idle_s": 35,
+          "latency_s": 40.01906889299994,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [
+            {
+              "at_s": 33.23619566399998,
+              "tokens": 191
+            }
+          ],
+          "calls": [
+            {
+              "start_s": 0.0006869279999364153,
+              "finish_s": 3.2360838889999286,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 180,
+              "prefill_ms": 1258.113,
+              "generated": 12,
+              "output": "The bug in the given code is in the `return True"
+            },
+            {
+              "start_s": 38.236217137999915,
+              "finish_s": 39.72458101999996,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 209,
+              "prefill_ms": 1441.951,
+              "generated": 3,
+              "output": "return True"
+            },
+            {
+              "start_s": 39.74899273899996,
+              "finish_s": 39.99455714800001,
+              "slot": 1,
+              "reused": 211,
+              "prefilled": 23,
+              "prefill_ms": 201.413,
+              "generated": 3,
+              "output": "return False"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "return True",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 2,
+              "cases": 3,
+              "feedback": "wrong result"
+            },
+            {
+              "attempt": 2,
+              "edit": "return False",
+              "diff": "--- is_valid_parenthesization.py\n+++ is_valid_parenthesization.py\n@@ -11,3 +11,3 @@\n \n-    return True\n+    return False\n \n",
+              "passed": false,
+              "passed_cases_before_stop": 0,
+              "cases": 3,
+              "feedback": "wrong result"
+            }
+          ]
+        },
+        {
+          "task": "find_first_in_sorted",
+          "policy": "30s",
+          "slot": 0,
+          "scheduled_idle_s": 2,
+          "latency_s": 5.893702087999941,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false,
+          "erasures": [],
+          "calls": [
+            {
+              "start_s": 0.0009207639999431194,
+              "finish_s": 3.2145456639999566,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 229,
+              "prefill_ms": 1572.077,
+              "generated": 12,
+              "output": "The bug in the given code is in the condition `if"
+            },
+            {
+              "start_s": 5.214648417999911,
+              "finish_s": 5.524362891999999,
+              "slot": 0,
+              "reused": 240,
+              "prefilled": 18,
+              "prefill_ms": 183.064,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            },
+            {
+              "start_s": 5.548503484999969,
+              "finish_s": 5.869462700999975,
+              "slot": 0,
+              "reused": 263,
+              "prefilled": 23,
+              "prefill_ms": 208.592,
+              "generated": 6,
+              "output": "while lo <= hi:"
+            }
+          ],
+          "attempts": [
+            {
+              "attempt": 1,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            },
+            {
+              "attempt": 2,
+              "edit": "while lo <= hi:",
+              "diff": "",
+              "passed": false,
+              "passed_cases_before_stop": 1,
+              "cases": 7,
+              "feedback": "IndexError"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,936 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 5,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": "model name\t: AMD EPYC 9V45 96-Core Processor",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/29": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.22269169900000918
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.1969101440000003
+      }
+    },
+    "Python/30": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.11462072900000919
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.11608900299999902
+      }
+    },
+    "Python/31": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.11889115600000366
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.12111350500001095
+      }
+    },
+    "Python/32": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.145120205000012
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.21425460500000781
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "planner",
+      "runner_s": 130.603973942,
+      "server_cpu_s": 260.96,
+      "tasks": [
+        {
+          "task": "Python/29",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [x for x in strings if x.endswith(prefix)]\",\n  \"new\": \"return [x for x in strings if x.startswith(prefix)]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 150,
+                "prompt_ms": 9450.754,
+                "prompt_per_token_ms": 63.00502666666667,
+                "prompt_per_second": 15.87174949215692,
+                "predicted_n": 39,
+                "predicted_ms": 7255.768,
+                "predicted_per_token_ms": 190.94126315789472,
+                "predicted_per_second": 5.237212656192976
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.33767913699999497
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0019400510000053828,
+              "dispatch_s": 0.0019499560000042493,
+              "finish_s": 16.71284812600001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 150,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 17.050839054000008,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/30",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [e for e in l if e < 0]\",\n  \"new\": \"return [e for e in l if e > 0]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 182,
+                "prompt_ms": 9460.667,
+                "prompt_per_token_ms": 51.98168681318681,
+                "prompt_per_second": 19.237544245030506,
+                "predicted_n": 39,
+                "predicted_ms": 7246.137,
+                "predicted_per_token_ms": 190.6878157894737,
+                "predicted_per_second": 5.244173550679486
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2673019749999952
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.003012942000012231,
+              "dispatch_s": 0.0030224460000027875,
+              "finish_s": 16.713476981,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 182,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 16.980977166000002,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/31",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for k in range(1, n - 1):\",\n  \"new\": \"for k in range(2, n):\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 145,
+                "prompt_ms": 4345.877,
+                "prompt_per_token_ms": 29.97156551724138,
+                "prompt_per_second": 33.36495717665272,
+                "predicted_n": 36,
+                "predicted_ms": 7100.229,
+                "predicted_per_token_ms": 202.8636857142857,
+                "predicted_per_second": 4.929418473685848
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.22297729199999594
+            },
+            {
+              "edit": "The failure occurred because the original code incorrectly checked divisibility starting from 1 up to `n-2`. This is incorrect because a number is not divisible by 1, and checking up to `n-2` misses potential divisors. The correct range should start from 2 and go up to `n-1`.\n\nHere is the corrected function body:\n\n```python\nif n < 2:\n    return False\nfor k in range(2, n):\n    if n % k == 0:\n        return False\nreturn True\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 247,
+                "prompt_ms": 7372.813,
+                "prompt_per_token_ms": 29.849445344129556,
+                "prompt_per_second": 33.50146002617996,
+                "predicted_n": 113,
+                "predicted_ms": 38185.751,
+                "predicted_per_token_ms": 340.94420535714283,
+                "predicted_per_second": 2.93303122413384
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.20754686200001515
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.003476302000009923,
+              "dispatch_s": 16.714120709,
+              "finish_s": 38.71760303400001,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 145,
+              "generated": 36,
+              "erased": 0
+            },
+            {
+              "arrival_s": 38.94111916,
+              "dispatch_s": 38.941134042000016,
+              "finish_s": 84.602976393,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 247,
+              "generated": 113,
+              "erased": 0
+            }
+          ],
+          "latency_s": 84.81098517200002,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/32",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return xs[0] + xs[1] * x + xs[1] * x^2 + .... xs[n] * x^n\",\n  \"new\": \"return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 51,
+                "prompt_n": 365,
+                "prompt_ms": 10555.221,
+                "prompt_per_token_ms": 28.918413698630136,
+                "prompt_per_second": 34.580043373795775,
+                "predicted_n": 73,
+                "predicted_ms": 26004.986,
+                "predicted_per_token_ms": 361.1803611111111,
+                "predicted_per_second": 2.7686998177964797
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an invalid mathematical expression in the docstring. The expression `xs[1] * x^2` was incorrect because `^` is not the exponentiation operator in Python; instead, it is the bitwise XOR operator. The correct operator for exponentiation in Python is `**`.\n\nHere is the corrected function body:\n\n```python\nimport math\n\ndef poly(xs: list, x: float):\n    \"\"\"\n    Evaluates polynomial with coefficients xs at point x.\n    return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\n    \"\"\"\n    return sum([coeff * math.pow(x, i) for i, coeff in enumerate(xs)])\n\ndef find_zero(xs: list):\n    \"\"\" xs are coefficients of a polynomial.\n    find_zero find x such that poly(x) = 0.\n    find_zero returns only one zero point, even if there are many.\n    Moreover, find_zero only takes list xs having even number of coefficients\n    and largest non zero coefficient as it guarantees\n    a solution.\n    >>> round(find_zero([1, 2]), 2) # f(x) = 1 + 2x\n    -0.5\n    >>> round(find_zero([-6, 11, -6, 1]), 2) # (x - 1) * (x - 2) * (x - 3) = -6 + 11x - 6x^2 + x^3\n    1.0\n    \"\"\"\n    begin, end = -1., 1.\n    while poly(xs, begin) * poly(xs, end) > 0:\n        begin *= 2.0\n        end *= 2.0\n    while begin - end > 1e-10:\n        center = (begin + end) / 2.0\n        if poly(xs, center) * poly(xs, begin) > 0:\n            begin = center\n        else:\n            end = center\n    return begin\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 504,
+                "prompt_ms": 14578.668,
+                "prompt_per_token_ms": 28.92592857142857,
+                "prompt_per_second": 34.57105957828246,
+                "predicted_n": 437,
+                "predicted_ms": 62621.51,
+                "predicted_per_token_ms": 143.62731651376149,
+                "predicted_per_second": 6.962463856269196
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.003929372000001763,
+              "dispatch_s": 16.71320212100001,
+              "finish_s": 53.27630865400002,
+              "slot": 0,
+              "reused": 51,
+              "prefilled": 365,
+              "generated": 73,
+              "erased": 0
+            },
+            {
+              "arrival_s": 53.27650172599999,
+              "dispatch_s": 53.276517850999994,
+              "finish_s": 130.602716217,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 504,
+              "generated": 437,
+              "erased": 0
+            }
+          ],
+          "latency_s": 130.60346338600002,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "runner_s": 126.90098483999998,
+      "server_cpu_s": 253.46999999999997,
+      "tasks": [
+        {
+          "task": "Python/29",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [x for x in strings if x.endswith(prefix)]\",\n  \"new\": \"return [x for x in strings if x.startswith(prefix)]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 150,
+                "prompt_ms": 9440.863,
+                "prompt_per_token_ms": 62.93908666666666,
+                "prompt_per_second": 15.888378001036559,
+                "predicted_n": 39,
+                "predicted_ms": 7097.987,
+                "predicted_per_token_ms": 186.78913157894738,
+                "predicted_per_second": 5.353630543420269
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.28242693900000404
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0002124060000028294,
+              "dispatch_s": 0.0002184649999890098,
+              "finish_s": 16.542897385000003,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 150,
+              "generated": 39,
+              "erased": 188
+            }
+          ],
+          "latency_s": 16.825482522000016,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/30",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [e for e in l if e < 0]\",\n  \"new\": \"return [e for e in l if e > 0]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 182,
+                "prompt_ms": 9450.218,
+                "prompt_per_token_ms": 51.92427472527473,
+                "prompt_per_second": 19.25881498183428,
+                "predicted_n": 39,
+                "predicted_ms": 7088.893,
+                "predicted_per_token_ms": 186.54981578947368,
+                "predicted_per_second": 5.360498458645094
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22235877200000687
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004426939999859769,
+              "dispatch_s": 0.0004462290000049052,
+              "finish_s": 16.54243124599998,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 182,
+              "generated": 39,
+              "erased": 220
+            }
+          ],
+          "latency_s": 16.765030620999994,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/31",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for k in range(1, n - 1):\",\n  \"new\": \"for k in range(2, n):\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 197,
+                "prompt_ms": 5839.521,
+                "prompt_per_token_ms": 29.642238578680203,
+                "prompt_per_second": 33.735643728312645,
+                "predicted_n": 36,
+                "predicted_ms": 6959.066,
+                "predicted_per_token_ms": 198.83045714285714,
+                "predicted_per_second": 5.029410555956791
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.23459938399997782
+            },
+            {
+              "edit": "The failure occurred because the original code incorrectly checked divisibility from 1 to `n-1`, which includes 1, which is not a valid divisor for prime number checking. The correct range should start from 2 and go up to `n-1` to properly check for divisibility.\n\nHere is the corrected function body:\n\n```python\nif n < 2:\n    return False\nfor k in range(2, n):\n    if n % k == 0:\n        return False\nreturn True\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 252,
+                "prompt_ms": 7094.951,
+                "prompt_per_token_ms": 28.15456746031746,
+                "prompt_per_second": 35.51821570015071,
+                "predicted_n": 107,
+                "predicted_ms": 34141.106,
+                "predicted_per_token_ms": 322.08590566037736,
+                "predicted_per_second": 3.1047617496632944
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.20518552900000486
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006839229999968666,
+              "dispatch_s": 16.543108464,
+              "finish_s": 41.10671950400001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 197,
+              "generated": 36,
+              "erased": 232
+            },
+            {
+              "arrival_s": 41.34188540299999,
+              "dispatch_s": 41.34190024600002,
+              "finish_s": 82.772728057,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 252,
+              "generated": 107,
+              "erased": 358
+            }
+          ],
+          "latency_s": 82.97833738700001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/32",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return xs[0] + xs[1] * x + xs[1] * x^2 + .... xs[n] * x^n\",\n  \"new\": \"return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 416,
+                "prompt_ms": 11641.386,
+                "prompt_per_token_ms": 27.984100961538463,
+                "prompt_per_second": 35.73457662171841,
+                "predicted_n": 73,
+                "predicted_ms": 26397.363,
+                "predicted_per_token_ms": 366.63004166666667,
+                "predicted_per_second": 2.7275451718415966
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an invalid mathematical expression in the docstring. The expression `xs[1] * x^2` was incorrect because `^` is not the exponentiation operator in Python; it is the bitwise XOR operator. The correct exponentiation operator in Python is `**`.\n\nHere is the corrected function body:\n\n```python\nimport math\n\ndef poly(xs: list, x: float):\n    \"\"\"\n    Evaluates polynomial with coefficients xs at point x.\n    return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\n    \"\"\"\n    return sum([coeff * math.pow(x, i) for i, coeff in enumerate(xs)])\n\ndef find_zero(xs: list):\n    \"\"\" xs are coefficients of a polynomial.\n    find_zero find x such that poly(x) = 0.\n    find_zero returns only one zero point, even if there are many.\n    Moreover, find_zero only takes list xs having even number of coefficients\n    and largest non zero coefficient as it guarantees\n    a solution.\n    >>> round(find_zero([1, 2]), 2) # f(x) = 1 + 2x\n    -0.5\n    >>> round(find_zero([-6, 11, -6, 1]), 2) # (x - 1) * (x - 2) * (x - 3) = -6 + 11x - 6x^2 + x^3\n    1.0\n    \"\"\"\n    begin, end = -1., 1.\n    while poly(xs, begin) * poly(xs, end) > 0:\n        begin *= 2.0\n        end *= 2.0\n    while begin - end > 1e-10:\n        center = (begin + end) / 2.0\n        if poly(xs, center) * poly(xs, begin) > 0:\n            begin = center\n        else:\n            end = center\n    return begin\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 509,
+                "prompt_ms": 14223.292,
+                "prompt_per_token_ms": 27.943599214145383,
+                "prompt_per_second": 35.78637069392937,
+                "predicted_n": 434,
+                "predicted_ms": 57858.566,
+                "predicted_per_token_ms": 133.6225542725173,
+                "predicted_per_second": 7.483766535105623
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009215919999974176,
+              "dispatch_s": 16.542712995999977,
+              "finish_s": 54.69900770999999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 416,
+              "generated": 73,
+              "erased": 488
+            },
+            {
+              "arrival_s": 54.69920908400002,
+              "dispatch_s": 54.69921854900002,
+              "finish_s": 126.89939482300002,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 509,
+              "generated": 434,
+              "erased": 942
+            }
+          ],
+          "latency_s": 126.90005394899998,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "protect30",
+      "runner_s": 126.029675897,
+      "server_cpu_s": 251.70000000000005,
+      "tasks": [
+        {
+          "task": "Python/29",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [x for x in strings if x.endswith(prefix)]\",\n  \"new\": \"return [x for x in strings if x.startswith(prefix)]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 150,
+                "prompt_ms": 4263.914,
+                "prompt_per_token_ms": 28.42609333333333,
+                "prompt_per_second": 35.178945916826656,
+                "predicted_n": 39,
+                "predicted_ms": 12041.303,
+                "predicted_per_token_ms": 316.8763947368421,
+                "predicted_per_second": 3.155804650044933
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2522715910000102
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00020325100001628016,
+              "dispatch_s": 0.00020925000001170702,
+              "finish_s": 16.307750433000024,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 150,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 16.560342698,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/30",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [e for e in l if e < 0]\",\n  \"new\": \"return [e for e in l if e > 0]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 182,
+                "prompt_ms": 5207.568,
+                "prompt_per_token_ms": 28.61301098901099,
+                "prompt_per_second": 34.94913556577657,
+                "predicted_n": 39,
+                "predicted_ms": 6962.52,
+                "predicted_per_token_ms": 183.2242105263158,
+                "predicted_per_second": 5.457794017108747
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.14334190300002092
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00048308399999541507,
+              "dispatch_s": 0.0004900850000240098,
+              "finish_s": 16.437786338000024,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 182,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 16.581394484000043,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/31",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for k in range(1, n - 1):\",\n  \"new\": \"for k in range(2, n):\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 145,
+                "prompt_ms": 4195.776,
+                "prompt_per_token_ms": 28.93638620689655,
+                "prompt_per_second": 34.55856556689395,
+                "predicted_n": 36,
+                "predicted_ms": 6783.079,
+                "predicted_per_token_ms": 193.80225714285714,
+                "predicted_per_second": 5.159898624208859
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.22477759199995262
+            },
+            {
+              "edit": "The failure of the rejected edit was due to the incorrect range in the for loop. The original range was `range(1, n - 1)`, which includes 1 but excludes `n`. This is incorrect because a prime number is only divisible by 1 and itself, so the loop should start from 2 and go up to `n-1`.\n\nHere is the corrected function body:\n\n```python\nif n < 2:\n    return False\nfor k in range(2, n):\n    if n % k == 0:\n        return False\nreturn True\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 247,
+                "prompt_ms": 7146.171,
+                "prompt_per_token_ms": 28.931866396761134,
+                "prompt_per_second": 34.56396439435888,
+                "predicted_n": 121,
+                "predicted_ms": 36795.296,
+                "predicted_per_token_ms": 306.6274666666667,
+                "predicted_per_second": 3.261286442701806
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.19209536299996444
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000773323000032633,
+              "dispatch_s": 16.58147783000004,
+              "finish_s": 37.701714140000036,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 145,
+              "generated": 36,
+              "erased": 0
+            },
+            {
+              "arrival_s": 37.92698092200004,
+              "dispatch_s": 37.92699425200004,
+              "finish_s": 81.94282933400001,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 247,
+              "generated": 121,
+              "erased": 0
+            }
+          ],
+          "latency_s": 82.135357581,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/32",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return xs[0] + xs[1] * x + xs[1] * x^2 + .... xs[n] * x^n\",\n  \"new\": \"return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 51,
+                "prompt_n": 365,
+                "prompt_ms": 10159.645,
+                "prompt_per_token_ms": 27.83464383561644,
+                "prompt_per_second": 35.926452154578236,
+                "predicted_n": 73,
+                "predicted_ms": 24651.941,
+                "predicted_per_token_ms": 342.38806944444445,
+                "predicted_per_second": 2.9206625149719447
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an invalid mathematical expression in the docstring. The expression `xs[1] * x^2` was incorrect because `^` is not the exponentiation operator in Python; instead, it is the bitwise XOR operator. The correct operator for exponentiation in Python is `**`.\n\nHere is the corrected function body:\n\n```python\nimport math\n\ndef poly(xs: list, x: float):\n    \"\"\"\n    Evaluates polynomial with coefficients xs at point x.\n    return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\n    \"\"\"\n    return sum([coeff * math.pow(x, i) for i, coeff in enumerate(xs)])\n\ndef find_zero(xs: list):\n    \"\"\" xs are coefficients of a polynomial.\n    find_zero find x such that poly(x) = 0.\n    find_zero returns only one zero point, even if there are many.\n    Moreover, find_zero only takes list xs having even number of coefficients\n    and largest non zero coefficient as it guarantees\n    a solution.\n    >>> round(find_zero([1, 2]), 2) # f(x) = 1 + 2x\n    -0.5\n    >>> round(find_zero([-6, 11, -6, 1]), 2) # (x - 1) * (x - 2) * (x - 3) = -6 + 11x - 6x^2 + x^3\n    1.0\n    \"\"\"\n    begin, end = -1., 1.\n    while poly(xs, begin) * poly(xs, end) > 0:\n        begin *= 2.0\n        end *= 2.0\n    while begin - end > 1e-10:\n        center = (begin + end) / 2.0\n        if poly(xs, center) * poly(xs, begin) > 0:\n            begin = center\n        else:\n            end = center\n    return begin\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 504,
+                "prompt_ms": 14048.842,
+                "prompt_per_token_ms": 27.87468650793651,
+                "prompt_per_second": 35.874842922996784,
+                "predicted_n": 437,
+                "predicted_ms": 60489.908,
+                "predicted_per_token_ms": 138.73832110091743,
+                "predicted_per_second": 7.207813905089754
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009045510000191825,
+              "dispatch_s": 16.560446705000004,
+              "finish_s": 51.374581347,
+              "slot": 0,
+              "reused": 51,
+              "prefilled": 365,
+              "generated": 73,
+              "erased": 0
+            },
+            {
+              "arrival_s": 51.37474565000002,
+              "dispatch_s": 51.37476139400002,
+              "finish_s": 126.02846158700004,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 504,
+              "generated": 437,
+              "erased": 0
+            }
+          ],
+          "latency_s": 126.029221646,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "lru",
+      "runner_s": 127.185801271,
+      "server_cpu_s": 254.16999999999996,
+      "tasks": [
+        {
+          "task": "Python/29",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [x for x in strings if x.endswith(prefix)]\",\n  \"new\": \"return [x for x in strings if x.startswith(prefix)]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 150,
+                "prompt_ms": 9271.957,
+                "prompt_per_token_ms": 61.81304666666667,
+                "prompt_per_second": 16.1778144570774,
+                "predicted_n": 39,
+                "predicted_ms": 6900.812,
+                "predicted_per_token_ms": 181.60031578947368,
+                "predicted_per_second": 5.506598353932842
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2629699720000076
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0002565229999618168,
+              "dispatch_s": 0.00026500499996018334,
+              "finish_s": 16.17547910899998,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 150,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 16.43870063099996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/30",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [e for e in l if e < 0]\",\n  \"new\": \"return [e for e in l if e > 0]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 182,
+                "prompt_ms": 9281.411,
+                "prompt_per_token_ms": 50.99676373626374,
+                "prompt_per_second": 19.609087454482943,
+                "predicted_n": 39,
+                "predicted_ms": 6891.571,
+                "predicted_per_token_ms": 181.35713157894736,
+                "predicted_per_second": 5.513982225533192
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22246227200002977
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005350029999817707,
+              "dispatch_s": 0.0005392099999994571,
+              "finish_s": 16.176011394,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 182,
+              "generated": 39,
+              "erased": 0
+            }
+          ],
+          "latency_s": 16.398600576999968,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/31",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for k in range(1, n - 1):\",\n  \"new\": \"for k in range(2, n):\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 145,
+                "prompt_ms": 4269.705,
+                "prompt_per_token_ms": 29.446241379310344,
+                "prompt_per_second": 33.96019162916408,
+                "predicted_n": 36,
+                "predicted_ms": 17143.844,
+                "predicted_per_token_ms": 489.8241142857143,
+                "predicted_per_second": 2.0415491414877547
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.208226391999915
+            },
+            {
+              "edit": "The failure occurred because the original code incorrectly checked divisibility starting from 1 up to `n-2`. This is incorrect because a number is not divisible by 1, and checking up to `n-2` misses potential divisors. The correct range should start from 2 and go up to `n-1`.\n\nHere is the corrected function body:\n\n```python\nif n < 2:\n    return False\nfor k in range(2, n):\n    if n % k == 0:\n        return False\nreturn True\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 247,
+                "prompt_ms": 7190.027,
+                "prompt_per_token_ms": 29.10942105263158,
+                "prompt_per_second": 34.35313942492844,
+                "predicted_n": 113,
+                "predicted_ms": 36184.517,
+                "predicted_per_token_ms": 323.07604464285714,
+                "predicted_per_second": 3.0952465110975504
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.289463066000053
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0015335059999870282,
+              "dispatch_s": 16.176182221999966,
+              "finish_s": 37.59203225699997,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 145,
+              "generated": 36,
+              "erased": 0
+            },
+            {
+              "arrival_s": 37.80082921100001,
+              "dispatch_s": 37.80084493499993,
+              "finish_s": 81.25480919699993,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 247,
+              "generated": 113,
+              "erased": 0
+            }
+          ],
+          "latency_s": 81.54472761099993,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/32",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return xs[0] + xs[1] * x + xs[1] * x^2 + .... xs[n] * x^n\",\n  \"new\": \"return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 51,
+                "prompt_n": 365,
+                "prompt_ms": 10362.494,
+                "prompt_per_token_ms": 28.390394520547947,
+                "prompt_per_second": 35.22318082886224,
+                "predicted_n": 73,
+                "predicted_ms": 21233.988,
+                "predicted_per_token_ms": 294.91650000000004,
+                "predicted_per_second": 3.3907902745353344
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an invalid mathematical expression in the docstring. The expression `xs[1] * x^2` was incorrect because `^` is not the exponentiation operator in Python; instead, it is the bitwise XOR operator. The correct operator for exponentiation in Python is `**`.\n\nHere is the corrected function body:\n\n```python\nimport math\n\ndef poly(xs: list, x: float):\n    \"\"\"\n    Evaluates polynomial with coefficients xs at point x.\n    return xs[0] + xs[1] * x + xs[2] * x^2 + .... xs[n] * x^n\n    \"\"\"\n    return sum([coeff * math.pow(x, i) for i, coeff in enumerate(xs)])\n\ndef find_zero(xs: list):\n    \"\"\" xs are coefficients of a polynomial.\n    find_zero find x such that poly(x) = 0.\n    find_zero returns only one zero point, even if there are many.\n    Moreover, find_zero only takes list xs having even number of coefficients\n    and largest non zero coefficient as it guarantees\n    a solution.\n    >>> round(find_zero([1, 2]), 2) # f(x) = 1 + 2x\n    -0.5\n    >>> round(find_zero([-6, 11, -6, 1]), 2) # (x - 1) * (x - 2) * (x - 3) = -6 + 11x - 6x^2 + x^3\n    1.0\n    \"\"\"\n    begin, end = -1., 1.\n    while poly(xs, begin) * poly(xs, end) > 0:\n        begin *= 2.0\n        end *= 2.0\n    while begin - end > 1e-10:\n        center = (begin + end) / 2.0\n        if poly(xs, center) * poly(xs, begin) > 0:\n            begin = center\n        else:\n            end = center\n    return begin\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 504,
+                "prompt_ms": 14446.21,
+                "prompt_per_token_ms": 28.663115079365078,
+                "prompt_per_second": 34.88804329993819,
+                "predicted_n": 437,
+                "predicted_ms": 60573.022,
+                "predicted_per_token_ms": 138.9289495412844,
+                "predicted_per_second": 7.1979238546163335
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.001749888999995619,
+              "dispatch_s": 16.17577880799996,
+              "finish_s": 52.04467783900003,
+              "slot": 0,
+              "reused": 51,
+              "prefilled": 365,
+              "generated": 73,
+              "erased": 0
+            },
+            {
+              "arrival_s": 52.04484402999998,
+              "dispatch_s": 52.04485274299992,
+              "finish_s": 127.184830514,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 504,
+              "generated": 437,
+              "erased": 0
+            }
+          ],
+          "latency_s": 127.18551808299998,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    }
+  ]
+}

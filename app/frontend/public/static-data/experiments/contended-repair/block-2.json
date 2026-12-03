@@ -1,0 +1,828 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 2,
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/17": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 4.898785369999985
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.16171140099999093
+      }
+    },
+    "Python/18": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.10959905600000752
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.09410570200000734
+      }
+    },
+    "Python/19": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.15702646300002243
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.16046268399998098
+      }
+    },
+    "Python/20": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.16940126100001862
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.16997511899998585
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "evict",
+      "runner_s": 141.99625083,
+      "server_cpu_s": 281.18,
+      "tasks": [
+        {
+          "task": "Python/17",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"note_map = {'o': 3, 'o|': 2, '.|': 1}\",\n  \"new\": \"note_map = {'o': 4, 'o|': 2, '.|': 1}\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 263,
+                "prompt_ms": 12257.105,
+                "prompt_per_token_ms": 46.60496197718631,
+                "prompt_per_second": 21.456942728319618,
+                "predicted_n": 57,
+                "predicted_ms": 29483.581,
+                "predicted_per_token_ms": 526.4925178571428,
+                "predicted_per_second": 1.8993622246904134
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.23529003699999862
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0008127380000075846,
+              "dispatch_s": 0.0008240239999963705,
+              "finish_s": 41.96461438,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 263,
+              "generated": 57,
+              "erased": 319
+            }
+          ],
+          "latency_s": 42.200623987,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/18",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for i in range(len(string) - len(substring))\",\n  \"new\": \"for i in range(len(string) - len(substring) + 1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 179,
+                "prompt_ms": 12270.714,
+                "prompt_per_token_ms": 68.55147486033519,
+                "prompt_per_second": 14.587578196346193,
+                "predicted_n": 42,
+                "predicted_ms": 17028.054,
+                "predicted_per_token_ms": 415.31839024390246,
+                "predicted_per_second": 2.4077912837250808
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1318251689999954
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0012136450000070909,
+              "dispatch_s": 0.0012188940000044113,
+              "finish_s": 29.538275241000008,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 179,
+              "generated": 42,
+              "erased": 220
+            }
+          ],
+          "latency_s": 29.670890643999996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/19",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return ' '.join([x for x in numbers.split(' ') if x])\",\n    \"new\": \"return ' '.join([value_map[x] for x in numbers.split(' ') if x in value_map])\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 249,
+                "prompt_ms": 6917.499,
+                "prompt_per_token_ms": 27.78112048192771,
+                "prompt_per_second": 35.995668376677756,
+                "predicted_n": 53,
+                "predicted_ms": 28235.455,
+                "predicted_per_token_ms": 542.9895192307692,
+                "predicted_per_second": 1.841656173063264
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.1683281230000091
+            },
+            {
+              "edit": "The failure of the rejected edit was due to the fact that it did not convert the words back to their corresponding numerical values before sorting. The corrected function should map the words to their numerical values, sort them, and then map them back to words before joining them into a string.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    value_map = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    word_map = {v: k for k, v in value_map.items()}\n    return ' '.join([word_map[x] for x in sorted([value_map[x] for x in numbers.split(' ') if x in value_map])])\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 321,
+                "prompt_ms": 9498.14,
+                "prompt_per_token_ms": 29.58922118380062,
+                "prompt_per_second": 33.79609060300228,
+                "predicted_n": 294,
+                "predicted_ms": 67158.224,
+                "predicted_per_token_ms": 229.20895563139933,
+                "predicted_per_second": 4.36283127439463
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.18370769200004133,
+              "wrapper_accepted": true
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0014820060000033664,
+              "dispatch_s": 29.538764057999998,
+              "finish_s": 64.983223006,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 249,
+              "generated": 53,
+              "erased": 301
+            },
+            {
+              "arrival_s": 65.15196320300001,
+              "dispatch_s": 65.15197676100001,
+              "finish_s": 141.81124701200002,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 321,
+              "generated": 294,
+              "erased": 614
+            }
+          ],
+          "latency_s": 141.995932278,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/20",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if new_distance > distance:\",\n  \"new\": \"if new_distance < distance:\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 324,
+                "prompt_ms": 9690.434,
+                "prompt_per_token_ms": 29.908746913580245,
+                "prompt_per_second": 33.435035004624154,
+                "predicted_n": 25,
+                "predicted_ms": 9991.071,
+                "predicted_per_token_ms": 416.294625,
+                "predicted_per_second": 2.4021448751590295
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22686169400000722
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.005387576000003946,
+              "dispatch_s": 41.965022567999995,
+              "finish_s": 62.16603932800001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 324,
+              "generated": 25,
+              "erased": 348
+            }
+          ],
+          "latency_s": 62.39349684499999,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "protect30",
+      "runner_s": 135.94691469499998,
+      "server_cpu_s": 269.77,
+      "tasks": [
+        {
+          "task": "Python/17",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"note_map = {'o': 3, 'o|': 2, '.|': 1}\",\n  \"new\": \"note_map = {'o': 4, 'o|': 2, '.|': 1}\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 263,
+                "prompt_ms": 12276.669,
+                "prompt_per_token_ms": 46.679349809885935,
+                "prompt_per_second": 21.422749118673806,
+                "predicted_n": 57,
+                "predicted_ms": 28797.286,
+                "predicted_per_token_ms": 514.23725,
+                "predicted_per_second": 1.9446276985963191
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.24087015700001757
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0002299649999599751,
+              "dispatch_s": 0.00024098000000094544,
+              "finish_s": 41.07644375699999,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 263,
+              "generated": 57,
+              "erased": 0
+            }
+          ],
+          "latency_s": 41.317740507999986,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/18",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for i in range(len(string) - len(substring))\",\n  \"new\": \"for i in range(len(string) - len(substring) + 1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 179,
+                "prompt_ms": 12289.353,
+                "prompt_per_token_ms": 68.6556033519553,
+                "prompt_per_second": 14.565453527130357,
+                "predicted_n": 42,
+                "predicted_ms": 16841.407,
+                "predicted_per_token_ms": 410.7660243902439,
+                "predicted_per_second": 2.4344759318505873
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1541041650000352
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005122039999605477,
+              "dispatch_s": 0.0005162479999967218,
+              "finish_s": 29.133287936999977,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 179,
+              "generated": 42,
+              "erased": 0
+            }
+          ],
+          "latency_s": 29.287825874999953,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/19",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return ' '.join([x for x in numbers.split(' ') if x])\",\n    \"new\": \"return ' '.join([value_map[x] for x in numbers.split(' ') if x in value_map])\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 199,
+                "prompt_ms": 6257.837,
+                "prompt_per_token_ms": 31.44641708542714,
+                "prompt_per_second": 31.800125187025483,
+                "predicted_n": 53,
+                "predicted_ms": 26577.757,
+                "predicted_per_token_ms": 511.11071153846154,
+                "predicted_per_second": 1.956523268686669
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.17374606900000344
+            },
+            {
+              "edit": "The failure of the rejected edit was due to the fact that it did not convert the words back to their corresponding numerical values before sorting. The corrected function should map the words to their numerical values, sort them, and then map them back to words before joining them into a string.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    value_map = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    word_map = {v: k for k, v in value_map.items()}\n    return ' '.join([word_map[x] for x in sorted([value_map[x] for x in numbers.split(' ') if x in value_map])])\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 316,
+                "prompt_ms": 8156.812,
+                "prompt_per_token_ms": 25.812696202531644,
+                "prompt_per_second": 38.74062562677674,
+                "predicted_n": 294,
+                "predicted_ms": 65199.557,
+                "predicted_per_token_ms": 222.5240853242321,
+                "predicted_per_second": 4.493895564351764
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.16229391899997836,
+              "wrapper_accepted": true
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007814819999794054,
+              "dispatch_s": 29.287892690999968,
+              "finish_s": 62.25103334099998,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 199,
+              "generated": 53,
+              "erased": 0
+            },
+            {
+              "arrival_s": 62.42516932299998,
+              "dispatch_s": 62.425182715999995,
+              "finish_s": 135.783583491,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 316,
+              "generated": 294,
+              "erased": 0
+            }
+          ],
+          "latency_s": 135.9466653,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/20",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if new_distance > distance:\",\n  \"new\": \"if new_distance < distance:\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 55,
+                "prompt_n": 269,
+                "prompt_ms": 7947.616,
+                "prompt_per_token_ms": 29.54504089219331,
+                "prompt_per_second": 33.84662771829942,
+                "predicted_n": 25,
+                "predicted_ms": 9910.412,
+                "predicted_per_token_ms": 412.9338333333333,
+                "predicted_per_second": 2.421695485515637
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22406958099998064
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009403689999771814,
+              "dispatch_s": 41.317833019999966,
+              "finish_s": 59.227325477999955,
+              "slot": 0,
+              "reused": 55,
+              "prefilled": 269,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 59.451915681,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "lru",
+      "runner_s": 136.21954344100004,
+      "server_cpu_s": 270.84000000000003,
+      "tasks": [
+        {
+          "task": "Python/17",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"note_map = {'o': 3, 'o|': 2, '.|': 1}\",\n  \"new\": \"note_map = {'o': 4, 'o|': 2, '.|': 1}\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 263,
+                "prompt_ms": 12092.159,
+                "prompt_per_token_ms": 45.977790874524715,
+                "prompt_per_second": 21.749631310669997,
+                "predicted_n": 57,
+                "predicted_ms": 30590.689,
+                "predicted_per_token_ms": 546.2623035714286,
+                "predicted_per_second": 1.8306223831702515
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2265711630000169
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00027161100001649174,
+              "dispatch_s": 0.0002804599999990387,
+              "finish_s": 42.68548152200003,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 263,
+              "generated": 57,
+              "erased": 0
+            }
+          ],
+          "latency_s": 42.912398860999986,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/18",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for i in range(len(string) - len(substring))\",\n  \"new\": \"for i in range(len(string) - len(substring) + 1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 179,
+                "prompt_ms": 12104.767,
+                "prompt_per_token_ms": 67.6243966480447,
+                "prompt_per_second": 14.787562618925255,
+                "predicted_n": 42,
+                "predicted_ms": 16903.733,
+                "predicted_per_token_ms": 412.28617073170733,
+                "predicted_per_second": 2.4254997402053147
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.13968645399995694
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004980990000262864,
+              "dispatch_s": 0.0005020610000201486,
+              "finish_s": 29.01108224699999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 179,
+              "generated": 42,
+              "erased": 0
+            }
+          ],
+          "latency_s": 29.151172436000024,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/19",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return ' '.join([x for x in numbers.split(' ') if x])\",\n    \"new\": \"return ' '.join([value_map[x] for x in numbers.split(' ') if x in value_map])\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 57,
+                "prompt_n": 192,
+                "prompt_ms": 5007.499,
+                "prompt_per_token_ms": 26.080723958333333,
+                "prompt_per_second": 38.34249392760738,
+                "predicted_n": 53,
+                "predicted_ms": 13336.259,
+                "predicted_per_token_ms": 256.4665192307692,
+                "predicted_per_second": 3.899144430233396
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.15624348699998336
+            },
+            {
+              "edit": "The failure of the rejected edit was due to the fact that it did not convert the words back to their corresponding numerical values before sorting. The corrected function should map the words to their numerical values, sort them, and then map them back to words before joining them into a string.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    value_map = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    word_map = {v: k for k, v in value_map.items()}\n    return ' '.join([word_map[x] for x in sorted([value_map[x] for x in numbers.split(' ') if x in value_map])])\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 316,
+                "prompt_ms": 7875.036,
+                "prompt_per_token_ms": 24.921,
+                "prompt_per_second": 40.12680069018097,
+                "predicted_n": 294,
+                "predicted_ms": 66705.583,
+                "predicted_per_token_ms": 227.66410580204777,
+                "predicted_per_second": 4.392435937483674
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.15751623899996048,
+              "wrapper_accepted": true
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007591870000283052,
+              "dispatch_s": 42.68589923600001,
+              "finish_s": 61.321663460000025,
+              "slot": 0,
+              "reused": 57,
+              "prefilled": 192,
+              "generated": 53,
+              "erased": 0
+            },
+            {
+              "arrival_s": 61.47834341700002,
+              "dispatch_s": 61.47835590200003,
+              "finish_s": 136.06099925600006,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 316,
+              "generated": 294,
+              "erased": 0
+            }
+          ],
+          "latency_s": 136.21926970799996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/20",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if new_distance > distance:\",\n  \"new\": \"if new_distance < distance:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 274,
+                "prompt_ms": 8064.688,
+                "prompt_per_token_ms": 29.43316788321168,
+                "prompt_per_second": 33.975275918919614,
+                "predicted_n": 25,
+                "predicted_ms": 14329.281,
+                "predicted_per_token_ms": 597.0533750000001,
+                "predicted_per_second": 1.6748921317126797
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22719012599998223
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009195420000196464,
+              "dispatch_s": 29.01156675599998,
+              "finish_s": 51.68076127500001,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 274,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 51.90849589700002,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "planner",
+      "runner_s": 136.52470422199997,
+      "server_cpu_s": 271.43999999999994,
+      "tasks": [
+        {
+          "task": "Python/17",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"note_map = {'o': 3, 'o|': 2, '.|': 1}\",\n  \"new\": \"note_map = {'o': 4, 'o|': 2, '.|': 1}\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 263,
+                "prompt_ms": 12002.201,
+                "prompt_per_token_ms": 45.635745247148286,
+                "prompt_per_second": 21.91264752190036,
+                "predicted_n": 57,
+                "predicted_ms": 30987.378,
+                "predicted_per_token_ms": 553.3460357142857,
+                "predicted_per_second": 1.8071874296689445
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1999971509999341
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00022755099996629724,
+              "dispatch_s": 0.0002366390000361207,
+              "finish_s": 42.99229042100001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 263,
+              "generated": 57,
+              "erased": 0
+            }
+          ],
+          "latency_s": 43.19264848700004,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/18",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"for i in range(len(string) - len(substring))\",\n  \"new\": \"for i in range(len(string) - len(substring) + 1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 179,
+                "prompt_ms": 12015.251,
+                "prompt_per_token_ms": 67.12430726256983,
+                "prompt_per_second": 14.897732889641674,
+                "predicted_n": 42,
+                "predicted_ms": 17070.001,
+                "predicted_per_token_ms": 416.34148780487806,
+                "predicted_per_second": 2.4018744931532225
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.15476203800005806
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005049420000204918,
+              "dispatch_s": 0.0005084870000473529,
+              "finish_s": 29.088601970000013,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 179,
+              "generated": 42,
+              "erased": 0
+            }
+          ],
+          "latency_s": 29.243996669000012,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/19",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return ' '.join([x for x in numbers.split(' ') if x])\",\n    \"new\": \"return ' '.join([value_map[x] for x in numbers.split(' ') if x in value_map])\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 57,
+                "prompt_n": 192,
+                "prompt_ms": 5122.313,
+                "prompt_per_token_ms": 26.678713541666667,
+                "prompt_per_second": 37.483066731767465,
+                "predicted_n": 53,
+                "predicted_ms": 13696.376,
+                "predicted_per_token_ms": 263.39184615384613,
+                "predicted_per_second": 3.7966247421945774
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.15936363499997697
+            },
+            {
+              "edit": "The failure of the rejected edit was due to the fact that it did not convert the words back to their corresponding numerical values before sorting. The corrected function should map the words to their numerical values, sort them, and then map them back to words before joining them into a string.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    value_map = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    word_map = {v: k for k, v in value_map.items()}\n    return ' '.join([word_map[x] for x in sorted([value_map[x] for x in numbers.split(' ') if x in value_map])])\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 316,
+                "prompt_ms": 8001.521,
+                "prompt_per_token_ms": 25.32126898734177,
+                "prompt_per_second": 39.49249149005546,
+                "predicted_n": 294,
+                "predicted_ms": 66080.48,
+                "predicted_per_token_ms": 225.53064846416382,
+                "predicted_per_second": 4.433987162320855
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.16175844700001107,
+              "wrapper_accepted": true
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000769677999983287,
+              "dispatch_s": 42.99272527400001,
+              "finish_s": 62.11784334499998,
+              "slot": 0,
+              "reused": 57,
+              "prefilled": 192,
+              "generated": 53,
+              "erased": 0
+            },
+            {
+              "arrival_s": 62.277641124999946,
+              "dispatch_s": 62.27765348499997,
+              "finish_s": 136.361728512,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 316,
+              "generated": 294,
+              "erased": 0
+            }
+          ],
+          "latency_s": 136.52444971700004,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/20",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if new_distance > distance:\",\n  \"new\": \"if new_distance < distance:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 274,
+                "prompt_ms": 8174.803,
+                "prompt_per_token_ms": 29.835047445255473,
+                "prompt_per_second": 33.517627274932494,
+                "predicted_n": 25,
+                "predicted_ms": 14659.61,
+                "predicted_per_token_ms": 610.8170833333334,
+                "predicted_per_second": 1.6371513294009867
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2588667559999749
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009290819999705491,
+              "dispatch_s": 29.088941695000017,
+              "finish_s": 52.19258222799999,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 274,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 52.451956526000004,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    }
+  ]
+}

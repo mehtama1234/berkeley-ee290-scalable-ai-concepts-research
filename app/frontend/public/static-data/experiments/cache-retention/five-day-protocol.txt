@@ -1,0 +1,21 @@
+Five unused UTC partitions: June 2, 3, 4, 5 and 6, 2026.
+
+Freeze: use replay.py, fetch_trace.py, serial-results.json and results.json
+from commit 35735b5650ebf3b1aa8f7c3bde0c15e995d12e5f. No policy, attribution,
+threshold, or eligibility tuning after opening these partitions.
+
+For each date take the first 1,000 released session records in archive order,
+exactly as for the two original dates. Exclude previously observed session IDs
+(including the June 1 and June 7 samples); process new dates chronologically.
+Apply the frozen single-slot busy-period replay to the three TTLs, keeping
+the original two overlap-credit assumptions. Verify byte-level sample hashes.
+
+Primary endpoint: winner on each date at each original full-precision price.
+Give one vote per date, regardless of call volume. Keep the frozen argmax
+tie rule (shortest TTL). Report counts out of five, including zero wins.
+Secondary endpoint: each adjacent break-even price per date; minimum,
+maximum, median, and signed difference from overlap-aware June 1 calibration.
+Use the existing units of prefill-token equivalents per 1,000 idle KV
+token-seconds. Check whether the middle policy actually lies on the winning
+frontier. Report the maximum-credit sensitivity separately. These five dates
+are within-week replication; counts are descriptive, not forecast probabilities.

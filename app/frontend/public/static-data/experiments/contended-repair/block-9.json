@@ -1,0 +1,852 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 9,
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/45": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 5.380304975000001
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.10492977500000222
+      }
+    },
+    "Python/46": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.09620653100000709
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.09612056800000346
+      }
+    },
+    "Python/47": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.10017532700000231
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.10364606999999637
+      }
+    },
+    "Python/48": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.09647974499999634
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.10168995799999436
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "planner",
+      "runner_s": 129.928663063,
+      "server_cpu_s": 258.56,
+      "tasks": [
+        {
+          "task": "Python/45",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return a * h / 0.5\",\n    \"new\": \"return a * h / 2\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 107,
+                "prompt_ms": 10504.015,
+                "prompt_per_token_ms": 98.1683644859813,
+                "prompt_per_second": 10.18658103591817,
+                "predicted_n": 31,
+                "predicted_ms": 11967.835,
+                "predicted_per_token_ms": 398.9278333333333,
+                "predicted_per_second": 2.5067190515243567
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1521418410000024
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007705549999883488,
+              "dispatch_s": 0.0007825679999911017,
+              "finish_s": 22.475149199,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 107,
+              "generated": 31,
+              "erased": 0
+            }
+          ],
+          "latency_s": 22.62793692999999,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/46",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\",\n    \"new\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\\nresults.pop(0)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 296,
+                "prompt_ms": 10517.976,
+                "prompt_per_token_ms": 35.533702702702705,
+                "prompt_per_second": 28.1422965787334,
+                "predicted_n": 63,
+                "predicted_ms": 28554.46,
+                "predicted_per_token_ms": 460.5558064516129,
+                "predicted_per_second": 2.171289528851185
+              },
+              "passed": false,
+              "reason": "invalid edit: IndentationError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an `IndentationError`. The `results.pop(0)` statement was not properly indented, which caused the function to fail when `n` was greater than or equal to 4.\n\nHere is the corrected function body:\n\n```python\nresults = [0, 0, 2, 0]\nif n < 4:\n    return results[n]\n\nfor _ in range(4, n + 1):\n    results.append(results[-1] + results[-2] + results[-3] + results[-4])\n    results.pop(0)\n\nreturn results[-1]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 377,
+                "prompt_ms": 9917.887,
+                "prompt_per_token_ms": 26.3073925729443,
+                "prompt_per_second": 38.01212899481512,
+                "predicted_n": 130,
+                "predicted_ms": 56453.153,
+                "predicted_per_token_ms": 437.6213410852713,
+                "predicted_per_second": 2.285080516229094
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.14182700300000306
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010855679999934864,
+              "dispatch_s": 0.0010903569999953788,
+              "finish_s": 39.07566623599999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 296,
+              "generated": 63,
+              "erased": 0
+            },
+            {
+              "arrival_s": 39.076376372,
+              "dispatch_s": 50.05129822499998,
+              "finish_s": 116.70002682999998,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 377,
+              "generated": 130,
+              "erased": 0
+            }
+          ],
+          "latency_s": 116.842340638,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/47",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return (l[len(l) - 1 // 2] + l[len(l) // 2]) / 2.0\",\n  \"new\": \"return (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2.0\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 139,
+                "prompt_ms": 4377.775,
+                "prompt_per_token_ms": 31.494784172661866,
+                "prompt_per_second": 31.751289182290094,
+                "predicted_n": 69,
+                "predicted_ms": 39592.574,
+                "predicted_per_token_ms": 582.2437352941176,
+                "predicted_per_second": 1.7174937906285153
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1642969600000015
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0013512579999996888,
+              "dispatch_s": 22.475450666,
+              "finish_s": 66.710871032,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 139,
+              "generated": 69,
+              "erased": 0
+            }
+          ],
+          "latency_s": 66.875534106,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/48",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return False\",\n    \"new\": \"return True\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 98,
+                "prompt_ms": 3521.373,
+                "prompt_per_token_ms": 35.93237755102041,
+                "prompt_per_second": 27.830053788678452,
+                "predicted_n": 19,
+                "predicted_ms": 7242.758,
+                "predicted_per_token_ms": 402.37544444444444,
+                "predicted_per_second": 2.4852411194741006
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.14865491699998756
+            },
+            {
+              "edit": "The rejected edit was incorrect because it changed the return value when a mismatch is found, which is the correct behavior for a palindrome check. The function should return `False` as soon as it finds a mismatch. The correct return value should be `True` only if no mismatches are found after checking all characters.\n\nHere is the complete corrected function body:\n\n```python\ndef is_palindrome(text: str):\n    \"\"\"\n    Checks if given string is a palindrome\n    >>> is_palindrome('')\n    True\n    >>> is_palindrome('aba')\n    True\n    >>> is_palindrome('aaaaa')\n    True\n    >>> is_palindrome('zbcd')\n    False\n    \"\"\"\n    for i in range(len(text)):\n        if text[i] != text[len(text) - i - 1]:\n            return False\n    return True\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 183,
+                "prompt_ms": 4900.618,
+                "prompt_per_token_ms": 26.779333333333337,
+                "prompt_per_second": 37.34222908212801,
+                "predicted_n": 173,
+                "predicted_ms": 57950.11,
+                "predicted_per_token_ms": 336.9192441860465,
+                "predicted_per_second": 2.968070293568036
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.10819974300000013
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0015916950000018915,
+              "dispatch_s": 39.076038365,
+              "finish_s": 50.050860185000005,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 98,
+              "generated": 19,
+              "erased": 0
+            },
+            {
+              "arrival_s": 50.19998145599999,
+              "dispatch_s": 66.711608133,
+              "finish_s": 129.819787649,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 183,
+              "generated": 173,
+              "erased": 0
+            }
+          ],
+          "latency_s": 129.92835889,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "runner_s": 97.11638031700002,
+      "server_cpu_s": 193.12,
+      "tasks": [
+        {
+          "task": "Python/45",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return a * h / 0.5\",\n    \"new\": \"return a * h / 2\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 107,
+                "prompt_ms": 3165.188,
+                "prompt_per_token_ms": 29.581196261682244,
+                "prompt_per_second": 33.80525896092112,
+                "predicted_n": 31,
+                "predicted_ms": 19803.5,
+                "predicted_per_token_ms": 660.1166666666667,
+                "predicted_per_second": 1.5148837326735174
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.16408149399998706
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00021136000000865351,
+              "dispatch_s": 0.00021934800000167343,
+              "finish_s": 23.187591885000018,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 107,
+              "generated": 31,
+              "erased": 137
+            }
+          ],
+          "latency_s": 23.35226027600001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/46",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\",\n    \"new\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\\nresults.pop(0)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 296,
+                "prompt_ms": 8208.617,
+                "prompt_per_token_ms": 27.73181418918919,
+                "prompt_per_second": 36.05966754204758,
+                "predicted_n": 63,
+                "predicted_ms": 29040.883,
+                "predicted_per_token_ms": 468.4013387096774,
+                "predicted_per_second": 2.13492131076042
+              },
+              "passed": false,
+              "reason": "invalid edit: IndentationError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an `IndentationError`. The `results.pop(0)` statement was not properly indented, which caused the function to fail when `n` was greater than or equal to 4.\n\nHere is the corrected function body:\n\n```python\nresults = [0, 0, 2, 0]\nif n < 4:\n    return results[n]\n\nfor _ in range(4, n + 1):\n    results.append(results[-1] + results[-2] + results[-3] + results[-4])\n    results.pop(0)\n\nreturn results[-1]\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 382,
+                "prompt_ms": 9357.991,
+                "prompt_per_token_ms": 24.497358638743457,
+                "prompt_per_second": 40.820727440323466,
+                "predicted_n": 130,
+                "predicted_ms": 27775.474,
+                "predicted_per_token_ms": 215.31375193798448,
+                "predicted_per_second": 4.6443851867298465
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.11553357600001846
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004306209999924704,
+              "dispatch_s": 0.00043426799999224386,
+              "finish_s": 40.62858198799998,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 296,
+              "generated": 63,
+              "erased": 358
+            },
+            {
+              "arrival_s": 40.62926761600002,
+              "dispatch_s": 59.60301234900001,
+              "finish_s": 97.00023987699998,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 382,
+              "generated": 130,
+              "erased": 511
+            }
+          ],
+          "latency_s": 97.116145638,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/47",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return (l[len(l) - 1 // 2] + l[len(l) // 2]) / 2.0\",\n  \"new\": \"return (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2.0\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 191,
+                "prompt_ms": 4949.706,
+                "prompt_per_token_ms": 25.91469109947644,
+                "prompt_per_second": 38.588150488130005,
+                "predicted_n": 69,
+                "predicted_ms": 30995.236,
+                "predicted_per_token_ms": 455.81229411764707,
+                "predicted_per_second": 2.193885537764578
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.14541398900001923
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006742319999943902,
+              "dispatch_s": 23.187907393000017,
+              "finish_s": 59.602596928,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 191,
+              "generated": 69,
+              "erased": 259
+            }
+          ],
+          "latency_s": 59.748709348999995,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/48",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"if text[i] != text[len(text) - i]:\",\n    \"new\": \"if text[i] != text[-i-1]:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 150,
+                "prompt_ms": 4537.453,
+                "prompt_per_token_ms": 30.24968666666667,
+                "prompt_per_second": 33.05819366062855,
+                "predicted_n": 38,
+                "predicted_ms": 14479.393,
+                "predicted_per_token_ms": 391.33494594594595,
+                "predicted_per_second": 2.5553557390147503
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1533561560000294
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00086633399999414,
+              "dispatch_s": 40.628918653,
+              "finish_s": 69.22415468599999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 150,
+              "generated": 38,
+              "erased": 187
+            }
+          ],
+          "latency_s": 69.37793186299999,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "protect30",
+      "runner_s": 92.55815467299999,
+      "server_cpu_s": 183.28999999999996,
+      "tasks": [
+        {
+          "task": "Python/45",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return a * h / 0.5\",\n    \"new\": \"return a * h / 2\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 107,
+                "prompt_ms": 3088.766,
+                "prompt_per_token_ms": 28.866971962616823,
+                "prompt_per_second": 34.64166595980401,
+                "predicted_n": 31,
+                "predicted_ms": 19372.252,
+                "predicted_per_token_ms": 645.7417333333334,
+                "predicted_per_second": 1.5486067391648632
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.15131831399997964
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0002546169999959602,
+              "dispatch_s": 0.0002672119999829192,
+              "finish_s": 22.463212247,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 107,
+              "generated": 31,
+              "erased": 0
+            }
+          ],
+          "latency_s": 22.614792174,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/46",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\",\n    \"new\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\\nresults.pop(0)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 296,
+                "prompt_ms": 7945.142,
+                "prompt_per_token_ms": 26.841695945945947,
+                "prompt_per_second": 37.25547007215227,
+                "predicted_n": 63,
+                "predicted_ms": 28219.713,
+                "predicted_per_token_ms": 455.1566612903226,
+                "predicted_per_second": 2.1970457318258343
+              },
+              "passed": false,
+              "reason": "invalid edit: IndentationError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an `IndentationError`. The `results.pop(0)` statement was not properly indented, which caused the function to fail when `n` was greater than or equal to 4.\n\nHere is the corrected function body:\n\n```python\nresults = [0, 0, 2, 0]\nif n < 4:\n    return results[n]\n\nfor _ in range(4, n + 1):\n    results.append(results[-1] + results[-2] + results[-3] + results[-4])\n    results.pop(0)\n\nreturn results[-1]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 377,
+                "prompt_ms": 9431.257,
+                "prompt_per_token_ms": 25.016596816976126,
+                "prompt_per_second": 39.973462710219856,
+                "predicted_n": 130,
+                "predicted_ms": 43554.134,
+                "predicted_per_token_ms": 337.6289457364341,
+                "predicted_per_second": 2.9618313614041782
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.10206985500002475
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005227879999551988,
+              "dispatch_s": 0.0005275899999901412,
+              "finish_s": 39.25602223799996,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 296,
+              "generated": 63,
+              "erased": 0
+            },
+            {
+              "arrival_s": 39.25646092699998,
+              "dispatch_s": 39.25647456399997,
+              "finish_s": 92.45543048599995,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 377,
+              "generated": 130,
+              "erased": 0
+            }
+          ],
+          "latency_s": 92.557849654,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/47",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return (l[len(l) - 1 // 2] + l[len(l) // 2]) / 2.0\",\n  \"new\": \"return (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2.0\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 139,
+                "prompt_ms": 4314.094,
+                "prompt_per_token_ms": 31.036647482014388,
+                "prompt_per_second": 32.219974808152074,
+                "predicted_n": 69,
+                "predicted_ms": 35619.754,
+                "predicted_per_token_ms": 523.8199117647059,
+                "predicted_per_second": 1.9090530496083717
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.15303997999996
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000816638999992847,
+              "dispatch_s": 22.614902494999967,
+              "finish_s": 62.651422717,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 139,
+              "generated": 69,
+              "erased": 0
+            }
+          ],
+          "latency_s": 62.80481768699997,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/48",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"if text[i] != text[len(text) - i]:\",\n    \"new\": \"if text[i] != text[-i-1]:\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 98,
+                "prompt_ms": 3300.263,
+                "prompt_per_token_ms": 33.67615306122449,
+                "prompt_per_second": 29.694603127084115,
+                "predicted_n": 38,
+                "predicted_ms": 14526.875,
+                "predicted_per_token_ms": 392.6182432432432,
+                "predicted_per_second": 2.547003398872779
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1658191750000242
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0012623479999547271,
+              "dispatch_s": 62.80491275899999,
+              "finish_s": 80.73670734299998,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 98,
+              "generated": 38,
+              "erased": 0
+            }
+          ],
+          "latency_s": 80.902879112,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "lru",
+      "runner_s": 92.73122967300003,
+      "server_cpu_s": 184.22000000000003,
+      "tasks": [
+        {
+          "task": "Python/45",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return a * h / 0.5\",\n    \"new\": \"return a * h / 2\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 107,
+                "prompt_ms": 10251.474,
+                "prompt_per_token_ms": 95.80816822429907,
+                "prompt_per_second": 10.43752342346086,
+                "predicted_n": 31,
+                "predicted_ms": 11728.489,
+                "predicted_per_token_ms": 390.94963333333334,
+                "predicted_per_second": 2.5578742496156157
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1591268850000347
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0002342850000331964,
+              "dispatch_s": 0.00024481000002651854,
+              "finish_s": 21.98260744700002,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 107,
+              "generated": 31,
+              "erased": 0
+            }
+          ],
+          "latency_s": 22.141999120000037,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/46",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\",\n    \"new\": \"results.append(results[-1] + results[-2] + results[-3] + results[-4])\\nresults.pop(0)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 296,
+                "prompt_ms": 10264.029,
+                "prompt_per_token_ms": 34.67577364864865,
+                "prompt_per_second": 28.838577911266615,
+                "predicted_n": 63,
+                "predicted_ms": 28086.356,
+                "predicted_per_token_ms": 453.00574193548385,
+                "predicted_per_second": 2.2074775382039595
+              },
+              "passed": false,
+              "reason": "invalid edit: IndentationError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure in the rejected edit was due to an `IndentationError`. The `results.pop(0)` statement was not properly indented, which caused the function to fail when `n` was greater than or equal to 4.\n\nHere is the corrected function body:\n\n```python\nresults = [0, 0, 2, 0]\nif n < 4:\n    return results[n]\n\nfor _ in range(4, n + 1):\n    results.append(results[-1] + results[-2] + results[-3] + results[-4])\n    results.pop(0)\n\nreturn results[-1]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 377,
+                "prompt_ms": 9528.132,
+                "prompt_per_token_ms": 25.273559681697613,
+                "prompt_per_second": 39.567042102271465,
+                "predicted_n": 130,
+                "predicted_ms": 44511.187,
+                "predicted_per_token_ms": 345.0479612403101,
+                "predicted_per_second": 2.898147829668079
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.12797497100001465
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005612049999967894,
+              "dispatch_s": 0.0005660570000145526,
+              "finish_s": 38.353104754000015,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 296,
+              "generated": 63,
+              "erased": 0
+            },
+            {
+              "arrival_s": 38.35352775900003,
+              "dispatch_s": 38.35353725900001,
+              "finish_s": 92.60260900399999,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 377,
+              "generated": 130,
+              "erased": 0
+            }
+          ],
+          "latency_s": 92.73093988800002,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/47",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return (l[len(l) - 1 // 2] + l[len(l) // 2]) / 2.0\",\n  \"new\": \"return (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2.0\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 139,
+                "prompt_ms": 4292.22,
+                "prompt_per_token_ms": 30.87928057553957,
+                "prompt_per_second": 32.38417415696306,
+                "predicted_n": 69,
+                "predicted_ms": 35972.254,
+                "predicted_per_token_ms": 529.0037352941176,
+                "predicted_per_second": 1.8903458204203718
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1414753210000299
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000804405999986102,
+              "dispatch_s": 21.98344265899999,
+              "finish_s": 62.501899312000035,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 139,
+              "generated": 69,
+              "erased": 0
+            }
+          ],
+          "latency_s": 62.644053023000026,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/48",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"if text[i] != text[len(text) - i]:\",\n    \"new\": \"if text[i] != text[-i-1]:\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 98,
+                "prompt_ms": 3323.424,
+                "prompt_per_token_ms": 33.91248979591837,
+                "prompt_per_second": 29.487660918378154,
+                "predicted_n": 38,
+                "predicted_ms": 14792.326,
+                "predicted_per_token_ms": 399.79259459459456,
+                "predicted_per_second": 2.501296956273138
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.15849014999997735
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010015220000241243,
+              "dispatch_s": 62.502276204,
+              "finish_s": 80.87376531300004,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 98,
+              "generated": 38,
+              "erased": 0
+            }
+          ],
+          "latency_s": 81.032557978,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    }
+  ]
+}

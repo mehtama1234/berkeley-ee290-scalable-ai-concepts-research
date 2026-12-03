@@ -1,0 +1,82 @@
+name: Held-out contended public repairs
+on:
+  push:
+    branches: [codex/aetherstack-workbench]
+    paths:
+      - '.github/workflows/contended-repair.yml'
+      - 'app/frontend/public/static-data/experiments/contended-repair/protocol.md'
+      - 'app/frontend/public/static-data/experiments/contended-repair/evaluate.py'
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require registered calibration gate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p = Path("app/frontend/public/static-data/experiments/repair-calibration")
+          baseline=json.loads((p/"calibration.json").read_text())
+          revision=json.loads((p/"revision.json").read_text())
+          adapter=json.loads((p/"adapter.json").read_text())
+          assert adapter["revision_run"] == revision["run_id"] and adapter["original_run"] == baseline["run_id"]
+          assert baseline["controls_pass"] and adapter["advance"]
+          PY
+  measure:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        block: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: ${{ runner.temp }}
+        name: Verify inputs and run four matched arms
+        env:
+          BLOCK: ${{ matrix.block }}
+        run: |
+          curl -fLsS --retry 3 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b12931/llama-b12931-bin-ubuntu-x64.tar.gz
+          echo 'f4c0dab286fa2fa5a9ed515f19d518c05eaf819ff2b06a86844e71b66418a92f  llama.tar.gz' | sha256sum -c -
+          mkdir engine slots
+          tar -xzf llama.tar.gz -C engine --strip-components=1
+          curl -fLsS --retry 3 -o model.gguf "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf?run=$GITHUB_RUN_ID"
+          echo '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c  model.gguf' | sha256sum -c -
+          curl -fLsS --retry 3 -o tasks.parquet https://huggingface.co/datasets/bigcode/humanevalpack/resolve/9a41762f73a8cb23bb5811b73d5aab164efcf378/python/test-00000-of-00001.parquet
+          pip install pyarrow==19.0.1
+          folder="$GITHUB_WORKSPACE/app/frontend/public/static-data/experiments"
+          TEST_IMAGE=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["test_image"])' "$folder/repair-calibration/calibration.json")
+          export TEST_IMAGE
+          docker pull "$TEST_IMAGE"
+          export LD_LIBRARY_PATH="$PWD/engine:${LD_LIBRARY_PATH:-}"
+          engine/llama-server -m model.gguf -c 4096 -np 2 -t 2 -tb 2 -ngl 0 --host 127.0.0.1 --port 8391 --slot-save-path "$PWD/slots" --cache-ram 0 --no-cache-idle-slots > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 120 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8391/health
+          python -u "$folder/contended-repair/evaluate.py" tasks.parquet "$pid" "$BLOCK" "block-$BLOCK.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-block-${{ matrix.block }}
+          path: ${{ runner.temp }}/block-${{ matrix.block }}.json
+  score:
+    needs: measure
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: matched-block-*
+          path: results
+          merge-multiple: true
+      - run: python app/frontend/public/static-data/experiments/contended-repair/score.py results results/score.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heldout-public-repairs
+          path: results
