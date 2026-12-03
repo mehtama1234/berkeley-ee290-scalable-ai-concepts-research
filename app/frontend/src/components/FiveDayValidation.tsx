@@ -70,6 +70,12 @@ export function FiveDayValidation() {
             calibration and June 7 was previously inspected; neither date votes
             here.
           </p>
+          <p>
+            The trace leaves the middle-price choice unresolved. With zero credit
+            for overlapping reuse, 30-second retention wins on {data.summary.main.win_counts[1][1]} of
+            five days. With maximum credit, five-minute retention wins on {data.summary.maximum_credit.win_counts[1][2]}.
+            Resolving the choice requires knowing which physical cache blocks survived.
+          </p>
           <label className="replay-assumption">
             Overlap reuse assumption{" "}
             <select

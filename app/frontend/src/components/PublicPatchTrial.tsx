@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { FollowupEvidence } from "./FollowupEvidence";
 
 const folder = base + "static-data/experiments/public-patch-trial/";
 const repo =
@@ -145,6 +146,11 @@ export function PublicPatchTrial() {
           </p>}
           <h3>Decision under the registered rule</h3>
           <p>
+            The three fixed expiry policies use the same pinned slot assignment.
+            Native chooses its own slots. A comparison with native combines both
+            changes. The two concurrent tasks had two slots available.
+          </p>
+          <p>
             {advances.length
               ? "Advance to a fresh-task replication: " +
                 advances.map((k) => names[k]).join(", ") +
@@ -264,6 +270,7 @@ export function PublicPatchTrial() {
             <a href={folder + "pressure.json"}>Measured contention ledger</a>{" | "}
             <a href={folder + "pressure.py"}>Contention protocol and driver</a>
           </details>
+          <FollowupEvidence />
           <div className="controls">
             <a href={repo + "/actions/runs/" + r.run_id}>Measurement run</a>
             <a href={folder + "protocol.md"}>Registered protocol</a>
