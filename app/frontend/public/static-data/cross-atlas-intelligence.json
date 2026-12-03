@@ -1,0 +1,337 @@
+{
+  "generated_at": "2026-12-03T05:49:26+00:00",
+  "org_root": "/home/antigravity/mehtama1234",
+  "totals": {
+    "repos_scanned": 38,
+    "mml_packets": 546,
+    "lab_scripts": 213,
+    "claims_allowed_true": 0,
+    "draft_awaiting_meaning_review": 203
+  },
+  "by_fundamental_limit": {
+    "information": 141,
+    "boundary_constraint": 123,
+    "waiting_or_movement": 90,
+    "feedback_or_delay": 71,
+    "sample_support": 66,
+    "incentive_or_proxy_gap": 55
+  },
+  "by_aetherstack_plane": {
+    "foundations-theory-and-physics": 244,
+    "plane-5-verified-harness-security-os": 109,
+    "plane-3-rollout-posttraining-studio": 65,
+    "plane-2-lifecycle-training-fabric": 49,
+    "plane-4-disaggregated-serving-plane": 41,
+    "plane-1-silicon-aware-runtime": 38
+  },
+  "by_review_status": {
+    "unknown": 343,
+    "draft_awaiting_meaning_review": 203
+  },
+  "repos": [
+    {
+      "repo": "agent-os-platform",
+      "mml_packets": 0,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "none"
+    },
+    {
+      "repo": "ai-safety-mechanistic-interp-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "information"
+    },
+    {
+      "repo": "ammi-geometric-deep-learning-2022",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "apmonitor-interactive-control-engineering-concepts-research",
+      "mml_packets": 16,
+      "lab_scripts": 16,
+      "verified_lab_results": 16,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "berkeley-ee290-scalable-ai-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 9,
+      "verified_lab_results": 9,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "cmu-10714-deep-learning-systems-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-1-silicon-aware-runtime",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "cmu-11768-ai-agents-concepts-research",
+      "mml_packets": 26,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "information"
+    },
+    {
+      "repo": "cmu-mlip-ai-engineering-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "sample_support"
+    },
+    {
+      "repo": "d2l-dive-into-deep-learning-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-4-disaggregated-serving-plane",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "david-mackay-information-theory-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "eigensteve-concepts-research",
+      "mml_packets": 138,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "frontier-signal-atlas",
+      "mml_packets": 8,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "google-deepmind-scaling-book-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "gpu-compute-financing-neoclouds-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "gravity-light-course-concepts-research",
+      "mml_packets": 13,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "jax-ml-scaling-book-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 12,
+      "verified_lab_results": 12,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "lmu-physics-course-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "mit-64210-robotic-manipulation-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "mit-65840-distributed-systems-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "information"
+    },
+    {
+      "repo": "mit-65940-efficient-ai-concepts-research",
+      "mml_packets": 26,
+      "lab_scripts": 11,
+      "verified_lab_results": 11,
+      "primary_plane": "plane-4-disaggregated-serving-plane",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "mit-68210-underactuated-robotics-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "mit-6s184-flow-matching-diffusion-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "mit-game-theory-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "mit-mmai-concepts-research",
+      "mml_packets": 33,
+      "lab_scripts": 12,
+      "verified_lab_results": 12,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "rl-first-principles",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-3-rollout-posttraining-studio",
+      "top_limit": "feedback_or_delay"
+    },
+    {
+      "repo": "salp-letter-5-q3-2026-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 9,
+      "verified_lab_results": 9,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "incentive_or_proxy_gap"
+    },
+    {
+      "repo": "stanford-aa203-optimal-learning-control-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "sample_support"
+    },
+    {
+      "repo": "stanford-course-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "stanford-cs146s-modern-software-dev-concepts-research",
+      "mml_packets": 29,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "information"
+    },
+    {
+      "repo": "stanford-cs149-parallel-computing-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "stanford-cs329a-self-improving-ai-agents-concepts-research",
+      "mml_packets": 12,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-5-verified-harness-security-os",
+      "top_limit": "incentive_or_proxy_gap"
+    },
+    {
+      "repo": "stanford-cs329h-human-preferences-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-3-rollout-posttraining-studio",
+      "top_limit": "incentive_or_proxy_gap"
+    },
+    {
+      "repo": "stanford-cs336-lm-from-scratch-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "plane-2-lifecycle-training-fabric",
+      "top_limit": "waiting_or_movement"
+    },
+    {
+      "repo": "stanford-ee364a-convex-optimization-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "statistical-rethinking-2026-concepts-research",
+      "mml_packets": 6,
+      "lab_scripts": 0,
+      "verified_lab_results": 0,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "sample_support"
+    },
+    {
+      "repo": "topology-geometry-course-concepts-research",
+      "mml_packets": 13,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "boundary_constraint"
+    },
+    {
+      "repo": "upenn-cis6280-world-models-concepts-research",
+      "mml_packets": 28,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "information"
+    },
+    {
+      "repo": "world-models-os",
+      "mml_packets": 0,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "foundations-theory-and-physics",
+      "top_limit": "none"
+    }
+  ]
+}

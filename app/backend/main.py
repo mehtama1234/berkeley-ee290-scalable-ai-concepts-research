@@ -82,6 +82,14 @@ def flywheel(body: FlywheelInputs):
     return calculate(body)
 
 
+@app.get(API + "/fleet/intelligence")
+def fleet_intelligence():
+    path = ROOT / "data/exports/cross-atlas-intelligence.json"
+    if not path.is_file():
+        raise HTTPException(404, "Cross-atlas intelligence export not found")
+    return FileResponse(path, media_type="application/json")
+
+
 @app.get("/static-data/documents/{name}")
 def document(request: Request, name: str):
     if name not in request.app.state.repo.documents:
