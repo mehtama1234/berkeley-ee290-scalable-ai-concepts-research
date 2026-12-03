@@ -1,0 +1,511 @@
+{
+  "experiment_id": "plane3_rlvr_scheduler",
+  "seed": 290,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 290,
+  "execution_mode": "hybrid_measured_verifier_modeled_inference",
+  "measured_components": [
+    "Real Python programmatic math verifiers (modular linear, Diophantine, combinatorics, rational equations) executed on all rollouts",
+    "Real Python algorithmic code verifiers compiled and executed in isolated namespaces against unit test suites (merge_intervals, rle_encode, is_balanced, lis_length, min_coins, can_finish)",
+    "Exact verifier CPU/wall runtime (verifier_cpu_s via time.perf_counter()) across 6,144 rollouts",
+    "Reference, broken, and truncated verifier control checks (controls_failed)"
+  ],
+  "modeled_components": [
+    "Per-rollout decode (60 tok/s) and prefill (12,000 tok/s) durations from heavy-tailed token distributions grounded in lab05",
+    "Backward/optimizer update wall-clock time (total_tokens / (12,000 * 8))",
+    "Multi-worker (W=8) discrete-event synchronous-barrier vs. asynchronous-refill queueing schedules",
+    "GPU-hours computed from modeled wall-clock occupancy (W * total_wall_s / 3600); no live GPU cluster billing or off-policy weight-staleness degradation measured"
+  ],
+  "config": {
+    "num_blocks": 12,
+    "prompts_per_block": 16,
+    "group_size": 8,
+    "num_workers": 8,
+    "decode_tok_per_s": 60.0,
+    "prefill_tok_per_s": 12000.0,
+    "cap_tokens": 4096
+  },
+  "controls_failed": [],
+  "totals": {
+    "sync_grpo": {
+      "prompts_evaluated": 192,
+      "rollouts_generated": 1536,
+      "effective_groups": 109,
+      "zero_advantage_groups": 83,
+      "zero_adv_all_fail": 41,
+      "zero_adv_all_pass": 42,
+      "zero_advantage_waste_pct": 43.23,
+      "total_passes": 776,
+      "mean_pass_rate": 0.5052,
+      "truncated_rollouts": 0,
+      "total_prefill_tokens": 592584,
+      "total_decode_tokens": 4748232,
+      "mean_rollout_tokens": 3091.3,
+      "max_straggler_tokens": 16000,
+      "verifier_cpu_s": 0.1529,
+      "worker_busy_s": 79186.73,
+      "worker_idle_s": 132832.4,
+      "worker_idle_pct": 62.65,
+      "rollout_wall_s": 26502.39,
+      "update_wall_s": 55.63,
+      "total_wall_s": 26558.03,
+      "gpu_hours": 59.0178,
+      "effective_updates_per_gpu_hour": 1.85
+    },
+    "capped_4k_sync": {
+      "prompts_evaluated": 192,
+      "rollouts_generated": 1536,
+      "effective_groups": 114,
+      "zero_advantage_groups": 78,
+      "zero_adv_all_fail": 47,
+      "zero_adv_all_pass": 31,
+      "zero_advantage_waste_pct": 40.62,
+      "total_passes": 684,
+      "mean_pass_rate": 0.4453,
+      "truncated_rollouts": 302,
+      "total_prefill_tokens": 592584,
+      "total_decode_tokens": 3429197,
+      "mean_rollout_tokens": 2232.6,
+      "max_straggler_tokens": 4096,
+      "verifier_cpu_s": 0.1357,
+      "worker_busy_s": 57202.8,
+      "worker_idle_s": 37026.8,
+      "worker_idle_pct": 39.29,
+      "rollout_wall_s": 11778.7,
+      "update_wall_s": 41.89,
+      "total_wall_s": 11820.59,
+      "gpu_hours": 26.268,
+      "effective_updates_per_gpu_hour": 4.34
+    },
+    "async_refill": {
+      "prompts_evaluated": 192,
+      "rollouts_generated": 1536,
+      "effective_groups": 109,
+      "zero_advantage_groups": 83,
+      "zero_adv_all_fail": 41,
+      "zero_adv_all_pass": 42,
+      "zero_advantage_waste_pct": 43.23,
+      "total_passes": 776,
+      "mean_pass_rate": 0.5052,
+      "truncated_rollouts": 0,
+      "total_prefill_tokens": 592584,
+      "total_decode_tokens": 4748232,
+      "mean_rollout_tokens": 3091.3,
+      "max_straggler_tokens": 16000,
+      "verifier_cpu_s": 0.1542,
+      "worker_busy_s": 79186.74,
+      "worker_idle_s": 9893.04,
+      "worker_idle_pct": 11.11,
+      "rollout_wall_s": 11134.97,
+      "update_wall_s": 55.63,
+      "total_wall_s": 11190.61,
+      "gpu_hours": 24.868,
+      "effective_updates_per_gpu_hour": 4.38
+    },
+    "async_plus_curriculum": {
+      "prompts_evaluated": 192,
+      "rollouts_generated": 1536,
+      "effective_groups": 174,
+      "zero_advantage_groups": 18,
+      "zero_adv_all_fail": 7,
+      "zero_adv_all_pass": 11,
+      "zero_advantage_waste_pct": 9.38,
+      "total_passes": 763,
+      "mean_pass_rate": 0.4967,
+      "truncated_rollouts": 0,
+      "total_prefill_tokens": 577608,
+      "total_decode_tokens": 5014265,
+      "mean_rollout_tokens": 3264.5,
+      "max_straggler_tokens": 15910,
+      "verifier_cpu_s": 0.1825,
+      "worker_busy_s": 83619.4,
+      "worker_idle_s": 8221.31,
+      "worker_idle_pct": 8.95,
+      "rollout_wall_s": 11480.09,
+      "update_wall_s": 58.25,
+      "total_wall_s": 11538.34,
+      "gpu_hours": 25.6408,
+      "effective_updates_per_gpu_hour": 6.79
+    }
+  },
+  "comparisons": {
+    "capped_4k_sync": {
+      "sync_grpo": {
+        "relative_effective_updates_gain": 1.3459,
+        "relative_gain_ci_95": [
+          1.1074,
+          1.6141
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -23.36,
+        "worker_idle_pp_ci_95": [
+          -24.98,
+          -21.57
+        ],
+        "zero_adv_waste_pp_diff": -2.61,
+        "zero_adv_waste_pp_ci_95": [
+          -6.25,
+          0.52
+        ],
+        "clear_positive": true
+      }
+    },
+    "async_refill": {
+      "sync_grpo": {
+        "relative_effective_updates_gain": 1.3676,
+        "relative_gain_ci_95": [
+          1.2438,
+          1.4944
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -51.54,
+        "worker_idle_pp_ci_95": [
+          -54.56,
+          -48.28
+        ],
+        "zero_adv_waste_pp_diff": 0.0,
+        "zero_adv_waste_pp_ci_95": [
+          0.0,
+          0.0
+        ],
+        "clear_positive": true
+      },
+      "capped_4k_sync": {
+        "relative_effective_updates_gain": 0.0092,
+        "relative_gain_ci_95": [
+          -0.0713,
+          0.0987
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -28.18,
+        "worker_idle_pp_ci_95": [
+          -30.66,
+          -25.51
+        ],
+        "zero_adv_waste_pp_diff": 2.61,
+        "zero_adv_waste_pp_ci_95": [
+          -0.52,
+          6.25
+        ],
+        "clear_positive": false
+      }
+    },
+    "async_plus_curriculum": {
+      "sync_grpo": {
+        "relative_effective_updates_gain": 2.6703,
+        "relative_gain_ci_95": [
+          2.2151,
+          3.2051
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -53.7,
+        "worker_idle_pp_ci_95": [
+          -56.03,
+          -51.26
+        ],
+        "zero_adv_waste_pp_diff": -33.85,
+        "zero_adv_waste_pp_ci_95": [
+          -39.06,
+          -28.12
+        ],
+        "clear_positive": true
+      },
+      "capped_4k_sync": {
+        "relative_effective_updates_gain": 0.5645,
+        "relative_gain_ci_95": [
+          0.4097,
+          0.7472
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -30.34,
+        "worker_idle_pp_ci_95": [
+          -32.74,
+          -28.14
+        ],
+        "zero_adv_waste_pp_diff": -31.24,
+        "zero_adv_waste_pp_ci_95": [
+          -35.94,
+          -26.56
+        ],
+        "clear_positive": true
+      },
+      "async_refill": {
+        "relative_effective_updates_gain": 0.5502,
+        "relative_gain_ci_95": [
+          0.3714,
+          0.7424
+        ],
+        "undefined_draws": 0,
+        "worker_idle_pp_diff": -2.16,
+        "worker_idle_pp_ci_95": [
+          -4.19,
+          -0.18
+        ],
+        "zero_adv_waste_pp_diff": -33.85,
+        "zero_adv_waste_pp_ci_95": [
+          -39.06,
+          -28.12
+        ],
+        "clear_positive": true
+      }
+    }
+  },
+  "advance": [
+    "async_plus_curriculum"
+  ],
+  "decision": "Advance async_plus_curriculum to live GPU RLVR replication: cleared the >=50% effective-update/GPU-hr threshold vs sync_grpo with 95% paired CI strictly above zero, <=10% worker idle, and <=25% zero-advantage waste.",
+  "block_summaries": [
+    {
+      "block_id": 0,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.5676,
+        "capped_4k_sync": 3.9768,
+        "async_refill": 3.8427,
+        "async_plus_curriculum": 7.345
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 63.4065,
+        "capped_4k_sync": 39.0656,
+        "async_refill": 10.0311,
+        "async_plus_curriculum": 4.9952
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 50.0,
+        "capped_4k_sync": 43.75,
+        "async_refill": 50.0,
+        "async_plus_curriculum": 12.5
+      }
+    },
+    {
+      "block_id": 1,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.6069,
+        "capped_4k_sync": 5.0684,
+        "async_refill": 4.2481,
+        "async_plus_curriculum": 7.0387
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 64.2379,
+        "capped_4k_sync": 39.5971,
+        "async_refill": 5.1487,
+        "async_plus_curriculum": 4.4278
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 37.5,
+        "capped_4k_sync": 25.0,
+        "async_refill": 37.5,
+        "async_plus_curriculum": 6.25
+      }
+    },
+    {
+      "block_id": 2,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 2.0751,
+        "capped_4k_sync": 4.2975,
+        "async_refill": 5.1394,
+        "async_plus_curriculum": 6.3466
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 65.1956,
+        "capped_4k_sync": 44.1012,
+        "async_refill": 13.5499,
+        "async_plus_curriculum": 9.3369
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 31.25,
+        "capped_4k_sync": 37.5,
+        "async_refill": 31.25,
+        "async_plus_curriculum": 12.5
+      }
+    },
+    {
+      "block_id": 3,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.7022,
+        "capped_4k_sync": 4.0425,
+        "async_refill": 3.9201,
+        "async_plus_curriculum": 7.4784
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 65.0768,
+        "capped_4k_sync": 40.663,
+        "async_refill": 19.368,
+        "async_plus_curriculum": 14.915
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 43.75,
+        "capped_4k_sync": 43.75,
+        "async_refill": 43.75,
+        "async_plus_curriculum": 0.0
+      }
+    },
+    {
+      "block_id": 4,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 2.5739,
+        "capped_4k_sync": 5.9223,
+        "async_refill": 6.3214,
+        "async_plus_curriculum": 6.6636
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 63.3657,
+        "capped_4k_sync": 38.7611,
+        "async_refill": 9.7578,
+        "async_plus_curriculum": 11.7032
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 18.75,
+        "capped_4k_sync": 18.75,
+        "async_refill": 18.75,
+        "async_plus_curriculum": 0.0
+      }
+    },
+    {
+      "block_id": 5,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.4078,
+        "capped_4k_sync": 4.1931,
+        "async_refill": 3.3406,
+        "async_plus_curriculum": 5.3835
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 60.3069,
+        "capped_4k_sync": 34.8446,
+        "async_refill": 5.5214,
+        "async_plus_curriculum": 7.893
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 56.25,
+        "capped_4k_sync": 43.75,
+        "async_refill": 56.25,
+        "async_plus_curriculum": 12.5
+      }
+    },
+    {
+      "block_id": 6,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.446,
+        "capped_4k_sync": 4.1525,
+        "async_refill": 3.9597,
+        "async_plus_curriculum": 7.1188
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 66.5097,
+        "capped_4k_sync": 38.5501,
+        "async_refill": 7.9873,
+        "async_plus_curriculum": 8.4822
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 50.0,
+        "capped_4k_sync": 43.75,
+        "async_refill": 50.0,
+        "async_plus_curriculum": 6.25
+      }
+    },
+    {
+      "block_id": 7,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.5387,
+        "capped_4k_sync": 3.2445,
+        "async_refill": 3.6994,
+        "async_plus_curriculum": 7.9562
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 63.1535,
+        "capped_4k_sync": 44.051,
+        "async_refill": 11.1513,
+        "async_plus_curriculum": 5.5642
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 56.25,
+        "capped_4k_sync": 56.25,
+        "async_refill": 56.25,
+        "async_plus_curriculum": 12.5
+      }
+    },
+    {
+      "block_id": 8,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 2.1991,
+        "capped_4k_sync": 3.9215,
+        "async_refill": 4.4866,
+        "async_plus_curriculum": 6.5684
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 56.6638,
+        "capped_4k_sync": 36.6402,
+        "async_refill": 11.3578,
+        "async_plus_curriculum": 4.5223
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 50.0,
+        "capped_4k_sync": 50.0,
+        "async_refill": 50.0,
+        "async_plus_curriculum": 12.5
+      }
+    },
+    {
+      "block_id": 9,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 1.7295,
+        "capped_4k_sync": 4.3373,
+        "async_refill": 4.2225,
+        "async_plus_curriculum": 6.4623
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 62.6917,
+        "capped_4k_sync": 35.433,
+        "async_refill": 8.6407,
+        "async_plus_curriculum": 9.4086
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 43.75,
+        "capped_4k_sync": 43.75,
+        "async_refill": 43.75,
+        "async_plus_curriculum": 6.25
+      }
+    },
+    {
+      "block_id": 10,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 2.5636,
+        "capped_4k_sync": 4.096,
+        "async_refill": 5.5002,
+        "async_plus_curriculum": 6.4668
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 59.3851,
+        "capped_4k_sync": 42.389,
+        "async_refill": 12.6256,
+        "async_plus_curriculum": 14.4585
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 37.5,
+        "capped_4k_sync": 43.75,
+        "async_refill": 37.5,
+        "async_plus_curriculum": 18.75
+      }
+    },
+    {
+      "block_id": 11,
+      "effective_updates_per_gpu_hour": {
+        "sync_grpo": 2.1148,
+        "capped_4k_sync": 4.7502,
+        "async_refill": 4.0931,
+        "async_plus_curriculum": 7.2652
+      },
+      "worker_idle_pct": {
+        "sync_grpo": 57.6354,
+        "capped_4k_sync": 36.5641,
+        "async_refill": 17.8218,
+        "async_plus_curriculum": 11.0088
+      },
+      "zero_advantage_waste_pct": {
+        "sync_grpo": 43.75,
+        "capped_4k_sync": 37.5,
+        "async_refill": 43.75,
+        "async_plus_curriculum": 12.5
+      }
+    }
+  ]
+}

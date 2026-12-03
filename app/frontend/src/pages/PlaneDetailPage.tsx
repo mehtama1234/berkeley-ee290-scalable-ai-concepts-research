@@ -1,6 +1,8 @@
 import type { Vision, Findings, Paper, Lab } from "../api/types";
 import { href } from "../api/client";
 import { Title, LimitBadge } from "../components/shared";
+import { RlvrScheduler } from "../components/RlvrScheduler";
+import { HarnessCompaction } from "../components/HarnessCompaction";
 export function PlaneDetailPage({
   id,
   vision,
@@ -98,6 +100,10 @@ export function PlaneDetailPage({
           </p>
         ))}
       </section>
+      {plane.id === "plane-3-rollout-posttraining-studio" && <RlvrScheduler />}
+      {plane.id === "plane-5-verified-harness-security-os" && (
+        <HarnessCompaction />
+      )}
     </>
   );
 }

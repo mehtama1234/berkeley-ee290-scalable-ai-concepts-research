@@ -2,6 +2,8 @@ import { FlywheelDiagram } from "../components/FlywheelDiagram";
 import { CodingDecision } from "../components/CodingDecision";
 import { CacheRetention } from "../components/CacheRetention";
 import { PublicPatchTrial } from "../components/PublicPatchTrial";
+import { HarnessCompaction } from "../components/HarnessCompaction";
+import { RlvrScheduler } from "../components/RlvrScheduler";
 import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
@@ -46,6 +48,8 @@ export function VisionaryPage({
         </p>
       </Title>
       <PublicPatchTrial />
+      <HarnessCompaction />
+      <RlvrScheduler />
       <CacheRetention />
       <CodingDecision />
       <section>
