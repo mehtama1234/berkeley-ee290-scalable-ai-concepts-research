@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from .control_plane.router import router as control_plane_router
 from .flywheel import calculate
 from .loaders import ROOT, Repository
 from .schemas import LABS, FlywheelInputs, SimulationRequest, SimulationResponse
@@ -23,6 +24,7 @@ app = FastAPI(title="AetherStack Workbench", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 API = "/api/v1"
+app.include_router(control_plane_router)
 
 
 @app.get(API + "/health")

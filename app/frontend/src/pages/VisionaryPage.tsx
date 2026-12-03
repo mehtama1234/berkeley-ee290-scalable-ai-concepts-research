@@ -4,6 +4,7 @@ import { CacheRetention } from "../components/CacheRetention";
 import { PublicPatchTrial } from "../components/PublicPatchTrial";
 import { HarnessCompaction } from "../components/HarnessCompaction";
 import { RlvrScheduler } from "../components/RlvrScheduler";
+import { ControlPlanePanel } from "../components/ControlPlanePanel";
 import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
@@ -47,6 +48,7 @@ export function VisionaryPage({
           including the cost of failures and retries.
         </p>
       </Title>
+      <ControlPlanePanel />
       <PublicPatchTrial />
       <HarnessCompaction />
       <RlvrScheduler />

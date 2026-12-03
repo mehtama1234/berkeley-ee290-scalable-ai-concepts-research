@@ -1,0 +1,488 @@
+{
+  "schema_version": "1.0",
+  "mode_note": "Pre-evaluated demo telemetry scenarios for static fallback and offline inspection.",
+  "default_scenario": "healthy_fleet",
+  "scenarios": {
+    "healthy_fleet": {
+      "key": "healthy_fleet",
+      "label": "Healthy Fleet (All 5 Planes Within SLO)",
+      "description": "Synthetic demo telemetry: intra-node NVLink TP, 400G RDMA disaggregation, Go router at 31% CPU, async RLVR, and zero Garak critical hits.",
+      "prometheus_sample": "# HELP aetherstack_plane1_mfu_pct Sustained Tensor Core MFU (%)\n# TYPE aetherstack_plane1_mfu_pct gauge\naetherstack_plane1_mfu_pct{snapshot_id=\"demo-healthy-fleet\"} 61.4\naetherstack_plane1_padding_waste_pct 2.8\naetherstack_plane2_tp_crosses_node 0\naetherstack_plane2_tp_interconnect_gbps 450\naetherstack_plane2_pp_bubble_pct 7.2\naetherstack_plane2_microbatches_m 64\naetherstack_plane3_rlvr_idle_pct 11.5\naetherstack_plane3_zero_adv_waste_pct 6.1\naetherstack_plane4_p99_itl_ms 18.2\naetherstack_plane4_rdma_link_gbps 400\naetherstack_plane4_disaggregated_active 1\naetherstack_plane4_host_cpu_router_pct{runtime=\"go\"} 31.0\naetherstack_plane5_multistep_failure_rate_pct 11.4\naetherstack_plane5_garak_critical_hits 0",
+      "report": {
+        "snapshot": {
+          "snapshot_id": "demo-healthy-fleet",
+          "timestamp": "2026-12-03T05:00:00+00:00",
+          "source": "demo_static",
+          "plane1_mfu_pct": 61.4,
+          "plane1_padding_waste_pct": 2.8,
+          "plane1_active_batch_size": 64,
+          "plane1_sparse_moe_enabled": true,
+          "plane2_tp_crosses_node": false,
+          "plane2_tp_interconnect_gbps": 450.0,
+          "plane2_pp_bubble_pct": 7.2,
+          "plane2_microbatches_m": 64,
+          "plane2_fsdp_enabled": true,
+          "plane3_rlvr_idle_pct": 11.5,
+          "plane3_zero_adv_waste_pct": 6.1,
+          "plane3_offpeak_plane4_lease_available": true,
+          "plane4_p99_itl_ms": 18.2,
+          "plane4_rdma_link_gbps": 400.0,
+          "plane4_median_prompt_tokens": 4096,
+          "plane4_disaggregated_active": true,
+          "plane4_host_cpu_router_pct": 31.0,
+          "plane4_router_runtime": "go",
+          "plane5_multistep_failure_rate_pct": 11.4,
+          "plane5_agent_steps_t": 20,
+          "plane5_garak_critical_hits": 0,
+          "plane5_ast_preflight_enabled": true,
+          "plane5_structured_compaction_enabled": true
+        },
+        "overall_health": "healthy",
+        "deploy_allowed": true,
+        "deploy_block_reasons": [],
+        "plane_summaries": [
+          {
+            "plane": 1,
+            "name": "Silicon-Aware Kernel & Model Runtime",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 2,
+            "name": "Lifecycle-Optimal Training Fabric",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 3,
+            "name": "Rollout-Native Post-Training & Verifier Studio",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 4,
+            "name": "Disaggregated SLO Serving Plane",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 5,
+            "name": "Verified Agent Harness & Continuous Security OS",
+            "status": "healthy",
+            "alert_count": 0
+          }
+        ],
+        "alerts": [],
+        "actions": [],
+        "evaluated_at": "2026-12-03T05:00:00+00:00"
+      }
+    },
+    "gil_and_rdma_degraded": {
+      "key": "gil_and_rdma_degraded",
+      "label": "GIL Router & Degraded RDMA (Auto-Collapse Triggered)",
+      "description": "Synthetic demo telemetry: Python GIL router saturating host CPU (91%), RDMA degraded to 25 Gbps while disaggregation is active, p99 ITL spiking to 142 ms, and Plane 1 padding waste at 18.4%.",
+      "prometheus_sample": "# HELP aetherstack_plane4_p99_itl_ms Decode p99 inter-token latency (ms)\n# TYPE aetherstack_plane4_p99_itl_ms gauge\naetherstack_plane1_mfu_pct{snapshot_id=\"demo-gil-and-rdma-degraded\"} 41.0\naetherstack_plane1_padding_waste_pct 18.4\naetherstack_plane4_p99_itl_ms 142.0\naetherstack_plane4_rdma_link_gbps 25.0\naetherstack_plane4_disaggregated_active 1\naetherstack_plane4_host_cpu_router_pct{runtime=\"python_gil\"} 91.5",
+      "report": {
+        "snapshot": {
+          "snapshot_id": "demo-gil-and-rdma-degraded",
+          "timestamp": "2026-12-03T05:00:00+00:00",
+          "source": "demo_static",
+          "plane1_mfu_pct": 41.0,
+          "plane1_padding_waste_pct": 18.4,
+          "plane1_active_batch_size": 32,
+          "plane1_sparse_moe_enabled": true,
+          "plane2_tp_crosses_node": false,
+          "plane2_tp_interconnect_gbps": 450.0,
+          "plane2_pp_bubble_pct": 8.4,
+          "plane2_microbatches_m": 64,
+          "plane2_fsdp_enabled": true,
+          "plane3_rlvr_idle_pct": 12.0,
+          "plane3_zero_adv_waste_pct": 7.0,
+          "plane3_offpeak_plane4_lease_available": true,
+          "plane4_p99_itl_ms": 142.0,
+          "plane4_rdma_link_gbps": 25.0,
+          "plane4_median_prompt_tokens": 8192,
+          "plane4_disaggregated_active": true,
+          "plane4_host_cpu_router_pct": 91.5,
+          "plane4_router_runtime": "python_gil",
+          "plane5_multistep_failure_rate_pct": 13.0,
+          "plane5_agent_steps_t": 20,
+          "plane5_garak_critical_hits": 0,
+          "plane5_ast_preflight_enabled": true,
+          "plane5_structured_compaction_enabled": true
+        },
+        "overall_health": "critical",
+        "deploy_allowed": true,
+        "deploy_block_reasons": [],
+        "plane_summaries": [
+          {
+            "plane": 1,
+            "name": "Silicon-Aware Kernel & Model Runtime",
+            "status": "critical",
+            "alert_count": 2
+          },
+          {
+            "plane": 2,
+            "name": "Lifecycle-Optimal Training Fabric",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 3,
+            "name": "Rollout-Native Post-Training & Verifier Studio",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 4,
+            "name": "Disaggregated SLO Serving Plane",
+            "status": "critical",
+            "alert_count": 3
+          },
+          {
+            "plane": 5,
+            "name": "Verified Agent Harness & Continuous Security OS",
+            "status": "healthy",
+            "alert_count": 0
+          }
+        ],
+        "alerts": [
+          {
+            "code": "plane1_gemm_padding_waste",
+            "plane": 1,
+            "plane_name": "Silicon-Aware Kernel & Model Runtime",
+            "severity": "critical",
+            "fundamental_limit": "boundary_constraint",
+            "metric_name": "plane1_padding_waste_pct",
+            "observed_value": 18.4,
+            "threshold": "< 5.0%",
+            "title": "Grouped GEMM padding waste exceeds 5% budget",
+            "diagnosis": "MoE grouped GEMM padding waste is 18.4% (>= 5% KPI), burning Tensor Core cycles on padded zero tokens.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane4_itl_slo_breach",
+            "plane": 4,
+            "plane_name": "Disaggregated SLO Serving Plane",
+            "severity": "critical",
+            "fundamental_limit": "waiting_or_movement",
+            "metric_name": "plane4_p99_itl_ms",
+            "observed_value": 142.0,
+            "threshold": "<= 25.0 ms",
+            "title": "p99 inter-token latency breaches 25 ms SLO",
+            "diagnosis": "Observed p99 ITL is 142.0 ms (> 25 ms SLO), signaling prefill-decode interference or KV transfer queueing.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane4_rdma_collapse_to_colocation",
+            "plane": 4,
+            "plane_name": "Disaggregated SLO Serving Plane",
+            "severity": "critical",
+            "fundamental_limit": "waiting_or_movement",
+            "metric_name": "plane4_rdma_link_gbps",
+            "observed_value": 25.0,
+            "threshold": ">= 100 Gbps and median prompt >= 128 tokens for disaggregation",
+            "title": "Disaggregation kill criterion hit \u2014 auto-collapse to colocation",
+            "diagnosis": "Prefill-decode disaggregation is active while RDMA link is 25.0 Gbps (< 100 Gbps kill criterion); KV transfer latency exceeds local prefill recomputation.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane4_router_gil_starvation",
+            "plane": 4,
+            "plane_name": "Disaggregated SLO Serving Plane",
+            "severity": "critical",
+            "fundamental_limit": "waiting_or_movement",
+            "metric_name": "plane4_host_cpu_router_pct",
+            "observed_value": "91.5% (python_gil)",
+            "threshold": "< 50.0% on non-GIL runtime (go/rust/cpp)",
+            "title": "Host-CPU router saturation / Python GIL GPU starvation risk",
+            "diagnosis": "Request router CPU is 91.5% on runtime=python_gil (KPI < 50% on non-GIL router), risking decode fleet starvation.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane1_roofline_mfu_low",
+            "plane": 1,
+            "plane_name": "Silicon-Aware Kernel & Model Runtime",
+            "severity": "warning",
+            "fundamental_limit": "waiting_or_movement",
+            "metric_name": "plane1_mfu_pct",
+            "observed_value": 41.0,
+            "threshold": ">= 55.0%",
+            "title": "Tensor Core MFU below roofline target",
+            "diagnosis": "Sustained MFU is 41.0% (< 55% KPI), indicating HBM memory-bandwidth stalls before reaching the compute ridge.",
+            "blocks_deploy": false
+          }
+        ],
+        "actions": [
+          {
+            "action_id": "act_plane1_gemm_padding_waste",
+            "plane": 1,
+            "priority": 1,
+            "alert_code": "plane1_gemm_padding_waste",
+            "title": "Enable SonicMoE tile-aware token rounding",
+            "command_or_knob": "runtime.moe.tile_aware_rounding=true runtime.moe.tile_size=128",
+            "expected_effect": "Aligns expert token groups to hardware tile boundaries to hold padding waste < 5%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane4_itl_slo_breach",
+            "plane": 4,
+            "priority": 2,
+            "alert_code": "plane4_itl_slo_breach",
+            "title": "Throttle long-prefill interference and enforce chunked prefill SLO budget",
+            "command_or_knob": "vllm.enable_chunked_prefill=true vllm.max_num_batched_tokens=2048",
+            "expected_effect": "Caps decode stall jitter while keeping colocation safe on constrained interconnects.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane4_rdma_collapse_to_colocation",
+            "plane": 4,
+            "priority": 3,
+            "alert_code": "plane4_rdma_collapse_to_colocation",
+            "title": "Auto-collapse Dynamo serving mode to colocated prefill+decode",
+            "command_or_knob": "dynamo.serving.mode=colocated dynamo.kv_transfer.enabled=false",
+            "expected_effect": "Eliminates slow KV handoff overhead until >= 100 Gbps RDMA is restored.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane4_router_gil_starvation",
+            "plane": 4,
+            "priority": 4,
+            "alert_code": "plane4_router_gil_starvation",
+            "title": "Switch request router to native multi-core Go/Rust router",
+            "command_or_knob": "serving.router.runtime=go serving.router.workers=auto",
+            "expected_effect": "Removes single-core GIL serialization and holds host-CPU router utilization < 50%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane1_roofline_mfu_low",
+            "plane": 1,
+            "priority": 5,
+            "alert_code": "plane1_roofline_mfu_low",
+            "title": "Enable FlashAttention SRAM tiling & SonicMoE IO-compute overlap",
+            "command_or_knob": "runtime.kernels.flash_attn=true runtime.moe.sonic_overlap=true",
+            "expected_effect": "Cuts HBM score-matrix traffic and overlaps MoE token dispatch with GEMM compute to restore sustained MFU >= 55%.",
+            "reversible": true
+          }
+        ],
+        "evaluated_at": "2026-12-03T05:00:00+00:00"
+      }
+    },
+    "rlvr_and_security_alert": {
+      "key": "rlvr_and_security_alert",
+      "label": "RLVR Straggler Stall & Garak Security Block",
+      "description": "Synthetic demo telemetry: synchronous RLVR idle at 74.5% with 58% zero-advantage GRPO waste, 20-step agent failure rate at 48%, and 2 unpatched Garak critical hits blocking production deploy.",
+      "prometheus_sample": "# HELP garak_critical_hits_total Unpatched Garak critical vulnerability hits\n# TYPE garak_critical_hits_total gauge\naetherstack_plane2_pp_bubble_pct{snapshot_id=\"demo-rlvr-and-security-alert\"} 14.5\naetherstack_plane2_microbatches_m 32\naetherstack_plane3_rlvr_idle_pct 74.5\naetherstack_plane3_zero_adv_waste_pct 58.2\naetherstack_plane5_multistep_failure_rate_pct 48.0\naetherstack_plane5_ast_preflight_enabled 0\naetherstack_plane5_structured_compaction_enabled 0\ngarak_critical_hits_total 2",
+      "report": {
+        "snapshot": {
+          "snapshot_id": "demo-rlvr-and-security-alert",
+          "timestamp": "2026-12-03T05:00:00+00:00",
+          "source": "demo_static",
+          "plane1_mfu_pct": 58.0,
+          "plane1_padding_waste_pct": 3.9,
+          "plane1_active_batch_size": 48,
+          "plane1_sparse_moe_enabled": true,
+          "plane2_tp_crosses_node": false,
+          "plane2_tp_interconnect_gbps": 450.0,
+          "plane2_pp_bubble_pct": 14.5,
+          "plane2_microbatches_m": 32,
+          "plane2_fsdp_enabled": true,
+          "plane3_rlvr_idle_pct": 74.5,
+          "plane3_zero_adv_waste_pct": 58.2,
+          "plane3_offpeak_plane4_lease_available": true,
+          "plane4_p99_itl_ms": 21.0,
+          "plane4_rdma_link_gbps": 400.0,
+          "plane4_median_prompt_tokens": 4096,
+          "plane4_disaggregated_active": true,
+          "plane4_host_cpu_router_pct": 36.0,
+          "plane4_router_runtime": "go",
+          "plane5_multistep_failure_rate_pct": 48.0,
+          "plane5_agent_steps_t": 20,
+          "plane5_garak_critical_hits": 2,
+          "plane5_ast_preflight_enabled": false,
+          "plane5_structured_compaction_enabled": false
+        },
+        "overall_health": "critical",
+        "deploy_allowed": false,
+        "deploy_block_reasons": [
+          "[Plane 5] Unpatched Garak critical security hits \u2014 DEPLOY BLOCKED: Garak offensive probe suite reported 2 critical vulnerability hit(s). Zero unpatched critical hits is a hard deploy gate."
+        ],
+        "plane_summaries": [
+          {
+            "plane": 1,
+            "name": "Silicon-Aware Kernel & Model Runtime",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 2,
+            "name": "Lifecycle-Optimal Training Fabric",
+            "status": "degraded",
+            "alert_count": 1
+          },
+          {
+            "plane": 3,
+            "name": "Rollout-Native Post-Training & Verifier Studio",
+            "status": "critical",
+            "alert_count": 2
+          },
+          {
+            "plane": 4,
+            "name": "Disaggregated SLO Serving Plane",
+            "status": "healthy",
+            "alert_count": 0
+          },
+          {
+            "plane": 5,
+            "name": "Verified Agent Harness & Continuous Security OS",
+            "status": "critical",
+            "alert_count": 3
+          }
+        ],
+        "alerts": [
+          {
+            "code": "plane3_rlvr_straggler_idle",
+            "plane": 3,
+            "plane_name": "Rollout-Native Post-Training & Verifier Studio",
+            "severity": "critical",
+            "fundamental_limit": "feedback_or_delay",
+            "metric_name": "plane3_rlvr_idle_pct",
+            "observed_value": 74.5,
+            "threshold": "< 15.0%",
+            "title": "RLVR rollout GPUs stalled on synchronous tail stragglers",
+            "diagnosis": "Rollout worker idle fraction is 74.5% (>= 15% KPI), indicating synchronous barrier waits on long reasoning tails.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane3_zero_adv_curriculum",
+            "plane": 3,
+            "plane_name": "Rollout-Native Post-Training & Verifier Studio",
+            "severity": "critical",
+            "fundamental_limit": "sample_support",
+            "metric_name": "plane3_zero_adv_waste_pct",
+            "observed_value": 58.2,
+            "threshold": "< 10.0%",
+            "title": "Zero-advantage GRPO group waste exceeds 10%",
+            "diagnosis": "58.2% of GRPO rollout groups produce all-pass or all-fail rewards, yielding zero policy gradient signal.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane5_garak_deploy_block",
+            "plane": 5,
+            "plane_name": "Verified Agent Harness & Continuous Security OS",
+            "severity": "critical",
+            "fundamental_limit": "incentive_or_proxy_gap",
+            "metric_name": "plane5_garak_critical_hits",
+            "observed_value": 2,
+            "threshold": "== 0 critical hits",
+            "title": "Unpatched Garak critical security hits \u2014 DEPLOY BLOCKED",
+            "diagnosis": "Garak offensive probe suite reported 2 critical vulnerability hit(s). Zero unpatched critical hits is a hard deploy gate.",
+            "blocks_deploy": true
+          },
+          {
+            "code": "plane5_multistep_compounding",
+            "plane": 5,
+            "plane_name": "Verified Agent Harness & Continuous Security OS",
+            "severity": "critical",
+            "fundamental_limit": "feedback_or_delay",
+            "metric_name": "plane5_multistep_failure_rate_pct",
+            "observed_value": 48.0,
+            "threshold": "<= 15.0% (>= 85% completion) for T > 1",
+            "title": "Multi-step agent failure rate exceeds 15% budget",
+            "diagnosis": "20-step agent failure rate is 48.0% (> 15% KPI), indicating unverified p^T error compounding and context bloat.",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane2_pp_bubble_high",
+            "plane": 2,
+            "plane_name": "Lifecycle-Optimal Training Fabric",
+            "severity": "warning",
+            "fundamental_limit": "waiting_or_movement",
+            "metric_name": "plane2_pp_bubble_pct",
+            "observed_value": 14.5,
+            "threshold": "< 10.0% and microbatches M >= 64",
+            "title": "Pipeline bubble exceeds 10% schedule budget",
+            "diagnosis": "Pipeline bubble is 14.5% with M=32 microbatches (target < 10%, M >= 64).",
+            "blocks_deploy": false
+          },
+          {
+            "code": "plane5_harness_controls_disabled",
+            "plane": 5,
+            "plane_name": "Verified Agent Harness & Continuous Security OS",
+            "severity": "warning",
+            "fundamental_limit": "feedback_or_delay",
+            "metric_name": "plane5_harness_controls",
+            "observed_value": "structured_compaction, ast_preflight disabled",
+            "threshold": "both enabled for T > 1",
+            "title": "Multi-step harness safeguards disabled",
+            "diagnosis": "Agent horizon T=20 (> 1) is running without structured_compaction and ast_preflight.",
+            "blocks_deploy": false
+          }
+        ],
+        "actions": [
+          {
+            "action_id": "act_plane3_rlvr_straggler_idle",
+            "plane": 3,
+            "priority": 1,
+            "alert_code": "plane3_rlvr_straggler_idle",
+            "title": "Switch to async length-capped rollouts and lease off-peak Plane 4 decode workers",
+            "command_or_knob": "rlvr.rollout.mode=async rlvr.rollout.cap_tokens=4096 rlvr.lease_plane4_offpeak=true",
+            "expected_effect": "Eliminates tail-length barrier stalls and pulls rollout idle fraction below 15%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane3_zero_adv_curriculum",
+            "plane": 3,
+            "priority": 2,
+            "alert_code": "plane3_zero_adv_curriculum",
+            "title": "Enable mid-difficulty RLVR curriculum filter (0.2 <= p <= 0.8)",
+            "command_or_knob": "rlvr.curriculum.min_pass_rate=0.2 rlvr.curriculum.max_pass_rate=0.8",
+            "expected_effect": "Routes compute to informative prompts and cuts zero-advantage waste below 10%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane5_garak_deploy_block",
+            "plane": 5,
+            "priority": 3,
+            "alert_code": "plane5_garak_deploy_block",
+            "title": "Block release, patch Garak vectors, enforce Guardrails + tool sandbox",
+            "command_or_knob": "deploy.gate=BLOCKED security.nemo_guardrails=enforce security.tool_sandbox=strict",
+            "expected_effect": "Eliminates critical exploit paths before reopening production deployment.",
+            "reversible": false
+          },
+          {
+            "action_id": "act_plane5_multistep_compounding",
+            "plane": 5,
+            "priority": 4,
+            "alert_code": "plane5_multistep_compounding",
+            "title": "Enable structured context compaction + AST pre-flight verification",
+            "command_or_knob": "harness.structured_compaction=true harness.ast_preflight=true harness.max_local_retries=3",
+            "expected_effect": "Bounds per-step errors locally and cuts multi-step failure rate <= 15%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane2_pp_bubble_high",
+            "plane": 2,
+            "priority": 5,
+            "alert_code": "plane2_pp_bubble_high",
+            "title": "Increase microbatches M >= 64 with interleaved 1F1B + FSDP",
+            "command_or_knob": "train.parallel.microbatches_m=64 train.parallel.schedule=interleaved_1f1b",
+            "expected_effect": "Amortizes pipeline fill/drain latency to drive pipeline bubble below 10%.",
+            "reversible": true
+          },
+          {
+            "action_id": "act_plane5_harness_controls_disabled",
+            "plane": 5,
+            "priority": 6,
+            "alert_code": "plane5_harness_controls_disabled",
+            "title": "Re-enable structured compaction and AST pre-flight gate",
+            "command_or_knob": "harness.structured_compaction=true harness.ast_preflight=true",
+            "expected_effect": "Prevents quadratic prompt growth and catches syntax/contract errors before execution.",
+            "reversible": true
+          }
+        ],
+        "evaluated_at": "2026-12-03T05:00:00+00:00"
+      }
+    }
+  }
+}
