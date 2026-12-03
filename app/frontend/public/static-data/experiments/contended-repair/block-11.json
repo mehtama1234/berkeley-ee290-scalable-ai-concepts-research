@@ -1,0 +1,936 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 11,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": "model name\t: AMD EPYC 7763 64-Core Processor",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/53": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.9613434940000047
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.17872158299999796
+      }
+    },
+    "Python/54": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.24487058799999772
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.17779008499999804
+      }
+    },
+    "Python/55": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.1590299899999934
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.17179018699999915
+      }
+    },
+    "Python/56": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.16641788999999108
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.16724279599999647
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "protect30",
+      "runner_s": 149.261297684,
+      "server_cpu_s": 296.99,
+      "tasks": [
+        {
+          "task": "Python/53",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return x + y + y + x\",\n    \"new\": \"return x + y\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 114,
+                "prompt_ms": 22836.263,
+                "prompt_per_token_ms": 200.31809649122806,
+                "prompt_per_second": 4.992060215806763,
+                "predicted_n": 27,
+                "predicted_ms": 8753.716,
+                "predicted_per_token_ms": 336.6813846153846,
+                "predicted_per_second": 2.9701671838565473
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2419996499999968
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007673100000005206,
+              "dispatch_s": 0.0007771080000082975,
+              "finish_s": 31.593566697,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 114,
+              "generated": 27,
+              "erased": 0
+            }
+          ],
+          "latency_s": 31.835906984000005,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/54",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return s0 == s1\",\n  \"new\": \"return set(s0) == set(s1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 198,
+                "prompt_ms": 22852.211,
+                "prompt_per_token_ms": 115.41520707070707,
+                "prompt_per_second": 8.664369500176592,
+                "predicted_n": 30,
+                "predicted_ms": 19786.057,
+                "predicted_per_token_ms": 682.277827586207,
+                "predicted_per_second": 1.4656785836612114
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.28133934199999544
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0011824150000023792,
+              "dispatch_s": 0.001190239999999676,
+              "finish_s": 42.641805649000005,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 198,
+              "generated": 30,
+              "erased": 0
+            }
+          ],
+          "latency_s": 42.923507298000004,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/55",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n == 2:\\n        return 2\",\n  \"new\": \"if n == 3:\\n        return 3\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 104,
+                "prompt_ms": 8013.923,
+                "prompt_per_token_ms": 77.05695192307692,
+                "prompt_per_second": 12.977414432357286,
+                "predicted_n": 37,
+                "predicted_ms": 28323.786,
+                "predicted_per_token_ms": 786.7718333333333,
+                "predicted_per_second": 1.2710165230029629
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.24611669399999414
+            },
+            {
+              "edit": "The failure occurred because the edit changed the base case for the Fibonacci sequence, which caused the function to return incorrect values for the test cases. The Fibonacci sequence is defined such that the first two numbers are 0 and 1, and each subsequent number is the sum of the two preceding ones. Therefore, the correct base cases are `fib(0) == 0` and `fib(1) == 1`.\n\nHere is the corrected function body:\n\n```python\nif n == 0:\n    return 0\nif n == 1:\n    return 1\nreturn fib(n - 1) + fib(n - 2)\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 207,
+                "prompt_ms": 15467.104,
+                "prompt_per_token_ms": 74.72030917874396,
+                "prompt_per_second": 13.383242266942796,
+                "predicted_n": 133,
+                "predicted_ms": 44764.331,
+                "predicted_per_token_ms": 339.12371969696966,
+                "predicted_per_second": 2.948776337124306
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.21295190399999342
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0015255060000072262,
+              "dispatch_s": 42.923619316,
+              "finish_s": 79.410323354,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 104,
+              "generated": 37,
+              "erased": 0
+            },
+            {
+              "arrival_s": 79.65702047200001,
+              "dispatch_s": 79.65703782499999,
+              "finish_s": 140.079617257,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 207,
+              "generated": 133,
+              "erased": 0
+            }
+          ],
+          "latency_s": 140.29301005399998,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/56",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"depth += 1\",\n  \"new\": \"depth -= 1\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 141,
+                "prompt_ms": 10625.202,
+                "prompt_per_token_ms": 75.35604255319149,
+                "prompt_per_second": 13.270335942789606,
+                "predicted_n": 23,
+                "predicted_ms": 14782.497,
+                "predicted_per_token_ms": 671.9316818181818,
+                "predicted_per_second": 1.488246539133409
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.24580929600000445
+            },
+            {
+              "edit": "The rejected edit swapped the operations for opening and closing brackets, which caused the function to fail the tests. The correct operation for an opening bracket should increase the depth, while the correct operation for a closing bracket should decrease the depth.\n\nHere is the corrected function body:\n\n```python\ndef correct_bracketing(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> correct_bracketing(\"<\")\n    False\n    >>> correct_bracketing(\"<>\")\n    True\n    >>> correct_bracketing(\"<<><>>\")\n    True\n    >>> correct_bracketing(\"><<>\")\n    False\n    \"\"\"\n    depth = 0\n    for b in brackets:\n        if b == \"<\":\n            depth += 1\n        else:\n            depth -= 1\n        if depth < 0:\n            return False\n    return depth == 0\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 230,
+                "prompt_ms": 16884.957,
+                "prompt_per_token_ms": 73.41285652173913,
+                "prompt_per_second": 13.62159228477751,
+                "predicted_n": 195,
+                "predicted_ms": 74356.828,
+                "predicted_per_token_ms": 383.282618556701,
+                "predicted_per_second": 2.609040826755009
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.17377010899997458
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0018724230000088937,
+              "dispatch_s": 31.83606063100001,
+              "finish_s": 57.424006674,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 141,
+              "generated": 23,
+              "erased": 0
+            },
+            {
+              "arrival_s": 57.670394751,
+              "dispatch_s": 57.67051609800001,
+              "finish_s": 149.086813994,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 230,
+              "generated": 195,
+              "erased": 0
+            }
+          ],
+          "latency_s": 149.26097822000003,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "lru",
+      "runner_s": 149.888305433,
+      "server_cpu_s": 298.02000000000004,
+      "tasks": [
+        {
+          "task": "Python/53",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return x + y + y + x\",\n    \"new\": \"return x + y\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 114,
+                "prompt_ms": 22841.975,
+                "prompt_per_token_ms": 200.36820175438595,
+                "prompt_per_second": 4.990811871565397,
+                "predicted_n": 27,
+                "predicted_ms": 8744.272,
+                "predicted_per_token_ms": 336.3181538461539,
+                "predicted_per_second": 2.9733750276752593
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2219706649999864
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00018789300000321418,
+              "dispatch_s": 0.00019488600000272527,
+              "finish_s": 31.588928643999992,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 114,
+              "generated": 27,
+              "erased": 0
+            }
+          ],
+          "latency_s": 31.811186085000003,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/54",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return s0 == s1\",\n  \"new\": \"return set(s0) == set(s1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 198,
+                "prompt_ms": 22856.845,
+                "prompt_per_token_ms": 115.43861111111111,
+                "prompt_per_second": 8.662612884674154,
+                "predicted_n": 30,
+                "predicted_ms": 17232.904,
+                "predicted_per_token_ms": 594.2380689655172,
+                "predicted_per_second": 1.6828272240128537
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.23143846499999654
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004417469999964396,
+              "dispatch_s": 0.0004470169999990503,
+              "finish_s": 40.094153874,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 198,
+              "generated": 30,
+              "erased": 0
+            }
+          ],
+          "latency_s": 40.326306631999984,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/55",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n == 2:\\n        return 2\",\n  \"new\": \"if n == 3:\\n        return 3\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 104,
+                "prompt_ms": 7894.268,
+                "prompt_per_token_ms": 75.90642307692308,
+                "prompt_per_second": 13.174115700151047,
+                "predicted_n": 37,
+                "predicted_ms": 38892.041,
+                "predicted_per_token_ms": 1080.334472222222,
+                "predicted_per_second": 0.9256392586853439
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.2531940439999971
+            },
+            {
+              "edit": "The failure occurred because the edit changed the base case for the Fibonacci sequence, which caused the function to return incorrect values for the test cases. The Fibonacci sequence is defined such that the first two numbers are 0 and 1, and each subsequent number is the sum of the two preceding ones. Therefore, the correct base cases are `fib(0) == 0` and `fib(1) == 1`.\n\nHere is the corrected function body:\n\n```python\nif n == 0:\n    return 0\nif n == 1:\n    return 1\nreturn fib(n - 1) + fib(n - 2)\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 207,
+                "prompt_ms": 15421.21,
+                "prompt_per_token_ms": 74.49859903381642,
+                "prompt_per_second": 13.423071211662378,
+                "predicted_n": 133,
+                "predicted_ms": 45008.153,
+                "predicted_per_token_ms": 340.970856060606,
+                "predicted_per_second": 2.932801974788879
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.24647435299999643
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0008083019999958196,
+              "dispatch_s": 31.589275531,
+              "finish_s": 78.63018114600001,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 104,
+              "generated": 37,
+              "erased": 0
+            },
+            {
+              "arrival_s": 78.88390709299998,
+              "dispatch_s": 78.883924345,
+              "finish_s": 139.47364076299996,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 207,
+              "generated": 133,
+              "erased": 0
+            }
+          ],
+          "latency_s": 139.72057159799996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/56",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"depth += 1\",\n  \"new\": \"depth -= 1\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 141,
+                "prompt_ms": 10740.667,
+                "prompt_per_token_ms": 76.17494326241135,
+                "prompt_per_second": 13.12767633518477,
+                "predicted_n": 23,
+                "predicted_ms": 7394.694,
+                "predicted_per_token_ms": 336.12245454545456,
+                "predicted_per_second": 2.975106204529897
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.2794571950000204
+            },
+            {
+              "edit": "The rejected edit swapped the operations for opening and closing brackets, which caused the function to fail the tests. The correct operation for an opening bracket should increase the depth, while the correct operation for a closing bracket should decrease the depth.\n\nHere is the corrected function body:\n\n```python\ndef correct_bracketing(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> correct_bracketing(\"<\")\n    False\n    >>> correct_bracketing(\"<>\")\n    True\n    >>> correct_bracketing(\"<<><>>\")\n    True\n    >>> correct_bracketing(\"><<>\")\n    False\n    \"\"\"\n    depth = 0\n    for b in brackets:\n        if b == \"<\":\n            depth += 1\n        else:\n            depth -= 1\n        if depth < 0:\n            return False\n    return depth == 0\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 230,
+                "prompt_ms": 17027.325,
+                "prompt_per_token_ms": 74.03184782608696,
+                "prompt_per_second": 13.507700123184353,
+                "predicted_n": 195,
+                "predicted_ms": 73801.284,
+                "predicted_per_token_ms": 380.4189896907217,
+                "predicted_per_second": 2.6286805524955366
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.17520679000000428
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010328089999802614,
+              "dispatch_s": 40.094513895000006,
+              "finish_s": 58.464223196000006,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 141,
+              "generated": 23,
+              "erased": 0
+            },
+            {
+              "arrival_s": 58.744283896999974,
+              "dispatch_s": 58.744298805,
+              "finish_s": 149.71224682099998,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 230,
+              "generated": 195,
+              "erased": 0
+            }
+          ],
+          "latency_s": 149.887986176,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "planner",
+      "runner_s": 151.04702032900002,
+      "server_cpu_s": 300.44999999999993,
+      "tasks": [
+        {
+          "task": "Python/53",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return x + y + y + x\",\n    \"new\": \"return x + y\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 114,
+                "prompt_ms": 22829.731,
+                "prompt_per_token_ms": 200.26079824561404,
+                "prompt_per_second": 4.9934885347532125,
+                "predicted_n": 27,
+                "predicted_ms": 8896.005,
+                "predicted_per_token_ms": 342.15403846153845,
+                "predicted_per_second": 2.922660227821365
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.29695425599999226
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0001847069999598716,
+              "dispatch_s": 0.00019163999996862913,
+              "finish_s": 31.728519647999974,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 114,
+              "generated": 27,
+              "erased": 0
+            }
+          ],
+          "latency_s": 32.02575248400001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/54",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return s0 == s1\",\n  \"new\": \"return set(s0) == set(s1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 198,
+                "prompt_ms": 22844.47,
+                "prompt_per_token_ms": 115.37611111111111,
+                "prompt_per_second": 8.667305479181614,
+                "predicted_n": 30,
+                "predicted_ms": 17429.836,
+                "predicted_per_token_ms": 601.0288275862068,
+                "predicted_per_second": 1.663813704271228
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.23085247599999548
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004507740000008198,
+              "dispatch_s": 0.00045599399999218804,
+              "finish_s": 40.27712184699999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 198,
+              "generated": 30,
+              "erased": 0
+            }
+          ],
+          "latency_s": 40.50831102199999,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/55",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n == 2:\\n        return 2\",\n  \"new\": \"if n == 3:\\n        return 3\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 104,
+                "prompt_ms": 7930.674,
+                "prompt_per_token_ms": 76.25648076923076,
+                "prompt_per_second": 13.113639521685041,
+                "predicted_n": 37,
+                "predicted_ms": 38878.899,
+                "predicted_per_token_ms": 1079.9694166666666,
+                "predicted_per_second": 0.9259521469473712
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.22734495600002447
+            },
+            {
+              "edit": "The failure occurred because the edit changed the base case for the Fibonacci sequence, which caused the function to return incorrect values for the test cases. The Fibonacci sequence is defined such that the first two numbers are 0 and 1, and each subsequent number is the sum of the two preceding ones. Therefore, the correct base cases are `fib(0) == 0` and `fib(1) == 1`.\n\nHere is the corrected function body:\n\n```python\nif n == 0:\n    return 0\nif n == 1:\n    return 1\nreturn fib(n - 1) + fib(n - 2)\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 207,
+                "prompt_ms": 15456.534,
+                "prompt_per_token_ms": 74.66924637681159,
+                "prompt_per_second": 13.392394439788378,
+                "predicted_n": 133,
+                "predicted_ms": 45713.776,
+                "predicted_per_token_ms": 346.31648484848483,
+                "predicted_per_second": 2.8875321959839853
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.3099742409999635
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000812580000001617,
+              "dispatch_s": 31.728854786,
+              "finish_s": 78.79681034699996,
+              "slot": 0,
+              "reused": 52,
+              "prefilled": 104,
+              "generated": 37,
+              "erased": 0
+            },
+            {
+              "arrival_s": 79.024662159,
+              "dispatch_s": 79.02467698699996,
+              "finish_s": 140.213398196,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 207,
+              "generated": 133,
+              "erased": 0
+            }
+          ],
+          "latency_s": 140.523892478,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/56",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"depth += 1\",\n  \"new\": \"depth -= 1\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 141,
+                "prompt_ms": 10752.036,
+                "prompt_per_token_ms": 76.2555744680851,
+                "prompt_per_second": 13.11379537791726,
+                "predicted_n": 23,
+                "predicted_ms": 7467.354,
+                "predicted_per_token_ms": 339.42518181818184,
+                "predicted_per_second": 2.946157367120937
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.23579312300000765
+            },
+            {
+              "edit": "The rejected edit swapped the operations for opening and closing brackets, which caused the function to fail the tests. The correct operation for an opening bracket should increase the depth, while the correct operation for a closing bracket should decrease the depth.\n\nHere is the corrected function body:\n\n```python\ndef correct_bracketing(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> correct_bracketing(\"<\")\n    False\n    >>> correct_bracketing(\"<>\")\n    True\n    >>> correct_bracketing(\"<<><>>\")\n    True\n    >>> correct_bracketing(\"><<>\")\n    False\n    \"\"\"\n    depth = 0\n    for b in brackets:\n        if b == \"<\":\n            depth += 1\n        else:\n            depth -= 1\n        if depth < 0:\n            return False\n    return depth == 0\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 230,
+                "prompt_ms": 16964.894,
+                "prompt_per_token_ms": 73.76040869565217,
+                "prompt_per_second": 13.557408610982185,
+                "predicted_n": 195,
+                "predicted_ms": 74780.434,
+                "predicted_per_token_ms": 385.4661546391752,
+                "predicted_per_second": 2.594261488239023
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.17038942500005305
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.001071110999987468,
+              "dispatch_s": 40.27754526799998,
+              "finish_s": 58.72745806199998,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 141,
+              "generated": 23,
+              "erased": 0
+            },
+            {
+              "arrival_s": 58.96381204199997,
+              "dispatch_s": 58.963828432000014,
+              "finish_s": 150.87578859300004,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 230,
+              "generated": 195,
+              "erased": 0
+            }
+          ],
+          "latency_s": 151.046680456,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "runner_s": 157.34183844100005,
+      "server_cpu_s": 312.91999999999996,
+      "tasks": [
+        {
+          "task": "Python/53",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return x + y + y + x\",\n    \"new\": \"return x + y\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 114,
+                "prompt_ms": 22887.426,
+                "prompt_per_token_ms": 200.7668947368421,
+                "prompt_per_second": 4.980900866702966,
+                "predicted_n": 27,
+                "predicted_ms": 8775.838,
+                "predicted_per_token_ms": 337.53223076923075,
+                "predicted_per_second": 2.962680031240321
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2774858000000222
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00019729899997855682,
+              "dispatch_s": 0.0002041710000639796,
+              "finish_s": 31.86839701200006,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 114,
+              "generated": 27,
+              "erased": 140
+            }
+          ],
+          "latency_s": 32.146204461000025,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/54",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return s0 == s1\",\n  \"new\": \"return set(s0) == set(s1)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 198,
+                "prompt_ms": 22902.119,
+                "prompt_per_token_ms": 115.66726767676766,
+                "prompt_per_second": 8.64548821879757,
+                "predicted_n": 30,
+                "predicted_ms": 23405.267,
+                "predicted_per_token_ms": 807.0781724137931,
+                "predicted_per_second": 1.2390373500118586
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.23649859700003617
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00047230200004833023,
+              "dispatch_s": 0.00047730200003570644,
+              "finish_s": 46.50889095700006,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 198,
+              "generated": 30,
+              "erased": 227
+            }
+          ],
+          "latency_s": 46.74576213,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/55",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n == 2:\\n        return 2\",\n  \"new\": \"if n == 3:\\n        return 3\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 156,
+                "prompt_ms": 11743.767,
+                "prompt_per_token_ms": 75.2805576923077,
+                "prompt_per_second": 13.28364229297124,
+                "predicted_n": 37,
+                "predicted_ms": 28691.692,
+                "predicted_per_token_ms": 796.9914444444444,
+                "predicted_per_second": 1.2547186133184476
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.23601500500001293
+            },
+            {
+              "edit": "The failure occurred because the edit changed the base case for the Fibonacci sequence, which caused the function to return incorrect values for the test cases. The Fibonacci sequence is defined such that the first two numbers are 0 and 1, and each subsequent number is the sum of the two preceding ones. Therefore, the base cases should be `fib(0) == 0` and `fib(1) == 1`.\n\nHere is the corrected function body:\n\n```python\nif n == 0:\n    return 0\nif n == 1:\n    return 1\nreturn fib(n - 1) + fib(n - 2)\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 212,
+                "prompt_ms": 15740.336,
+                "prompt_per_token_ms": 74.2468679245283,
+                "prompt_per_second": 13.46858161096434,
+                "predicted_n": 133,
+                "predicted_ms": 44480.274,
+                "predicted_per_token_ms": 336.9717727272727,
+                "predicted_per_second": 2.967607618604148
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2523673849999568
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0008375539999860848,
+              "dispatch_s": 46.50932801400006,
+              "finish_s": 87.36965736900004,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 156,
+              "generated": 37,
+              "erased": 192
+            },
+            {
+              "arrival_s": 87.60626817800005,
+              "dispatch_s": 87.60628349600006,
+              "finish_s": 148.21038937700007,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 212,
+              "generated": 133,
+              "erased": 344
+            }
+          ],
+          "latency_s": 148.463265773,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/56",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"depth += 1\",\n  \"new\": \"depth -= 1\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 193,
+                "prompt_ms": 14205.488,
+                "prompt_per_token_ms": 73.60356476683937,
+                "prompt_per_second": 13.586298478447205,
+                "predicted_n": 23,
+                "predicted_ms": 18497.835,
+                "predicted_per_token_ms": 840.8106818181818,
+                "predicted_per_second": 1.1893283727528114
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.24800921600001402
+            },
+            {
+              "edit": "The rejected edit swapped the operations for opening and closing brackets, which caused the function to fail the tests. The correct operation for an opening bracket should increase the depth, while the correct operation for a closing bracket should decrease the depth.\n\nHere is the corrected function body:\n\n```python\ndef correct_bracketing(brackets: str):\n    \"\"\" brackets is a string of \"<\" and \">\".\n    return True if every opening bracket has a corresponding closing bracket.\n\n    >>> correct_bracketing(\"<\")\n    False\n    >>> correct_bracketing(\"<>\")\n    True\n    >>> correct_bracketing(\"<<><>>\")\n    True\n    >>> correct_bracketing(\"><<>\")\n    False\n    \"\"\"\n    depth = 0\n    for b in brackets:\n        if b == \"<\":\n            depth += 1\n        else:\n            depth -= 1\n        if depth < 0:\n            return False\n    return depth == 0\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 235,
+                "prompt_ms": 17341.271,
+                "prompt_per_token_ms": 73.7926425531915,
+                "prompt_per_second": 13.551486508687857,
+                "predicted_n": 195,
+                "predicted_ms": 74373.425,
+                "predicted_per_token_ms": 383.3681701030928,
+                "predicted_per_second": 2.6084585992913465
+              },
+              "passed": false,
+              "reason": "upstream tests failed",
+              "elapsed_s": 0.15917045300000154
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010579990000678663,
+              "dispatch_s": 31.869814892000022,
+              "finish_s": 65.00887878499998,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 193,
+              "generated": 23,
+              "erased": 215
+            },
+            {
+              "arrival_s": 65.257490286,
+              "dispatch_s": 65.25750801900006,
+              "finish_s": 157.18193350900003,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 235,
+              "generated": 195,
+              "erased": 429
+            }
+          ],
+          "latency_s": 157.341504139,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        }
+      ]
+    }
+  ]
+}

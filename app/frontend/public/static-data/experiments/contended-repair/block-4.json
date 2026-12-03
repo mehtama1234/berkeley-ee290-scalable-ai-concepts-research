@@ -1,0 +1,936 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 4,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": "model name\t: AMD EPYC 9V74 80-Core Processor",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/25": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 1.0923946719999975
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.24349151900000265
+      }
+    },
+    "Python/26": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.2021637750000025
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.41223493500000075
+      }
+    },
+    "Python/27": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.16374209399999984
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.13829158999999436
+      }
+    },
+    "Python/28": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.1980459959999905
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.23466915800000265
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "lru",
+      "runner_s": 133.678760517,
+      "server_cpu_s": 266.90000000000003,
+      "tasks": [
+        {
+          "task": "Python/25",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"i <= int(math.sqrt(n) + 1)\",\n  \"new\": \"i < int(math.sqrt(n) + 1)\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 249,
+                "prompt_ms": 17389.915,
+                "prompt_per_token_ms": 69.83901606425704,
+                "prompt_per_second": 14.318643880663014,
+                "predicted_n": 35,
+                "predicted_ms": 7753.515,
+                "predicted_per_token_ms": 228.04455882352943,
+                "predicted_per_second": 4.385107915571195
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The issue with the rejected edit is that when `i` is equal to the square root of `n`, the condition `n % i == 0` will still be true, and `i` will be appended to the list of factors. However, the subsequent division `n //= i` will not change `n` because `i` is the square root of `n`. This will cause an infinite loop because `i` will continue to be incremented without ever reaching a value that makes `n % i != 0`.\n\nTo fix this, we should include `i` in the list of factors only if `n % i == 0` and then divide `n` by `i`. If `n % i != 0`, we should increment `i` and continue the loop. Additionally, we should ensure that `i` starts from 2 and goes up to the square root of `n`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef factorize(n: int) -> List[int]:\n    \"\"\" Return list of prime factors of given integer in the order from smallest to largest.\n    Each of the factors should be listed number of times corresponding to how many times it appeares in factorization.\n    Input number should be equal to the product of all factors\n    >>> factorize(8)\n    [2, 2, 2]\n    >>> factorize(25)\n    [5, 5]\n    >>> factorize(70)\n    [2, 5, 7]\n    \"\"\"\n    import math\n    fact = []\n    i = 2\n    while i <= int(math.sqrt(n) + 1):\n        if n % i == 0:\n            fact.append(i)\n            n //= i\n        else:\n            i += 1\n\n    if n > 1:\n        fact.append(n)\n    return fact\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 299,
+                "prompt_ms": 12886.799,
+                "prompt_per_token_ms": 43.09966220735786,
+                "prompt_per_second": 23.202037992522424,
+                "predicted_n": 392,
+                "predicted_ms": 95506.054,
+                "predicted_per_token_ms": 244.2610076726343,
+                "predicted_per_second": 4.093981309289566
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006839349999978594,
+              "dispatch_s": 0.0006921370000014804,
+              "finish_s": 25.146653505000003,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 249,
+              "generated": 35,
+              "erased": 0
+            },
+            {
+              "arrival_s": 25.147150322,
+              "dispatch_s": 25.147157613000005,
+              "finish_s": 133.67771645800002,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 299,
+              "generated": 392,
+              "erased": 0
+            }
+          ],
+          "latency_s": 133.678435836,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/26",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [n for n in numbers if c[n] < 1]\",\n  \"new\": \"return [n for n in numbers if c[n] == 1]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 17402.073,
+                "prompt_per_token_ms": 108.0874099378882,
+                "prompt_per_second": 9.25177132632417,
+                "predicted_n": 43,
+                "predicted_ms": 22140.754,
+                "predicted_per_token_ms": 527.1608095238096,
+                "predicted_per_second": 1.8969543674980534
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure occurred because the rejected edit changed the condition in the list comprehension to `c[n] == 1`, which would only keep elements that occur exactly once. However, the original function's purpose was to remove elements that occur more than once, not to keep only those that occur exactly once. Therefore, the correct condition should be `c[n] < 2`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef remove_duplicates(numbers: List[int]) -> List[int]:\n    \"\"\" From a list of integers, remove all elements that occur more than once.\n    Keep order of elements left the same as in the input.\n    >>> remove_duplicates([1, 2, 3, 2, 4])\n    [1, 3, 4]\n    \"\"\"\n    import collections\n    c = collections.Counter(numbers)\n    return [n for n in numbers if c[n] < 2]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 219,
+                "prompt_ms": 9441.142,
+                "prompt_per_token_ms": 43.110237442922376,
+                "prompt_per_second": 23.196346374199223,
+                "predicted_n": 192,
+                "predicted_ms": 44494.254,
+                "predicted_per_token_ms": 232.95420942408379,
+                "predicted_per_second": 4.2926891189140965
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010004450000025145,
+              "dispatch_s": 0.0010054020000040964,
+              "finish_s": 39.546013833,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 43,
+              "erased": 0
+            },
+            {
+              "arrival_s": 39.54643111200001,
+              "dispatch_s": 39.546438493,
+              "finish_s": 93.623953585,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 219,
+              "generated": 192,
+              "erased": 0
+            }
+          ],
+          "latency_s": 93.62475652600001,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/27",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return string.lower()\",\n    \"new\": \"return string.swapcase()\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 53,
+                "prompt_ms": 2690.688,
+                "prompt_per_token_ms": 50.76769811320755,
+                "prompt_per_second": 19.697564340421483,
+                "predicted_n": 23,
+                "predicted_ms": 5125.648,
+                "predicted_per_token_ms": 232.984,
+                "predicted_per_second": 4.292140232805686
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 1.0100416349999932
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.001278808000009235,
+              "dispatch_s": 104.171150725,
+              "finish_s": 112.156831019,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 53,
+              "generated": 23,
+              "erased": 0
+            }
+          ],
+          "latency_s": 113.167188142,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/28",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return ' '.join(strings)\",\n  \"new\": \"return ''.join(strings)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 109,
+                "prompt_ms": 5042.389,
+                "prompt_per_token_ms": 46.2604495412844,
+                "prompt_per_second": 21.616737621789987,
+                "predicted_n": 24,
+                "predicted_ms": 5360.965,
+                "predicted_per_token_ms": 233.0854347826087,
+                "predicted_per_second": 4.290272367008551
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.40148558100000287
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0015061149999979762,
+              "dispatch_s": 93.624847892,
+              "finish_s": 104.17075429700002,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 109,
+              "generated": 24,
+              "erased": 0
+            }
+          ],
+          "latency_s": 104.57257779800001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "planner",
+      "runner_s": 133.70292756899997,
+      "server_cpu_s": 266.92,
+      "tasks": [
+        {
+          "task": "Python/25",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"i <= int(math.sqrt(n) + 1)\",\n  \"new\": \"i < int(math.sqrt(n) + 1)\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 249,
+                "prompt_ms": 17443.606,
+                "prompt_per_token_ms": 70.05464257028112,
+                "prompt_per_second": 14.274571438955913,
+                "predicted_n": 35,
+                "predicted_ms": 7777.466,
+                "predicted_per_token_ms": 228.74900000000002,
+                "predicted_per_second": 4.371603810289881
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The issue with the rejected edit is that when `i` is equal to the square root of `n`, the condition `n % i == 0` will still be true, and `i` will be appended to the list of factors. However, the subsequent division `n //= i` will not change `n` because `i` is the square root of `n`. This will cause an infinite loop because `i` will continue to be incremented without ever reaching a value that makes `n % i != 0`.\n\nTo fix this, we should include `i` in the list of factors only if `n % i == 0` and then divide `n` by `i`. If `n % i != 0`, we should increment `i` and continue the loop. Additionally, we should ensure that `i` starts from 2 and goes up to the square root of `n`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef factorize(n: int) -> List[int]:\n    \"\"\" Return list of prime factors of given integer in the order from smallest to largest.\n    Each of the factors should be listed number of times corresponding to how many times it appeares in factorization.\n    Input number should be equal to the product of all factors\n    >>> factorize(8)\n    [2, 2, 2]\n    >>> factorize(25)\n    [5, 5]\n    >>> factorize(70)\n    [2, 5, 7]\n    \"\"\"\n    import math\n    fact = []\n    i = 2\n    while i <= int(math.sqrt(n) + 1):\n        if n % i == 0:\n            fact.append(i)\n            n //= i\n        else:\n            i += 1\n\n    if n > 1:\n        fact.append(n)\n    return fact\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 299,
+                "prompt_ms": 12967.664,
+                "prompt_per_token_ms": 43.37011371237458,
+                "prompt_per_second": 23.057352503889675,
+                "predicted_n": 392,
+                "predicted_ms": 95368.975,
+                "predicted_per_token_ms": 243.91042199488493,
+                "predicted_per_second": 4.0998658106580255
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0001937069999939922,
+              "dispatch_s": 0.00019954600000460232,
+              "finish_s": 25.223600129000005,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 249,
+              "generated": 35,
+              "erased": 0
+            },
+            {
+              "arrival_s": 25.22399523499999,
+              "dispatch_s": 25.22400175499999,
+              "finish_s": 133.701906975,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 299,
+              "generated": 392,
+              "erased": 0
+            }
+          ],
+          "latency_s": 133.70261063899997,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/26",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [n for n in numbers if c[n] < 1]\",\n  \"new\": \"return [n for n in numbers if c[n] == 1]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 17454.654,
+                "prompt_per_token_ms": 108.41399999999999,
+                "prompt_per_second": 9.223900972199164,
+                "predicted_n": 43,
+                "predicted_ms": 22287.021,
+                "predicted_per_token_ms": 530.6433571428572,
+                "predicted_per_second": 1.8845048873961217
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure occurred because the rejected edit changed the condition in the list comprehension to `c[n] == 1`, which would only keep elements that occur exactly once. However, the original function's purpose was to remove elements that occur more than once, not to keep only those that occur exactly once. Therefore, the correct condition should be `c[n] < 2`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef remove_duplicates(numbers: List[int]) -> List[int]:\n    \"\"\" From a list of integers, remove all elements that occur more than once.\n    Keep order of elements left the same as in the input.\n    >>> remove_duplicates([1, 2, 3, 2, 4])\n    [1, 3, 4]\n    \"\"\"\n    import collections\n    c = collections.Counter(numbers)\n    return [n for n in numbers if c[n] < 2]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 219,
+                "prompt_ms": 9500.443,
+                "prompt_per_token_ms": 43.38101826484018,
+                "prompt_per_second": 23.051556648463656,
+                "predicted_n": 192,
+                "predicted_ms": 44510.993,
+                "predicted_per_token_ms": 233.04184816753929,
+                "predicted_per_second": 4.291074791344242
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00044056400000158646,
+              "dispatch_s": 0.00044456000000536733,
+              "finish_s": 39.74422401299998,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 43,
+              "erased": 0
+            },
+            {
+              "arrival_s": 39.744653339999985,
+              "dispatch_s": 39.744661621999995,
+              "finish_s": 93.90226498199999,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 219,
+              "generated": 192,
+              "erased": 0
+            }
+          ],
+          "latency_s": 93.90302709300002,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/27",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return string.lower()\",\n    \"new\": \"return string.swapcase()\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 53,
+                "prompt_ms": 2699.734,
+                "prompt_per_token_ms": 50.93837735849056,
+                "prompt_per_second": 19.63156370220177,
+                "predicted_n": 23,
+                "predicted_ms": 5084.201,
+                "predicted_per_token_ms": 231.10004545454547,
+                "predicted_per_second": 4.327130260979061
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 1.2219091919999983
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006782170000008136,
+              "dispatch_s": 104.44008193199997,
+              "finish_s": 112.39353031800002,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 53,
+              "generated": 23,
+              "erased": 0
+            }
+          ],
+          "latency_s": 113.61573836400001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/28",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return ' '.join(strings)\",\n  \"new\": \"return ''.join(strings)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 109,
+                "prompt_ms": 5045.08,
+                "prompt_per_token_ms": 46.285137614678895,
+                "prompt_per_second": 21.605207449634097,
+                "predicted_n": 24,
+                "predicted_ms": 5347.514,
+                "predicted_per_token_ms": 232.50060869565218,
+                "predicted_per_second": 4.301064008434573
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.4192641650000155
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0008357300000056966,
+              "dispatch_s": 93.90311962000001,
+              "finish_s": 104.43968247000001,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 109,
+              "generated": 24,
+              "erased": 0
+            }
+          ],
+          "latency_s": 104.85927857800002,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "runner_s": 131.42678800699997,
+      "server_cpu_s": 262.3399999999999,
+      "tasks": [
+        {
+          "task": "Python/25",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"i <= int(math.sqrt(n) + 1)\",\n  \"new\": \"i < int(math.sqrt(n) + 1)\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 249,
+                "prompt_ms": 10599.056,
+                "prompt_per_token_ms": 42.56648995983936,
+                "prompt_per_second": 23.492658214090007,
+                "predicted_n": 35,
+                "predicted_ms": 7828.294,
+                "predicted_per_token_ms": 230.24394117647057,
+                "predicted_per_second": 4.343219608256921
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The issue with the rejected edit is that when `i` is equal to the square root of `n`, the condition `n % i == 0` will still be true, and `i` will be appended to the list of factors. However, the loop condition `i < int(math.sqrt(n) + 1)` will not allow `i` to be equal to the square root of `n`, causing the loop to miss the last factor.\n\nTo fix this, we should include the case where `i` is equal to the square root of `n` in the loop. Therefore, the correct condition should be `i <= int(math.sqrt(n) + 1)`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef factorize(n: int) -> List[int]:\n    \"\"\" Return list of prime factors of given integer in the order from smallest to largest.\n    Each of the factors should be listed number of times corresponding to how many times it appeares in factorization.\n    Input number should be equal to the product of all factors\n    >>> factorize(8)\n    [2, 2, 2]\n    >>> factorize(25)\n    [5, 5]\n    >>> factorize(70)\n    [2, 5, 7]\n    \"\"\"\n    import math\n    fact = []\n    i = 2\n    while i <= int(math.sqrt(n) + 1):\n        if n % i == 0:\n            fact.append(i)\n            n //= i\n        else:\n            i += 1\n\n    if n > 1:\n        fact.append(n)\n    return fact\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 304,
+                "prompt_ms": 12792.127,
+                "prompt_per_token_ms": 42.079365131578946,
+                "prompt_per_second": 23.764617096124823,
+                "predicted_n": 345,
+                "predicted_ms": 93185.254,
+                "predicted_per_token_ms": 270.8873662790698,
+                "predicted_per_second": 3.691571200739551
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00019455899996501103,
+              "dispatch_s": 0.0001999269999828357,
+              "finish_s": 25.307130432000008,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 249,
+              "generated": 35,
+              "erased": 283
+            },
+            {
+              "arrival_s": 25.30764684899998,
+              "dispatch_s": 25.30765914699998,
+              "finish_s": 131.425675081,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 304,
+              "generated": 345,
+              "erased": 648
+            }
+          ],
+          "latency_s": 131.426512844,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/26",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [n for n in numbers if c[n] < 1]\",\n  \"new\": \"return [n for n in numbers if c[n] == 1]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 6733.524,
+                "prompt_per_token_ms": 41.82313043478261,
+                "prompt_per_second": 23.910214027602784,
+                "predicted_n": 43,
+                "predicted_ms": 32426.331,
+                "predicted_per_token_ms": 772.0554999999999,
+                "predicted_per_second": 1.2952436709537074
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure occurred because the rejected edit changed the condition in the list comprehension to check if the count of each number is equal to 1, which would remove all numbers that appear at least once, instead of removing duplicates. The correct condition should be `c[n] == 1` to keep only the numbers that appear exactly once.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef remove_duplicates(numbers: List[int]) -> List[int]:\n    \"\"\" From a list of integers, remove all elements that occur more than once.\n    Keep order of elements left the same as in the input.\n    >>> remove_duplicates([1, 2, 3, 2, 4])\n    [1, 3, 4]\n    \"\"\"\n    import collections\n    c = collections.Counter(numbers)\n    return [n for n in numbers if c[n] == 1]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 224,
+                "prompt_ms": 9918.169,
+                "prompt_per_token_ms": 44.27754017857143,
+                "prompt_per_second": 22.58481378972268,
+                "predicted_n": 184,
+                "predicted_ms": 43959.433,
+                "predicted_per_token_ms": 240.21548087431694,
+                "predicted_per_second": 4.162929035049201
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00044776499998988584,
+              "dispatch_s": 0.0004517009999744914,
+              "finish_s": 39.307552587999965,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 43,
+              "erased": 203
+            },
+            {
+              "arrival_s": 39.30801338200001,
+              "dispatch_s": 39.30802421799996,
+              "finish_s": 93.50184122999997,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 224,
+              "generated": 184,
+              "erased": 407
+            }
+          ],
+          "latency_s": 93.50313565099998,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/27",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return string.lower()\",\n  \"new\": \"return string.swapcase()\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 103,
+                "prompt_ms": 4713.07,
+                "prompt_per_token_ms": 45.75796116504854,
+                "prompt_per_second": 21.854120562605694,
+                "predicted_n": 23,
+                "predicted_ms": 5450.326,
+                "predicted_per_token_ms": 247.7420909090909,
+                "predicted_per_second": 4.036455800992455
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.3414051340000128
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006730689999585593,
+              "dispatch_s": 104.19540896500001,
+              "finish_s": 114.69479677300001,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 103,
+              "generated": 23,
+              "erased": 125
+            }
+          ],
+          "latency_s": 115.03655495199996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/28",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return ' '.join(strings)\",\n  \"new\": \"return ''.join(strings)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 114,
+                "prompt_ms": 5053.381,
+                "prompt_per_token_ms": 44.32790350877193,
+                "prompt_per_second": 22.55915396048705,
+                "predicted_n": 24,
+                "predicted_ms": 5336.426,
+                "predicted_per_token_ms": 232.01852173913045,
+                "predicted_per_second": 4.3100007383218655
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.36786734099996465
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.000838023999961024,
+              "dispatch_s": 93.503268553,
+              "finish_s": 104.19506030299999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 114,
+              "generated": 24,
+              "erased": 137
+            }
+          ],
+          "latency_s": 104.56322913099996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "protect30",
+      "runner_s": 134.874008978,
+      "server_cpu_s": 269.23,
+      "tasks": [
+        {
+          "task": "Python/25",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"i <= int(math.sqrt(n) + 1)\",\n  \"new\": \"i < int(math.sqrt(n) + 1)\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 249,
+                "prompt_ms": 17651.251,
+                "prompt_per_token_ms": 70.88855823293173,
+                "prompt_per_second": 14.106648871516244,
+                "predicted_n": 35,
+                "predicted_ms": 7775.844,
+                "predicted_per_token_ms": 228.70129411764705,
+                "predicted_per_second": 4.372515703761547
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The issue with the rejected edit is that when `i` is equal to the square root of `n`, the condition `n % i == 0` will still be true, and `i` will be appended to the list of factors. However, the subsequent division `n //= i` will not change `n` because `i` is the square root of `n`. This will cause an infinite loop because `i` will continue to be incremented without ever reaching a value that makes `n % i != 0`.\n\nTo fix this, we should include `i` in the list of factors only if `n % i == 0` and then divide `n` by `i`. If `n % i != 0`, we should increment `i` and continue the loop. Additionally, we should ensure that `i` starts from 2 and goes up to the square root of `n`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef factorize(n: int) -> List[int]:\n    \"\"\" Return list of prime factors of given integer in the order from smallest to largest.\n    Each of the factors should be listed number of times corresponding to how many times it appeares in factorization.\n    Input number should be equal to the product of all factors\n    >>> factorize(8)\n    [2, 2, 2]\n    >>> factorize(25)\n    [5, 5]\n    >>> factorize(70)\n    [2, 5, 7]\n    \"\"\"\n    import math\n    fact = []\n    i = 2\n    while i <= int(math.sqrt(n) + 1):\n        if n % i == 0:\n            fact.append(i)\n            n //= i\n        else:\n            i += 1\n\n    if n > 1:\n        fact.append(n)\n    return fact\n```",
+              "slot": 0,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 299,
+                "prompt_ms": 12950.042,
+                "prompt_per_token_ms": 43.31117725752508,
+                "prompt_per_second": 23.08872820644134,
+                "predicted_n": 392,
+                "predicted_ms": 96349.471,
+                "predicted_per_token_ms": 246.418084398977,
+                "predicted_per_second": 4.05814371310871
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00020516900002576222,
+              "dispatch_s": 0.00021160900001859773,
+              "finish_s": 25.429645311,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 249,
+              "generated": 35,
+              "erased": 0
+            },
+            {
+              "arrival_s": 25.43009831400002,
+              "dispatch_s": 25.43010697599999,
+              "finish_s": 134.872895912,
+              "slot": 0,
+              "reused": 5,
+              "prefilled": 299,
+              "generated": 392,
+              "erased": 0
+            }
+          ],
+          "latency_s": 134.87369941400004,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/26",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [n for n in numbers if c[n] < 1]\",\n  \"new\": \"return [n for n in numbers if c[n] == 1]\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 17662.237,
+                "prompt_per_token_ms": 109.70333540372671,
+                "prompt_per_second": 9.11549312807885,
+                "predicted_n": 43,
+                "predicted_ms": 22230.346,
+                "predicted_per_token_ms": 529.2939523809524,
+                "predicted_per_second": 1.8893093251899902
+              },
+              "passed": false,
+              "reason": "invalid edit: ValueError",
+              "elapsed_s": 0
+            },
+            {
+              "edit": "The failure occurred because the rejected edit changed the condition in the list comprehension to `c[n] == 1`, which would only keep elements that occur exactly once. However, the original function's purpose was to remove elements that occur more than once, not to keep only those that occur exactly once. Therefore, the correct condition should be `c[n] < 2`.\n\nHere is the corrected function body:\n\n```python\nfrom typing import List\n\n\ndef remove_duplicates(numbers: List[int]) -> List[int]:\n    \"\"\" From a list of integers, remove all elements that occur more than once.\n    Keep order of elements left the same as in the input.\n    >>> remove_duplicates([1, 2, 3, 2, 4])\n    [1, 3, 4]\n    \"\"\"\n    import collections\n    c = collections.Counter(numbers)\n    return [n for n in numbers if c[n] < 2]\n```",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 219,
+                "prompt_ms": 9479.549,
+                "prompt_per_token_ms": 43.28561187214612,
+                "prompt_per_second": 23.102364890987957,
+                "predicted_n": 192,
+                "predicted_ms": 45118.444,
+                "predicted_per_token_ms": 236.22221989528796,
+                "predicted_per_second": 4.233302017241552
+              },
+              "passed": false,
+              "reason": "invalid full body: ValueError",
+              "elapsed_s": 0
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0004667680000238761,
+              "dispatch_s": 0.0004714849999913895,
+              "finish_s": 39.89518240000001,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 43,
+              "erased": 0
+            },
+            {
+              "arrival_s": 39.895569223999985,
+              "dispatch_s": 39.89557705499999,
+              "finish_s": 94.638249729,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 219,
+              "generated": 192,
+              "erased": 0
+            }
+          ],
+          "latency_s": 94.63901570500002,
+          "accepted": false,
+          "on_time": true,
+          "qualified": false
+        },
+        {
+          "task": "Python/27",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return string.lower()\",\n    \"new\": \"return string.swapcase()\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 53,
+                "prompt_ms": 2693.211,
+                "prompt_per_token_ms": 50.81530188679245,
+                "prompt_per_second": 19.67911166262131,
+                "predicted_n": 23,
+                "predicted_ms": 5118.582,
+                "predicted_per_token_ms": 232.6628181818182,
+                "predicted_per_second": 4.298065362633635
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2233641999999918
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0008268770000086079,
+              "dispatch_s": 105.54595070899995,
+              "finish_s": 113.49644885400005,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 53,
+              "generated": 23,
+              "erased": 0
+            }
+          ],
+          "latency_s": 113.72015033499997,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/28",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return ' '.join(strings)\",\n  \"new\": \"return ''.join(strings)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 5,
+                "prompt_n": 109,
+                "prompt_ms": 5037.746,
+                "prompt_per_token_ms": 46.21785321100918,
+                "prompt_per_second": 21.636660522384414,
+                "predicted_n": 24,
+                "predicted_ms": 5342.926,
+                "predicted_per_token_ms": 232.30113043478264,
+                "predicted_per_second": 4.3047573558009224
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.378610899000023
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0010316510000052403,
+              "dispatch_s": 94.63907325100001,
+              "finish_s": 105.16694895399996,
+              "slot": 1,
+              "reused": 5,
+              "prefilled": 109,
+              "generated": 24,
+              "erased": 0
+            }
+          ],
+          "latency_s": 105.54588250200004,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    }
+  ]
+}

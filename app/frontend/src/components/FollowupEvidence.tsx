@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { HeldoutRepair } from "./HeldoutRepair";
 
 const folder = base + "static-data/experiments/";
 type Calibration = {
@@ -25,7 +26,7 @@ type Revision = {
 };
 
 export function FollowupEvidence() {
-  const [data, set] = useState<[Calibration, Queue, Revision]>();
+  const [data, set] = useState<[Calibration, Queue, Revision, Revision]>();
   const [failed, fail] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -34,13 +35,13 @@ export function FollowupEvidence() {
       if (!response.ok) throw Error("Measurement file unavailable");
       return response.json();
     }
-    Promise.all([read("repair-calibration/calibration.json"), read("public-patch-trial/queue.json"), read("repair-calibration/revision.json")])
-      .then(([calibration, queue, revision]) => set([calibration, queue, revision]))
+    Promise.all([read("repair-calibration/calibration.json"), read("public-patch-trial/queue.json"), read("repair-calibration/revision.json"), read("repair-calibration/adapter.json")])
+      .then(([calibration, queue, revision, adapter]) => set([calibration, queue, revision, adapter]))
       .catch(() => { if (!controller.signal.aborted) fail(true); });
     return () => controller.abort();
   }, []);
   if (!data) return <p role="status">{failed ? "Follow-up measurements could not be loaded." : "Loading follow-up measurements…"}</p>;
-  const [cal, queue, revision] = data;
+  const [cal, queue, revision, adapter] = data;
   return <section aria-label="Follow-up experiments">
     <h3>Can the repair agent produce a qualifying cohort?</h3>
     <p>Qwen2.5-Coder-7B repaired {cal.first_pass} of {cal.tasks.length} HumanEvalPack programs on its first attempt.
@@ -61,6 +62,11 @@ export function FollowupEvidence() {
       ? "The revised harness cleared the gate for held-out evaluation." : "The revised harness stopped at calibration."}
       {" "}<a href={folder+"repair-calibration/revision.json"}>Retry evidence</a>
     </p>
+    <p>The parser then accepted complete functions with the original signature. Re-scoring the same
+      responses recovered {adapter.recovered} retry and brought the final pass count to {adapter.final_pass} of eight.
+      {" "}<a href={folder+"repair-calibration/adapter.json"}>Verified wrapper outcomes</a>
+    </p>
+    <HeldoutRepair />
     <h3>What happens when a lease releases early?</h3>
     <p>Two warm owners share two slots. A third request enters the allocator immediately.
     The returning owner arrives after two or seven seconds. Protected slots become available on owner completion or five-second expiry.

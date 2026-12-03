@@ -40,6 +40,29 @@ With four public QuixBugs programs, two repeats, and four cache policies, all 32
 
 **Decision:** keep native slot selection. Every policy has an undefined cost per accepted on-time patch. The experiment demonstrates avoided prefill work. It leaves open whether that work changes delivery cost on tasks an agent can solve. A fresh trial needs an independently calibrated repair agent and untouched evaluation tasks. Production validation still requires observed deployment prices, queue pressure, acceptance criteria, and a team's incumbent and planner choices. [Registered public protocol](../app/frontend/public/static-data/experiments/public-patch-trial/protocol.md) · [Measured task and call ledger](../app/frontend/public/static-data/experiments/public-patch-trial/public-trial.json)
 
+## Held-out public cache-policy decision
+
+We froze a 7B repair harness after it passed six of eight calibration programs, including one recovered retry. We then ran 48 fresh tasks in 12 matched four-task batches. All four policies shared a two-slot allocator. Test execution produced the inter-turn waits. Each task had a 180-second deadline, with one retry permitted.
+
+| Policy | Accepted on time / submitted | Accepted | On time | Retries | Runner seconds per qualifying patch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shared LRU | 36 / 48 | 37 | 45 | 17 | 40.83 |
+| Smallest-cache planner | 35 / 48 | 36 | 43 | 18 | 43.67 |
+| Immediate eviction | 36 / 48 | 37 | 44 | 17 | 41.28 |
+| 30-second protection | 36 / 48 | 37 | 43 | 17 | 40.58 |
+
+**Decision.** Keep shared LRU for this public CPU workload. Neither fixed policy cleared the registered adoption gate.
+
+- Immediate eviction versus Shared LRU changed reserved runner seconds per qualifying patch by +1.1% (paired 95% block-bootstrap interval -0.9% to +3.6%).
+- Immediate eviction versus Smallest-cache planner changed reserved runner seconds per qualifying patch by -5.5% (paired 95% block-bootstrap interval -15.7% to +2.5%).
+- 30-second protection versus Shared LRU changed reserved runner seconds per qualifying patch by -0.6% (paired 95% block-bootstrap interval -3.8% to +3.5%).
+- 30-second protection versus Smallest-cache planner changed reserved runner seconds per qualifying patch by -7.1% (paired 95% block-bootstrap interval -16.9% to -0.8%).
+
+Every buggy original failed and every reference passed its upstream tests.
+The runner fee for this public CPU experiment was zero. A GPU or production decision still requires actual hardware charges, workload arrivals, deadlines and acceptance outcomes, plus the operator's incumbent and planner configurations. The public experiment uses a reproducible LRU baseline and a smallest-cache planner.
+
+[Measurement run](https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/actions/runs/47009002798) · [Frozen protocol](../app/frontend/public/static-data/experiments/contended-repair/protocol.md) · [Scored results](../app/frontend/public/static-data/experiments/contended-repair/score.json)
+
 ## Role of the workbench and the five planes
 
 The shipped workbench supports experiment design. The decision view routes an intervention to the appropriate test and computes a descriptive outcome from user-entered cohort totals. The eight Zero-GPU labs isolate mechanisms and reversible breakpoints. Their inputs can explain a direction of change. Production p99, acceptance, and realized spend require workload measurements. Source hashes establish provenance. Held-out predictions test validity.

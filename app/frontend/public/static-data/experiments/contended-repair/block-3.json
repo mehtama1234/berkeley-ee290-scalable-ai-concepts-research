@@ -1,0 +1,712 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "block": 3,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpu": "model name\t: AMD EPYC 9V74 80-Core Processor",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "controls": {
+    "Python/21": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.262251047999996
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.19532751200000575
+      }
+    },
+    "Python/22": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.20278253099999688
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.2169928130000045
+      }
+    },
+    "Python/23": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.1372453160000049
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.16590579700000774
+      }
+    },
+    "Python/24": {
+      "original": {
+        "passed": false,
+        "reason": "upstream tests failed",
+        "elapsed_s": 0.14903921900000228
+      },
+      "reference": {
+        "passed": true,
+        "reason": "pass",
+        "elapsed_s": 0.1377052309999982
+      }
+    }
+  },
+  "arms": [
+    {
+      "policy": "protect30",
+      "runner_s": 36.027757659,
+      "server_cpu_s": 71.50999999999999,
+      "tasks": [
+        {
+          "task": "Python/21",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [(x - min_number) / (max_number + min_number) for x in numbers]\",\n  \"new\": \"return [(x - min_number) / (max_number - min_number) for x in numbers]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 210,
+                "prompt_ms": 15682.764,
+                "prompt_per_token_ms": 74.67982857142857,
+                "prompt_per_second": 13.390496726214844,
+                "predicted_n": 53,
+                "predicted_ms": 16896.821,
+                "predicted_per_token_ms": 324.9388653846154,
+                "predicted_per_second": 3.0775019750756663
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.33594964399999583
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006576350000102593,
+              "dispatch_s": 0.0006659480000053009,
+              "finish_s": 32.582651305,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 210,
+              "generated": 53,
+              "erased": 0
+            }
+          ],
+          "latency_s": 32.91894267100001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/22",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return values\",\n  \"new\": \"return out\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 15694.963,
+                "prompt_per_token_ms": 97.48424223602484,
+                "prompt_per_second": 10.25806814581213,
+                "predicted_n": 19,
+                "predicted_ms": 4004.142,
+                "predicted_per_token_ms": 222.4523333333333,
+                "predicted_per_second": 4.4953450701798285
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.31763406599999655
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009711250000066229,
+              "dispatch_s": 0.0009768729999990455,
+              "finish_s": 19.702344651000004,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 19,
+              "erased": 0
+            }
+          ],
+          "latency_s": 20.02035617300001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/23",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return len(string) - 1\",\n    \"new\": \"return len(string)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 52,
+                "prompt_ms": 2572.049,
+                "prompt_per_token_ms": 49.462480769230766,
+                "prompt_per_second": 20.217344226334724,
+                "predicted_n": 25,
+                "predicted_ms": 5287.849,
+                "predicted_per_token_ms": 220.32704166666667,
+                "predicted_per_second": 4.538707516042912
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.23167319399999542
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0012501530000008643,
+              "dispatch_s": 20.02052576700001,
+              "finish_s": 27.907248522000003,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 52,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 28.139227155,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/24",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n - i == 0:\",\n  \"new\": \"if n % i == 0:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 72,
+                "prompt_ms": 3477.432,
+                "prompt_per_token_ms": 48.297666666666665,
+                "prompt_per_second": 20.70493398576881,
+                "predicted_n": 29,
+                "predicted_ms": 4187.437,
+                "predicted_per_token_ms": 149.5513214285714,
+                "predicted_per_second": 6.686667763598592
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.14910851199999797
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0014972580000005564,
+              "dispatch_s": 28.139378852000007,
+              "finish_s": 35.878129653,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 72,
+              "generated": 29,
+              "erased": 0
+            }
+          ],
+          "latency_s": 36.027483843,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "lru",
+      "runner_s": 35.838053608999985,
+      "server_cpu_s": 71.15,
+      "tasks": [
+        {
+          "task": "Python/21",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [(x - min_number) / (max_number + min_number) for x in numbers]\",\n  \"new\": \"return [(x - min_number) / (max_number - min_number) for x in numbers]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 210,
+                "prompt_ms": 15662.006,
+                "prompt_per_token_ms": 74.58098095238095,
+                "prompt_per_second": 13.408244129136461,
+                "predicted_n": 53,
+                "predicted_ms": 17056.821,
+                "predicted_per_token_ms": 328.0157884615385,
+                "predicted_per_second": 3.0486337401324666
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.3738406180000027
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00017542799999148428,
+              "dispatch_s": 0.0001815870000001496,
+              "finish_s": 32.721251644999995,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 210,
+              "generated": 53,
+              "erased": 0
+            }
+          ],
+          "latency_s": 33.095477391,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/22",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return values\",\n  \"new\": \"return out\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 15672.883,
+                "prompt_per_token_ms": 97.34709937888199,
+                "prompt_per_second": 10.272519739986574,
+                "predicted_n": 19,
+                "predicted_ms": 3958.938,
+                "predicted_per_token_ms": 219.941,
+                "predicted_per_second": 4.546673880722557
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.3400521430000083
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0003659039999917013,
+              "dispatch_s": 0.000370039999992855,
+              "finish_s": 19.634114939,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 19,
+              "erased": 0
+            }
+          ],
+          "latency_s": 19.974507681999995,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/23",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return len(string) - 1\",\n    \"new\": \"return len(string)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 52,
+                "prompt_ms": 2621.122,
+                "prompt_per_token_ms": 50.40619230769231,
+                "prompt_per_second": 19.838832377890082,
+                "predicted_n": 25,
+                "predicted_ms": 5307.693,
+                "predicted_per_token_ms": 221.153875,
+                "predicted_per_second": 4.521738540642799
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.24570555900001523
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006646769999889557,
+              "dispatch_s": 19.634503129999985,
+              "finish_s": 27.718161390000006,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 52,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 27.964148160999997,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/24",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n - i == 0:\",\n  \"new\": \"if n % i == 0:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 72,
+                "prompt_ms": 3499.692,
+                "prompt_per_token_ms": 48.606833333333334,
+                "prompt_per_second": 20.57323901646202,
+                "predicted_n": 29,
+                "predicted_ms": 4316.208,
+                "predicted_per_token_ms": 154.1502857142857,
+                "predicted_per_second": 6.487175780221899
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.13471007199999008
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0009027389999971547,
+              "dispatch_s": 27.720161458999996,
+              "finish_s": 35.702761012999986,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 72,
+              "generated": 29,
+              "erased": 0
+            }
+          ],
+          "latency_s": 35.83776852099999,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "planner",
+      "runner_s": 35.64988912700002,
+      "server_cpu_s": 70.78,
+      "tasks": [
+        {
+          "task": "Python/21",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [(x - min_number) / (max_number + min_number) for x in numbers]\",\n  \"new\": \"return [(x - min_number) / (max_number - min_number) for x in numbers]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 210,
+                "prompt_ms": 8849.46,
+                "prompt_per_token_ms": 42.14028571428571,
+                "prompt_per_second": 23.730261507481817,
+                "predicted_n": 53,
+                "predicted_ms": 17054.174,
+                "predicted_per_token_ms": 327.9648846153846,
+                "predicted_per_second": 3.0491069224460827
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.34730862999998635
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0001551180000092245,
+              "dispatch_s": 0.0001612070000192034,
+              "finish_s": 32.650642847,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 210,
+              "generated": 53,
+              "erased": 0
+            }
+          ],
+          "latency_s": 32.99827077500001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/22",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return values\",\n  \"new\": \"return out\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 6744.771,
+                "prompt_per_token_ms": 41.89298757763975,
+                "prompt_per_second": 23.870343411214407,
+                "predicted_n": 19,
+                "predicted_ms": 12579.69,
+                "predicted_per_token_ms": 698.8716666666667,
+                "predicted_per_second": 1.4308778674196265
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.2725969980000116
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00034395100001916035,
+              "dispatch_s": 0.0003478370000209452,
+              "finish_s": 19.326585721000015,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 19,
+              "erased": 0
+            }
+          ],
+          "latency_s": 19.599554036,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/23",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return len(string) - 1\",\n    \"new\": \"return len(string)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 50,
+                "prompt_n": 52,
+                "prompt_ms": 2609.942,
+                "prompt_per_token_ms": 50.191192307692305,
+                "prompt_per_second": 19.923814398940664,
+                "predicted_n": 25,
+                "predicted_ms": 5278.937,
+                "predicted_per_token_ms": 219.95570833333332,
+                "predicted_per_second": 4.546369846808173
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.22153444399998534
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0006237150000174552,
+              "dispatch_s": 19.32700347300002,
+              "finish_s": 27.427721155,
+              "slot": 1,
+              "reused": 50,
+              "prefilled": 52,
+              "generated": 25,
+              "erased": 0
+            }
+          ],
+          "latency_s": 27.64955016600001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/24",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n - i == 0:\",\n  \"new\": \"if n % i == 0:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 52,
+                "prompt_n": 72,
+                "prompt_ms": 3516.267,
+                "prompt_per_token_ms": 48.837041666666664,
+                "prompt_per_second": 20.476260761768092,
+                "predicted_n": 29,
+                "predicted_ms": 4407.488,
+                "predicted_per_token_ms": 157.41028571428572,
+                "predicted_per_second": 6.352825010527538
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.1447905320000018
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007876110000211156,
+              "dispatch_s": 27.428064217000014,
+              "finish_s": 35.504624699000004,
+              "slot": 1,
+              "reused": 52,
+              "prefilled": 72,
+              "generated": 29,
+              "erased": 0
+            }
+          ],
+          "latency_s": 35.64965212600001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "policy": "evict",
+      "runner_s": 39.977400777000014,
+      "server_cpu_s": 79.33999999999997,
+      "tasks": [
+        {
+          "task": "Python/21",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return [(x - min_number) / (max_number + min_number) for x in numbers]\",\n  \"new\": \"return [(x - min_number) / (max_number - min_number) for x in numbers]\"\n}",
+              "slot": 0,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 210,
+                "prompt_ms": 15674.124,
+                "prompt_per_token_ms": 74.63868571428571,
+                "prompt_per_second": 13.397877929254612,
+                "predicted_n": 53,
+                "predicted_ms": 20953.432,
+                "predicted_per_token_ms": 402.9506153846154,
+                "predicted_per_second": 2.4816936910382985
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.31067116799999894
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.00017144700001381352,
+              "dispatch_s": 0.00017662499999460124,
+              "finish_s": 36.76003143700001,
+              "slot": 0,
+              "reused": 0,
+              "prefilled": 210,
+              "generated": 53,
+              "erased": 262
+            }
+          ],
+          "latency_s": 37.07126154900001,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/22",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"return values\",\n  \"new\": \"return out\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 161,
+                "prompt_ms": 15685.034,
+                "prompt_per_token_ms": 97.42257142857143,
+                "prompt_per_second": 10.264561747204374,
+                "predicted_n": 19,
+                "predicted_ms": 3956.272,
+                "predicted_per_token_ms": 219.79288888888888,
+                "predicted_per_second": 4.54973773289602
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.3082023750000076
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0003905959999883635,
+              "dispatch_s": 0.0003944320000073276,
+              "finish_s": 19.775325427000013,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 161,
+              "generated": 19,
+              "erased": 179
+            }
+          ],
+          "latency_s": 20.083883229999998,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/23",
+          "attempts": [
+            {
+              "edit": "{\n    \"old\": \"return len(string) - 1\",\n    \"new\": \"return len(string)\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 102,
+                "prompt_ms": 4630.815,
+                "prompt_per_token_ms": 45.40014705882353,
+                "prompt_per_second": 22.026360370690693,
+                "predicted_n": 25,
+                "predicted_ms": 5264.694,
+                "predicted_per_token_ms": 219.36225000000002,
+                "predicted_per_second": 4.558669506717769
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.21757605700000227
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0005817329999899812,
+              "dispatch_s": 19.775730726999996,
+              "finish_s": 29.969978083,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 102,
+              "generated": 25,
+              "erased": 126
+            }
+          ],
+          "latency_s": 30.187858317999996,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        },
+        {
+          "task": "Python/24",
+          "attempts": [
+            {
+              "edit": "{\n  \"old\": \"if n - i == 0:\",\n  \"new\": \"if n % i == 0:\"\n}",
+              "slot": 1,
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 124,
+                "prompt_ms": 5621.166,
+                "prompt_per_token_ms": 45.33198387096774,
+                "prompt_per_second": 22.059480186139314,
+                "predicted_n": 29,
+                "predicted_ms": 4081.8,
+                "predicted_per_token_ms": 145.77857142857144,
+                "predicted_per_second": 6.859718751531187
+              },
+              "passed": true,
+              "reason": "pass",
+              "elapsed_s": 0.14204262100000165
+            }
+          ],
+          "calls": [
+            {
+              "arrival_s": 0.0007334700000001249,
+              "dispatch_s": 29.970336804999988,
+              "finish_s": 39.83482708899999,
+              "slot": 1,
+              "reused": 0,
+              "prefilled": 124,
+              "generated": 29,
+              "erased": 152
+            }
+          ],
+          "latency_s": 39.977131493,
+          "accepted": true,
+          "on_time": true,
+          "qualified": true
+        }
+      ]
+    }
+  ]
+}

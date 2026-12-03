@@ -1,0 +1,102 @@
+{
+  "run_id": "47009002798",
+  "commit": "e9170aa99ea06a76f533356a27f938ccbac94852",
+  "controls_failed": [],
+  "totals": {
+    "lru": {
+      "submitted": 48,
+      "qualified": 36,
+      "accepted": 37,
+      "on_time": 45,
+      "retries": 17,
+      "runner_s": 1469.7494998930001,
+      "server_cpu_s": 2927.9900000000002,
+      "reused": 1338,
+      "prefilled": 12634,
+      "queue_s": 1002.5870914159998,
+      "runner_s_per_qualified": 40.826374997027784
+    },
+    "planner": {
+      "submitted": 48,
+      "qualified": 35,
+      "accepted": 36,
+      "on_time": 43,
+      "retries": 18,
+      "runner_s": 1528.464437519,
+      "server_cpu_s": 3045.31,
+      "reused": 1343,
+      "prefilled": 12817,
+      "queue_s": 1008.3724409970002,
+      "runner_s_per_qualified": 43.67041250054286
+    },
+    "evict": {
+      "submitted": 48,
+      "qualified": 36,
+      "accepted": 37,
+      "on_time": 44,
+      "retries": 17,
+      "runner_s": 1486.251235061,
+      "server_cpu_s": 2958.43,
+      "reused": 0,
+      "prefilled": 13972,
+      "queue_s": 1048.6606200930005,
+      "runner_s_per_qualified": 41.28475652947222
+    },
+    "protect30": {
+      "submitted": 48,
+      "qualified": 36,
+      "accepted": 37,
+      "on_time": 43,
+      "retries": 17,
+      "runner_s": 1460.944841211,
+      "server_cpu_s": 2909.25,
+      "reused": 1146,
+      "prefilled": 12826,
+      "queue_s": 1124.142656298,
+      "runner_s_per_qualified": 40.58180114475
+    }
+  },
+  "comparisons": {
+    "evict": {
+      "lru": {
+        "fraction_difference": 0.011227583455004408,
+        "interval": [
+          -0.009498301401422826,
+          0.035912151698672456
+        ],
+        "undefined": 0,
+        "clear": false
+      },
+      "planner": {
+        "fraction_difference": -0.0546286566686538,
+        "interval": [
+          -0.1572832823614423,
+          0.02538026284592343
+        ],
+        "undefined": 0,
+        "clear": false
+      }
+    },
+    "protect30": {
+      "lru": {
+        "fraction_difference": -0.005990584574201985,
+        "interval": [
+          -0.03820616726808912,
+          0.034915792518797284
+        ],
+        "undefined": 0,
+        "clear": false
+      },
+      "planner": {
+        "fraction_difference": -0.07072549076000745,
+        "interval": [
+          -0.16897508349999046,
+          -0.007600471228874861
+        ],
+        "undefined": 0,
+        "clear": false
+      }
+    }
+  },
+  "advance": []
+}

@@ -59,6 +59,7 @@ try {
           const trial = page.locator("#public-patch-trial");
           await trial.getByRole("table", {name: "Measured public task costs"}).waitFor();
           await trial.getByRole("table", {name: "Work-conserving queue measurements"}).waitFor();
+          await trial.getByRole("table", {name: "Held-out repair policy costs"}).waitFor();
           await trial.getByText("Inspect calibration attempts").click();
           assert.equal(await trial.getByRole("table", {name: "Calibration task outcomes"}).locator("tbody tr").count(), 8);
           await trial.getByText("Inspect calibration attempts").click();
