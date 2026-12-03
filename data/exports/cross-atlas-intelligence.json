@@ -1,32 +1,32 @@
 {
-  "generated_at": "2026-12-03T05:49:26+00:00",
+  "generated_at": "2026-12-03T19:16:07+00:00",
   "org_root": "/home/antigravity/mehtama1234",
   "totals": {
-    "repos_scanned": 38,
-    "mml_packets": 546,
-    "lab_scripts": 213,
+    "repos_scanned": 39,
+    "mml_packets": 554,
+    "lab_scripts": 221,
     "claims_allowed_true": 0,
-    "draft_awaiting_meaning_review": 203
+    "draft_awaiting_meaning_review": 211
   },
   "by_fundamental_limit": {
-    "information": 141,
-    "boundary_constraint": 123,
-    "waiting_or_movement": 90,
-    "feedback_or_delay": 71,
+    "information": 142,
+    "boundary_constraint": 124,
+    "waiting_or_movement": 94,
+    "feedback_or_delay": 72,
     "sample_support": 66,
-    "incentive_or_proxy_gap": 55
+    "incentive_or_proxy_gap": 56
   },
   "by_aetherstack_plane": {
     "foundations-theory-and-physics": 244,
-    "plane-5-verified-harness-security-os": 109,
-    "plane-3-rollout-posttraining-studio": 65,
+    "plane-5-verified-harness-security-os": 110,
+    "plane-3-rollout-posttraining-studio": 66,
     "plane-2-lifecycle-training-fabric": 49,
-    "plane-4-disaggregated-serving-plane": 41,
-    "plane-1-silicon-aware-runtime": 38
+    "plane-4-disaggregated-serving-plane": 44,
+    "plane-1-silicon-aware-runtime": 41
   },
   "by_review_status": {
     "unknown": 343,
-    "draft_awaiting_meaning_review": 203
+    "draft_awaiting_meaning_review": 211
   },
   "repos": [
     {
@@ -220,6 +220,14 @@
       "verified_lab_results": 12,
       "primary_plane": "foundations-theory-and-physics",
       "top_limit": "information"
+    },
+    {
+      "repo": "mlsys-2026-systems-concepts-research",
+      "mml_packets": 8,
+      "lab_scripts": 8,
+      "verified_lab_results": 8,
+      "primary_plane": "plane-1-silicon-aware-runtime",
+      "top_limit": "waiting_or_movement"
     },
     {
       "repo": "rl-first-principles",

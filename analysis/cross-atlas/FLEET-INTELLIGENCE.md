@@ -1,28 +1,28 @@
 # AetherStack Cross-Atlas Fleet Intelligence
 
-> **Generated:** `2026-12-03T05:49:26+00:00` | **Repos Scanned:** `38` | **Validated MML Packets:** `546` | **Zero-GPU Lab Scripts:** `213` | **Awaiting Human Meaning Review:** `203` (`claims_allowed: true` count: `0`)
+> **Generated:** `2026-12-03T19:16:07+00:00` | **Repos Scanned:** `39` | **Validated MML Packets:** `554` | **Zero-GPU Lab Scripts:** `221` | **Awaiting Human Meaning Review:** `211` (`claims_allowed: true` count: `0`)
 
 ## 1. Fleet Distribution Across the 5 AetherStack Product Planes
 
 | AetherStack Plane | MML Packets | Share |
 |---|---:|---:|
-| `foundations-theory-and-physics` | 244 | 44.7% |
-| `plane-5-verified-harness-security-os` | 109 | 20.0% |
-| `plane-3-rollout-posttraining-studio` | 65 | 11.9% |
-| `plane-2-lifecycle-training-fabric` | 49 | 9.0% |
-| `plane-4-disaggregated-serving-plane` | 41 | 7.5% |
-| `plane-1-silicon-aware-runtime` | 38 | 7.0% |
+| `foundations-theory-and-physics` | 244 | 44.0% |
+| `plane-5-verified-harness-security-os` | 110 | 19.9% |
+| `plane-3-rollout-posttraining-studio` | 66 | 11.9% |
+| `plane-2-lifecycle-training-fabric` | 49 | 8.8% |
+| `plane-4-disaggregated-serving-plane` | 44 | 7.9% |
+| `plane-1-silicon-aware-runtime` | 41 | 7.4% |
 
 ## 2. Fleet Distribution Across the 6 Fundamental Limits
 
 | Fundamental Limit | MML Packets | Share |
 |---|---:|---:|
-| `information` | 141 | 25.8% |
-| `boundary_constraint` | 123 | 22.5% |
-| `waiting_or_movement` | 90 | 16.5% |
-| `feedback_or_delay` | 71 | 13.0% |
-| `sample_support` | 66 | 12.1% |
-| `incentive_or_proxy_gap` | 55 | 10.1% |
+| `information` | 142 | 25.6% |
+| `boundary_constraint` | 124 | 22.4% |
+| `waiting_or_movement` | 94 | 17.0% |
+| `feedback_or_delay` | 72 | 13.0% |
+| `sample_support` | 66 | 11.9% |
+| `incentive_or_proxy_gap` | 56 | 10.1% |
 
 ## 3. Repository Coverage Matrix (Top & Active Repositories)
 
@@ -51,6 +51,7 @@
 | `frontier-signal-atlas` | 8 | 8 | 8 | `foundations-theory-and-physics` | `boundary_constraint` |
 | `google-deepmind-scaling-book-concepts-research` | 8 | 8 | 8 | `plane-2-lifecycle-training-fabric` | `waiting_or_movement` |
 | `gpu-compute-financing-neoclouds-concepts-research` | 8 | 8 | 8 | `plane-2-lifecycle-training-fabric` | `boundary_constraint` |
+| `mlsys-2026-systems-concepts-research` | 8 | 8 | 8 | `plane-1-silicon-aware-runtime` | `waiting_or_movement` |
 | `world-models-os` | 0 | 8 | 8 | `foundations-theory-and-physics` | `none` |
 | `stanford-ee364a-convex-optimization-concepts-research` | 8 | 0 | 0 | `foundations-theory-and-physics` | `boundary_constraint` |
 | `ai-safety-mechanistic-interp-concepts-research` | 6 | 0 | 0 | `plane-5-verified-harness-security-os` | `information` |
