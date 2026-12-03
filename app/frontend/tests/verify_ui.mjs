@@ -58,6 +58,10 @@ try {
         if (path === "/") {
           const trial = page.locator("#public-patch-trial");
           await trial.getByRole("table", {name: "Measured public task costs"}).waitFor();
+          await trial.getByRole("table", {name: "Work-conserving queue measurements"}).waitFor();
+          await trial.getByText("Inspect calibration attempts").click();
+          assert.equal(await trial.getByRole("table", {name: "Calibration task outcomes"}).locator("tbody tr").count(), 8);
+          await trial.getByText("Inspect calibration attempts").click();
           await trial.getByText("Inspect patches and server counters").click();
           await trial.getByLabel("Measured policy").selectOption("evict");
           await trial.getByText(/bitcount .* run 1/).click();

@@ -1,0 +1,3 @@
+# Verification of recorded complete functions
+
+Two of the three revised retries supplied a complete function and were rejected by the body-only edit parser. Re-score those frozen outputs without generating new text. Accept one function with the trusted name and arguments, no decorators, and no extra module-level statements except imports already in the trusted declaration. Discard the wrapper and revalidate the extracted body against the original sandbox and tests. Preserve both earlier ledgers. Apply the original eight-task capability gate to the resulting repairs. The parser was developed on calibration data; only the untouched cohort can evaluate this combined harness.

@@ -17,9 +17,15 @@ type Queue = {
     calls: { queue_s: number; reply: { prefilled: number; finish_s: number } }[];
   }[];
 };
+type Revision = {
+  first_pass: number;
+  recovered: number;
+  final_pass: number;
+  advance: boolean;
+};
 
 export function FollowupEvidence() {
-  const [data, set] = useState<[Calibration, Queue]>();
+  const [data, set] = useState<[Calibration, Queue, Revision]>();
   const [failed, fail] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -28,20 +34,20 @@ export function FollowupEvidence() {
       if (!response.ok) throw Error("Measurement file unavailable");
       return response.json();
     }
-    Promise.all([read("repair-calibration/calibration.json"), read("public-patch-trial/queue.json")])
-      .then(([calibration, queue]) => set([calibration, queue]))
+    Promise.all([read("repair-calibration/calibration.json"), read("public-patch-trial/queue.json"), read("repair-calibration/revision.json")])
+      .then(([calibration, queue, revision]) => set([calibration, queue, revision]))
       .catch(() => { if (!controller.signal.aborted) fail(true); });
     return () => controller.abort();
   }, []);
   if (!data) return <p role="status">{failed ? "Follow-up measurements could not be loaded." : "Loading follow-up measurements…"}</p>;
-  const [cal, queue] = data;
+  const [cal, queue, revision] = data;
   return <section aria-label="Follow-up experiments">
     <h3>Can the repair agent produce a qualifying cohort?</h3>
     <p>Qwen2.5-Coder-7B repaired {cal.first_pass} of {cal.tasks.length} HumanEvalPack programs on its first attempt.
     Retries recovered {cal.final_pass - cal.first_pass} additional programs. {cal.controls_pass
       ? "All reference solutions passed and every buggy original failed."
       : "The original and reference checks failed the control gate."}</p>
-    <p>{cal.advance ? "The capability gate cleared." : "Stop before held-out evaluation. The registered gate required at least one successful retry."}
+    <p>{cal.advance ? "The original retry interface cleared the capability gate." : "The original retry interface stopped at calibration. Its gate required at least one successful retry."}
     {" "}This calibration scored repair capability. A deadline and cost comparison belong to a separate policy evaluation.</p>
     <details><summary>Inspect calibration attempts</summary>
       <div className="scroll"><table aria-label="Calibration task outcomes"><thead><tr><th>Task</th><th>First attempt</th><th>Retry</th><th>Elapsed seconds</th></tr></thead>
@@ -49,6 +55,12 @@ export function FollowupEvidence() {
       <a href={folder+"repair-calibration/protocol.md"}>Registered capability gate</a>{" · "}
       <a href={folder+"repair-calibration/calibration.json"}>Calibration measurements</a>
     </details>
+    <p>We kept the observed first attempts and changed the retry to a full function-body repair.
+      It recovered {revision.recovered} of {cal.tasks.length - revision.first_pass} failures, giving
+      {" "}{revision.final_pass} passing programs out of {cal.tasks.length}. {revision.advance
+      ? "The revised harness cleared the gate for held-out evaluation." : "The revised harness stopped at calibration."}
+      {" "}<a href={folder+"repair-calibration/revision.json"}>Retry evidence</a>
+    </p>
     <h3>What happens when a lease releases early?</h3>
     <p>Two warm owners share two slots. A third request enters the allocator immediately.
     The returning owner arrives after two or seven seconds. Protected slots become available on owner completion or five-second expiry.

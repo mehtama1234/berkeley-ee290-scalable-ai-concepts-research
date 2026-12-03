@@ -7,6 +7,26 @@ import pytest
 DATA = Path(__file__).resolve().parents[1] / "public/static-data/experiments/public-patch-trial/public-trial.json"
 
 
+def test_calibration_gate_and_queue_ledger():
+    folder = DATA.parent.parent / "repair-calibration"
+    calibration = json.loads((folder / "calibration.json").read_text())
+    tasks = calibration["tasks"]
+    assert {t["task"] for t in tasks} == {f"Python/{i}" for i in range(1, 9)}
+    first = sum(t["attempts"][0]["passed"] for t in tasks)
+    final = sum(t["attempts"][-1]["passed"] for t in tasks)
+    controls = all(t["reference"]["passed"] and not t["original"]["passed"] for t in tasks)
+    assert (first, final, controls) == (calibration["first_pass"], calibration["final_pass"], calibration["controls_pass"])
+    assert calibration["advance"] == (controls and first >= 2 and final >= 4 and final > first)
+    queue = json.loads((DATA.parent / "queue.json").read_text())
+    assert len(queue["blocks"]) == 8
+    for block in queue["blocks"]:
+        incoming, owner = block["calls"]
+        for call in (incoming, owner):
+            assert call["queue_s"] == pytest.approx(call["dispatch_s"] - call["arrival_s"])
+        if block["policy"] == "protect_5s" and block["owner_delay_s"] == 2:
+            assert owner["reply"]["finish_s"] <= incoming["dispatch_s"] < 5
+
+
 def test_measured_policy_totals_and_decisions():
     report = json.loads(DATA.read_text())
     assert set(report["summary"]) == {"native", "evict", "30s", "300s"}
