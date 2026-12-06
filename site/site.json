@@ -1,0 +1,16 @@
+{
+  "kit": "signal-desk-ui",
+  "kitCommit": "7d89dc94dafcd728b54c2feb9d56c0879c267ebc",
+  "set": "courses/berkeley-ee290",
+  "exported": "2026-12-06",
+  "pages": [
+    "index.html",
+    "unit-1.html",
+    "unit-2.html",
+    "unit-3.html",
+    "unit-4.html",
+    "unit-5.html",
+    "sources.html",
+    "site.json"
+  ]
+}
