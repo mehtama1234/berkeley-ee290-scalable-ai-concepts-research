@@ -16,14 +16,18 @@ from services.common.private_files import hash_file_no_follow
 from services.common.strict_json import decode_unique_json
 
 
-def verify_artifact(artifact: object, bundle: object, source_root: Path) -> dict:
+def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
+        approval_trust_runtime_pin: Path | None = None,
+        approval_trust_runtime_pin_sha256: str | None = None) -> dict:
     if not isinstance(artifact, dict):
         raise ValueError("Lab 09 calibration estimate must be a JSON object")
     if _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"}) != artifact.get("artifact_sha256"):
         raise ValueError("Lab 09 calibration estimate SHA-256 mismatch")
     if artifact.get("calibration_input_sha256") != _digest(bundle):
         raise ValueError("Lab 09 calibration estimate is bound to a different input bundle")
-    expected = calibrate(bundle, source_root)
+    expected = calibrate(bundle, source_root,
+        approval_trust_runtime_pin=approval_trust_runtime_pin,
+        approval_trust_runtime_pin_sha256=approval_trust_runtime_pin_sha256)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
     expected_comparison = {key: value for key, value in expected.items() if key not in {"generated_at", "artifact_sha256"}}
     if observed_comparison != expected_comparison:
@@ -42,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("artifact", type=Path)
     parser.add_argument("input", type=Path)
     parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file (required for input v5)")
+    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the runtime pin file (required for input v5)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -50,7 +56,9 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("artifact or calibration input could not be read")
         artifact = decode_unique_json(artifact_raw.decode("utf-8"))
         bundle = decode_unique_json(input_raw.decode("utf-8"))
-        report = verify_artifact(artifact, bundle, args.source_root)
+        report = verify_artifact(artifact, bundle, args.source_root,
+            approval_trust_runtime_pin=args.approval_trust_runtime_pin,
+            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2
