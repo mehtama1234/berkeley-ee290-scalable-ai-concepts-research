@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind coordinator acknowledgement to the downloaded handoff (2026-12-07)
+
+The readiness workflow now records a Trial Coordinator acknowledgement against the exact handoff packet downloaded for review. It validates the packet digests before enabling acknowledgement, rejects a stale packet with clear re-export guidance, and explains a missing coordinator role without implying a write occurred. The OIDC browser journey exercises the stale-snapshot 409 and role-denied 403 paths before a successful acknowledgement. The readiness landing/workbench and existing operator routes remain API-backed; research inventory may be an explicitly labeled static snapshot when the API is unavailable. This does not make the separate `signal-desk-ui` course site a backend-connected application.
+
+**Validation:** TypeScript/Vite production build, mocked OIDC browser journey, and full Workbench end-to-end suite pass. These checks use synthetic OIDC and evidence fixtures; they do not establish real-provider setup, data rights, held-out permission, or production authorization. `git diff --check` passes; `raw-material/` and `mml/` remain untouched.
+
+**Next persistent slice:** complete review of the frontend/backend operator workflows and their landing states, document the supported live versus static surfaces, and merge the verified branch through the required remote checks. Keep external authorization gates false without owner evidence.
+
 ## Persistent North Star execution log — lock Data Steward origin writes (2026-12-07)
 
 Added in-flight guards to Data Steward source-origin attestation and revocation forms. The single attestation action and each source-digest-specific revocation action disable and show progress during the protected request; duplicate submissions are also ignored synchronously. Added the origin mapping and exact-source revocation to the authenticated OIDC browser journey using explicitly synthetic fixture data with source-byte verification false.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchTrialReadinessHandoff, fetchTrialReadinessHandoffChangePacket, readEvidenceOriginMappings, readTrialReadiness, readTrialReadinessEvidenceReferences, readTrialReadinessHandoff, readTrialReadinessHandoffAcknowledgements, readTrialReadinessHandoffChangeSummary, readTrialReviews, recordEvidenceOriginMapping, recordTrialReadinessEvidenceReference, recordTrialReadinessHandoffAcknowledgement, recordTrialReviewAttestation, type EvidenceOriginMapping, type EvidenceOriginMappingReport, type TrialReadinessEvidenceReferenceReport, type TrialReadinessHandoffAcknowledgementReport, type TrialReadinessHandoffChangeSummary, type TrialReview, type TrialReviewReport } from "../api/client";
+import { fetchTrialReadinessHandoff, fetchTrialReadinessHandoffChangePacket, readEvidenceOriginMappings, readTrialReadiness, readTrialReadinessEvidenceReferences, readTrialReadinessHandoffAcknowledgements, readTrialReadinessHandoffChangeSummary, readTrialReviews, recordEvidenceOriginMapping, recordTrialReadinessEvidenceReference, recordTrialReadinessHandoffAcknowledgement, recordTrialReviewAttestation, type EvidenceOriginMapping, type EvidenceOriginMappingReport, type TrialReadinessEvidenceReferenceReport, type TrialReadinessHandoffAcknowledgementReport, type TrialReadinessHandoffChangeSummary, type TrialReview, type TrialReviewReport } from "../api/client";
 import type { TrialReadinessReport } from "../api/types";
 import { useResult } from "./shared";
 import { attestationExpiryError } from "../utils/attestationExpiry";
@@ -84,6 +84,7 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
   const [references, setReferences] = useState<TrialReadinessEvidenceReferenceReport>();
   const [acknowledgements, setAcknowledgements] = useState<TrialReadinessHandoffAcknowledgementReport>();
   const [changeSummary, setChangeSummary] = useState<TrialReadinessHandoffChangeSummary>();
+  const [reviewedHandoff, setReviewedHandoff] = useState<{ protocol_sha256: string; handoff_sha256: string } | null>(null);
   const [message, setMessage] = useState("Loading readiness evidence references…");
   const pendingLocks = useRef(new Set<string>());
   const [pendingActions, setPendingActions] = useState<Record<string, boolean>>({});
@@ -176,6 +177,12 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
     setMessage("Preparing the tenant-scoped coordinator handoff…");
     try {
       const blob = await fetchTrialReadinessHandoff();
+      const handoff = JSON.parse(await blob.text()) as { protocol_sha256?: unknown; handoff_sha256?: unknown };
+      if (typeof handoff.protocol_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(handoff.protocol_sha256) ||
+          typeof handoff.handoff_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(handoff.handoff_sha256)) {
+        throw Error("The coordinator handoff did not contain valid protocol and snapshot digests.");
+      }
+      setReviewedHandoff({ protocol_sha256: handoff.protocol_sha256, handoff_sha256: handoff.handoff_sha256 });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -190,27 +197,39 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
 
   async function acknowledgeCoordinatorHandoff(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!reviewedHandoff) {
+      setMessage("Download and review the current coordinator handoff before acknowledging it.");
+      return;
+    }
     const pendingKey = "coordinator-acknowledgement";
     if (!beginPending(pendingKey)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     setMessage("Checking that the reviewed coordinator handoff is still current…");
     try {
-      const current = await readTrialReadinessHandoff();
       await recordTrialReadinessHandoffAcknowledgement({
-        protocol_sha256: current.protocol_sha256,
-        handoff_sha256: current.handoff_sha256,
+        protocol_sha256: reviewedHandoff.protocol_sha256,
+        handoff_sha256: reviewedHandoff.handoff_sha256,
         disposition: "reviewed",
         rationale: String(values.get("acknowledgement_rationale") ?? "").trim(),
       });
       setAcknowledgements(await readTrialReadinessHandoffAcknowledgements());
       setChangeSummary(await readTrialReadinessHandoffChangeSummary());
       form.reset();
+      setReviewedHandoff(null);
       setMessage("Review acknowledgement recorded for the current handoff digest. It does not approve data rights or held-out execution.");
     } catch (error) {
-      try { setAcknowledgements(await readTrialReadinessHandoffAcknowledgements()); } catch { /* keep the original error */ }
-      try { setChangeSummary(await readTrialReadinessHandoffChangeSummary()); } catch { /* keep the original error */ }
-      setMessage(error instanceof Error ? error.message : "Unable to record coordinator acknowledgement.");
+      const detail = error instanceof Error ? error.message : "Unable to record coordinator acknowledgement.";
+      if (/readiness handoff changed/i.test(detail)) {
+        setReviewedHandoff(null);
+        try { setAcknowledgements(await readTrialReadinessHandoffAcknowledgements()); } catch { /* keep the stale-handoff guidance */ }
+        try { setChangeSummary(await readTrialReadinessHandoffChangeSummary()); } catch { /* keep the stale-handoff guidance */ }
+        setMessage("The handoff changed after the downloaded review. Current status was refreshed; export and review the new snapshot before acknowledging.");
+      } else if (/trial coordinator oidc role is required/i.test(detail)) {
+        setMessage("The server denied this acknowledgement because the Trial Coordinator role is missing. No acknowledgement was recorded.");
+      } else {
+        setMessage(detail);
+      }
     } finally {
       finishPending(pendingKey);
     }
@@ -264,11 +283,15 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
         {acknowledgements.can_acknowledge && <details>
           <summary>Acknowledge reviewed handoff</summary>
           <p>Download and review the current JSON first. The server binds this statement to the current digest and your authenticated Trial Coordinator identity. Any protocol, citation, or source-check change makes it stale.</p>
+          {reviewedHandoff
+            ? <p>Downloaded review snapshot: <code>{reviewedHandoff.handoff_sha256}</code> · protocol <code>{reviewedHandoff.protocol_sha256}</code>.</p>
+            : <p>Export the coordinator handoff to enable an acknowledgement tied to the packet you reviewed.</p>}
           <form onSubmit={(event) => void acknowledgeCoordinatorHandoff(event)}>
             <label>Review note<textarea name="acknowledgement_rationale" required maxLength={2000} /></label>
-            <button type="submit" disabled={Boolean(pendingActions["coordinator-acknowledgement"])}>{pendingActions["coordinator-acknowledgement"] ? "Recording coordinator review…" : "Record coordinator review"}</button>
+            <button type="submit" disabled={!reviewedHandoff || Boolean(pendingActions["coordinator-acknowledgement"])}>{pendingActions["coordinator-acknowledgement"] ? "Recording coordinator review…" : "Record coordinator review"}</button>
           </form>
         </details>}
+        {!acknowledgements.can_acknowledge && <p role="note">Acknowledgement is available only to the assigned Trial Coordinator role. Ask your tenant administrator to assign that role; the current snapshot remains read-only for this session.</p>}
         <p>Coordinator review is an audit statement only. Data rights verified: no. Held-out execution authorized: no.</p>
       </section>}
       {changeSummary && <section aria-label="Changes since coordinator review">
