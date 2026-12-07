@@ -79,6 +79,7 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const protectedRequests = [];
+  const submittedRestoreAcceptances = [];
   await page.route("**/api/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.replace(/^\/api\/v1\//, "");
@@ -199,6 +200,66 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 250));
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(mapping) });
       return;
+    }
+    if (path.startsWith("restore-acceptances/")) {
+      const parts = path.split("/");
+      const restoreId = parts[1];
+      const stageId = parts[2];
+      const makeReport = (events) => {
+        const stageDefs = [
+          ["archive_custody", "Backup archive custody", "aetherstack:recovery:archive"],
+          ["audit_checkpoint_custody", "Audit checkpoint custody", "aetherstack:recovery:audit"],
+          ["tenant_identity_mapping", "Tenant identity mapping", "aetherstack:recovery:identity"],
+          ["isolated_service_restore", "Isolated service restore", "aetherstack:recovery:platform"],
+          ["data_rights_separation", "Data rights separation", "aetherstack:recovery:steward"],
+          ["decision_owner_acceptance", "Decision owner acceptance", "aetherstack:recovery:owner"],
+        ];
+        const stages = Object.fromEntries(stageDefs.map(([id, title, required_role]) => {
+          const latest = [...events].reverse().find((item) => item.stage === id);
+          return [id, {
+            title, required_role,
+            status: latest ? latest.status : "open",
+            can_record: id === "archive_custody",
+            actor_sub: latest?.actor_sub ?? null,
+            occurred_at: latest?.occurred_at ?? null,
+            rationale: latest?.rationale ?? null,
+            review_scope: latest?.review_scope ?? null,
+            evidence_reference: latest?.evidence_reference ?? null,
+            evidence_sha256: latest?.evidence_sha256 ?? null,
+          }];
+        }));
+        return {
+          restore_id: restoreId,
+          owner_checklist_complete: false,
+          production_access_granted: false,
+          held_out_execution_authorized: false,
+          note: "Synthetic OIDC restore fixture; no recovery custody or production access is verified.",
+          stages,
+          events,
+        };
+      };
+      if (route.request().method() === "GET" && parts.length === 2) {
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(makeReport(submittedRestoreAcceptances)) });
+        return;
+      }
+      if (route.request().method() === "POST" && parts.length === 3) {
+        const input = JSON.parse(route.request().postData() ?? "{}");
+        const entry = {
+          audit_id: submittedRestoreAcceptances.length + 1,
+          stage: stageId,
+          status: input.status,
+          actor_sub: "mock-recovery-owner",
+          occurred_at: "2026-12-07T12:00:00+00:00",
+          rationale: input.rationale,
+          review_scope: input.review_scope,
+          evidence_reference: input.evidence_reference,
+          evidence_sha256: input.evidence_sha256,
+        };
+        submittedRestoreAcceptances.push(entry);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(makeReport(submittedRestoreAcceptances)) });
+        return;
+      }
     }
     let body = snapshots.get(path);
     if (path === "flywheel/status") body = JSON.stringify({ status: "running", cycle_status: "disabled", failure_traces: { received: 0, enqueued: 0, deduplicated: 0 } });
@@ -599,6 +660,29 @@ try {
   assert.equal(submittedEvidenceOriginMappings.length, 1);
   assert.equal(submittedEvidenceOriginMappings[0].recorded_status, "revoked");
   assert.ok(protectedRequests.filter((request) => request.path === "trial/evidence-origin-mappings" && request.method === "POST")
+    .every((request) => request.authorization === "Bearer mock-access-token"));
+  const restoreSection = page.locator('section[aria-label="Tenant-scoped restore acceptance"]');
+  const restoreUuid = "11111111-2222-4333-8444-555555555555";
+  await restoreSection.getByLabel("Restore ID from the recovery change record").fill(restoreUuid);
+  await restoreSection.getByRole("button", { name: "Load tenant history" }).click();
+  const archiveStage = restoreSection.locator('article[aria-label="Backup archive custody"]');
+  await archiveStage.waitFor();
+  await archiveStage.getByLabel("Review rationale").fill("   ");
+  await archiveStage.getByLabel("Exact scope").fill("isolated-staging-restore");
+  await archiveStage.getByLabel("Evidence reference").fill("synthetic/restore-check.json");
+  await archiveStage.getByLabel("Evidence SHA-256").fill("C".repeat(64));
+  await archiveStage.getByRole("button", { name: "Append recovery statement" }).click();
+  await restoreSection.getByText(/Provide non-empty rationale, exact scope, and evidence reference/).waitFor();
+  assert.equal(submittedRestoreAcceptances.length, 0);
+  await archiveStage.getByLabel("Review rationale").fill("Synthetic UI lock test; no real backup custody or production access verified.");
+  const appendRestoreBtn = archiveStage.getByRole("button", { name: "Append recovery statement" });
+  await appendRestoreBtn.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Appending statement")));
+  await restoreSection.getByText(/Recovery statement appended to the tenant audit history/).waitFor();
+  assert.equal(submittedRestoreAcceptances.length, 1);
+  assert.equal(submittedRestoreAcceptances[0].evidence_sha256, "c".repeat(64));
+  assert.ok(protectedRequests.filter((request) => request.path === `restore-acceptances/${restoreUuid}/archive_custody` && request.method === "POST")
     .every((request) => request.authorization === "Bearer mock-access-token"));
   const firstTenantScope = createHash("sha256").update("aetherstack-draft-v1\0mock-tenant-1\0mock-operator").digest("hex");
   const workloadInput = page.getByLabel("Workload / cohort");
