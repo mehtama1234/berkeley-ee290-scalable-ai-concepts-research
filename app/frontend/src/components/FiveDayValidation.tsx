@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { RepositoryEvidenceNotice } from "./shared";
 
 type Mode = "main" | "maximum_credit";
 type Outcome = {
@@ -57,6 +58,7 @@ export function FiveDayValidation() {
   return (
     <div data-testid="five-day-validation">
       <h3>Five unused days · June 2–6</h3>
+      <RepositoryEvidenceNotice />
       {!data ? (
         <p role="status">
           {failed

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
 import { FollowupEvidence } from "./FollowupEvidence";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const folder = base + "static-data/experiments/public-patch-trial/";
 const repo =
@@ -86,6 +87,7 @@ export function PublicPatchTrial() {
   return (
     <section id="public-patch-trial">
       <h2>Measured coding-task trial</h2>
+      <RepositoryEvidenceNotice />
       {!r ? (
         <p role="status">
           {error

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const folder = base + "static-data/experiments/harness-compaction/";
 const liveRunFolder = folder + "live-llm-run-47044203397/";
@@ -114,6 +115,7 @@ export function HarnessCompaction() {
   return (
     <section aria-label="Context compaction and step-verification harness trial">
       <h3>Plane 5: Compaction evidence across execution modes</h3>
+      <RepositoryEvidenceNotice />
       {!score || !liveScore || !replicationScore ? (
         <p role="status">
           {failed
