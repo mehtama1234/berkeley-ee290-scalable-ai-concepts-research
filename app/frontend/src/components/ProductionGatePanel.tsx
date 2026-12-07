@@ -32,6 +32,14 @@ export function ProductionGatePanel() {
     const expiresAt = String(values.get("expires_at") ?? "").trim();
     const evidenceReference = String(values.get("evidence_reference") ?? "").trim();
     const evidenceSha256 = String(values.get("evidence_sha256") ?? "").trim();
+    if (Boolean(evidenceReference) !== Boolean(evidenceSha256)) {
+      setMessage("Provide both evidence reference and SHA-256, or leave both empty.");
+      return;
+    }
+    if (status !== "open" && (!evidenceReference || !evidenceSha256)) {
+      setMessage("Satisfied and accepted-exception reviews require an evidence reference and SHA-256.");
+      return;
+    }
     setMessage(`Recording ${gate.title} review…`);
     try {
       const updated = await recordProductionGateAttestation(gate.id, {
@@ -55,31 +63,34 @@ export function ProductionGatePanel() {
     <p>Record a responsible operator’s review of identity, tenant isolation, audit, deployment, and recovery controls. These entries do not verify the referenced bytes, grant held-out access, change service behavior, or authorize deployment.</p>
     <p role="status">{message}</p>
     {gates && <>
-      {gates.map((gate) => <article key={gate.id} aria-label={gate.title}>
-        <h3>{gate.title}</h3>
-        <p>Status: <strong>{gate.status === "accepted_exception" ? "accepted with exception" : gate.status}</strong>{gate.status === "expired" && ` (previously ${gate.recorded_status})`}</p>
-        <p>Required OIDC role: <code>{gate.required_role}</code></p>
-        {gate.actor_sub && <p>Last reviewed by <code>{gate.actor_sub}</code> at {gate.occurred_at}.</p>}
-        {gate.rationale && <p>Review note: {gate.rationale}</p>}
-        {gate.review_scope && <p>Review scope: {gate.review_scope}</p>}
-        {gate.expires_at && <p>Review expiry: {gate.expires_at}</p>}
-        {gate.evidence_reference && <p>Evidence reference: <code>{gate.evidence_reference}</code> · SHA-256 recorded, bytes unverified.</p>}
-        {gate.can_record && <form onSubmit={(event) => void submit(gate, event)}>
-          <label>Status for {gate.id}
-            <select name="status" value={reviewStatuses[gate.id] ?? "open"} onChange={(event) => setReviewStatuses((current) => ({ ...current, [gate.id]: event.target.value as "satisfied" | "accepted_exception" | "open" }))}>
-              <option value="open">Reopen / not accepted</option>
-              <option value="satisfied">Reviewed as satisfied</option>
-              <option value="accepted_exception">Accepted with exception</option>
-            </select>
-          </label>
-          <label>Review rationale<textarea name="rationale" required maxLength={4000} /></label>
-          <label>Environment / configuration scope<input name="review_scope" required={reviewStatuses[gate.id] !== "open" && reviewStatuses[gate.id] !== undefined} maxLength={500} placeholder="Name the exact environment and configuration reviewed" /></label>
-          <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={reviewStatuses[gate.id] !== "open" && reviewStatuses[gate.id] !== undefined} placeholder="2030-01-31T23:59:59Z" /></label>
-          <label>Evidence reference<input name="evidence_reference" maxLength={2000} /></label>
-          <label>Evidence SHA-256<input name="evidence_sha256" pattern="[0-9a-fA-F]{64}" /></label>
-          <button type="submit">Append operator review</button>
-        </form>}
-      </article>)}
+      {gates.map((gate) => {
+        const selectedStatus = reviewStatuses[gate.id] ?? "open";
+        return <article key={gate.id} aria-label={gate.title}>
+          <h3>{gate.title}</h3>
+          <p>Status: <strong>{gate.status === "accepted_exception" ? "accepted with exception" : gate.status}</strong>{gate.status === "expired" && ` (previously ${gate.recorded_status})`}</p>
+          <p>Required OIDC role: <code>{gate.required_role}</code></p>
+          {gate.actor_sub && <p>Last reviewed by <code>{gate.actor_sub}</code> at {gate.occurred_at}.</p>}
+          {gate.rationale && <p>Review note: {gate.rationale}</p>}
+          {gate.review_scope && <p>Review scope: {gate.review_scope}</p>}
+          {gate.expires_at && <p>Review expiry: {gate.expires_at}</p>}
+          {gate.evidence_reference && <p>Evidence reference: <code>{gate.evidence_reference}</code> · SHA-256 recorded, bytes unverified.</p>}
+          {gate.can_record && <form onSubmit={(event) => void submit(gate, event)}>
+            <label>Status for {gate.id}
+              <select name="status" value={selectedStatus} onChange={(event) => setReviewStatuses((current) => ({ ...current, [gate.id]: event.target.value as "satisfied" | "accepted_exception" | "open" }))}>
+                <option value="open">Reopen / not accepted</option>
+                <option value="satisfied">Reviewed as satisfied</option>
+                <option value="accepted_exception">Accepted with exception</option>
+              </select>
+            </label>
+            <label>Review rationale<textarea name="rationale" required maxLength={4000} /></label>
+            <label>Environment / configuration scope<input name="review_scope" required={selectedStatus !== "open"} maxLength={500} placeholder="Name the exact environment and configuration reviewed" /></label>
+            <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
+            <label>Evidence reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
+            <label>Evidence SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
+            <button type="submit">Append operator review</button>
+          </form>}
+        </article>;
+      })}
       <p>Production access granted: no. Gate review status is advisory and remains separate from identity configuration, held-out execution, and deployment controls.</p>
     </>}
   </section>;
