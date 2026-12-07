@@ -3870,6 +3870,7 @@ class DecisionRecordStore:
 
     def provider_review_bundle_reconciliation_history(
         self, bundle_sha256: str, *, tenant_id: str, limit: int = 25,
+        before_audit_id: int | None = None,
     ) -> dict:
         """Return tenant-local attempts with current policy/preregistration freshness checks."""
         tenant_id = self._validate_tenant_id(tenant_id)
@@ -3877,6 +3878,10 @@ class DecisionRecordStore:
             raise ValueError("provider_review_bundle_digest_invalid")
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("provider_review_bundle_history_limit_invalid")
+        if before_audit_id is not None and (
+            type(before_audit_id) is not int or before_audit_id < 1
+        ):
+            raise ValueError("provider_review_bundle_history_cursor_invalid")
         with self._connect() as db:
             integrity = self._verify_audit_db(db)
             if not integrity["valid"]:
@@ -3894,14 +3899,22 @@ class DecisionRecordStore:
                 "AND action = 'provider_review.bundle_reconciliation' AND record_id = ?",
                 (tenant_id, bundle_sha256),
             ).fetchone()[0]
+            latest_row = db.execute(
+                "SELECT audit_id FROM decision_record_audit WHERE tenant_id = ? "
+                "AND action = 'provider_review.bundle_reconciliation' AND record_id = ? "
+                "ORDER BY audit_id DESC LIMIT 1",
+                (tenant_id, bundle_sha256),
+            ).fetchone()
+            latest_id = latest_row[0] if latest_row else None
+            cursor_sql = " AND audit_id < ?" if before_audit_id is not None else ""
+            cursor_values = (before_audit_id,) if before_audit_id is not None else ()
             rows = db.execute(
                 "SELECT audit_id, occurred_at, actor_sub, event_hash, details_json "
                 "FROM decision_record_audit WHERE tenant_id = ? "
-                "AND action = 'provider_review.bundle_reconciliation' AND record_id = ? "
-                "ORDER BY audit_id DESC LIMIT ?",
-                (tenant_id, bundle_sha256, limit),
+                "AND action = 'provider_review.bundle_reconciliation' AND record_id = ?"
+                + cursor_sql + " ORDER BY audit_id DESC LIMIT ?",
+                (tenant_id, bundle_sha256, *cursor_values, limit),
             ).fetchall()
-            latest_id = rows[0][0] if rows else None
             attempts = []
             for row in rows:
                 audit_id, occurred_at, actor_sub, event_hash, details_raw = row
@@ -3930,6 +3943,14 @@ class DecisionRecordStore:
                     "current_basis_matched": preregistration_current and policy_current,
                     "status": "current" if is_latest and preregistration_current and policy_current else "stale",
                 })
+            has_older = False
+            if rows:
+                has_older = db.execute(
+                    "SELECT 1 FROM decision_record_audit WHERE tenant_id = ? "
+                    "AND action = 'provider_review.bundle_reconciliation' AND record_id = ? "
+                    "AND audit_id < ? LIMIT 1",
+                    (tenant_id, bundle_sha256, rows[-1][0]),
+                ).fetchone() is not None
         return {
             "schema": "aetherstack.provider-review-bundle-reconciliation-history/1",
             "bundle_sha256": bundle_sha256,
@@ -3940,6 +3961,9 @@ class DecisionRecordStore:
             "attempt_count_total": total_attempts,
             "attempt_count_returned": len(attempts),
             "history_truncated": total_attempts > len(attempts),
+            "before_audit_id": before_audit_id,
+            "next_before_audit_id": rows[-1][0] if rows and has_older else None,
+            "has_older_attempts": has_older,
             "evidence_use_authorized": False,
             "held_out_execution_authorized": False,
             "production_access_granted": False,

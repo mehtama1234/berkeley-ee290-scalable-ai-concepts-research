@@ -199,7 +199,7 @@ try {
               response.request().method() === "POST" && response.url().endsWith("/api/v1/private-evidence/bundles"),
             );
             const bundleHistoryLoad = page.waitForResponse((response) =>
-              response.request().method() === "GET" && /\/api\/v1\/private-evidence\/bundles\/[0-9a-f]{64}\/reconciliations$/.test(response.url()),
+              response.request().method() === "GET" && /\/api\/v1\/private-evidence\/bundles\/[0-9a-f]{64}\/reconciliations(?:\?.*)?$/.test(response.url()),
             );
             await privateWorkspace.getByLabel("Import provider review package artifacts").setInputFiles([
               { name: "provider-review.json", mimeType: "application/json", buffer: Buffer.from('{"synthetic":"review artifact"}') },

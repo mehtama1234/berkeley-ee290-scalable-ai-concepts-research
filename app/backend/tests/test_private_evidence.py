@@ -794,6 +794,16 @@ def test_server_bundle_reconciliation_uses_tenant_policy_and_audits_reject_then_
     assert limited_history["attempt_count_total"] == 2
     assert limited_history["attempt_count_returned"] == 1
     assert limited_history["history_truncated"] is True
+    assert limited_history["has_older_attempts"] is True
+    assert limited_history["attempts"][0]["is_latest_attempt"] is True
+    older_history = tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations",
+        params={"limit": 1, "before_audit_id": limited_history["next_before_audit_id"]}, headers=alpha,
+    ).json()
+    assert older_history["attempt_count_returned"] == 1
+    assert older_history["has_older_attempts"] is False
+    assert older_history["attempts"][0]["is_latest_attempt"] is False
+    assert older_history["attempts"][0]["status"] == "stale"
     assert tenant_client.get(
         f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations?limit=0", headers=alpha,
     ).status_code == 422

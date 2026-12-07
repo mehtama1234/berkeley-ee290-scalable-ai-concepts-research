@@ -1195,6 +1195,7 @@ def get_private_evidence_bundle(request: Request, bundle_sha256: str):
 @app.get(API + "/private-evidence/bundles/{bundle_sha256}/reconciliations")
 def get_private_evidence_bundle_reconciliation_history(
     request: Request, bundle_sha256: str, limit: int = 25,
+    before_audit_id: int | None = None,
 ):
     """Return tenant-scoped provider-review attempts and current-basis status."""
     tenant_id = request.state.identity.tenant_id
@@ -1212,6 +1213,7 @@ def get_private_evidence_bundle_reconciliation_history(
             DECISION_DB_PATH, DECISION_SOURCE_ROOT, private_evidence_root=PRIVATE_EVIDENCE_ROOT,
         ).provider_review_bundle_reconciliation_history(
             bundle_sha256, tenant_id=tenant_id, limit=limit,
+            before_audit_id=before_audit_id,
         )
     except HTTPException:
         raise
