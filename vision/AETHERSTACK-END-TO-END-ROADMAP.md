@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — export provider-review history (2026-12-07)
+
+Added a tenant-bound download for the currently loaded reconciliation-history page and an offline CLI that checks the canonical export digest, expected tenant and bundle, attempt counts, and false authorization gates. The export preserves the API's local audit verification status and attempt references. It explicitly does not authenticate the issuer, establish independent custody, prevent rollback, or authorize evidence use, held-out execution, or production access.
+
+**Validation:** the focused provider-review API test passes; frontend TypeScript/Vite production build passes; offline verifier accepts a valid synthetic export and rejects post-export tampering; full browser journey passes, including downloading the empty tenant history page, 40 route/viewport/theme checks, 9 offline labs, and 65 mocked OIDC protected requests. `git diff --check` passes. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** include a verifiable local event proof and a page-chain mechanism so separately downloaded pages can be checked as a complete ordered history. Keep issuer identity, independent custody, anti-rollback, and production authorization false.
+
 ## Persistent North Star execution log — page provider-review reconciliation history (2026-12-07)
 
 Extended the tenant reconciliation-history endpoint with a descending audit-ID cursor and explicit older-page metadata. The Workbench can now load subsequent pages and append them in order while still marking only the latest attempt against the current package policy and preregistration as current. Backend coverage checks page boundaries, latest-attempt classification, changed-policy staleness, and cross-tenant not-found behavior.
