@@ -181,6 +181,12 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
     assert error.value.status_code == 422
     assert "review_packets_do_not_match_authenticated_tenant_record" in error.value.detail
 
+    with pytest.raises(HTTPException) as partial_proofs:
+        partial_body = request_body.model_copy(update={"preflight_trust_manifest_json": "{}"})
+        backend_main.review_recommendation_feedback_package(request, "decision-synthetic", partial_body)
+    assert partial_proofs.value.status_code == 422
+    assert "preflight_signature_inputs_must_be_supplied_together" in partial_proofs.value.detail
+
     with pytest.raises(HTTPException) as stale_error:
         stale_packet = json.loads(request_body.review_packet_after_json)
         stale_packet["record"]["evidence_status"] = "changed-after-export"
@@ -190,6 +196,38 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
         backend_main.review_recommendation_feedback_package(request, "decision-synthetic", stale_body)
     assert stale_error.value.status_code == 422
     assert "review_packet_after_not_current_tenant_audit_snapshot" in stale_error.value.detail
+
+    signed_preflight_fields = (
+        "preflight_trust_manifest_json", "preflight_pin_approval_receipt_json",
+        "preflight_pin_approval_signature_json", "preflight_pin_approval_public_key_json",
+        "preflight_pin_approval_trust_manifest_json", "preflight_trust_manifest_rollover_packet_json",
+        "source_preflight_signature_json", "source_preflight_signer_public_key_json",
+        "outcome_preflight_signature_json", "outcome_preflight_signer_public_key_json",
+    )
+    signed_body = request_body.model_copy(update={field: "{}" for field in signed_preflight_fields})
+    from scripts import verify_recommendation_feedback_package as verifier_module
+    with monkeypatch.context() as signed_patch:
+        def verify_with_caller_supplied_proofs(**kwargs):
+            proof_paths = [
+                "preflight_trust_manifest_path", "preflight_pin_approval_receipt_path",
+                "preflight_pin_approval_signature_path", "preflight_pin_approval_public_key_path",
+                "preflight_pin_approval_trust_manifest_path", "preflight_trust_manifest_rollover_packet_path",
+                "source_preflight_signature_path", "source_preflight_signer_public_key_path",
+                "outcome_preflight_signature_path", "outcome_preflight_signer_public_key_path",
+            ]
+            assert all(kwargs[field].read_text(encoding="utf-8") == "{}" for field in proof_paths)
+            return {
+                "status": "verified", "package_sha256": "c" * 64, "source_linkages_replayed": True,
+                "data_rights_verified": False, "held_out_execution_authorized": False,
+                "production_access_granted": False, "preflight_report_signatures_verified": True,
+                "preflight_trust_manifest_pin_approval_verified": True,
+                "pin_approval_trust_root_origin_independently_verified": False,
+            }
+        signed_patch.setattr(verifier_module, "verify_package", verify_with_caller_supplied_proofs)
+        signed_response = backend_main.review_recommendation_feedback_package(
+            request, "decision-synthetic", signed_body,
+        )
+    assert json.loads(signed_response.body)["preflight_report_signatures_verified"] is True
 
     request.app.state.auth_config.mode = "oidc_api"
     with pytest.raises(HTTPException) as denied:

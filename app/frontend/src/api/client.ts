@@ -290,6 +290,16 @@ export type RecommendationFeedbackPackageInputs = {
   outcome_evidence_json: string;
   review_packet_before_json: string;
   review_packet_after_json: string;
+  preflight_trust_manifest_json?: string;
+  preflight_pin_approval_receipt_json?: string;
+  preflight_pin_approval_signature_json?: string;
+  preflight_pin_approval_public_key_json?: string;
+  preflight_pin_approval_trust_manifest_json?: string;
+  preflight_trust_manifest_rollover_packet_json?: string;
+  source_preflight_signature_json?: string;
+  source_preflight_signer_public_key_json?: string;
+  outcome_preflight_signature_json?: string;
+  outcome_preflight_signer_public_key_json?: string;
 };
 export type RecommendationFeedbackPackageReview = {
   status: "verified";
@@ -307,6 +317,9 @@ export type RecommendationFeedbackPackageReview = {
   tenant_scoped_review: true;
   review_is_read_only: true;
   input_artifacts_are_caller_supplied: true;
+  preflight_report_signatures_verified: boolean;
+  preflight_trust_manifest_pin_approval_verified: boolean;
+  pin_approval_trust_root_origin_independently_verified: false;
 };
 export function reviewRecommendationFeedbackPackage(recordId: string, inputs: RecommendationFeedbackPackageInputs) {
   return live<RecommendationFeedbackPackageReview>(
