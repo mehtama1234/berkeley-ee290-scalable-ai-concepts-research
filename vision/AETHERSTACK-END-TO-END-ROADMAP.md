@@ -2874,3 +2874,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** All 4 CI job commands and workflow YAML syntax validated locally (`router-go` 18/18, `services-python` 49/49, `k8s-manifest-lint` 26 docs / 4 Deployments, `e2e-flywheel-smoke` all 3 phases). These checks exercise synthetic/mock fixtures only; external OIDC, WORM custody, GPU cluster deployment, held-out execution, and production authorization gates remain `false`. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** add W3C `traceparent` tracing, zero-buffered SSE streaming token/TTFT/TPOT accounting, and bounded non-blocking shadow-mirror evaluation to `services/router-go/`.
+
+## 2026-12-07 — Add W3C traceparent tracing, SSE token/TTFT/TPOT accounting, and non-blocking shadow mirroring to router-go
+
+- Added `services/router-go/trace.go` implementing W3C `traceparent` (`00-<32hex>-<16hex>-01`) parsing, child span generation, upstream/guardrails/shadow propagation, and `X-AetherStack-Trace-Id` response echoing.
+- Added `services/router-go/accounting.go` wrapping `http.ResponseWriter` (preserving `http.Flusher` for zero-buffered SSE) to capture real `ttft_ms`, `tpot_ms`, and streamed/JSON token counts, exposed via `aetherstack_router_ttft_ms_sum`, `aetherstack_router_ttft_ms_count`, and `aetherstack_router_streamed_tokens_total` on `GET /metrics`.
+- Added `services/router-go/shadow.go` and CLI flags (`--shadow-url`, `--shadow-sample-rate`, `--shadow-max-inflight`) for bounded, non-blocking detached shadow-mirror evaluation with sensitive header stripping (`Authorization`, `X-AetherStack-Service-Token`, `X-AetherStack-Tenant-Assertion`, `X-Tenant-ID`, `Cookie`), 100-entry comparison ring buffer exposed on `GET /v1/shadow/summary` (service-token protected), and Prometheus metrics (`aetherstack_router_shadow_requests_total`, `aetherstack_router_shadow_divergences_total`).
+- Added 5 `httptest.NewServer` + `-race` tests in `services/router-go/observability_shadow_test.go` and updated `services/router-go/README.md`.
+- **Validation:** `go test -v -race ./...` (23/23 passed, zero races), `go vet ./...`, and `go build` pass locally. Mock upstreams only; real vLLM/SGLang clusters, external OIDC, and production authorization gates remain `false`. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** add pluggable WORM Object-Lock checkpoint publisher and KMS/HSM Ed25519 signer contracts in `services/audit_retention/`, followed by the closed-loop shadow cost evaluator and vLLM/SGLang metrics adapter.

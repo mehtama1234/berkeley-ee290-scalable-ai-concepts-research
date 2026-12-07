@@ -41,6 +41,10 @@ type Config struct {
 	GuardrailsURL           string
 	GuardrailsToken         string
 	GuardrailsTimeout       time.Duration
+	ShadowURL               string
+	ShadowSampleRate        float64
+	ShadowMaxInFlight       int
+	ShadowTimeout           time.Duration
 	TenantChatUpstreams     map[string][]string
 	TenantWorkerCredentials map[string]string
 	ChatMaxInFlight         int
@@ -292,6 +296,11 @@ func NewRouter(cfg Config) *Router {
 	}
 	if strings.TrimSpace(cfg.GuardrailsURL) != "" && chatProxy.configError == nil {
 		if err := chatProxy.ConfigureGuardrails(cfg.GuardrailsURL, cfg.GuardrailsToken, cfg.GuardrailsTimeout); err != nil {
+			chatProxy.configError = err
+		}
+	}
+	if (strings.TrimSpace(cfg.ShadowURL) != "" || cfg.ShadowSampleRate != 0) && chatProxy.configError == nil {
+		if err := chatProxy.ConfigureShadow(cfg.ShadowURL, cfg.ShadowSampleRate, cfg.ShadowMaxInFlight, cfg.ShadowTimeout); err != nil {
 			chatProxy.configError = err
 		}
 	}
@@ -661,7 +670,8 @@ func (r *Router) MetricsText() string {
 	return b.String()
 }
 
-// Handler returns the http.Handler wiring /healthz, /metrics, /v1/route, and /v1/rlvr/lease.
+// Handler returns the http.Handler wiring /healthz, /metrics, /v1/route, /v1/rlvr/lease,
+// /v1/chat/completions, and /v1/shadow/summary with W3C traceparent propagation.
 func (r *Router) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", r.handleHealthz)
@@ -669,7 +679,12 @@ func (r *Router) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/route", r.handleRoute)
 	mux.HandleFunc("POST /v1/rlvr/lease", r.handleRLVRLease)
 	mux.HandleFunc("POST /v1/chat/completions", r.handleChatCompletions)
+	mux.HandleFunc("GET /v1/shadow/summary", r.handleShadowSummary)
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		tc := resolveTraceContext(req)
+		w.Header().Set(traceIDHeader, tc.TraceID)
+		req = req.WithContext(withTraceContext(req.Context(), tc))
+
 		if strings.HasPrefix(req.URL.Path, "/v1/") {
 			expectedToken := r.serviceToken
 			if req.URL.Path == "/v1/chat/completions" && r.teamMode {
@@ -701,6 +716,12 @@ func (r *Router) Handler() http.Handler {
 
 func (r *Router) handleChatCompletions(w http.ResponseWriter, req *http.Request) {
 	r.chatProxy.ServeHTTP(r, w, req)
+}
+
+func (r *Router) handleShadowSummary(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(r.chatProxy.ShadowSummary())
 }
 
 func (r *Router) handleHealthz(w http.ResponseWriter, _ *http.Request) {
