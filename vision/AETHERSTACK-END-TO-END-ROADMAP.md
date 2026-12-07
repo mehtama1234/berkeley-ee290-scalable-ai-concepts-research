@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify signed rights for Lab 09 cohort manifests (2026-12-07)
+
+Added backward-compatible Lab 09 calibration input v2. It binds a source-evidence receipt to the exact cohort-manifest bytes and requires an Ed25519 source-rights decision, public key, and caller-pinned trust manifest permitting internal evaluation. The bundle-supplied trust-manifest digest is an input pin, not independent proof of who supplied that pin. The estimator and recomputing verifier record this narrow rights proof and its owner. Legacy v1 remains available for mechanics-only structural checks. Even with v2, global source-rights, split custody, operator identity, held-out, production, and promotion gates remain false because manifest-level permission does not authorize every source or independently attest split custody.
+
+**Validation:** six focused Lab 09 calibration and source-rights tests pass, including a synthetic signed end-to-end proof and rejection after changing exact manifest bytes. Both calibration JSON schemas parse, Python compilation succeeds, and `git diff --check` is clean. Synthetic keys and declarations are test fixtures only; no real operator evidence or production gate is asserted. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** add a separately signed, trust-pinned split-custody attestation over the manifest digest and disjoint calibration/confirmatory commitments, then require that evidence in a later protocol version without opening held-out execution.
+
 ## Persistent North Star execution log — carry sampling-plan verification into tenant review (2026-12-07)
 
 Tenant decision review packets now carry a dedicated verifier sampling-plan summary: expected design and digest, exact source-integrity plan checks, and an explicit informational-only status. Packet generation puts the summary inside the packet's review-basis digest. The offline packet verifier cross-checks it against both the saved comparison and verifier uncertainty fields, rejecting altered or inconsistent summaries. The saved-record UI displays plan reference, digest, design, and contract status while explaining that a matching hash alone is insufficient. Operator guidance documents packet interpretation and the offline verification command.

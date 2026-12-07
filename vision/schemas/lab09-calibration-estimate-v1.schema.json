@@ -185,6 +185,41 @@
           "registered_allocation"
         ]
       }
+    },
+    "source_rights_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cohort_manifest_rights_decision_verified",
+        "internal_evaluation_use_permitted",
+        "rights_decision_sha256",
+        "rights_decision_owner",
+        "production_data_rights_gate"
+      ],
+      "properties": {
+        "cohort_manifest_rights_decision_verified": {
+          "type": "boolean"
+        },
+        "internal_evaluation_use_permitted": {
+          "type": "boolean"
+        },
+        "rights_decision_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rights_decision_owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "production_data_rights_gate": {
+          "const": false
+        }
+      }
     }
   },
   "$defs": {

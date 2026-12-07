@@ -14,6 +14,8 @@ from scripts.index_external_governance_receipt import append_governance_receipt
 from scripts.propose_lab09_calibration import create_proposal, verify_proposal
 from scripts.accept_lab09_configuration_proposal import create_acceptance, sign_acceptance, verify_acceptance
 from scripts.decision_review_registry_checkpoint import canonical_digest
+from scripts.source_evidence_contract import build_receipt
+from scripts.source_evidence_rights_decision import create_decision, sign_decision
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -167,6 +169,58 @@ def test_lab09_calibration_estimates_use_matched_blocks_and_stay_unpromoted(tmp_
     tampered["artifact_sha256"] = calibration._digest({key: value for key, value in tampered.items() if key != "artifact_sha256"})
     with pytest.raises(ValueError, match="does not match recomputed"):
         verify_artifact(tampered, bundle, source_root)
+
+
+def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(tmp_path):
+    bundle, source_root, _ = _fixture(tmp_path)
+    manifest_raw = (source_root / bundle["cohort_manifest"]["source_reference"]).read_bytes()
+    now = datetime.now(timezone.utc)
+    rights_key = Ed25519PrivateKey.generate()
+    private_path = tmp_path / "rights-private.pem"
+    private_path.write_bytes(rights_key.private_bytes(serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    public_der = rights_key.public_key().public_bytes(serialization.Encoding.DER,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    public_pem = rights_key.public_key().public_bytes(serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    key_id = hashlib.sha256(public_der).hexdigest()
+    trust = {"schema":"aetherstack.trial-readiness-trust-manifest/1", "manifest_id":"synthetic-rights",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":key_id,"owner":"synthetic steward","allowed_artifacts":["source_evidence_rights_decision"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    receipt = build_receipt(metadata={"evidence_id":"cohort-manifest","source_reference":"synthetic://cohort/manifest",
+        "source_class":"private","retrieved_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "retrieved_by":"synthetic fixture","retrieval_method":"manual_export","inspection_scope":"complete_source_read",
+        "data_rights":{"status":"pending","authorized_uses":[],"basis_reference":None,"decision_owner":None,
+            "decided_at":None,"authority_sha256":None}}, content=manifest_raw, now=now)
+    receipt_ref="rights/cohort-receipt.json"; receipt_sha=_write(source_root,receipt_ref,receipt)
+    decision=create_decision(decision_id="cohort-use",decision_owner="synthetic steward",basis_reference="synthetic://basis/1",
+        source_evidence_receipt_sha256=receipt["receipt_sha256"],content_sha256=receipt["content_sha256"],
+        requested_use="internal_evaluation",decision="permitted",valid_for_seconds=1800,now=now)
+    decision_ref="rights/decision.json"; decision_sha=_write(source_root,decision_ref,decision)
+    signature=sign_decision(decision_path=source_root/decision_ref,private_key_path=private_path)
+    signature_ref="rights/signature.json"; signature_sha=_write(source_root,signature_ref,signature)
+    public_ref="rights/public.pem"; public_sha=_write(source_root,public_ref,public_pem)
+    trust_ref="rights/trust.json"; trust_sha=_write(source_root,trust_ref,trust)
+    bundle.update({"schema":"aetherstack.lab09-calibration-input/2",
+        "cohort_manifest_receipt":{"source_reference":receipt_ref,"source_sha256":receipt_sha},
+        "rights_decision":{"source_reference":decision_ref,"source_sha256":decision_sha},
+        "rights_decision_signature":{"source_reference":signature_ref,"source_sha256":signature_sha},
+        "rights_decision_public_key":{"source_reference":public_ref,"source_sha256":public_sha},
+        "rights_decision_trust_manifest":{"source_reference":trust_ref,"source_sha256":trust_sha},
+        "rights_decision_trust_manifest_sha256":trust_sha})
+    estimate=calibration.calibrate(bundle,source_root)
+    assert estimate["source_rights_evidence"]["cohort_manifest_rights_decision_verified"] is True
+    assert estimate["source_rights_evidence"]["internal_evaluation_use_permitted"] is True
+    assert estimate["source_rights_evidence"]["production_data_rights_gate"] is False
+    assert estimate["limitations"]["source_rights_verified"] is False
+    assert estimate["limitations"]["held_out_execution_authorized"] is False
+    altered=bytearray(manifest_raw); altered[-2] ^= 1
+    (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)
+    with pytest.raises(ValueError, match="do not match the pinned digest"):
+        calibration.calibrate(bundle,source_root)
 
 
 def test_lab09_calibration_rejects_source_drift_overlap_and_wrong_policy_pin(tmp_path):
