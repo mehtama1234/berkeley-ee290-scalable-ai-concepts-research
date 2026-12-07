@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-review-checkpoint-retention-receipt-v1.schema.json",
+  "title": "Provider-review checkpoint retention service receipt",
+  "description": "A service-signed assertion about the current retained checkpoint. Signature validity does not independently establish service identity, durability, or anti-rollback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "service_id",
+    "service_key_id",
+    "tenant_id",
+    "bundle_sha256",
+    "checkpoint_sequence",
+    "checkpoint_sha256",
+    "previous_checkpoint_sha256",
+    "export_sha256",
+    "generation",
+    "published_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.provider-review-checkpoint-retention-receipt/1"
+    },
+    "service_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "service_key_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "bundle_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "checkpoint_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "checkpoint_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "previous_checkpoint_sha256": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "export_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "checkpoint_sequence": {
+            "const": 1
+          }
+        },
+        "required": [
+          "checkpoint_sequence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "previous_checkpoint_sha256": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "previous_checkpoint_sha256": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
+    }
+  ]
+}
