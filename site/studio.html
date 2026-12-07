@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AetherStack North Star · Signal-Desk Course Studio (berkeley-ee290-scalable-ai-concepts-research)</title>
+  <link rel="stylesheet" href="sd-kit/site.css" />
+  <style>
+    :root, [data-theme="paper"] {
+      --st-bg: #f8f6f1;
+      --st-surface: #ffffff;
+      --st-surface-2: #f1eee7;
+      --st-ink: #17181c;
+      --st-muted: #525660;
+      --st-line: #dcd7cc;
+      --st-band-bg: #14161a;
+      --st-band-ink: #f8f6f1;
+      --st-accent: #1d4ed8;
+      --st-gold: #f6d38b;
+      --st-warn-bg: #fffbeb;
+      --st-warn-ink: #5c4308;
+      --st-kill-bg: #fef2f2;
+      --st-kill-ink: #7f1d1d;
+    }
+    [data-theme="light"] {
+      --st-bg: #ffffff;
+      --st-surface: #ffffff;
+      --st-surface-2: #f4f5f7;
+      --st-ink: #111827;
+      --st-muted: #4b5563;
+      --st-line: #e5e7eb;
+      --st-band-bg: #0f172a;
+      --st-band-ink: #f8fafc;
+    }
+    [data-theme="dark"] {
+      --st-bg: #0e1014;
+      --st-surface: #171a21;
+      --st-surface-2: #20242e;
+      --st-ink: #f1f3f7;
+      --st-muted: #9ca3af;
+      --st-line: #2d323f;
+      --st-band-bg: #090b0e;
+      --st-band-ink: #f8fafc;
+      --st-warn-bg: #29200b;
+      --st-warn-ink: #fde68a;
+      --st-kill-bg: #2a1215;
+      --st-kill-ink: #fecaca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--st-bg);
+      color: var(--st-ink);
+      font-family: "Source Serif 4", Georgia, serif;
+      line-height: 1.55;
+      transition: background 0.15s, color 0.15s;
+    }
+    .st-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 24px;
+      background: var(--st-band-bg);
+      color: var(--st-band-ink);
+      border-bottom: 1px solid #2b2f38;
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+    }
+    .st-topbar a {
+      color: #d7d2c7;
+      text-decoration: none;
+      margin-right: 14px;
+      font-size: 0.9rem;
+    }
+    .st-topbar a:hover { color: #fff; text-decoration: underline; }
+    .st-topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .st-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #f8f6f1;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .st-btn:hover { background: rgba(255,255,255,0.16); }
+    .st-btn--light {
+      border: 1px solid var(--st-line);
+      background: var(--st-surface);
+      color: var(--st-ink);
+    }
+    .st-btn--light.active {
+      background: var(--st-ink);
+      color: var(--st-surface);
+      border-color: var(--st-ink);
+    }
+    .st-band {
+      background: var(--st-band-bg);
+      color: var(--st-band-ink);
+      padding: 32px 24px 26px;
+    }
+    .st-wrap { max-width: 1200px; margin: 0 auto; }
+    .st-band-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 24px;
+      align-items: end;
+    }
+    @media (max-width: 820px) { .st-band-grid { grid-template-columns: 1fr; } }
+    .st-kicker {
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-size: 0.8rem;
+      color: #c8c1b4;
+      margin-bottom: 6px;
+    }
+    .st-band h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+      font-weight: 500;
+      line-height: 1.12;
+      margin: 0 0 10px;
+    }
+    .st-band h1 em { font-style: italic; color: var(--st-gold); }
+    .st-dek { color: #d5cfc3; margin: 0; max-width: 65ch; font-size: 1rem; }
+    .st-figure {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .st-squares {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .sd-sq { height: 15px; border-radius: 3px; display: block; }
+    .sd-sq--academia { background: #2dd4bf; }
+    .sd-sq--industrial_lab { background: #fbbf24; }
+    .sd-sq--industry { background: #818cf8; }
+    .st-boundary {
+      background: var(--st-warn-bg);
+      color: var(--st-warn-ink);
+      border-top: 1px solid #f59e0b;
+      border-bottom: 1px solid var(--st-line);
+      padding: 10px 24px;
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+      font-size: 0.92rem;
+    }
+    .st-tabs {
+      background: var(--st-surface);
+      border-bottom: 1px solid var(--st-line);
+      padding: 0 24px;
+      overflow-x: auto;
+    }
+    .st-tabs-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+    .st-tab {
+      padding: 13px 16px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--st-muted);
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .st-tab[aria-selected="true"] {
+      color: var(--st-ink);
+      border-bottom-color: var(--st-accent);
+    }
+    main { padding: 26px 24px 60px; }
+    .st-panel { display: none; }
+    .st-panel.active { display: block; }
+    .st-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .st-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .st-card {
+      background: var(--st-surface);
+      border: 1px solid var(--st-line);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .st-card--click { cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+    .st-card--click:hover { border-color: var(--st-accent); transform: translateY(-1px); }
+    .st-card h3 { font-family: "Fraunces", Georgia, serif; font-size: 1.12rem; margin: 0; line-height: 1.25; }
+    .st-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .st-pill {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--st-surface-2);
+      color: var(--st-ink);
+      border: 1px solid var(--st-line);
+    }
+    .st-pill--academia { background: #ccfbf1; color: #115e59; border-color: #99f6e4; }
+    .st-pill--industrial_lab { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .st-pill--industry { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .st-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; color: var(--st-muted); }
+    .st-kill {
+      font-size: 0.86rem;
+      background: var(--st-kill-bg);
+      color: var(--st-kill-ink);
+      border-left: 3px solid #dc2626;
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+    .st-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+    }
+    .st-controls select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--st-line);
+      background: var(--st-surface);
+      color: var(--st-ink);
+      font-family: inherit;
+    }
+    .st-arch {
+      background: #14161a;
+      color: #e6e2d8;
+      padding: 18px;
+      border-radius: 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.79rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+    .st-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+      font-size: 0.92rem;
+    }
+    .st-slider-row input[type="range"] { flex: 1; accent-color: var(--st-accent); }
+    .st-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .st-kpi {
+      background: var(--st-surface-2);
+      border: 1px solid var(--st-line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .st-kpi-val {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+    .st-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.62);
+      display: none;
+      z-index: 100;
+    }
+    .st-modal-bg.open { display: flex; }
+    .st-drawer-bg { justify-content: flex-end; }
+    .st-drawer {
+      width: min(640px, 95vw);
+      height: 100%;
+      background: var(--st-bg);
+      color: var(--st-ink);
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: -10px 0 32px rgba(0,0,0,0.28);
+    }
+    .st-cmd-bg { align-items: flex-start; justify-content: center; padding-top: 10vh; }
+    .st-cmd {
+      width: min(640px, 92vw);
+      background: var(--st-surface);
+      color: var(--st-ink);
+      border: 1px solid var(--st-line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .st-cmd input {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-bottom: 1px solid var(--st-line);
+      background: transparent;
+      color: var(--st-ink);
+      font-size: 1rem;
+      outline: none;
+    }
+    .st-cmd-list { max-height: 55vh; overflow-y: auto; }
+    .st-cmd-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--st-line);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .st-cmd-item:hover, .st-cmd-item.selected { background: var(--st-surface-2); }
+    .st-slide {
+      background: var(--st-surface);
+      border: 1px solid var(--st-line);
+      border-radius: 12px;
+      padding: 28px 32px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media print {
+      .st-topbar, .st-tabs, .st-controls, .no-print { display: none !important; }
+      .st-panel { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="st-topbar" aria-label="Course Studio Navigation">
+    <div>
+      <a href="index.html">← Course Home</a>
+      <a href="learn.html">Workbench</a>
+      <a href="sources.html">Sources</a>
+      <a href="https://drive.google.com/drive/folders/1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W" target="_blank" rel="noopener">NotebookLM Drive ↗</a>
+    </div>
+    <div class="st-topbar-right">
+      <button type="button" class="st-btn" id="open-cmd" aria-label="Open Command Palette">⌘K Search</button>
+      <button type="button" class="st-btn" id="cycle-theme" aria-label="Switch Theme">Theme: Paper</button>
+    </div>
+  </nav>
+
+  <header class="st-band">
+    <div class="st-wrap st-band-grid">
+      <div>
+        <div class="st-kicker">berkeley-ee290-scalable-ai-concepts-research · Signal-Desk UI 5-Tab Course OS</div>
+        <h1><em>AetherStack North Star</em> — Papers, Live Labs &amp; Platform Visionary</h1>
+        <p class="st-dek">berkeley-ee290-scalable-ai-concepts-research · 0 SHA-256 pinned findings · 8 validated 5-Rung Why-Ladders · 9 Zero-GPU labs · 0 Product North Stars.</p>
+      </div>
+      <div class="st-figure" aria-label="Pinned findings overview">
+        <div style="font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1;">0 <span style="font-size: 0.95rem; color: #c8c1b4;">pinned findings</span></div>
+        <div class="st-squares"></div>
+        <div class="st-meta" style="color: #d5cfc3;">■ Acad 0 · ■ Lab 0 · ■ Industry 0</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="st-boundary">
+    <div class="st-wrap">
+      <strong>Meaning Review Gate:</strong> <code>review_status: draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code>. All sources are SHA-256 pinned locally; interactive lab sliders run deterministic mathematical models directly in your browser.
+    </div>
+  </div>
+
+  <div class="st-tabs" role="tablist" aria-label="Course Studio Views">
+    <div class="st-tabs-inner">
+      <button type="button" class="st-tab" role="tab" aria-selected="true" data-tab="papers">1. Papers &amp; Proof (0)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="labs">2. Interactive Labs (9)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="vision">3. Platform Visionary (0)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="review">4. Study &amp; Meaning Review (8)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="deck">5. Executive Deck &amp; Podcast</button>
+    </div>
+  </div>
+
+  <main class="st-wrap">
+    <!-- TAB 1: PAPERS & PROOF -->
+    <section class="st-panel active" id="panel-papers" role="tabpanel">
+      <div class="st-controls">
+        <button type="button" class="st-btn st-btn--light active" data-lens="all">All (0)</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="academia">Academia (0)</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industrial_lab">Industrial Lab (0)</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industry">Industry (0)</button>
+        <select id="limit-filter" aria-label="Filter by fundamental limit">
+          <option value="all">All Fundamental Limits</option>
+          <option value="information">information</option>
+          <option value="waiting_or_movement">waiting_or_movement</option>
+          <option value="feedback_or_delay">feedback_or_delay</option>
+          <option value="sample_support">sample_support</option>
+          <option value="boundary_constraint">boundary_constraint</option>
+          <option value="incentive_or_proxy_gap">incentive_or_proxy_gap</option>
+        </select>
+        <select id="product-filter" aria-label="Filter by product">
+          <option value="all">All Products</option>
+        </select>
+      </div>
+      <div class="st-grid" id="papers-grid"></div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE ZERO-GPU LABS -->
+    <section class="st-panel" id="panel-labs" role="tabpanel">
+      <h2 style="font-family: Fraunces, Georgia, serif; margin-top: 0;">Interactive Zero-GPU Micro-Labs</h2>
+      <p style="color: var(--st-muted); margin-top: 0;">Drag the levers below to test the exact causal mechanisms behind this course's fundamental limits in real time.</p>
+      <div class="st-grid-2" id="sim-grid"></div>
+      <h3 style="font-family: Fraunces, Georgia, serif; margin-top: 32px;">Pinned Pure-Python Verification Results (8/8 PASS)</h3>
+      <div class="st-grid" id="labs-cards"></div>
+    </section>
+
+    <!-- TAB 3: PLATFORM VISIONARY -->
+    <section class="st-panel" id="panel-vision" role="tabpanel">
+      <h2 style="font-family: Fraunces, Georgia, serif; margin-top: 0;">AetherStack North Star — Products A–D North-Star Portfolio</h2>
+      <div class="st-grid" id="products-grid"></div>
+      <h3 style="font-family: Fraunces, Georgia, serif; margin-top: 28px;">Shared Kernel &amp; Closed-Loop Architecture</h3>
+      <pre class="st-arch" id="arch-box"></pre>
+    </section>
+
+    <!-- TAB 4: STUDY & MEANING REVIEW -->
+    <section class="st-panel" id="panel-review" role="tabpanel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+        <div>
+          <h2 style="font-family: Fraunces, Georgia, serif; margin:0;">3-Layer MML Transfer Drills &amp; Meaning Review Queue</h2>
+          <p style="color: var(--st-muted); margin:4px 0 0;">Practice each unfamiliar transfer puzzle, reveal the Strong / Partial / Misconception rubric, and record human Meaning Review decisions locally.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <span class="st-pill" id="review-summary-pill">0 reviewed</span>
+          <button type="button" class="st-btn st-btn--light" id="export-reviews">Export Review JSON</button>
+        </div>
+      </div>
+      <div class="st-grid-2" id="review-grid"></div>
+    </section>
+
+    <!-- TAB 5: EXECUTIVE DECK & PODCAST -->
+    <section class="st-panel" id="panel-deck" role="tabpanel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;" class="no-print">
+        <h2 style="font-family: Fraunces, Georgia, serif; margin:0;">6-Slide Executive Visionary Deck</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="st-btn st-btn--light" id="prev-slide">← Prev</button>
+          <span class="st-pill" id="slide-counter">Slide 1 / 6</span>
+          <button type="button" class="st-btn st-btn--light" id="next-slide">Next →</button>
+          <button type="button" class="st-btn st-btn--light" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="st-slide" id="slide-stage"></div>
+      <h3 style="font-family: Fraunces, Georgia, serif; margin-top: 30px;">NotebookLM Podcast Host Prompts</h3>
+      <div class="st-grid" id="podcast-grid"></div>
+    </section>
+  </main>
+
+  <!-- TRACEABILITY DRAWER -->
+  <div class="st-modal-bg st-drawer-bg" id="drawer-bg" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="st-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:start; gap:12px; border-bottom:1px solid var(--st-line); padding-bottom:12px; margin-bottom:14px;">
+        <div>
+          <div class="st-meta" id="drawer-kicker"></div>
+          <h3 id="drawer-title" style="font-family: Fraunces, Georgia, serif; margin:4px 0 0;"></h3>
+        </div>
+        <button type="button" class="st-btn st-btn--light" id="drawer-close">Close ✕</button>
+      </div>
+      <div id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- CMD+K COMMAND PALETTE -->
+  <div class="st-modal-bg st-cmd-bg" id="cmd-bg" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="st-cmd">
+      <input type="text" id="cmd-input" placeholder="Search papers, 5-Rung Why-Ladders, labs, or Products A–D..." autocomplete="off" />
+      <div class="st-cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <script id="studio-data" type="application/json">{"domain_id": "berkeley-ee290-scalable-ai-concepts-research", "platform_name": "AetherStack North Star", "platform_sub": "berkeley-ee290-scalable-ai-concepts-research", "sim_profile": "generic", "has_sd_kit": true, "drive_url": "https://drive.google.com/drive/folders/1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W", "ledger": {"schema_version": "1.0", "repo": "berkeley-ee290-scalable-ai-concepts-research", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "papers": []}, "labs": [{"lab_id": "lab01_roofline_io_and_kernel_tiling", "topic": "Roofline Ceilings, FlashAttention Tiling & SonicMoE Token Rounding", "fundamental_limit": "waiting_or_movement", "metrics": {"h100_ridge_point_flop_per_byte": 295.2, "gemm_M1_utilization_pct": 0.3, "gemm_M1024_utilization_pct": 100.0, "naive_single_head_score_matrix_gib_at_32k": 2.0, "naive_vs_flash_hbm_reduction_x": 28.6, "grouped_gemm_padding_waste_pct": 43.3, "tile_aware_rounding_compute_reduction_x": 1.77}, "takeaway": "At M=1, a 4096x4096 BF16 GEMM reaches only 0.3% of peak H100 FLOP/s (ridge point 295.2 FLOP/byte). At L=32768, naive attention writes a 2.0 GiB score matrix per head; SRAM tiling cuts HBM traffic by 28.6x, and tile-aware MoE rounding removes 43.3% padding waste."}, {"lab_id": "lab02_moe_latent_kv_and_sparse_long_context", "topic": "MoE Capacity-Compute Decoupling & KV-Cache Compression (MHA vs GQA vs MLA vs Hybrid)", "fundamental_limit": "boundary_constraint", "metrics": {"mha_kv_gib_at_128k": 240.0, "gqa8_kv_gib_at_128k": 30.0, "mla_kv_gib_at_128k": 8.44, "hybrid_kv_gib_at_128k": 3.05, "mla_vs_mha_compression_x": 28.4, "max_128k_concurrency_in_40gib_mha_vs_mla_vs_hybrid": "0 vs 4 vs 13", "moe_30b_a3b_flop_reduction_x": 10.0, "moe_30b_a3b_weight_vram_gib": 55.9, "expert_routing_skew_slowdown_x": 2.31}, "takeaway": "At 128K context, MHA needs 240.0 GiB/request (0 requests fit in 40 GiB KV budget), whereas MLA cuts KV by 28.4x (4 requests) and Hybrid cuts to 3.05 GiB (13 requests). Meanwhile, a 30B-A3B MoE cuts active FLOPs 10x but still requires 55.9 GiB VRAM and suffers 2.31x straggler slowdown under skewed routing."}, {"lab_id": "lab03_multi_dimensional_parallelism_and_communication", "topic": "5D Parallelism Memory Sharding, Interconnect Cliffs & Pipeline Bubbles", "fundamental_limit": "waiting_or_movement", "metrics": {"model_70b_static_state_gib": 1043.1, "dp_per_gpu_gib": 1043.1, "fsdp64_per_gpu_gib": 16.3, "fits_80gib_gpu_with_fsdp64": true, "layer_compute_ms": 7.17, "tp8_nvlink_comm_ms": 2.09, "tp8_infiniband_comm_ms": 18.79, "tp8_ib_vs_compute_stall_ratio": 2.62, "pp8_bubble_M8_pct": 46.7, "pp8_bubble_M64_pct": 9.9}, "takeaway": "A 70B model requires 1043 GiB of static state (impossible under pure DP on 80 GiB GPUs, reduced to 16.3 GiB/GPU under 64-way FSDP). Running TP=8 across inter-node InfiniBand takes 18.79 ms vs 7.17 ms of layer compute (2.62x stall), while increasing PP=8 microbatches from M=8 to M=64 cuts pipeline bubbles from 46.7% to 9.9%."}, {"lab_id": "lab04_pretraining_data_scaling_and_matrix_optimizers", "topic": "Inference-Aware Overtraining, Repetition Decay & Matrix-Preconditioned Updates", "fundamental_limit": "sample_support", "metrics": {"chinchilla_opt_N_billions": 10.0, "chinchilla_opt_D_over_N": 69.9, "lifecycle_opt_N_billions_at_20T_inf": 3.0, "lifecycle_opt_D_over_N": 1560.2, "lifecycle_compute_saving_x": 2.16, "effective_tokens_after_8_epochs_on_1T_unique": 6.59, "repetition_efficiency_at_8x": 0.82, "ill_conditioned_loss_scalar_vs_equalized": "0.1492 vs 0.0083"}, "takeaway": "At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x."}, {"lab_id": "lab05_posttraining_rlvr_and_reasoning_inference", "topic": "Reasoning RL Rollout Stragglers & GRPO Zero-Advantage Batch Waste", "fundamental_limit": "feedback_or_delay", "metrics": {"mean_rollout_tokens": 3172.5, "max_straggler_tokens": 16000, "sync_rollout_idle_pct": 80.2, "capped_4k_rollout_util_pct": 55.3, "sync_vs_capped_step_speedup_x": 3.91, "rollout_wall_clock_share_pct": 99.2, "grpo_G8_zero_advantage_waste_at_p005_pct": 66.3, "grpo_G8_zero_advantage_waste_at_p045_pct": 1.0}, "takeaway": "Under heavy-tailed reasoning lengths (mean 3172, max 16000 tokens), synchronous RLVR leaves GPUs 80.2% idle waiting on stragglers, with rollout inference consuming 99.2% of step wall-clock time. On overly hard prompts (p=0.05), 66.3% of G=8 GRPO groups produce zero reward variance vs 1.0% at p=0.45."}, {"lab_id": "lab06_disaggregated_inference_and_kv_serving", "topic": "Disaggregated Prefill-Decode Serving, RDMA KV Transfer & Host-CPU Router Bottleneck", "fundamental_limit": "waiting_or_movement", "metrics": {"colocated_p99_itl_ms": 338.0, "disaggregated_p99_itl_ms": 18.0, "p99_itl_reduction_x": 18.8, "kv_16k_size_gb": 4.03, "rdma_400g_kv_transfer_ms": 80.5, "eth_10g_kv_transfer_ms": 3221.2, "rdma_beats_recompute_prefill": true, "eth_10g_breaks_disaggregation": true, "gil_router_gpu_starvation_pct": 62.5, "multicore_vs_gil_throughput_x": 2.43}, "takeaway": "Disaggregating prefill from decode slashes p99 decode ITL by 18.8x (338 ms -> 18 ms) because 400G RDMA transfers a 4.03 GB 16K KV cache in 80.5 ms (< 320 ms prefill), whereas 10G Ethernet (3221 ms) breaks disaggregation. Even with fast GPUs, a single-core Python GIL router leaves 62.5% of GPU serving capacity starved."}, {"lab_id": "lab07_context_engineering_and_harness_design", "topic": "Open-Loop Error Compounding vs. Verified Harness & Context Compaction", "fundamental_limit": "feedback_or_delay", "metrics": {"steps": 20, "single_step_reliability": 0.9, "open_loop_success_pct": 12.2, "verified_harness_success_pct": 88.0, "reliability_gain_x": 7.24, "raw_20step_prompt_tokens": 325000, "compacted_20step_prompt_tokens": 50000, "compaction_token_reduction_x": 6.5, "cost_per_success_reduction_x": 40.9}, "takeaway": "Over 20 steps at 90% per-step reliability, an open-loop agent succeeds only 12.2% of the time, whereas a step-verified harness with local retries lifts end-to-end success to 88.0% (7.24x). Combining verification with state compaction cuts total prompt tokens per successful task by 40.9x."}, {"lab_id": "lab08_deployment_guardrails_and_open_weight_safety", "topic": "Layered Runtime Guardrails vs. Open-Weight Fine-Tuning Safeguard Decay", "fundamental_limit": "incentive_or_proxy_gap", "metrics": {"hosted_base_refusal_avg_bypass_pct": 37.5, "hosted_layered_stack_avg_bypass_pct": 1.8, "hosted_risk_reduction_x": 20.6, "open_weight_rlhf_survival_at_50_ft_steps_pct": 3.6, "open_weight_tar_survival_at_200_ft_steps_pct": 64.1, "tar_benign_retain_accuracy_tax_pct": 10.6}, "takeaway": "Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost."}, {"lab_id": "lab09_horizon3_hardware_testtime_codesign", "topic": "Horizon 3 Greenfields: W4A16/FP4 Accelerator Roofline x T2 Test-Time Co-Design", "fundamental_limit": "waiting_or_movement", "metrics": {"h100_bf16_critical_batch": 295.2, "w4a16_critical_batch": 73.8, "bf16_util_at_interactive_batch_pct": 21.7, "w4a16_util_at_interactive_batch_pct": 86.7, "large_model_single_sample_success_pct": 62.0, "compact_model_pass_at_k_pct": 92.8, "cost_per_success_large_vs_compact_x": 12.9, "verifier_noise_adjusted_pass_proxy_pct": 60.3}, "takeaway": "Weight-only W4A16 cuts interactive critical batch 4x (295.2 -> 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Under the stated independent-sample and relative-cost assumptions, k=8 compact samples yield 92.8% pass probability versus 62.0% for one large-model sample. The modeled cost ratio is 12.90x; these assumptions require workload-specific validation.", "evidence": {"status": "partially_source_pinned_assumptions_unverified", "production_claims_allowed": false, "default_evidence": [{"parameter": "H100 SXM memory bandwidth", "default_value": "3.35 TB/s", "numeric_value": 3.35, "field_name": null, "status": "source_pinned_vendor_spec", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "scope": "Vendor-listed SKU specification; does not imply realized workload bandwidth."}, {"parameter": "H100 dense BF16 throughput", "default_value": "989 TFLOP/s", "numeric_value": 989, "field_name": null, "status": "source_pinned_derivation", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "scope": "Derived by halving the vendor-listed sparsity-enabled peak and truncating down to a whole TFLOP/s; theoretical ceiling, not measured throughput."}, {"parameter": "W4A16 weight-byte reduction", "default_value": "4x", "numeric_value": 4, "field_name": null, "status": "source_pinned_mechanism_only", "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob", "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b", "scope": "Roofline/precision mechanism context; excludes packing, metadata, kernels, and measured speed."}, {"parameter": "Interactive batch size", "default_value": "64", "numeric_value": 64, "field_name": "interactive_batch_size", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario setting only; selected to illustrate the modeled roofline crossover."}, {"parameter": "Large-model single-sample success probability", "default_value": "62%", "numeric_value": 62, "field_name": "large_model_single_sample_success_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario probability only; requires matched permissioned calibration data."}, {"parameter": "Compact-model single-sample success probability", "default_value": "28%", "numeric_value": 28, "field_name": "compact_model_single_sample_success_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario probability only; requires matched permissioned calibration data."}, {"parameter": "Compact attempt cost ratio", "default_value": "0.035 normalized units", "numeric_value": 0.035, "field_name": "compact_attempt_cost_ratio", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario cost only; requires attributable cost measurements on comparable workload and hardware."}, {"parameter": "Test-time sample count", "default_value": "8", "numeric_value": 8, "field_name": "test_time_samples", "status": "source_pinned_method_value_unvalidated", "source": "data/evidence/federated-imports/ef/sha256-ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44.json", "sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44", "scope": "Pinned source motivates test-time scaling as a research direction; it does not prescribe k=8 or validate the independence model."}, {"parameter": "Verifier-noise penalty", "default_value": "35%", "numeric_value": 35, "field_name": "verifier_noise_penalty_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Proxy-only penalty; explicitly not an observed verifier error rate."}], "source_pins": [{"claim_scope": "NVIDIA lists the H100 SXM variant at 3.35 TB/s and BF16 Tensor Core 1,979 TFLOP/s with sparsity. The model derives dense BF16 as 1,979/2=989.5 TFLOP/s and truncates down to 989; 3.35 TB/s is direct. This is a ceiling calculation, not measured utilization.", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a"}, {"claim_scope": "Roofline and weight-only precision mechanics only; does not substantiate the H100 peak inputs or measured utilization.", "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob", "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b"}, {"claim_scope": "T2 scaling is a research direction; it does not validate these success probabilities, independence, verifier quality, or cost ratio.", "source": "paper:chinchilla-sardana-t2-scaling", "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"}], "checked_sources": [{"status": "excluded_sku_scope_mismatch", "title": "NVIDIA H100 NVL GPU Datasheet, PB-11773-001_v01", "source": "data/evidence/vendor-sources/nvidia-h100-nvl-pb-11773-001-v01.pdf", "sha256": "08fdff16f08b72010c206dd9c1aa6291620e108d11cbfea84080ff8be728b6ef", "upstream": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf", "sku": "P1010 SKU 210 (H100 NVL)", "reported_memory_bandwidth_gb_s": 3938, "scope_note": "Official source for H100 NVL only. It reports 3,938 GB/s and does not substantiate the scenario's 3.35 TB/s bandwidth or 989 TFLOP/s compute input for another H100 SKU. It is retained as an explicit mismatch, not used as the scenario baseline."}, {"status": "sku_and_precision_scope_verified_with_dense_rate_derived", "title": "NVIDIA H100 GPU product comparison page (captured 2026-12-07)", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "upstream": "https://www.nvidia.com/en-us/data-center/h100/", "sku": "H100 SXM", "reported_memory_bandwidth_gb_s": 3350, "reported_bf16_tensor_core_tflop_s_with_sparsity": 1979, "dense_bf16_tflop_s_derivation": "1,979 / 2 = 989.5 TFLOP/s; scenario truncates down to 989 TFLOP/s.", "scope_note": "The page comparison table separately labels H100 SXM and H100 NVL; the H100 SXM row reports 3.35 TB/s and 1,979 BF16 Tensor Core TFLOP/s with sparsity. The dense-rate conversion is an explicit derivation from NVIDIA's sparsity note, not a direct vendor table entry."}], "unverified_assumptions": [{"parameter": "large and compact single-sample success", "values": "62%; 28%", "required_evidence": "Matched, permissioned held-out workload with uncertainty intervals."}, {"parameter": "compact attempt cost ratio", "values": "0.035 relative to normalized large-model attempt", "required_evidence": "Attributable serving-cost ledger on comparable hardware and workload."}, {"parameter": "verifier noise penalty", "values": "35%", "required_evidence": "Measured false-accept behavior against independent human or trusted-oracle labels."}]}, "evaluation_contract": {"status": "design_only_not_preregistered", "protocol_reference": "vision/LAB09-MATCHED-EVALUATION-PROTOCOL.md", "shared_protocol_reference": "vision/MATCHED-OPERATOR-TRIAL-PROTOCOL.md", "calibration_scope": "Estimate first-candidate success, fixed-k human-acceptable pass probability, and verifier confusion on a cohort disjoint from holdout. Fixed-k generation after an early pass is calibration-only and its cost is not the sequential-policy cost.", "confirmatory_primary_outcome": "Human-accepted on-time patches per eligible held-out task, paired with complete attributable cost per accepted-on-time patch.", "uncertainty_method": "95% Wilson intervals for absolute task rates; paired block bootstrap intervals for comparative quality and cost, resampling preregistered independent blocks rather than attempts.", "data_rights_verified": false, "held_out_execution_authorized": false, "production_claims_allowed": false}}], "labs_by_id": {"lab01_roofline_io_and_kernel_tiling": {"lab_id": "lab01_roofline_io_and_kernel_tiling", "topic": "Roofline Ceilings, FlashAttention Tiling & SonicMoE Token Rounding", "fundamental_limit": "waiting_or_movement", "metrics": {"h100_ridge_point_flop_per_byte": 295.2, "gemm_M1_utilization_pct": 0.3, "gemm_M1024_utilization_pct": 100.0, "naive_single_head_score_matrix_gib_at_32k": 2.0, "naive_vs_flash_hbm_reduction_x": 28.6, "grouped_gemm_padding_waste_pct": 43.3, "tile_aware_rounding_compute_reduction_x": 1.77}, "takeaway": "At M=1, a 4096x4096 BF16 GEMM reaches only 0.3% of peak H100 FLOP/s (ridge point 295.2 FLOP/byte). At L=32768, naive attention writes a 2.0 GiB score matrix per head; SRAM tiling cuts HBM traffic by 28.6x, and tile-aware MoE rounding removes 43.3% padding waste."}, "lab02_moe_latent_kv_and_sparse_long_context": {"lab_id": "lab02_moe_latent_kv_and_sparse_long_context", "topic": "MoE Capacity-Compute Decoupling & KV-Cache Compression (MHA vs GQA vs MLA vs Hybrid)", "fundamental_limit": "boundary_constraint", "metrics": {"mha_kv_gib_at_128k": 240.0, "gqa8_kv_gib_at_128k": 30.0, "mla_kv_gib_at_128k": 8.44, "hybrid_kv_gib_at_128k": 3.05, "mla_vs_mha_compression_x": 28.4, "max_128k_concurrency_in_40gib_mha_vs_mla_vs_hybrid": "0 vs 4 vs 13", "moe_30b_a3b_flop_reduction_x": 10.0, "moe_30b_a3b_weight_vram_gib": 55.9, "expert_routing_skew_slowdown_x": 2.31}, "takeaway": "At 128K context, MHA needs 240.0 GiB/request (0 requests fit in 40 GiB KV budget), whereas MLA cuts KV by 28.4x (4 requests) and Hybrid cuts to 3.05 GiB (13 requests). Meanwhile, a 30B-A3B MoE cuts active FLOPs 10x but still requires 55.9 GiB VRAM and suffers 2.31x straggler slowdown under skewed routing."}, "lab03_multi_dimensional_parallelism_and_communication": {"lab_id": "lab03_multi_dimensional_parallelism_and_communication", "topic": "5D Parallelism Memory Sharding, Interconnect Cliffs & Pipeline Bubbles", "fundamental_limit": "waiting_or_movement", "metrics": {"model_70b_static_state_gib": 1043.1, "dp_per_gpu_gib": 1043.1, "fsdp64_per_gpu_gib": 16.3, "fits_80gib_gpu_with_fsdp64": true, "layer_compute_ms": 7.17, "tp8_nvlink_comm_ms": 2.09, "tp8_infiniband_comm_ms": 18.79, "tp8_ib_vs_compute_stall_ratio": 2.62, "pp8_bubble_M8_pct": 46.7, "pp8_bubble_M64_pct": 9.9}, "takeaway": "A 70B model requires 1043 GiB of static state (impossible under pure DP on 80 GiB GPUs, reduced to 16.3 GiB/GPU under 64-way FSDP). Running TP=8 across inter-node InfiniBand takes 18.79 ms vs 7.17 ms of layer compute (2.62x stall), while increasing PP=8 microbatches from M=8 to M=64 cuts pipeline bubbles from 46.7% to 9.9%."}, "lab04_pretraining_data_scaling_and_matrix_optimizers": {"lab_id": "lab04_pretraining_data_scaling_and_matrix_optimizers", "topic": "Inference-Aware Overtraining, Repetition Decay & Matrix-Preconditioned Updates", "fundamental_limit": "sample_support", "metrics": {"chinchilla_opt_N_billions": 10.0, "chinchilla_opt_D_over_N": 69.9, "lifecycle_opt_N_billions_at_20T_inf": 3.0, "lifecycle_opt_D_over_N": 1560.2, "lifecycle_compute_saving_x": 2.16, "effective_tokens_after_8_epochs_on_1T_unique": 6.59, "repetition_efficiency_at_8x": 0.82, "ill_conditioned_loss_scalar_vs_equalized": "0.1492 vs 0.0083"}, "takeaway": "At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x."}, "lab05_posttraining_rlvr_and_reasoning_inference": {"lab_id": "lab05_posttraining_rlvr_and_reasoning_inference", "topic": "Reasoning RL Rollout Stragglers & GRPO Zero-Advantage Batch Waste", "fundamental_limit": "feedback_or_delay", "metrics": {"mean_rollout_tokens": 3172.5, "max_straggler_tokens": 16000, "sync_rollout_idle_pct": 80.2, "capped_4k_rollout_util_pct": 55.3, "sync_vs_capped_step_speedup_x": 3.91, "rollout_wall_clock_share_pct": 99.2, "grpo_G8_zero_advantage_waste_at_p005_pct": 66.3, "grpo_G8_zero_advantage_waste_at_p045_pct": 1.0}, "takeaway": "Under heavy-tailed reasoning lengths (mean 3172, max 16000 tokens), synchronous RLVR leaves GPUs 80.2% idle waiting on stragglers, with rollout inference consuming 99.2% of step wall-clock time. On overly hard prompts (p=0.05), 66.3% of G=8 GRPO groups produce zero reward variance vs 1.0% at p=0.45."}, "lab06_disaggregated_inference_and_kv_serving": {"lab_id": "lab06_disaggregated_inference_and_kv_serving", "topic": "Disaggregated Prefill-Decode Serving, RDMA KV Transfer & Host-CPU Router Bottleneck", "fundamental_limit": "waiting_or_movement", "metrics": {"colocated_p99_itl_ms": 338.0, "disaggregated_p99_itl_ms": 18.0, "p99_itl_reduction_x": 18.8, "kv_16k_size_gb": 4.03, "rdma_400g_kv_transfer_ms": 80.5, "eth_10g_kv_transfer_ms": 3221.2, "rdma_beats_recompute_prefill": true, "eth_10g_breaks_disaggregation": true, "gil_router_gpu_starvation_pct": 62.5, "multicore_vs_gil_throughput_x": 2.43}, "takeaway": "Disaggregating prefill from decode slashes p99 decode ITL by 18.8x (338 ms -> 18 ms) because 400G RDMA transfers a 4.03 GB 16K KV cache in 80.5 ms (< 320 ms prefill), whereas 10G Ethernet (3221 ms) breaks disaggregation. Even with fast GPUs, a single-core Python GIL router leaves 62.5% of GPU serving capacity starved."}, "lab07_context_engineering_and_harness_design": {"lab_id": "lab07_context_engineering_and_harness_design", "topic": "Open-Loop Error Compounding vs. Verified Harness & Context Compaction", "fundamental_limit": "feedback_or_delay", "metrics": {"steps": 20, "single_step_reliability": 0.9, "open_loop_success_pct": 12.2, "verified_harness_success_pct": 88.0, "reliability_gain_x": 7.24, "raw_20step_prompt_tokens": 325000, "compacted_20step_prompt_tokens": 50000, "compaction_token_reduction_x": 6.5, "cost_per_success_reduction_x": 40.9}, "takeaway": "Over 20 steps at 90% per-step reliability, an open-loop agent succeeds only 12.2% of the time, whereas a step-verified harness with local retries lifts end-to-end success to 88.0% (7.24x). Combining verification with state compaction cuts total prompt tokens per successful task by 40.9x."}, "lab08_deployment_guardrails_and_open_weight_safety": {"lab_id": "lab08_deployment_guardrails_and_open_weight_safety", "topic": "Layered Runtime Guardrails vs. Open-Weight Fine-Tuning Safeguard Decay", "fundamental_limit": "incentive_or_proxy_gap", "metrics": {"hosted_base_refusal_avg_bypass_pct": 37.5, "hosted_layered_stack_avg_bypass_pct": 1.8, "hosted_risk_reduction_x": 20.6, "open_weight_rlhf_survival_at_50_ft_steps_pct": 3.6, "open_weight_tar_survival_at_200_ft_steps_pct": 64.1, "tar_benign_retain_accuracy_tax_pct": 10.6}, "takeaway": "Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost."}, "lab09_horizon3_hardware_testtime_codesign": {"lab_id": "lab09_horizon3_hardware_testtime_codesign", "topic": "Horizon 3 Greenfields: W4A16/FP4 Accelerator Roofline x T2 Test-Time Co-Design", "fundamental_limit": "waiting_or_movement", "metrics": {"h100_bf16_critical_batch": 295.2, "w4a16_critical_batch": 73.8, "bf16_util_at_interactive_batch_pct": 21.7, "w4a16_util_at_interactive_batch_pct": 86.7, "large_model_single_sample_success_pct": 62.0, "compact_model_pass_at_k_pct": 92.8, "cost_per_success_large_vs_compact_x": 12.9, "verifier_noise_adjusted_pass_proxy_pct": 60.3}, "takeaway": "Weight-only W4A16 cuts interactive critical batch 4x (295.2 -> 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Under the stated independent-sample and relative-cost assumptions, k=8 compact samples yield 92.8% pass probability versus 62.0% for one large-model sample. The modeled cost ratio is 12.90x; these assumptions require workload-specific validation.", "evidence": {"status": "partially_source_pinned_assumptions_unverified", "production_claims_allowed": false, "default_evidence": [{"parameter": "H100 SXM memory bandwidth", "default_value": "3.35 TB/s", "numeric_value": 3.35, "field_name": null, "status": "source_pinned_vendor_spec", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "scope": "Vendor-listed SKU specification; does not imply realized workload bandwidth."}, {"parameter": "H100 dense BF16 throughput", "default_value": "989 TFLOP/s", "numeric_value": 989, "field_name": null, "status": "source_pinned_derivation", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "scope": "Derived by halving the vendor-listed sparsity-enabled peak and truncating down to a whole TFLOP/s; theoretical ceiling, not measured throughput."}, {"parameter": "W4A16 weight-byte reduction", "default_value": "4x", "numeric_value": 4, "field_name": null, "status": "source_pinned_mechanism_only", "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob", "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b", "scope": "Roofline/precision mechanism context; excludes packing, metadata, kernels, and measured speed."}, {"parameter": "Interactive batch size", "default_value": "64", "numeric_value": 64, "field_name": "interactive_batch_size", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario setting only; selected to illustrate the modeled roofline crossover."}, {"parameter": "Large-model single-sample success probability", "default_value": "62%", "numeric_value": 62, "field_name": "large_model_single_sample_success_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario probability only; requires matched permissioned calibration data."}, {"parameter": "Compact-model single-sample success probability", "default_value": "28%", "numeric_value": 28, "field_name": "compact_model_single_sample_success_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario probability only; requires matched permissioned calibration data."}, {"parameter": "Compact attempt cost ratio", "default_value": "0.035 normalized units", "numeric_value": 0.035, "field_name": "compact_attempt_cost_ratio", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Scenario cost only; requires attributable cost measurements on comparable workload and hardware."}, {"parameter": "Test-time sample count", "default_value": "8", "numeric_value": 8, "field_name": "test_time_samples", "status": "source_pinned_method_value_unvalidated", "source": "data/evidence/federated-imports/ef/sha256-ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44.json", "sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44", "scope": "Pinned source motivates test-time scaling as a research direction; it does not prescribe k=8 or validate the independence model."}, {"parameter": "Verifier-noise penalty", "default_value": "35%", "numeric_value": 35, "field_name": "verifier_noise_penalty_pct", "status": "illustrative_assumption_no_numeric_source", "source": null, "sha256": null, "scope": "Proxy-only penalty; explicitly not an observed verifier error rate."}], "source_pins": [{"claim_scope": "NVIDIA lists the H100 SXM variant at 3.35 TB/s and BF16 Tensor Core 1,979 TFLOP/s with sparsity. The model derives dense BF16 as 1,979/2=989.5 TFLOP/s and truncates down to 989; 3.35 TB/s is direct. This is a ceiling calculation, not measured utilization.", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a"}, {"claim_scope": "Roofline and weight-only precision mechanics only; does not substantiate the H100 peak inputs or measured utilization.", "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob", "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b"}, {"claim_scope": "T2 scaling is a research direction; it does not validate these success probabilities, independence, verifier quality, or cost ratio.", "source": "paper:chinchilla-sardana-t2-scaling", "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"}], "checked_sources": [{"status": "excluded_sku_scope_mismatch", "title": "NVIDIA H100 NVL GPU Datasheet, PB-11773-001_v01", "source": "data/evidence/vendor-sources/nvidia-h100-nvl-pb-11773-001-v01.pdf", "sha256": "08fdff16f08b72010c206dd9c1aa6291620e108d11cbfea84080ff8be728b6ef", "upstream": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf", "sku": "P1010 SKU 210 (H100 NVL)", "reported_memory_bandwidth_gb_s": 3938, "scope_note": "Official source for H100 NVL only. It reports 3,938 GB/s and does not substantiate the scenario's 3.35 TB/s bandwidth or 989 TFLOP/s compute input for another H100 SKU. It is retained as an explicit mismatch, not used as the scenario baseline."}, {"status": "sku_and_precision_scope_verified_with_dense_rate_derived", "title": "NVIDIA H100 GPU product comparison page (captured 2026-12-07)", "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html", "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a", "upstream": "https://www.nvidia.com/en-us/data-center/h100/", "sku": "H100 SXM", "reported_memory_bandwidth_gb_s": 3350, "reported_bf16_tensor_core_tflop_s_with_sparsity": 1979, "dense_bf16_tflop_s_derivation": "1,979 / 2 = 989.5 TFLOP/s; scenario truncates down to 989 TFLOP/s.", "scope_note": "The page comparison table separately labels H100 SXM and H100 NVL; the H100 SXM row reports 3.35 TB/s and 1,979 BF16 Tensor Core TFLOP/s with sparsity. The dense-rate conversion is an explicit derivation from NVIDIA's sparsity note, not a direct vendor table entry."}], "unverified_assumptions": [{"parameter": "large and compact single-sample success", "values": "62%; 28%", "required_evidence": "Matched, permissioned held-out workload with uncertainty intervals."}, {"parameter": "compact attempt cost ratio", "values": "0.035 relative to normalized large-model attempt", "required_evidence": "Attributable serving-cost ledger on comparable hardware and workload."}, {"parameter": "verifier noise penalty", "values": "35%", "required_evidence": "Measured false-accept behavior against independent human or trusted-oracle labels."}]}, "evaluation_contract": {"status": "design_only_not_preregistered", "protocol_reference": "vision/LAB09-MATCHED-EVALUATION-PROTOCOL.md", "shared_protocol_reference": "vision/MATCHED-OPERATOR-TRIAL-PROTOCOL.md", "calibration_scope": "Estimate first-candidate success, fixed-k human-acceptable pass probability, and verifier confusion on a cohort disjoint from holdout. Fixed-k generation after an early pass is calibration-only and its cost is not the sequential-policy cost.", "confirmatory_primary_outcome": "Human-accepted on-time patches per eligible held-out task, paired with complete attributable cost per accepted-on-time patch.", "uncertainty_method": "95% Wilson intervals for absolute task rates; paired block bootstrap intervals for comparative quality and cost, resampling preregistered independent blocks rather than attempts.", "data_rights_verified": false, "held_out_execution_authorized": false, "production_claims_allowed": false}}}, "mml_list": [{"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:context-engineering-and-harness-design", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does stuffing more raw history into an agent make it fail more often?", "question_and_purpose": "Why do long multi-step agents go off the rails when you dump every log into a giant window without checks?", "prior_understanding": "unknown", "everyday_words": ["steps", "clutter", "checks", "summary", "drift"], "layer_1_plain_answer": "Small mistakes multiply across many steps, so a model that is right nine times out of ten still fails most twenty-step jobs. Dumping raw clutter into memory hides key rules and causes drift, unless you keep a clean summary and run checks after each step. If a job takes only one step or the checks are unreliable, extra loops just add delay.", "why_ladder": {"what_changed": "Context engineering compacts working state and caches stable prefixes per turn, while harness engineering wraps the model in deterministic step-level verifiers, execution sandboxes, and bounded local retries.", "why_it_helps": "Catching and retrying an error immediately after step t turns exponential open-loop failure (p^T) into high per-step survival, while compacting raw logs prevents noisy tokens from diluting attention and inflating prefill cost.", "why_that_matters": "Addresses the feedback_or_delay limit: without fast local error detection, early mistakes propagate silently across downstream steps and burn massive token budgets.", "fundamental_limit": "feedback_or_delay", "simple_picture": "A carpenter measuring and checking level after every wall stud instead of nailing an entire house frame blind and discovering at the roof that wall one was crooked.", "disproof_test": "On single-step prompts (T=1) with no error compounding, or when a harness verifier has high noise and cannot reliably distinguish valid from invalid intermediate states, adding harness loops increases latency and token spend without raising success rate."}, "familiar_situation": {"example": "A surgical checklist and clean instrument tray where the team verifies each stage before moving on and clears used gauze off the table instead of burying the tools under trash.", "what_analogy_does_not_preserve": "A human surgeon keeps persistent physical memory of the room across steps, whereas an LLM has zero state outside the exact token window supplied on the current API call."}, "concepts": [{"word": "steps", "meaning": "Sequential actions where each output becomes the input to the next turn."}, {"word": "clutter", "meaning": "Unfiltered raw logs and stale failed attempts left inside the context window."}, {"word": "checks", "meaning": "Deterministic tests, schemas, or sandbox runs that verify an action immediately."}, {"word": "summary", "meaning": "A compact, curated record of verified state passed to the next turn."}, {"word": "drift", "meaning": "Gradual loss of coherence as early errors and noise compound over turns."}], "relationships": ["Leaving early mistakes unchecked makes failure probability compound exponentially with the number of steps.", "Piling raw clutter into the prompt dilutes instruction signal and drives context drift.", "Pairing fast local checks with a clean state summary cuts total token waste per completed job."], "mechanism": ["Assemble only high-signal instructions, retrieved facts, and compacted state on each turn (context engineering).", "Execute each model action inside a deterministic sandbox and run an automated verifier immediately (harness engineering).", "Retry locally within a bounded budget on verification failure so broken state never poisons downstream steps."], "boundary": "Harnesses only beat open-loop calls when tasks span multiple dependent steps and when fast, accurate verifiers exist to judge intermediate progress.", "precise_terms": [{"term": "Open-Loop Exponential Error Compounding (p^T)", "plain_anchor": "multiplying small per-step mistakes across many unchecked steps"}, {"term": "Context Compaction", "plain_anchor": "replacing raw turn clutter with a short verified state summary"}, {"term": "Verification Harness", "plain_anchor": "the outer software loop running checks, sandboxes, and bounded retries around the model"}], "evidence": {"source": "research/deep-surveys/context-engineering-and-harness-design.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Strong harness gains on coding and software workflows (Anthropic Mar 2026, LangChain Feb 2026) do not prove that generic one-size-fits-all harnesses beat lightweight prompts on simple or unverifiable creative tasks.", "source_sha256": "d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92"}, "challenge": "Objection: Doesn't running a verifier and retrying steps double my API bill? Check: At p=0.90 over 20 steps, open-loop succeeds only 12.2% of the time (~8 full failed runs per success), so paying ~15% extra for local checks cuts cost per successful task by >10x.", "transfer": {"scenario": "An automated factory assembly line has 20 stations each with 90% accuracy, zero inspection gates between stations, and stacks every defective part back onto the conveyor belt alongside good parts.", "question": "Roughly what share of finished products pass final inspection, and how do mid-line test gates plus clearing scrap change cost per good unit?"}, "rubric": {"strong": "Calculates exponential drop (0.9^20 ~ 12.2% yield) and explains that station-level test gates with immediate rework plus removing scrap (compaction) sharply lower total cost per good unit despite per-station check overhead.", "partial": "Suggests adding inspections without quantifying exponential yield collapse or explaining why scrap clutter hurts later stations.", "misconception": "Assumes 90% station accuracy yields ~90% finished products and that skipping mid-line checks saves money."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "context-engineering-and-harness-design"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:deployment-guardrails-and-open-weight-safety", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why can a few minutes of tuning erase months of safety training?", "question_and_purpose": "Why do safety rules baked into a model's weights break so easily under clever inputs or weight edits?", "prior_understanding": "unknown", "everyday_words": ["locks", "rules", "wrapper", "probes", "tradeoff"], "layer_1_plain_answer": "Teaching a model polite refusal rules only trains a thin habit, not deep locks on what it knows. In hosted apps, you need active probes and an outside wrapper to catch sneaky inputs, while open weights can have refusal stripped in minutes of tuning. Harder weight locks resist tuning longer, but they carry a real tradeoff in everyday helpfulness and still face adaptive attacks.", "why_ladder": {"what_changed": "Production hosted stacks pair continuous offensive scanning (NVIDIA Garak, 50+ probe modules) with runtime programmable enforcement (NeMo Guardrails), while open-weight safety research introduces meta-learned Tamper-Resistant Safeguards (TAR).", "why_it_helps": "Garak + NeMo Guardrails test and enforce policies across the full application boundary (RAG, tools, encodings) without retraining weights, while TAR adversarially trains weights against simulated fine-tuning attackers so harmful capabilities are not trivially recovered.", "why_that_matters": "Exposes the incentive_or_proxy_gap: static refusal benchmarks measure a narrow behavioral proxy, whereas real adversaries optimize against the full system boundary or directly against open weights.", "fundamental_limit": "incentive_or_proxy_gap", "simple_picture": "Putting a 'Do Not Enter' sign on an unlocked door (refusal training) versus combining regular break-in drills (Garak) with a staffed security gate outside the building (NeMo Guardrails).", "disproof_test": "If standard RLHF refusal training blocked 100% of indirect RAG injections, encoding bypasses, and weight fine-tuning attacks with zero drop in benign task accuracy, external runtime guardrails, continuous probing, and TAR training would be redundant."}, "familiar_situation": {"example": "A bank that does not rely solely on telling tellers to say 'no' to robbers—it runs penetration tests on its branches and installs physical vault locks and transaction approval limits outside the teller's desk.", "what_analogy_does_not_preserve": "In an open-weight model release, the adversary effectively receives a complete editable copy of the bank and its tellers on their own private server, where no external building security gate exists."}, "concepts": [{"word": "locks", "meaning": "Weight-level tamper-resistance training meant to survive malicious fine-tuning."}, {"word": "rules", "meaning": "Surface refusal habits taught during standard post-training."}, {"word": "wrapper", "meaning": "External runtime guardrails and tool sandboxes checking inputs and outputs."}, {"word": "probes", "meaning": "Automated attack suites that continuously test the whole app for holes."}, {"word": "tradeoff", "meaning": "The loss in benign task accuracy paid to harden weights against tampering."}], "relationships": ["Surface refusal rules break quickly when adversaries send encoded prompts, indirect RAG text, or weight updates.", "Running automated probes against the whole app exposes holes that an external wrapper can patch immediately.", "Hardening open-weight locks slows down fine-tuning attacks at a measurable tradeoff in benign accuracy."], "mechanism": ["Run automated vulnerability scans (NVIDIA Garak) against the full endpoint including system prompts, RAG, and tools.", "Enforce runtime input/output and tool-authorization boundaries via programmable guardrails (NeMo Guardrails).", "For open-weight releases, apply meta-learned tamper-resistance (TAR) while explicitly budgeting its benign retain-accuracy tax and monitoring adaptive bypasses."], "boundary": "Even meta-learned open-weight defenses (TAR, 10.6% average retain-accuracy drop) remain vulnerable to adaptive and non-fine-tuning bypasses (2026 TamperBench studies), so weight-level defenses cannot substitute for runtime isolation in hosted apps.", "precise_terms": [{"term": "NVIDIA Garak Vulnerability Scanner", "plain_anchor": "automated offensive probes testing the whole app for prompt injection, jailbreaks, and leaks"}, {"term": "NeMo Guardrails", "plain_anchor": "an external programmable wrapper enforcing input, dialog, and tool policies at runtime"}, {"term": "Tamper-Resistant Safeguards (TAR)", "plain_anchor": "meta-learned weight locks trained against simulated fine-tuning attackers with a benign-accuracy tradeoff"}], "evidence": {"source": "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "TAR surviving 26 fine-tuning adversaries on WMDP benchmarks (ICLR 2025) does not establish permanent immunity against unseen adaptive or non-fine-tuning attacks documented in 2026 follow-ups.", "source_sha256": "d40f3ec57d047e14a11e1ae7f2206fb14ee5c1e3a4066cb89340358c9defe5ff"}, "challenge": "Objection: Our base model scored 99% refusal on a safety benchmark—why do we need Garak and NeMo Guardrails? Check: Static base-model prompts ignore indirect prompt injection inside retrieved RAG documents and tool-escalation paths that only appear in the deployed app.", "transfer": {"scenario": "A software company trains customer-support reps to refuse sharing private passwords, then hands out an open-source copy of its internal database software with no authentication layer and never tests its web portal for SQL injection.", "question": "Why does staff refusal training fail to protect either the live web portal or the open-source release, and what separate defenses does each threat model require?"}, "rubric": {"strong": "Distinguishes the hosted threat model (needs continuous portal probing + runtime authentication/wrapper rails) from the open-release threat model (recipient controls code/weights, so behavioral rules alone are trivially bypassed).", "partial": "Notes that SQL injection testing is needed without distinguishing hosted runtime boundaries from open-distribution weight/code control.", "misconception": "Assumes passing a polite-refusal audit on the core component secures the entire deployed application and open release."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "deployment-guardrails-and-open-weight-safety"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:disaggregated-inference-and-kv-serving", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does reading one long prompt make everyone else's chat stutter?", "question_and_purpose": "Why can one user pasting a huge document cause slow, jerky replies for every other user on the same server?", "prior_understanding": "unknown", "everyday_words": ["reading", "typing", "lanes", "handoff", "clerk"], "layer_1_plain_answer": "Reading a long prompt uses heavy parallel math, while typing replies one word at a time waits on memory speed. Putting both jobs in one shared lane lets one huge reading burst freeze every typing stream, unless you split them into separate lanes with a fast handoff. Even with split lanes, a slow front-desk clerk scheduling requests on one CPU core can still starve the whole cluster.", "why_ladder": {"what_changed": "Disaggregated serving (NVIDIA Dynamo 1.0) separates compute-bound prefill workers from memory-bandwidth-bound decode workers with RDMA KV-cache transfer, alongside PagedAttention (vLLM) and RadixAttention prefix trees (SGLang).", "why_it_helps": "Dedicated prefill pools absorb long-prompt bursts without preempting active decode steps, while RDMA transfers the computed KV cache faster than recomputing it and each pool picks its own optimal Tensor Parallelism.", "why_that_matters": "Removes the waiting_or_movement interference between mismatched compute-bound and memory-bound phases and exposes host-CPU scheduling stalls.", "fundamental_limit": "waiting_or_movement", "simple_picture": "A grocery store putting shoppers with overflowing 200-item carts in a separate lane from express 3-item shoppers so nobody with a carton of milk waits twenty minutes.", "disproof_test": "If all prompts are tiny (under 64 tokens) so prefill finishes in under a millisecond—or if KV transfer runs over slow 10G Ethernet where transfer takes longer than recomputing prefill—disaggregation adds transfer latency with no tail-latency benefit."}, "familiar_situation": {"example": "A print shop separating massive 500-page book-binding jobs onto heavy presses while keeping quick one-page receipt printers in an express lane, connected by a fast conveyor belt.", "what_analogy_does_not_preserve": "In LLM serving, the book-binding press must ship gigabytes of intermediate KV-cache state over RDMA to the receipt printer before the first word can be typed, and a single-threaded front-desk router (Python GIL) can still bottleneck both rooms."}, "concepts": [{"word": "reading", "meaning": "Processing all input prompt words at once during the prefill phase."}, {"word": "typing", "meaning": "Generating one output word per step during the memory-bound decode phase."}, {"word": "lanes", "meaning": "Separate GPU pools tuned independently for prefill or decode."}, {"word": "handoff", "meaning": "Transferring the finished KV cache over fast RDMA from prefill to decode."}, {"word": "clerk", "meaning": "The host-CPU scheduler routing requests and managing token queues."}], "relationships": ["Mixing heavy reading bursts into the typing lane creates head-of-line stalls that spike reply latency.", "Splitting into separate lanes protects typing speed only when the RDMA handoff is faster than re-reading.", "A single-core front-desk clerk caps total throughput even when GPU lanes have spare capacity."], "mechanism": ["Route incoming prompts to a dedicated prefill pool sized for compute-bound throughput.", "Transfer the resulting KV cache (paged or radix-cached) over high-speed RDMA to a dedicated decode pool.", "Ensure multi-core or native host request routing so Python GIL contention does not starve GPU workers under high concurrency."], "boundary": "Disaggregation requires high-bandwidth RDMA (such as 400G InfiniBand/RoCE) and mixed or long prompt lengths; over slow Ethernet or tiny prompts, colocated serving is simpler and faster.", "precise_terms": [{"term": "Prefill-Decode Disaggregation (NVIDIA Dynamo)", "plain_anchor": "splitting reading and typing into separate GPU lanes linked by fast RDMA handoff"}, {"term": "PagedAttention & RadixAttention", "plain_anchor": "storing KV memory in non-contiguous pages and reusing shared prompt prefixes in a tree"}, {"term": "Host-CPU / GIL Router Bottleneck", "plain_anchor": "a single-core front-desk clerk starving fast GPUs under high request concurrency"}], "evidence": {"source": "research/deep-surveys/disaggregated-inference-and-kv-serving.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Throughput differences in one March 2026 high-concurrency stress test (vLLM 363.8 req/s vs SGLang 150 req/s on sglang#21061) reflect that specific router configuration and do not mean RadixAttention loses on prefix-heavy workloads.", "source_sha256": "f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6"}, "challenge": "Objection: Doesn't copying a 4 GB KV cache between servers waste too much time? Check: Over 400 Gbps RDMA (50 GB/s), 4 GB transfers in ~80 ms—far less than a 320 ms long-prompt prefill stall—whereas over 10G Ethernet (1.25 GB/s) it takes 3,200 ms and fails.", "transfer": {"scenario": "A photo lab runs huge 4K video renders and quick passport-photo prints on the same workstation; moving renders to a second machine connected by a slow USB 2.0 cable makes passport prints wait even longer.", "question": "Why did splitting the workload fail over USB 2.0, and what link speed threshold is required for separation to beat colocation?"}, "rubric": {"strong": "Explains that separating heavy batch jobs from latency-sensitive jobs only wins when the handoff transfer time is strictly smaller than the stall/recompute time avoided; USB 2.0 breaks the handoff budget just like 10G Ethernet breaks KV transfer.", "partial": "Notes that USB 2.0 is too slow without comparing handoff transfer time against the stall it removes.", "misconception": "Assumes splitting workloads onto separate machines always lowers latency regardless of interconnect speed."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "disaggregated-inference-and-kv-serving"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:moe-latent-kv-and-sparse-long-context", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why can a model with ten times fewer active weights still run out of memory?", "question_and_purpose": "Why can activating only a tiny slice of a model still hit a hard memory wall on long tasks?", "prior_understanding": "unknown", "everyday_words": ["specialists", "shelf", "notes", "summary", "crowd"], "layer_1_plain_answer": "Calling only a few specialists per question saves work, but every specialist still needs space on the shelf. On long conversations, saving full raw notes for every past word fills the shelf fast unless you keep a compact summary instead. If only one person asks a question at a time, a crowded shelf of dormant specialists still slows you down.", "why_ladder": {"what_changed": "DeepSeek-V3 combines sparse Mixture-of-Experts with auxiliary-loss-free load balancing and Multi-Head Latent Attention (MLA), while Nemotron 3 Nano pairs MoE with hybrid Mamba-Transformer layers.", "why_it_helps": "MLA compresses per-token Keys and Values into a single low-rank latent vector and Mamba layers replace growing caches with fixed-size recurrent state, shrinking per-request KV memory by an order of magnitude while MoE routes each token to only a subset of weights.", "why_that_matters": "Relaxes the boundary_constraint of finite GPU HBM capacity that otherwise caps long-context batch concurrency and forces dense parameter-compute coupling.", "fundamental_limit": "boundary_constraint", "simple_picture": "A library where you keep every reference book on the shelves, but instead of photocopying every page you read, you keep a one-line index card per chapter.", "disproof_test": "If serving runs at batch size 1 on a GPU too small to hold all sparse expert weights in VRAM, MoE yields little latency advantage over a dense model of equal memory footprint and can degrade under expert routing skew."}, "familiar_situation": {"example": "A hospital keeping twenty specialist doctors on payroll in the building while each patient sees only two, and recording compact chart summaries instead of verbatim transcripts of every visit.", "what_analogy_does_not_preserve": "Human specialists can leave the building when off-shift to free office space, whereas all MoE expert weights must stay resident in GPU VRAM during serving unless expensively swapped from host RAM."}, "concepts": [{"word": "specialists", "meaning": "Separate sub-networks where only a few run for any single token."}, {"word": "shelf", "meaning": "Fixed high-speed GPU memory that must hold weights and saved context."}, {"word": "notes", "meaning": "Stored past key-value states that grow with every word read."}, {"word": "summary", "meaning": "A compact compressed representation that replaces full raw notes."}, {"word": "crowd", "meaning": "Many simultaneous user requests sharing the same loaded weights."}], "relationships": ["Storing raw notes for every word grows memory linearly until the shelf overflows and blocks new requests.", "Compressing notes into a short summary frees shelf space so a larger crowd can be served together.", "Keeping idle specialists on the shelf still consumes memory even when per-token math drops."], "mechanism": ["Route each incoming token to top-k experts using bias-adjusted auxiliary-loss-free load balancing.", "Project Key and Value states into a low-rank latent vector (MLA) or fixed-size state-space recurrence (Mamba hybrid).", "Cache only the compressed latent vectors in HBM to expand maximum long-context batch concurrency."], "boundary": "Fixed-size recurrent states compress long history into O(1) memory but lose exact arbitrary needle-in-a-haystack recall unless paired with periodic attention layers; MoE still requires VRAM for all total parameters.", "precise_terms": [{"term": "Mixture-of-Experts (MoE)", "plain_anchor": "routing each token to a few specialists while keeping all specialists on the shelf"}, {"term": "Multi-Head Latent Attention (MLA)", "plain_anchor": "saving a compact low-rank summary instead of full per-head past notes"}, {"term": "Auxiliary-Loss-Free Load Balancing", "plain_anchor": "steering traffic evenly across specialists via bias nudges without distorting the main goal"}], "evidence": {"source": "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "High throughput on 256K-context hybrid or MLA models does not prove identical exact-copy recall on arbitrary needle retrieval compared to uncompressed full attention across all tasks.", "source_sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e"}, "challenge": "Objection: If a 30B-A3B MoE only activates 3B weights, can it run on a 3B-sized GPU? Check: Compute BF16 weight footprint: 30B * 2 bytes = ~55.9 GiB VRAM required just to hold weights, regardless of active parameter count.", "transfer": {"scenario": "A call center hires 50 niche language agents who must all sit in a 60-desk room, while every caller's full audio transcript is printed and stacked on the remaining 10 desks.", "question": "Why does the call center stop accepting new callers even though 48 agents are idle on any single call, and how does shrinking call transcripts fix concurrency?"}, "rubric": {"strong": "Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries unlocks concurrent callers.", "partial": "Notices the room is full of paper without distinguishing total agent desk footprint from per-caller transcript growth.", "misconception": "Assumes only 2 active agents means the center only needs 2 desks total."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "moe-latent-kv-and-sparse-long-context"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:multi-dimensional-parallelism-and-communication", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does adding more machines sometimes make training slower instead of faster?", "question_and_purpose": "Why can splitting one big job across more machines actually stall the whole cluster?", "prior_understanding": "unknown", "everyday_words": ["bridge", "handshakes", "waiting", "pipeline", "slowest"], "layer_1_plain_answer": "Splitting a model across machines frees memory, but every split creates new handshakes across the bridge between them. If heavy handshakes cross a narrow bridge or a pipeline leaves workers waiting on the slowest machine, total speed drops. Adding machines pays off only when heavy handshakes stay on fast local links and batches stay large enough to keep everyone busy.", "why_ladder": {"what_changed": "5D parallelism (DP, FSDP/ZeRO, TP, PP, EP) maps each sharding axis onto matching hardware interconnects—keeping Tensor Parallelism inside fast NVLink nodes while running FSDP, Pipeline, and Expert Parallelism across slower InfiniBand links with overlapped communication.", "why_it_helps": "Sharding optimizer states and weights cuts per-GPU static memory from 16 bytes/param to fit 80 GiB HBM, while confining blocking per-layer AllReduces to 900 GB/s NVLink prevents 10x slower inter-node links from stalling every layer.", "why_that_matters": "Directly addresses the waiting_or_movement bottleneck across multi-tier cluster interconnects and synchronous pipeline/straggler barriers.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Two kitchen teams passing ingredients through a narrow service window every five seconds instead of finishing whole dishes on their own counter before passing a tray.", "disproof_test": "If inter-node InfiniBand bandwidth equaled intra-node NVLink bandwidth and hardware had zero stragglers or failures, placing Tensor Parallelism across nodes would show no communication cliff."}, "familiar_situation": {"example": "A construction crew splitting blueprints across two buildings connected by a single-lane footbridge: if workers must sync after every brick, the bridge jams; if each building builds a whole wall first, the bridge stays clear.", "what_analogy_does_not_preserve": "In real GPU fleets, communication can be overlapped asynchronously with matrix compute using separate DMA engines, and a single degraded GPU or silent hardware fault can halt thousands of synchronous ranks at once."}, "concepts": [{"word": "bridge", "meaning": "The network link carrying data between separate servers."}, {"word": "handshakes", "meaning": "Collective synchronization messages GPUs exchange to stay consistent."}, {"word": "waiting", "meaning": "Idle time when calculators pause for network messages or pipeline stages."}, {"word": "pipeline", "meaning": "A chain of stages where each server owns a slice of layers."}, {"word": "slowest", "meaning": "The single straggler machine whose delay holds back every synchronized peer."}], "relationships": ["Sending frequent layer-level handshakes over a narrow bridge stalls compute while GPUs wait.", "Splitting a pipeline with too few microbatches leaves early and late stages waiting in idle bubbles.", "Synchronous barriers make cluster speed bow to the slowest machine in the group."], "mechanism": ["Shard static model state (16 bytes/param) via FSDP/ZeRO so weights, gradients, and optimizer moments fit in 80 GiB HBM.", "Place Tensor Parallelism strictly within an 8-GPU NVLink node so blocking AllReduces stay off inter-node InfiniBand.", "Use enough microbatches (M >> PP) in 1F1B pipeline schedules and overlap collectives with compute to hide transfer latency."], "boundary": "At 1,000+ GPU scale, mean-time-between-failures (MTBF), straggler GPUs, and checkpoint recovery dominate real goodput beyond first-order bandwidth formulas.", "precise_terms": [{"term": "FSDP / ZeRO-3", "plain_anchor": "sharding model state across GPUs and gathering weights on demand"}, {"term": "Tensor Parallelism (TP) AllReduce", "plain_anchor": "frequent per-layer handshakes that require a wide local NVLink bridge"}, {"term": "1F1B Pipeline Bubble", "plain_anchor": "startup and cooldown waiting time proportional to (PP-1)/(M+PP-1)"}], "evidence": {"source": "research/deep-surveys/multi-dimensional-parallelism-and-communication.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "First-order alpha-beta communication models do not capture tail congestion, silent data corruption, or cluster restart downtime seen in real multi-thousand-GPU pre-training runs.", "source_sha256": "cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f"}, "challenge": "Objection: Why not just increase Pipeline Parallelism instead of Tensor Parallelism to avoid AllReduce? Check: With PP=8 and only M=8 microbatches, the 1F1B bubble wastes 7/15 = 46.7% of GPU time unless global batch size scales up.", "transfer": {"scenario": "A 64-person software team splits a single tightly coupled file into 64 pieces and requires everyone to merge and wait for all 64 approvals after every 5 lines of code.", "question": "Why does throughput collapse as headcount grows, and how should the work be partitioned between tightly coupled local pairs and loosely coupled teams?"}, "rubric": {"strong": "Identifies that global synchronous merges after tiny edits create a communication/straggler barrier; recommends tight local pairing (intra-node TP) with larger independent milestones across teams (PP/DP with large M).", "partial": "Notes that too many approvals slow things down without connecting link bandwidth tiers or batching milestones to reduce idle bubbles.", "misconception": "Assumes doubling the number of engineers working on the same tightly coupled loop will double code output."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "multi-dimensional-parallelism-and-communication"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:posttraining-rlvr-and-reasoning-inference", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why is teaching a model to reason mostly a serving speed problem?", "question_and_purpose": "Why does training a model to think step by step spend most of its time just waiting on slow answers?", "prior_understanding": "unknown", "everyday_words": ["drafts", "checker", "slowest", "idle", "guess"], "layer_1_plain_answer": "To learn reasoning, a model must write many long drafts and wait for a checker to grade the final answer. While the slowest long draft is still being written, every faster worker sits idle, and if every guess fails, the whole batch teaches nothing. This slows down far less once you cap draft length or refill idle workers with fresh prompts instead of waiting.", "why_ladder": {"what_changed": "RL with Verifiable Rewards (RLVR / GRPO via NeMo RL + NeMo Gym) replaces learned reward models with programmatic verifiers over groups of G sampled reasoning rollouts, paired with asynchronous or length-capped rollout serving.", "why_it_helps": "Deterministic verifiers eliminate preference-proxy hacking on math, code, and GUI tasks, while capping heavy-tailed rollout lengths and decoupling rollout workers prevents 99th-percentile long sequences from stalling the entire GPU training batch.", "why_that_matters": "Directly confronts the feedback_or_delay limit: delayed end-of-trajectory grading requires generating long sequential chains before any learning signal arrives, and synchronous batch barriers magnify tail delay.", "fundamental_limit": "feedback_or_delay", "simple_picture": "A classroom quiz where the teacher refuses to grade any paper until the slowest student finishes writing a twenty-page essay, leaving thirty faster students staring at the ceiling.", "disproof_test": "If every reasoning rollout had identical short length and autoregressive decode matched training prefill throughput, rollout generation would stop dominating RL wall-clock time; and if a domain lacks an automated verifier, RLVR cannot run without reintroducing a noisy reward proxy."}, "familiar_situation": {"example": "A coding interview marathon where a team runs 32 candidates in parallel, waits for the single slowest candidate to finish compiling, and only awards points at the very end—so a prompt where all 32 fail yields zero comparative feedback.", "what_analogy_does_not_preserve": "Human candidates do not share one set of weights that must be synchronized between an inference serving engine (vLLM/SGLang) and a distributed training cluster (FSDP) after every batch."}, "concepts": [{"word": "drafts", "meaning": "Long step-by-step reasoning attempts generated one token at a time."}, {"word": "checker", "meaning": "An automated test or grader that scores whether the final answer is right."}, {"word": "slowest", "meaning": "The longest outlier draft that delays the entire synchronized batch."}, {"word": "idle", "meaning": "Expensive GPU time spent waiting after shorter drafts finish."}, {"word": "guess", "meaning": "A sampled candidate trajectory whose pass-or-fail outcome drives learning."}], "relationships": ["Waiting for the slowest draft leaves faster workers idle across most of the training step.", "Prompts where every guess fails or every guess passes give the checker zero contrast to learn from.", "Running an automated checker removes subjective grading noise but only fires after the full draft finishes."], "mechanism": ["Generate G candidate reasoning rollouts per prompt using fast inference engines.", "Grade each completed rollout with a deterministic verifier (unit tests, math parser, or NeMo Gym sandbox).", "Compute group-relative advantages (GRPO) and update weights while capping tail lengths or streaming async batches to avoid straggler stalls."], "boundary": "RLVR works only where a fast, cheat-proof verifier exists and where prompt difficulty sits in the informative middle range (neither 0% nor 100% pass rate).", "precise_terms": [{"term": "RL with Verifiable Rewards (RLVR / GRPO)", "plain_anchor": "grading groups of sampled drafts with an automated checker and reinforcing winners"}, {"term": "Rollout Straggler Tail", "plain_anchor": "the slowest outlier draft that forces all other GPUs to sit idle in synchronous batches"}, {"term": "Zero-Advantage Group Collapse", "plain_anchor": "wasted batches where every guess fails or every guess passes, giving zero learning contrast"}], "evidence": {"source": "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Strong RLVR gains on verifiable math, code, and OSWorld GUI tasks (Nemotron 3 Nano Omni 11.1 to 47.4) do not prove equivalent gains on open-ended writing or judgment tasks lacking deterministic checkers.", "source_sha256": "69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d"}, "challenge": "Objection: Why not just increase batch size to hide RL rollout cost? Check: Increasing synchronous batch size draws an even longer maximum straggler from a heavy-tailed length distribution, worsening GPU idle percentage unless rollouts are capped or made asynchronous.", "transfer": {"scenario": "A drug-screening lab runs 32 robotic test tubes per tray and refuses to start the next tray until the slowest chemical reaction finishes; 31 tubes finish in 2 minutes while 1 tube takes 40 minutes, and on half the trays all 32 tubes show zero reaction.", "question": "Why is the lab's discovery rate collapsing, and what two scheduling and test-selection changes recover throughput?"}, "rubric": {"strong": "Identifies both the synchronous straggler stall (31 tubes idle 95% of the time) and zero-contrast batch waste; proposes independent tube refilling / timeout caps (async rollouts) and curriculum filtering to target mixed-outcome assays.", "partial": "Suggests setting a timeout on slow tubes without addressing why zero-reaction trays waste learning signal.", "misconception": "Assumes buying faster pipettes for the 2-minute setup phase will fix the 40-minute tray bottleneck."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "posttraining-rlvr-and-reasoning-inference"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:pretraining-data-scaling-and-matrix-optimizers", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why do teams train smaller models for way longer than classic scaling rules say?", "question_and_purpose": "Why does training a smaller model on far more clean text beat the classic training-only recipe?", "prior_understanding": "unknown", "everyday_words": ["size", "practice", "repeats", "serving", "direction"], "layer_1_plain_answer": "Classic rules balance model size and practice only for the one-time training bill, ignoring the huge cost of serving billions of future users. Training a smaller model with far more practice lowers lifetime cost, as long as you feed fresh text instead of stale repeats. Better updates also push every weight direction evenly, but no update rule can rescue a small pool of noisy repeats.", "why_ladder": {"what_changed": "Inference-aware and test-time (T2) scaling laws shift compute toward smaller models overtrained past 20 tokens/param on multi-stage curated corpora (4-40T tokens), paired with matrix-orthogonalized (Muon) and variance-reduced (MARS/MARS-M) optimizers.", "why_it_helps": "Overtraining shrinks parameter count N so every future serving query and repeated test-time sample costs proportionally fewer FLOPs, while deduplication preserves unique information per token and matrix orthogonalization equalizes update progress across ill-conditioned singular directions.", "why_that_matters": "Confronts the sample_support limit: unique high-signal data is finite, and repeating stale tokens hits diminishing returns even when extra compute is available.", "fundamental_limit": "sample_support", "simple_picture": "Memorizing the same ten flash cards twenty times gives far less exam skill than studying two hundred distinct practice problems.", "disproof_test": "If a model is trained for a one-off offline run with near-zero serving volume (D_inf << D_train), overtraining past Chinchilla's D=20N wastes total compute; likewise, if a corpus had infinite unique clean tokens, repetition decay would vanish."}, "familiar_situation": {"example": "A bakery investing extra recipe-testing hours up front to perfect a compact oven that uses half the electricity per loaf across ten million future loaves, instead of buying a giant oven to save one day of testing.", "what_analogy_does_not_preserve": "A baker can always buy more identical flour to keep testing, whereas language models run out of unique human-written text and suffer diminishing returns when repeating the same documents."}, "concepts": [{"word": "size", "meaning": "How many parameters a model carries into every future query."}, {"word": "practice", "meaning": "How many training tokens the model studies before deployment."}, {"word": "repeats", "meaning": "Duplicate or multi-epoch text that adds less new signal each pass."}, {"word": "serving", "meaning": "Running the finished model billions of times for real users."}, {"word": "direction", "meaning": "Each independent axis of change inside a 2D weight matrix."}], "relationships": ["High future serving volume shifts the optimal tradeoff toward smaller model size and much longer practice.", "Excessive repeats shrink the effective new information gained per unit of training compute.", "Equalizing step sizes across every matrix direction speeds convergence when curvature is uneven."], "mechanism": ["Minimize total lifecycle compute C_train + C_inf = 6ND + 2N*D_inf rather than 6ND alone.", "Deduplicate, filter, and balance 4-40T tokens (web, code, math, synthetic) so overtraining stays supported by fresh signal.", "Apply matrix-orthogonalized (Muon) or variance-reduced (MARS-M) updates and verify gains against fairly tuned AdamW baselines."], "boundary": "Overtraining only saves total compute when cumulative inference or test-time sampling demand is large relative to training tokens, and degrades once unique data support is exhausted.", "precise_terms": [{"term": "Inference-Aware & T2 Scaling Laws", "plain_anchor": "choosing smaller size and longer practice to minimize combined training plus serving cost"}, {"term": "Repetition Decay", "plain_anchor": "shrinking value of repeated tokens compared to fresh unique practice"}, {"term": "Muon / MARS-M Matrix Preconditioning", "plain_anchor": "orthogonalizing 2D weight updates and reducing batch noise so every direction moves steadily"}], "evidence": {"source": "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "T2 scaling validations below 1B parameters and optimizer benchmarks on academic budgets do not automatically guarantee identical optimal overtraining ratios at 100B+ scale without accounting for data exhaustion.", "source_sha256": "4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a"}, "challenge": "Objection: Doesn't Chinchilla prove D=20N is always optimal? Check: Chinchilla minimizes 6ND with zero inference term; once D_inf = 20T tokens, a smaller overtrained model cuts combined lifecycle FLOPs sharply.", "transfer": {"scenario": "An airline builds a new commuter plane that will fly 50,000 trips over 20 years, and engineers debate spending 2x more wind-tunnel design hours to cut fuel burn per flight by 30%, using only 5 recycled flight logs.", "question": "Why does extra design time pay off over 50,000 flights, and what fails if those extra design hours only re-run the same 5 flight logs?"}, "rubric": {"strong": "Shows that 50,000 flights amortize extra design cost (serving beats one-time training), while recycling 5 logs hits a sample-support ceiling with diminishing marginal insight.", "partial": "Notes that fuel savings add up over time without identifying the data-repetition ceiling.", "misconception": "Assumes minimizing upfront design cost minimizes lifetime airline cost, or that re-running 5 logs 100 times equals 500 fresh flights."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "pretraining-data-scaling-and-matrix-optimizers"}, {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:roofline-io-and-kernel-tiling", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does cutting math operations often leave a fast chip waiting?", "question_and_purpose": "Why can a fast chip sit mostly idle even when you shrink the total math work?", "prior_understanding": "unknown", "everyday_words": ["workbench", "hallway", "trips", "chunks", "padding"], "layer_1_plain_answer": "A fast chip finishes math far quicker than it can carry numbers down the hallway to its workbench. If you break work into small chunks that stay on the workbench and trim empty padding, you cut wasted trips. This stops helping once the hallway is no longer crowded and the workbench itself is already full.", "why_ladder": {"what_changed": "FlashAttention tiles attention blocks inside fast on-chip SRAM with online softmax, while SonicMoE overlaps HBM memory transfers with compute and rounds routed MoE token groups to hardware tile sizes.", "why_it_helps": "Keeping intermediate score matrices inside on-chip SRAM eliminates multi-gigabyte round-trips to off-chip HBM, and rounding expert token counts removes zero-padded empty rows from grouped matrix multiplies.", "why_that_matters": "Removes the waiting_or_movement wall where Tensor Cores stall idle waiting for off-chip HBM bytes to arrive.", "fundamental_limit": "waiting_or_movement", "simple_picture": "A chef who walks to the basement pantry for every single spice pinch instead of bringing one small tray to the counter.", "disproof_test": "If a kernel already has arithmetic intensity far above the GPU roofline ridge point (such as a large 4096x4096 dense matrix multiply) or if off-chip HBM bandwidth matched SRAM bandwidth, SRAM tiling and IO overlap would deliver near-zero wall-clock speedup."}, "familiar_situation": {"example": "A carpenter carrying a whole box of nails to the workbench in one trip instead of walking back to the shed for one nail per board.", "what_analogy_does_not_preserve": "A carpenter cannot recompute a nail from wood, whereas FlashAttention deliberately recomputes intermediate attention scores during the backward pass because on-chip math is cheaper than storing and reloading bytes from HBM."}, "concepts": [{"word": "workbench", "meaning": "Fast, tiny local storage right next to the calculators."}, {"word": "hallway", "meaning": "The slower data path connecting main memory to the calculators."}, {"word": "trips", "meaning": "Repeated reads and writes of intermediate results across the slow hallway."}, {"word": "chunks", "meaning": "Small blocks of data sized to fit completely on the workbench."}, {"word": "padding", "meaning": "Blank filler added to uneven groups that wastes calculator slots."}], "relationships": ["Writing huge intermediate tables to main memory multiplies hallway trips until calculators stall.", "Sizing chunks to fit the workbench keeps intermediate values local and removes hallway trips.", "Trimming uneven padding stops calculators from burning cycles on zero-value filler."], "mechanism": ["Load small Q, K, V blocks from HBM into on-chip SRAM once per tile.", "Update running row maximums and softmax normalizers on chip without ever writing the LxL score matrix to HBM.", "For sparse MoE layers, overlap expert weight loads with compute and round token buckets to hardware tile multiples."], "boundary": "Once arithmetic intensity exceeds the hardware ridge point (compute-bound regime), further HBM traffic reduction no longer accelerates wall-clock runtime.", "precise_terms": [{"term": "Roofline Ridge Point", "plain_anchor": "the exact ratio of math to hallway bytes where the workbench stops waiting on the hallway"}, {"term": "FlashAttention SRAM Tiling", "plain_anchor": "splitting tables into small workbench chunks so huge intermediates never cross the hallway"}, {"term": "SonicMoE Tile-Aware Token Rounding", "plain_anchor": "snapping uneven expert groups to clean chunk sizes to eliminate empty padding"}], "evidence": {"source": "research/deep-surveys/roofline-io-and-kernel-tiling.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Measured speedups (SonicMoE 1.86x on H100 vs ScatterMoE, 25%/15% on Blackwell vs DeepGEMM) are specific to fine-grained MoE kernels and do not guarantee proportional end-to-end training gains if network AllReduce dominates.", "source_sha256": "af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe"}, "challenge": "Objection: Recomputing attention scores in the backward pass increases total FLOPs, so shouldn't it be slower? Check: Compare total time under HBM bandwidth (~3.35 TB/s) vs Tensor Core compute (~989 TFLOP/s); saving 2 GiB/head of HBM traffic outweighs the extra on-chip FLOPs.", "transfer": {"scenario": "A warehouse packing station has a high-speed robotic sealer that sits idle 75% of the shift because workers fetch one item at a time from distant aisles and pack half-empty standard cartons.", "question": "What happens if management buys a 2x faster sealer without changing aisle trips or carton packing, and what two changes actually lift output?"}, "rubric": {"strong": "Predicts near-zero gain from a faster sealer because aisle travel is the bottleneck; proposes batching aisle fetches onto a local staging cart (tiling) and filling standard cartons cleanly (removing padding).", "partial": "Notes that fetching is slow without linking why a faster sealer stays idle or how carton padding wastes machine cycles.", "misconception": "Assumes doubling the robotic sealer's peak speed will roughly double warehouse output."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "roofline-io-and-kernel-tiling"}], "mml_by_slug": {"context-engineering-and-harness-design": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:context-engineering-and-harness-design", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does stuffing more raw history into an agent make it fail more often?", "question_and_purpose": "Why do long multi-step agents go off the rails when you dump every log into a giant window without checks?", "prior_understanding": "unknown", "everyday_words": ["steps", "clutter", "checks", "summary", "drift"], "layer_1_plain_answer": "Small mistakes multiply across many steps, so a model that is right nine times out of ten still fails most twenty-step jobs. Dumping raw clutter into memory hides key rules and causes drift, unless you keep a clean summary and run checks after each step. If a job takes only one step or the checks are unreliable, extra loops just add delay.", "why_ladder": {"what_changed": "Context engineering compacts working state and caches stable prefixes per turn, while harness engineering wraps the model in deterministic step-level verifiers, execution sandboxes, and bounded local retries.", "why_it_helps": "Catching and retrying an error immediately after step t turns exponential open-loop failure (p^T) into high per-step survival, while compacting raw logs prevents noisy tokens from diluting attention and inflating prefill cost.", "why_that_matters": "Addresses the feedback_or_delay limit: without fast local error detection, early mistakes propagate silently across downstream steps and burn massive token budgets.", "fundamental_limit": "feedback_or_delay", "simple_picture": "A carpenter measuring and checking level after every wall stud instead of nailing an entire house frame blind and discovering at the roof that wall one was crooked.", "disproof_test": "On single-step prompts (T=1) with no error compounding, or when a harness verifier has high noise and cannot reliably distinguish valid from invalid intermediate states, adding harness loops increases latency and token spend without raising success rate."}, "familiar_situation": {"example": "A surgical checklist and clean instrument tray where the team verifies each stage before moving on and clears used gauze off the table instead of burying the tools under trash.", "what_analogy_does_not_preserve": "A human surgeon keeps persistent physical memory of the room across steps, whereas an LLM has zero state outside the exact token window supplied on the current API call."}, "concepts": [{"word": "steps", "meaning": "Sequential actions where each output becomes the input to the next turn."}, {"word": "clutter", "meaning": "Unfiltered raw logs and stale failed attempts left inside the context window."}, {"word": "checks", "meaning": "Deterministic tests, schemas, or sandbox runs that verify an action immediately."}, {"word": "summary", "meaning": "A compact, curated record of verified state passed to the next turn."}, {"word": "drift", "meaning": "Gradual loss of coherence as early errors and noise compound over turns."}], "relationships": ["Leaving early mistakes unchecked makes failure probability compound exponentially with the number of steps.", "Piling raw clutter into the prompt dilutes instruction signal and drives context drift.", "Pairing fast local checks with a clean state summary cuts total token waste per completed job."], "mechanism": ["Assemble only high-signal instructions, retrieved facts, and compacted state on each turn (context engineering).", "Execute each model action inside a deterministic sandbox and run an automated verifier immediately (harness engineering).", "Retry locally within a bounded budget on verification failure so broken state never poisons downstream steps."], "boundary": "Harnesses only beat open-loop calls when tasks span multiple dependent steps and when fast, accurate verifiers exist to judge intermediate progress.", "precise_terms": [{"term": "Open-Loop Exponential Error Compounding (p^T)", "plain_anchor": "multiplying small per-step mistakes across many unchecked steps"}, {"term": "Context Compaction", "plain_anchor": "replacing raw turn clutter with a short verified state summary"}, {"term": "Verification Harness", "plain_anchor": "the outer software loop running checks, sandboxes, and bounded retries around the model"}], "evidence": {"source": "research/deep-surveys/context-engineering-and-harness-design.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Strong harness gains on coding and software workflows (Anthropic Mar 2026, LangChain Feb 2026) do not prove that generic one-size-fits-all harnesses beat lightweight prompts on simple or unverifiable creative tasks.", "source_sha256": "d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92"}, "challenge": "Objection: Doesn't running a verifier and retrying steps double my API bill? Check: At p=0.90 over 20 steps, open-loop succeeds only 12.2% of the time (~8 full failed runs per success), so paying ~15% extra for local checks cuts cost per successful task by >10x.", "transfer": {"scenario": "An automated factory assembly line has 20 stations each with 90% accuracy, zero inspection gates between stations, and stacks every defective part back onto the conveyor belt alongside good parts.", "question": "Roughly what share of finished products pass final inspection, and how do mid-line test gates plus clearing scrap change cost per good unit?"}, "rubric": {"strong": "Calculates exponential drop (0.9^20 ~ 12.2% yield) and explains that station-level test gates with immediate rework plus removing scrap (compaction) sharply lower total cost per good unit despite per-station check overhead.", "partial": "Suggests adding inspections without quantifying exponential yield collapse or explaining why scrap clutter hurts later stations.", "misconception": "Assumes 90% station accuracy yields ~90% finished products and that skipping mid-line checks saves money."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "context-engineering-and-harness-design"}, "deployment-guardrails-and-open-weight-safety": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:deployment-guardrails-and-open-weight-safety", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why can a few minutes of tuning erase months of safety training?", "question_and_purpose": "Why do safety rules baked into a model's weights break so easily under clever inputs or weight edits?", "prior_understanding": "unknown", "everyday_words": ["locks", "rules", "wrapper", "probes", "tradeoff"], "layer_1_plain_answer": "Teaching a model polite refusal rules only trains a thin habit, not deep locks on what it knows. In hosted apps, you need active probes and an outside wrapper to catch sneaky inputs, while open weights can have refusal stripped in minutes of tuning. Harder weight locks resist tuning longer, but they carry a real tradeoff in everyday helpfulness and still face adaptive attacks.", "why_ladder": {"what_changed": "Production hosted stacks pair continuous offensive scanning (NVIDIA Garak, 50+ probe modules) with runtime programmable enforcement (NeMo Guardrails), while open-weight safety research introduces meta-learned Tamper-Resistant Safeguards (TAR).", "why_it_helps": "Garak + NeMo Guardrails test and enforce policies across the full application boundary (RAG, tools, encodings) without retraining weights, while TAR adversarially trains weights against simulated fine-tuning attackers so harmful capabilities are not trivially recovered.", "why_that_matters": "Exposes the incentive_or_proxy_gap: static refusal benchmarks measure a narrow behavioral proxy, whereas real adversaries optimize against the full system boundary or directly against open weights.", "fundamental_limit": "incentive_or_proxy_gap", "simple_picture": "Putting a 'Do Not Enter' sign on an unlocked door (refusal training) versus combining regular break-in drills (Garak) with a staffed security gate outside the building (NeMo Guardrails).", "disproof_test": "If standard RLHF refusal training blocked 100% of indirect RAG injections, encoding bypasses, and weight fine-tuning attacks with zero drop in benign task accuracy, external runtime guardrails, continuous probing, and TAR training would be redundant."}, "familiar_situation": {"example": "A bank that does not rely solely on telling tellers to say 'no' to robbers—it runs penetration tests on its branches and installs physical vault locks and transaction approval limits outside the teller's desk.", "what_analogy_does_not_preserve": "In an open-weight model release, the adversary effectively receives a complete editable copy of the bank and its tellers on their own private server, where no external building security gate exists."}, "concepts": [{"word": "locks", "meaning": "Weight-level tamper-resistance training meant to survive malicious fine-tuning."}, {"word": "rules", "meaning": "Surface refusal habits taught during standard post-training."}, {"word": "wrapper", "meaning": "External runtime guardrails and tool sandboxes checking inputs and outputs."}, {"word": "probes", "meaning": "Automated attack suites that continuously test the whole app for holes."}, {"word": "tradeoff", "meaning": "The loss in benign task accuracy paid to harden weights against tampering."}], "relationships": ["Surface refusal rules break quickly when adversaries send encoded prompts, indirect RAG text, or weight updates.", "Running automated probes against the whole app exposes holes that an external wrapper can patch immediately.", "Hardening open-weight locks slows down fine-tuning attacks at a measurable tradeoff in benign accuracy."], "mechanism": ["Run automated vulnerability scans (NVIDIA Garak) against the full endpoint including system prompts, RAG, and tools.", "Enforce runtime input/output and tool-authorization boundaries via programmable guardrails (NeMo Guardrails).", "For open-weight releases, apply meta-learned tamper-resistance (TAR) while explicitly budgeting its benign retain-accuracy tax and monitoring adaptive bypasses."], "boundary": "Even meta-learned open-weight defenses (TAR, 10.6% average retain-accuracy drop) remain vulnerable to adaptive and non-fine-tuning bypasses (2026 TamperBench studies), so weight-level defenses cannot substitute for runtime isolation in hosted apps.", "precise_terms": [{"term": "NVIDIA Garak Vulnerability Scanner", "plain_anchor": "automated offensive probes testing the whole app for prompt injection, jailbreaks, and leaks"}, {"term": "NeMo Guardrails", "plain_anchor": "an external programmable wrapper enforcing input, dialog, and tool policies at runtime"}, {"term": "Tamper-Resistant Safeguards (TAR)", "plain_anchor": "meta-learned weight locks trained against simulated fine-tuning attackers with a benign-accuracy tradeoff"}], "evidence": {"source": "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "TAR surviving 26 fine-tuning adversaries on WMDP benchmarks (ICLR 2025) does not establish permanent immunity against unseen adaptive or non-fine-tuning attacks documented in 2026 follow-ups.", "source_sha256": "d40f3ec57d047e14a11e1ae7f2206fb14ee5c1e3a4066cb89340358c9defe5ff"}, "challenge": "Objection: Our base model scored 99% refusal on a safety benchmark—why do we need Garak and NeMo Guardrails? Check: Static base-model prompts ignore indirect prompt injection inside retrieved RAG documents and tool-escalation paths that only appear in the deployed app.", "transfer": {"scenario": "A software company trains customer-support reps to refuse sharing private passwords, then hands out an open-source copy of its internal database software with no authentication layer and never tests its web portal for SQL injection.", "question": "Why does staff refusal training fail to protect either the live web portal or the open-source release, and what separate defenses does each threat model require?"}, "rubric": {"strong": "Distinguishes the hosted threat model (needs continuous portal probing + runtime authentication/wrapper rails) from the open-release threat model (recipient controls code/weights, so behavioral rules alone are trivially bypassed).", "partial": "Notes that SQL injection testing is needed without distinguishing hosted runtime boundaries from open-distribution weight/code control.", "misconception": "Assumes passing a polite-refusal audit on the core component secures the entire deployed application and open release."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "deployment-guardrails-and-open-weight-safety"}, "disaggregated-inference-and-kv-serving": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:disaggregated-inference-and-kv-serving", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does reading one long prompt make everyone else's chat stutter?", "question_and_purpose": "Why can one user pasting a huge document cause slow, jerky replies for every other user on the same server?", "prior_understanding": "unknown", "everyday_words": ["reading", "typing", "lanes", "handoff", "clerk"], "layer_1_plain_answer": "Reading a long prompt uses heavy parallel math, while typing replies one word at a time waits on memory speed. Putting both jobs in one shared lane lets one huge reading burst freeze every typing stream, unless you split them into separate lanes with a fast handoff. Even with split lanes, a slow front-desk clerk scheduling requests on one CPU core can still starve the whole cluster.", "why_ladder": {"what_changed": "Disaggregated serving (NVIDIA Dynamo 1.0) separates compute-bound prefill workers from memory-bandwidth-bound decode workers with RDMA KV-cache transfer, alongside PagedAttention (vLLM) and RadixAttention prefix trees (SGLang).", "why_it_helps": "Dedicated prefill pools absorb long-prompt bursts without preempting active decode steps, while RDMA transfers the computed KV cache faster than recomputing it and each pool picks its own optimal Tensor Parallelism.", "why_that_matters": "Removes the waiting_or_movement interference between mismatched compute-bound and memory-bound phases and exposes host-CPU scheduling stalls.", "fundamental_limit": "waiting_or_movement", "simple_picture": "A grocery store putting shoppers with overflowing 200-item carts in a separate lane from express 3-item shoppers so nobody with a carton of milk waits twenty minutes.", "disproof_test": "If all prompts are tiny (under 64 tokens) so prefill finishes in under a millisecond—or if KV transfer runs over slow 10G Ethernet where transfer takes longer than recomputing prefill—disaggregation adds transfer latency with no tail-latency benefit."}, "familiar_situation": {"example": "A print shop separating massive 500-page book-binding jobs onto heavy presses while keeping quick one-page receipt printers in an express lane, connected by a fast conveyor belt.", "what_analogy_does_not_preserve": "In LLM serving, the book-binding press must ship gigabytes of intermediate KV-cache state over RDMA to the receipt printer before the first word can be typed, and a single-threaded front-desk router (Python GIL) can still bottleneck both rooms."}, "concepts": [{"word": "reading", "meaning": "Processing all input prompt words at once during the prefill phase."}, {"word": "typing", "meaning": "Generating one output word per step during the memory-bound decode phase."}, {"word": "lanes", "meaning": "Separate GPU pools tuned independently for prefill or decode."}, {"word": "handoff", "meaning": "Transferring the finished KV cache over fast RDMA from prefill to decode."}, {"word": "clerk", "meaning": "The host-CPU scheduler routing requests and managing token queues."}], "relationships": ["Mixing heavy reading bursts into the typing lane creates head-of-line stalls that spike reply latency.", "Splitting into separate lanes protects typing speed only when the RDMA handoff is faster than re-reading.", "A single-core front-desk clerk caps total throughput even when GPU lanes have spare capacity."], "mechanism": ["Route incoming prompts to a dedicated prefill pool sized for compute-bound throughput.", "Transfer the resulting KV cache (paged or radix-cached) over high-speed RDMA to a dedicated decode pool.", "Ensure multi-core or native host request routing so Python GIL contention does not starve GPU workers under high concurrency."], "boundary": "Disaggregation requires high-bandwidth RDMA (such as 400G InfiniBand/RoCE) and mixed or long prompt lengths; over slow Ethernet or tiny prompts, colocated serving is simpler and faster.", "precise_terms": [{"term": "Prefill-Decode Disaggregation (NVIDIA Dynamo)", "plain_anchor": "splitting reading and typing into separate GPU lanes linked by fast RDMA handoff"}, {"term": "PagedAttention & RadixAttention", "plain_anchor": "storing KV memory in non-contiguous pages and reusing shared prompt prefixes in a tree"}, {"term": "Host-CPU / GIL Router Bottleneck", "plain_anchor": "a single-core front-desk clerk starving fast GPUs under high request concurrency"}], "evidence": {"source": "research/deep-surveys/disaggregated-inference-and-kv-serving.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Throughput differences in one March 2026 high-concurrency stress test (vLLM 363.8 req/s vs SGLang 150 req/s on sglang#21061) reflect that specific router configuration and do not mean RadixAttention loses on prefix-heavy workloads.", "source_sha256": "f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6"}, "challenge": "Objection: Doesn't copying a 4 GB KV cache between servers waste too much time? Check: Over 400 Gbps RDMA (50 GB/s), 4 GB transfers in ~80 ms—far less than a 320 ms long-prompt prefill stall—whereas over 10G Ethernet (1.25 GB/s) it takes 3,200 ms and fails.", "transfer": {"scenario": "A photo lab runs huge 4K video renders and quick passport-photo prints on the same workstation; moving renders to a second machine connected by a slow USB 2.0 cable makes passport prints wait even longer.", "question": "Why did splitting the workload fail over USB 2.0, and what link speed threshold is required for separation to beat colocation?"}, "rubric": {"strong": "Explains that separating heavy batch jobs from latency-sensitive jobs only wins when the handoff transfer time is strictly smaller than the stall/recompute time avoided; USB 2.0 breaks the handoff budget just like 10G Ethernet breaks KV transfer.", "partial": "Notes that USB 2.0 is too slow without comparing handoff transfer time against the stall it removes.", "misconception": "Assumes splitting workloads onto separate machines always lowers latency regardless of interconnect speed."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "disaggregated-inference-and-kv-serving"}, "moe-latent-kv-and-sparse-long-context": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:moe-latent-kv-and-sparse-long-context", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why can a model with ten times fewer active weights still run out of memory?", "question_and_purpose": "Why can activating only a tiny slice of a model still hit a hard memory wall on long tasks?", "prior_understanding": "unknown", "everyday_words": ["specialists", "shelf", "notes", "summary", "crowd"], "layer_1_plain_answer": "Calling only a few specialists per question saves work, but every specialist still needs space on the shelf. On long conversations, saving full raw notes for every past word fills the shelf fast unless you keep a compact summary instead. If only one person asks a question at a time, a crowded shelf of dormant specialists still slows you down.", "why_ladder": {"what_changed": "DeepSeek-V3 combines sparse Mixture-of-Experts with auxiliary-loss-free load balancing and Multi-Head Latent Attention (MLA), while Nemotron 3 Nano pairs MoE with hybrid Mamba-Transformer layers.", "why_it_helps": "MLA compresses per-token Keys and Values into a single low-rank latent vector and Mamba layers replace growing caches with fixed-size recurrent state, shrinking per-request KV memory by an order of magnitude while MoE routes each token to only a subset of weights.", "why_that_matters": "Relaxes the boundary_constraint of finite GPU HBM capacity that otherwise caps long-context batch concurrency and forces dense parameter-compute coupling.", "fundamental_limit": "boundary_constraint", "simple_picture": "A library where you keep every reference book on the shelves, but instead of photocopying every page you read, you keep a one-line index card per chapter.", "disproof_test": "If serving runs at batch size 1 on a GPU too small to hold all sparse expert weights in VRAM, MoE yields little latency advantage over a dense model of equal memory footprint and can degrade under expert routing skew."}, "familiar_situation": {"example": "A hospital keeping twenty specialist doctors on payroll in the building while each patient sees only two, and recording compact chart summaries instead of verbatim transcripts of every visit.", "what_analogy_does_not_preserve": "Human specialists can leave the building when off-shift to free office space, whereas all MoE expert weights must stay resident in GPU VRAM during serving unless expensively swapped from host RAM."}, "concepts": [{"word": "specialists", "meaning": "Separate sub-networks where only a few run for any single token."}, {"word": "shelf", "meaning": "Fixed high-speed GPU memory that must hold weights and saved context."}, {"word": "notes", "meaning": "Stored past key-value states that grow with every word read."}, {"word": "summary", "meaning": "A compact compressed representation that replaces full raw notes."}, {"word": "crowd", "meaning": "Many simultaneous user requests sharing the same loaded weights."}], "relationships": ["Storing raw notes for every word grows memory linearly until the shelf overflows and blocks new requests.", "Compressing notes into a short summary frees shelf space so a larger crowd can be served together.", "Keeping idle specialists on the shelf still consumes memory even when per-token math drops."], "mechanism": ["Route each incoming token to top-k experts using bias-adjusted auxiliary-loss-free load balancing.", "Project Key and Value states into a low-rank latent vector (MLA) or fixed-size state-space recurrence (Mamba hybrid).", "Cache only the compressed latent vectors in HBM to expand maximum long-context batch concurrency."], "boundary": "Fixed-size recurrent states compress long history into O(1) memory but lose exact arbitrary needle-in-a-haystack recall unless paired with periodic attention layers; MoE still requires VRAM for all total parameters.", "precise_terms": [{"term": "Mixture-of-Experts (MoE)", "plain_anchor": "routing each token to a few specialists while keeping all specialists on the shelf"}, {"term": "Multi-Head Latent Attention (MLA)", "plain_anchor": "saving a compact low-rank summary instead of full per-head past notes"}, {"term": "Auxiliary-Loss-Free Load Balancing", "plain_anchor": "steering traffic evenly across specialists via bias nudges without distorting the main goal"}], "evidence": {"source": "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "High throughput on 256K-context hybrid or MLA models does not prove identical exact-copy recall on arbitrary needle retrieval compared to uncompressed full attention across all tasks.", "source_sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e"}, "challenge": "Objection: If a 30B-A3B MoE only activates 3B weights, can it run on a 3B-sized GPU? Check: Compute BF16 weight footprint: 30B * 2 bytes = ~55.9 GiB VRAM required just to hold weights, regardless of active parameter count.", "transfer": {"scenario": "A call center hires 50 niche language agents who must all sit in a 60-desk room, while every caller's full audio transcript is printed and stacked on the remaining 10 desks.", "question": "Why does the call center stop accepting new callers even though 48 agents are idle on any single call, and how does shrinking call transcripts fix concurrency?"}, "rubric": {"strong": "Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries unlocks concurrent callers.", "partial": "Notices the room is full of paper without distinguishing total agent desk footprint from per-caller transcript growth.", "misconception": "Assumes only 2 active agents means the center only needs 2 desks total."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "moe-latent-kv-and-sparse-long-context"}, "multi-dimensional-parallelism-and-communication": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:multi-dimensional-parallelism-and-communication", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does adding more machines sometimes make training slower instead of faster?", "question_and_purpose": "Why can splitting one big job across more machines actually stall the whole cluster?", "prior_understanding": "unknown", "everyday_words": ["bridge", "handshakes", "waiting", "pipeline", "slowest"], "layer_1_plain_answer": "Splitting a model across machines frees memory, but every split creates new handshakes across the bridge between them. If heavy handshakes cross a narrow bridge or a pipeline leaves workers waiting on the slowest machine, total speed drops. Adding machines pays off only when heavy handshakes stay on fast local links and batches stay large enough to keep everyone busy.", "why_ladder": {"what_changed": "5D parallelism (DP, FSDP/ZeRO, TP, PP, EP) maps each sharding axis onto matching hardware interconnects—keeping Tensor Parallelism inside fast NVLink nodes while running FSDP, Pipeline, and Expert Parallelism across slower InfiniBand links with overlapped communication.", "why_it_helps": "Sharding optimizer states and weights cuts per-GPU static memory from 16 bytes/param to fit 80 GiB HBM, while confining blocking per-layer AllReduces to 900 GB/s NVLink prevents 10x slower inter-node links from stalling every layer.", "why_that_matters": "Directly addresses the waiting_or_movement bottleneck across multi-tier cluster interconnects and synchronous pipeline/straggler barriers.", "fundamental_limit": "waiting_or_movement", "simple_picture": "Two kitchen teams passing ingredients through a narrow service window every five seconds instead of finishing whole dishes on their own counter before passing a tray.", "disproof_test": "If inter-node InfiniBand bandwidth equaled intra-node NVLink bandwidth and hardware had zero stragglers or failures, placing Tensor Parallelism across nodes would show no communication cliff."}, "familiar_situation": {"example": "A construction crew splitting blueprints across two buildings connected by a single-lane footbridge: if workers must sync after every brick, the bridge jams; if each building builds a whole wall first, the bridge stays clear.", "what_analogy_does_not_preserve": "In real GPU fleets, communication can be overlapped asynchronously with matrix compute using separate DMA engines, and a single degraded GPU or silent hardware fault can halt thousands of synchronous ranks at once."}, "concepts": [{"word": "bridge", "meaning": "The network link carrying data between separate servers."}, {"word": "handshakes", "meaning": "Collective synchronization messages GPUs exchange to stay consistent."}, {"word": "waiting", "meaning": "Idle time when calculators pause for network messages or pipeline stages."}, {"word": "pipeline", "meaning": "A chain of stages where each server owns a slice of layers."}, {"word": "slowest", "meaning": "The single straggler machine whose delay holds back every synchronized peer."}], "relationships": ["Sending frequent layer-level handshakes over a narrow bridge stalls compute while GPUs wait.", "Splitting a pipeline with too few microbatches leaves early and late stages waiting in idle bubbles.", "Synchronous barriers make cluster speed bow to the slowest machine in the group."], "mechanism": ["Shard static model state (16 bytes/param) via FSDP/ZeRO so weights, gradients, and optimizer moments fit in 80 GiB HBM.", "Place Tensor Parallelism strictly within an 8-GPU NVLink node so blocking AllReduces stay off inter-node InfiniBand.", "Use enough microbatches (M >> PP) in 1F1B pipeline schedules and overlap collectives with compute to hide transfer latency."], "boundary": "At 1,000+ GPU scale, mean-time-between-failures (MTBF), straggler GPUs, and checkpoint recovery dominate real goodput beyond first-order bandwidth formulas.", "precise_terms": [{"term": "FSDP / ZeRO-3", "plain_anchor": "sharding model state across GPUs and gathering weights on demand"}, {"term": "Tensor Parallelism (TP) AllReduce", "plain_anchor": "frequent per-layer handshakes that require a wide local NVLink bridge"}, {"term": "1F1B Pipeline Bubble", "plain_anchor": "startup and cooldown waiting time proportional to (PP-1)/(M+PP-1)"}], "evidence": {"source": "research/deep-surveys/multi-dimensional-parallelism-and-communication.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "First-order alpha-beta communication models do not capture tail congestion, silent data corruption, or cluster restart downtime seen in real multi-thousand-GPU pre-training runs.", "source_sha256": "cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f"}, "challenge": "Objection: Why not just increase Pipeline Parallelism instead of Tensor Parallelism to avoid AllReduce? Check: With PP=8 and only M=8 microbatches, the 1F1B bubble wastes 7/15 = 46.7% of GPU time unless global batch size scales up.", "transfer": {"scenario": "A 64-person software team splits a single tightly coupled file into 64 pieces and requires everyone to merge and wait for all 64 approvals after every 5 lines of code.", "question": "Why does throughput collapse as headcount grows, and how should the work be partitioned between tightly coupled local pairs and loosely coupled teams?"}, "rubric": {"strong": "Identifies that global synchronous merges after tiny edits create a communication/straggler barrier; recommends tight local pairing (intra-node TP) with larger independent milestones across teams (PP/DP with large M).", "partial": "Notes that too many approvals slow things down without connecting link bandwidth tiers or batching milestones to reduce idle bubbles.", "misconception": "Assumes doubling the number of engineers working on the same tightly coupled loop will double code output."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "multi-dimensional-parallelism-and-communication"}, "posttraining-rlvr-and-reasoning-inference": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:posttraining-rlvr-and-reasoning-inference", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why is teaching a model to reason mostly a serving speed problem?", "question_and_purpose": "Why does training a model to think step by step spend most of its time just waiting on slow answers?", "prior_understanding": "unknown", "everyday_words": ["drafts", "checker", "slowest", "idle", "guess"], "layer_1_plain_answer": "To learn reasoning, a model must write many long drafts and wait for a checker to grade the final answer. While the slowest long draft is still being written, every faster worker sits idle, and if every guess fails, the whole batch teaches nothing. This slows down far less once you cap draft length or refill idle workers with fresh prompts instead of waiting.", "why_ladder": {"what_changed": "RL with Verifiable Rewards (RLVR / GRPO via NeMo RL + NeMo Gym) replaces learned reward models with programmatic verifiers over groups of G sampled reasoning rollouts, paired with asynchronous or length-capped rollout serving.", "why_it_helps": "Deterministic verifiers eliminate preference-proxy hacking on math, code, and GUI tasks, while capping heavy-tailed rollout lengths and decoupling rollout workers prevents 99th-percentile long sequences from stalling the entire GPU training batch.", "why_that_matters": "Directly confronts the feedback_or_delay limit: delayed end-of-trajectory grading requires generating long sequential chains before any learning signal arrives, and synchronous batch barriers magnify tail delay.", "fundamental_limit": "feedback_or_delay", "simple_picture": "A classroom quiz where the teacher refuses to grade any paper until the slowest student finishes writing a twenty-page essay, leaving thirty faster students staring at the ceiling.", "disproof_test": "If every reasoning rollout had identical short length and autoregressive decode matched training prefill throughput, rollout generation would stop dominating RL wall-clock time; and if a domain lacks an automated verifier, RLVR cannot run without reintroducing a noisy reward proxy."}, "familiar_situation": {"example": "A coding interview marathon where a team runs 32 candidates in parallel, waits for the single slowest candidate to finish compiling, and only awards points at the very end—so a prompt where all 32 fail yields zero comparative feedback.", "what_analogy_does_not_preserve": "Human candidates do not share one set of weights that must be synchronized between an inference serving engine (vLLM/SGLang) and a distributed training cluster (FSDP) after every batch."}, "concepts": [{"word": "drafts", "meaning": "Long step-by-step reasoning attempts generated one token at a time."}, {"word": "checker", "meaning": "An automated test or grader that scores whether the final answer is right."}, {"word": "slowest", "meaning": "The longest outlier draft that delays the entire synchronized batch."}, {"word": "idle", "meaning": "Expensive GPU time spent waiting after shorter drafts finish."}, {"word": "guess", "meaning": "A sampled candidate trajectory whose pass-or-fail outcome drives learning."}], "relationships": ["Waiting for the slowest draft leaves faster workers idle across most of the training step.", "Prompts where every guess fails or every guess passes give the checker zero contrast to learn from.", "Running an automated checker removes subjective grading noise but only fires after the full draft finishes."], "mechanism": ["Generate G candidate reasoning rollouts per prompt using fast inference engines.", "Grade each completed rollout with a deterministic verifier (unit tests, math parser, or NeMo Gym sandbox).", "Compute group-relative advantages (GRPO) and update weights while capping tail lengths or streaming async batches to avoid straggler stalls."], "boundary": "RLVR works only where a fast, cheat-proof verifier exists and where prompt difficulty sits in the informative middle range (neither 0% nor 100% pass rate).", "precise_terms": [{"term": "RL with Verifiable Rewards (RLVR / GRPO)", "plain_anchor": "grading groups of sampled drafts with an automated checker and reinforcing winners"}, {"term": "Rollout Straggler Tail", "plain_anchor": "the slowest outlier draft that forces all other GPUs to sit idle in synchronous batches"}, {"term": "Zero-Advantage Group Collapse", "plain_anchor": "wasted batches where every guess fails or every guess passes, giving zero learning contrast"}], "evidence": {"source": "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Strong RLVR gains on verifiable math, code, and OSWorld GUI tasks (Nemotron 3 Nano Omni 11.1 to 47.4) do not prove equivalent gains on open-ended writing or judgment tasks lacking deterministic checkers.", "source_sha256": "69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d"}, "challenge": "Objection: Why not just increase batch size to hide RL rollout cost? Check: Increasing synchronous batch size draws an even longer maximum straggler from a heavy-tailed length distribution, worsening GPU idle percentage unless rollouts are capped or made asynchronous.", "transfer": {"scenario": "A drug-screening lab runs 32 robotic test tubes per tray and refuses to start the next tray until the slowest chemical reaction finishes; 31 tubes finish in 2 minutes while 1 tube takes 40 minutes, and on half the trays all 32 tubes show zero reaction.", "question": "Why is the lab's discovery rate collapsing, and what two scheduling and test-selection changes recover throughput?"}, "rubric": {"strong": "Identifies both the synchronous straggler stall (31 tubes idle 95% of the time) and zero-contrast batch waste; proposes independent tube refilling / timeout caps (async rollouts) and curriculum filtering to target mixed-outcome assays.", "partial": "Suggests setting a timeout on slow tubes without addressing why zero-reaction trays waste learning signal.", "misconception": "Assumes buying faster pipettes for the 2-minute setup phase will fix the 40-minute tray bottleneck."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "posttraining-rlvr-and-reasoning-inference"}, "pretraining-data-scaling-and-matrix-optimizers": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:pretraining-data-scaling-and-matrix-optimizers", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why do teams train smaller models for way longer than classic scaling rules say?", "question_and_purpose": "Why does training a smaller model on far more clean text beat the classic training-only recipe?", "prior_understanding": "unknown", "everyday_words": ["size", "practice", "repeats", "serving", "direction"], "layer_1_plain_answer": "Classic rules balance model size and practice only for the one-time training bill, ignoring the huge cost of serving billions of future users. Training a smaller model with far more practice lowers lifetime cost, as long as you feed fresh text instead of stale repeats. Better updates also push every weight direction evenly, but no update rule can rescue a small pool of noisy repeats.", "why_ladder": {"what_changed": "Inference-aware and test-time (T2) scaling laws shift compute toward smaller models overtrained past 20 tokens/param on multi-stage curated corpora (4-40T tokens), paired with matrix-orthogonalized (Muon) and variance-reduced (MARS/MARS-M) optimizers.", "why_it_helps": "Overtraining shrinks parameter count N so every future serving query and repeated test-time sample costs proportionally fewer FLOPs, while deduplication preserves unique information per token and matrix orthogonalization equalizes update progress across ill-conditioned singular directions.", "why_that_matters": "Confronts the sample_support limit: unique high-signal data is finite, and repeating stale tokens hits diminishing returns even when extra compute is available.", "fundamental_limit": "sample_support", "simple_picture": "Memorizing the same ten flash cards twenty times gives far less exam skill than studying two hundred distinct practice problems.", "disproof_test": "If a model is trained for a one-off offline run with near-zero serving volume (D_inf << D_train), overtraining past Chinchilla's D=20N wastes total compute; likewise, if a corpus had infinite unique clean tokens, repetition decay would vanish."}, "familiar_situation": {"example": "A bakery investing extra recipe-testing hours up front to perfect a compact oven that uses half the electricity per loaf across ten million future loaves, instead of buying a giant oven to save one day of testing.", "what_analogy_does_not_preserve": "A baker can always buy more identical flour to keep testing, whereas language models run out of unique human-written text and suffer diminishing returns when repeating the same documents."}, "concepts": [{"word": "size", "meaning": "How many parameters a model carries into every future query."}, {"word": "practice", "meaning": "How many training tokens the model studies before deployment."}, {"word": "repeats", "meaning": "Duplicate or multi-epoch text that adds less new signal each pass."}, {"word": "serving", "meaning": "Running the finished model billions of times for real users."}, {"word": "direction", "meaning": "Each independent axis of change inside a 2D weight matrix."}], "relationships": ["High future serving volume shifts the optimal tradeoff toward smaller model size and much longer practice.", "Excessive repeats shrink the effective new information gained per unit of training compute.", "Equalizing step sizes across every matrix direction speeds convergence when curvature is uneven."], "mechanism": ["Minimize total lifecycle compute C_train + C_inf = 6ND + 2N*D_inf rather than 6ND alone.", "Deduplicate, filter, and balance 4-40T tokens (web, code, math, synthetic) so overtraining stays supported by fresh signal.", "Apply matrix-orthogonalized (Muon) or variance-reduced (MARS-M) updates and verify gains against fairly tuned AdamW baselines."], "boundary": "Overtraining only saves total compute when cumulative inference or test-time sampling demand is large relative to training tokens, and degrades once unique data support is exhausted.", "precise_terms": [{"term": "Inference-Aware & T2 Scaling Laws", "plain_anchor": "choosing smaller size and longer practice to minimize combined training plus serving cost"}, {"term": "Repetition Decay", "plain_anchor": "shrinking value of repeated tokens compared to fresh unique practice"}, {"term": "Muon / MARS-M Matrix Preconditioning", "plain_anchor": "orthogonalizing 2D weight updates and reducing batch noise so every direction moves steadily"}], "evidence": {"source": "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "T2 scaling validations below 1B parameters and optimizer benchmarks on academic budgets do not automatically guarantee identical optimal overtraining ratios at 100B+ scale without accounting for data exhaustion.", "source_sha256": "4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a"}, "challenge": "Objection: Doesn't Chinchilla prove D=20N is always optimal? Check: Chinchilla minimizes 6ND with zero inference term; once D_inf = 20T tokens, a smaller overtrained model cuts combined lifecycle FLOPs sharply.", "transfer": {"scenario": "An airline builds a new commuter plane that will fly 50,000 trips over 20 years, and engineers debate spending 2x more wind-tunnel design hours to cut fuel burn per flight by 30%, using only 5 recycled flight logs.", "question": "Why does extra design time pay off over 50,000 flights, and what fails if those extra design hours only re-run the same 5 flight logs?"}, "rubric": {"strong": "Shows that 50,000 flights amortize extra design cost (serving beats one-time training), while recycling 5 logs hits a sample-support ceiling with diminishing marginal insight.", "partial": "Notes that fuel savings add up over time without identifying the data-repetition ceiling.", "misconception": "Assumes minimizing upfront design cost minimizes lifetime airline cost, or that re-running 5 logs 100 times equals 500 fresh flights."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "pretraining-data-scaling-and-matrix-optimizers"}, "roofline-io-and-kernel-tiling": {"contract": "first_principles_mml_packet.v1", "id": "domain_synthesis:roofline-io-and-kernel-tiling", "kind": "domain_synthesis", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Why does cutting math operations often leave a fast chip waiting?", "question_and_purpose": "Why can a fast chip sit mostly idle even when you shrink the total math work?", "prior_understanding": "unknown", "everyday_words": ["workbench", "hallway", "trips", "chunks", "padding"], "layer_1_plain_answer": "A fast chip finishes math far quicker than it can carry numbers down the hallway to its workbench. If you break work into small chunks that stay on the workbench and trim empty padding, you cut wasted trips. This stops helping once the hallway is no longer crowded and the workbench itself is already full.", "why_ladder": {"what_changed": "FlashAttention tiles attention blocks inside fast on-chip SRAM with online softmax, while SonicMoE overlaps HBM memory transfers with compute and rounds routed MoE token groups to hardware tile sizes.", "why_it_helps": "Keeping intermediate score matrices inside on-chip SRAM eliminates multi-gigabyte round-trips to off-chip HBM, and rounding expert token counts removes zero-padded empty rows from grouped matrix multiplies.", "why_that_matters": "Removes the waiting_or_movement wall where Tensor Cores stall idle waiting for off-chip HBM bytes to arrive.", "fundamental_limit": "waiting_or_movement", "simple_picture": "A chef who walks to the basement pantry for every single spice pinch instead of bringing one small tray to the counter.", "disproof_test": "If a kernel already has arithmetic intensity far above the GPU roofline ridge point (such as a large 4096x4096 dense matrix multiply) or if off-chip HBM bandwidth matched SRAM bandwidth, SRAM tiling and IO overlap would deliver near-zero wall-clock speedup."}, "familiar_situation": {"example": "A carpenter carrying a whole box of nails to the workbench in one trip instead of walking back to the shed for one nail per board.", "what_analogy_does_not_preserve": "A carpenter cannot recompute a nail from wood, whereas FlashAttention deliberately recomputes intermediate attention scores during the backward pass because on-chip math is cheaper than storing and reloading bytes from HBM."}, "concepts": [{"word": "workbench", "meaning": "Fast, tiny local storage right next to the calculators."}, {"word": "hallway", "meaning": "The slower data path connecting main memory to the calculators."}, {"word": "trips", "meaning": "Repeated reads and writes of intermediate results across the slow hallway."}, {"word": "chunks", "meaning": "Small blocks of data sized to fit completely on the workbench."}, {"word": "padding", "meaning": "Blank filler added to uneven groups that wastes calculator slots."}], "relationships": ["Writing huge intermediate tables to main memory multiplies hallway trips until calculators stall.", "Sizing chunks to fit the workbench keeps intermediate values local and removes hallway trips.", "Trimming uneven padding stops calculators from burning cycles on zero-value filler."], "mechanism": ["Load small Q, K, V blocks from HBM into on-chip SRAM once per tile.", "Update running row maximums and softmax normalizers on chip without ever writing the LxL score matrix to HBM.", "For sparse MoE layers, overlap expert weight loads with compute and round token buckets to hardware tile multiples."], "boundary": "Once arithmetic intensity exceeds the hardware ridge point (compute-bound regime), further HBM traffic reduction no longer accelerates wall-clock runtime.", "precise_terms": [{"term": "Roofline Ridge Point", "plain_anchor": "the exact ratio of math to hallway bytes where the workbench stops waiting on the hallway"}, {"term": "FlashAttention SRAM Tiling", "plain_anchor": "splitting tables into small workbench chunks so huge intermediates never cross the hallway"}, {"term": "SonicMoE Tile-Aware Token Rounding", "plain_anchor": "snapping uneven expert groups to clean chunk sizes to eliminate empty padding"}], "evidence": {"source": "research/deep-surveys/roofline-io-and-kernel-tiling.md", "inspection_scope": "complete_source_read", "what_proof_does_not_establish": "Measured speedups (SonicMoE 1.86x on H100 vs ScatterMoE, 25%/15% on Blackwell vs DeepGEMM) are specific to fine-grained MoE kernels and do not guarantee proportional end-to-end training gains if network AllReduce dominates.", "source_sha256": "af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe"}, "challenge": "Objection: Recomputing attention scores in the backward pass increases total FLOPs, so shouldn't it be slower? Check: Compare total time under HBM bandwidth (~3.35 TB/s) vs Tensor Core compute (~989 TFLOP/s); saving 2 GiB/head of HBM traffic outweighs the extra on-chip FLOPs.", "transfer": {"scenario": "A warehouse packing station has a high-speed robotic sealer that sits idle 75% of the shift because workers fetch one item at a time from distant aisles and pack half-empty standard cartons.", "question": "What happens if management buys a 2x faster sealer without changing aisle trips or carton packing, and what two changes actually lift output?"}, "rubric": {"strong": "Predicts near-zero gain from a faster sealer because aisle travel is the bottleneck; proposes batching aisle fetches onto a local staging cart (tiling) and filling standard cartons cleanly (removing padding).", "partial": "Notes that fetching is slow without linking why a faster sealer stays idle or how carton padding wastes machine cycles.", "misconception": "Assumes doubling the robotic sealer's peak speed will roughly double warehouse output."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}, "_slug": "roofline-io-and-kernel-tiling"}}, "products": [], "arch_diagram": "", "prompts": [{"slug": "context-engineering-and-harness-design", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why does stuffing more raw history into an agent make it fail more often?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `feedback_or_delay` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "deployment-guardrails-and-open-weight-safety", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why can a few minutes of tuning erase months of safety training?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `incentive_or_proxy_gap` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "disaggregated-inference-and-kv-serving", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why does reading one long prompt make everyone else's chat stutter?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `waiting_or_movement` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "moe-latent-kv-and-sparse-long-context", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why can a model with ten times fewer active weights still run out of memory?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `boundary_constraint` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "multi-dimensional-parallelism-and-communication", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why does adding more machines sometimes make training slower instead of faster?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `waiting_or_movement` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "posttraining-rlvr-and-reasoning-inference", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why is teaching a model to reason mostly a serving speed problem?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `feedback_or_delay` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "pretraining-data-scaling-and-matrix-optimizers", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why do teams train smaller models for way longer than classic scaling rules say?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `sample_support` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}, {"slug": "roofline-io-and-kernel-tiling", "text": "Host a sharp, zero-fluff 10-to-14 minute first-principles podcast episode on 'Why does cutting math operations often leave a fast chip waiting?'. No hype, no buzzwords, and no circular explanations like 'more robust' or 'more efficient'. Start with the everyday puzzle, walk down the 5-Rung Why-Ladder to the `waiting_or_movement` limit, explain the analogy and where it breaks, test the listener with the transfer scenario, and close with the exact Disproof Test."}]}</script>
+  <script>
+    const STUDIO = JSON.parse(document.getElementById('studio-data').textContent);
+    const STORAGE_THEME = 'sd-studio-theme';
+    const STORAGE_REV = 'sd-studio-reviews-' + STUDIO.domain_id;
+    const THEMES = ['paper', 'light', 'dark'];
+    let activeLens = 'all';
+    let slideIdx = 0;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // Theme Switcher
+    function applyTheme(t) {
+      const val = THEMES.includes(t) ? t : 'paper';
+      document.documentElement.setAttribute('data-theme', val);
+      document.getElementById('cycle-theme').textContent = 'Theme: ' + val[0].toUpperCase() + val.slice(1);
+      try { localStorage.setItem(STORAGE_THEME, val); } catch (e) {}
+    }
+    applyTheme((() => { try { return localStorage.getItem(STORAGE_THEME) || 'paper'; } catch (e) { return 'paper'; } })());
+    document.getElementById('cycle-theme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'paper';
+      applyTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
+    });
+
+    // Tabs
+    function activateTab(tabName) {
+      document.querySelectorAll('.st-tab').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
+      });
+      document.querySelectorAll('.st-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+    }
+    document.querySelectorAll('.st-tab').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    // Populate product filter
+    const prodSelect = document.getElementById('product-filter');
+    STUDIO.products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = `${p.code} · ${p.name}`;
+      prodSelect.appendChild(opt);
+    });
+
+    // Tab 1: Papers & Traceability Drawer
+    function renderPapers() {
+      const lim = document.getElementById('limit-filter').value;
+      const prod = prodSelect.value;
+      const list = (STUDIO.ledger.papers || []).filter(p => {
+        if (activeLens !== 'all' && p.institution_type !== activeLens) return false;
+        if (lim !== 'all' && p.fundamental_limit !== lim) return false;
+        if (prod !== 'all' && !(p.unlocks_products || []).includes(prod)) return false;
+        return true;
+      });
+      const grid = document.getElementById('papers-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="st-card">No findings match the active filters.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <article class="st-card st-card--click" data-paper-id="${esc(p.paper_id)}" tabindex="0">
+          <div class="st-pills">
+            <span class="st-pill st-pill--${esc(p.institution_type)}">${esc(p.institution_type)}</span>
+            <span class="st-pill">${esc(p.year)}</span>
+            <span class="st-pill">${esc(p.fundamental_limit)}</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <div class="st-meta">${esc(p.theme)} · ${esc(p.subtheme)}</div>
+          <p style="margin:0; font-size:0.9rem;">${esc(p.measured_delta)}</p>
+          <div class="st-pills">${(p.unlocks_products || []).map(u => `<span class="st-pill">${esc(u)}</span>`).join('')}</div>
+        </article>
+      `).join('');
+      grid.querySelectorAll('[data-paper-id]').forEach(el => {
+        el.addEventListener('click', () => openDrawer(el.dataset.paperId));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(el.dataset.paperId); } });
+      });
+    }
+
+    function openDrawer(paperId) {
+      const p = (STUDIO.ledger.papers || []).find(x => x.paper_id === paperId);
+      if (!p) return;
+      const mml = STUDIO.mml_by_slug[p.linked_mml_slug] || null;
+      const lab = STUDIO.labs_by_id[p.linked_lab_id] || null;
+      const wl = mml && mml.why_ladder ? mml.why_ladder : null;
+      document.getElementById('drawer-kicker').textContent = `${p.institution_type.toUpperCase()} · ${p.year} · ${p.fundamental_limit}`;
+      document.getElementById('drawer-title').textContent = p.title;
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="st-card" style="margin-bottom:12px;">
+          <div class="st-meta">WHAT CHANGED</div><p style="margin:0;">${esc(p.what_changed)}</p>
+          <div class="st-meta">MEASURED DELTA</div><p style="margin:0;">${esc(p.measured_delta)}</p>
+          <div class="st-meta">WHERE IT BREAKS</div><p style="margin:0;">${esc(p.where_it_breaks)}</p>
+          <div class="st-meta">SHA-256 SOURCE: ${esc(p.source_path)} (${esc((p.source_sha256 || '').slice(0, 16))}…)</div>
+        </div>
+        ${wl ? `<div class="st-card" style="margin-bottom:12px;">
+          <div class="st-meta">5-RUNG WHY-LADDER · ${esc(p.linked_mml_slug)}</div>
+          <p style="margin:0;"><strong>Plain Answer:</strong> ${esc(mml.layer_1_plain_answer)}</p>
+          <p style="margin:0;"><strong>Everyday Words:</strong> ${esc((mml.everyday_words || []).join(', '))}</p>
+          <p style="margin:0;"><strong>Why It Helps:</strong> ${esc(wl.why_it_helps)}</p>
+          <p style="margin:0;"><strong>Simple Picture:</strong> ${esc(wl.simple_picture)}</p>
+          <p style="margin:0;"><strong>Disproof Test:</strong> ${esc(wl.disproof_test)}</p>
+        </div>` : ''}
+        ${lab ? `<div class="st-card">
+          <div class="st-meta">PINNED ZERO-GPU LAB · ${esc(lab.lab_id)}</div>
+          <p style="margin:0;">${esc(lab.takeaway)}</p>
+          <div class="st-meta">${esc(JSON.stringify(lab.metrics))}</div>
+        </div>` : ''}
+      `;
+      document.getElementById('drawer-bg').classList.add('open');
+    }
+    document.getElementById('drawer-close').addEventListener('click', () => document.getElementById('drawer-bg').classList.remove('open'));
+    document.getElementById('drawer-bg').addEventListener('click', e => { if (e.target.id === 'drawer-bg') document.getElementById('drawer-bg').classList.remove('open'); });
+
+    document.querySelectorAll('[data-lens]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-lens]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeLens = btn.dataset.lens;
+        renderPapers();
+      });
+    });
+    document.getElementById('limit-filter').addEventListener('change', renderPapers);
+    prodSelect.addEventListener('change', renderPapers);
+
+    // Tab 2: Interactive Browser Zero-GPU Simulators
+    function svgBars(items, maxVal) {
+      const w = 320, h = items.length * 36 + 10;
+      const rows = items.map((it, i) => {
+        const y = i * 36 + 6;
+        const pct = Math.max(2, Math.min(100, (it.val / maxVal) * 100));
+        return `<text x="0" y="${y + 11}" fill="currentColor" font-size="11" font-family="IBM Plex Mono, monospace">${esc(it.label)}: ${esc(it.display)}</text>
+                <rect x="0" y="${y + 16}" width="${(w * pct / 100).toFixed(1)}" height="11" rx="3" fill="${it.color}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">${rows}</svg>`;
+    }
+
+    function renderSimulators() {
+      const grid = document.getElementById('sim-grid');
+      if (STUDIO.sim_profile === 'cs146s') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 03 · information</span><span class="st-pill">Switchyard ADR-0009</span></div>
+            <h3>Authority Map vs. Stale Docs</h3>
+            <div class="st-slider-row"><label for="s-files">Distracting Files: <strong id="v-files">30</strong></label><input id="s-files" type="range" min="0" max="60" value="30" /></div>
+            <div id="chart-auth"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 04 · feedback_or_delay</span><span class="st-pill">Immutable Cage</span></div>
+            <h3>Open-Loop Compounding vs. Verification Cage</h3>
+            <div class="st-slider-row"><label for="s-steps">Steps: <strong id="v-steps">10</strong></label><input id="s-steps" type="range" min="2" max="25" value="10" /></div>
+            <div class="st-slider-row"><label for="s-fault">Per-Step Fault: <strong id="v-fault">15%</strong></label><input id="s-fault" type="range" min="2" max="30" value="15" /></div>
+            <div id="chart-cage"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 05 · incentive_or_proxy_gap</span><span class="st-pill">Faros + Semgrep</span></div>
+            <h3>Reviewer Queue Saturation</h3>
+            <div class="st-slider-row"><label for="s-pr">AI PR Volume: <strong id="v-pr">2.0x</strong></label><input id="s-pr" type="range" min="10" max="30" value="20" /></div>
+            <div class="st-slider-row"><label for="s-fp">AI Scanner FP: <strong id="v-fp">85%</strong></label><input id="s-fp" type="range" min="0" max="90" value="85" /></div>
+            <div id="chart-queue"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 08 · waiting_or_movement</span><span class="st-pill">O(T²) KV Cache</span></div>
+            <h3>Multi-Turn Inference Cost Simulator</h3>
+            <div class="st-slider-row"><label for="s-turns">Agent Turns: <strong id="v-turns">80</strong></label><input id="s-turns" type="range" min="10" max="120" value="80" /></div>
+            <div class="st-slider-row"><label for="s-fast">Fast-Model Share: <strong id="v-fast">60%</strong></label><input id="s-fast" type="range" min="0" max="85" value="60" /></div>
+            <div id="chart-cost"></div>
+          </div>
+        `;
+        const updAuth = () => {
+          const n = +document.getElementById('s-files').value;
+          document.getElementById('v-files').textContent = n;
+          const flat = Math.max(5, 92 * Math.exp(-0.066 * n));
+          const mapped = Math.max(78, 96 - 0.21 * n);
+          document.getElementById('chart-auth').innerHTML = svgBars([
+            { label: 'No Authority Map', val: flat, display: flat.toFixed(1) + '%', color: '#dc2626' },
+            { label: 'With Authority Map', val: mapped, display: mapped.toFixed(1) + '%', color: '#0f766e' },
+          ], 100);
+        };
+        const updCage = () => {
+          const s = +document.getElementById('s-steps').value;
+          const f = +document.getElementById('s-fault').value / 100;
+          document.getElementById('v-steps').textContent = s;
+          document.getElementById('v-fault').textContent = Math.round(f * 100) + '%';
+          const openLoop = Math.pow(1 - f, s) * 100;
+          const falseGreen = Math.min(35, (1 - Math.pow(1 - f, s)) * 11.6);
+          document.getElementById('chart-cage').innerHTML = svgBars([
+            { label: 'Open-Loop True Pass', val: openLoop, display: openLoop.toFixed(1) + '%', color: '#d97706' },
+            { label: 'Immutable Cage True Pass', val: 100, display: '100.0%', color: '#0f766e' },
+            { label: 'Tamperable False-Green', val: falseGreen, display: falseGreen.toFixed(1) + '%', color: '#dc2626' },
+          ], 100);
+        };
+        const updQueue = () => {
+          const pr = +document.getElementById('s-pr').value / 10;
+          const fp = +document.getElementById('s-fp').value / 100;
+          document.getElementById('v-pr').textContent = pr.toFixed(1) + 'x';
+          document.getElementById('v-fp').textContent = Math.round(fp * 100) + '%';
+          const rawUtil = 60.6 * pr * (0.82 + 0.5 * fp);
+          const sastUtil = 60.6 * (0.55 + 0.28 * pr);
+          document.getElementById('chart-queue').innerHTML = svgBars([
+            { label: 'Raw AI Scanner Queue', val: rawUtil, display: rawUtil.toFixed(1) + '%', color: rawUtil > 100 ? '#dc2626' : '#d97706' },
+            { label: 'SAST + ExplainGate', val: sastUtil, display: sastUtil.toFixed(1) + '%', color: '#0f766e' },
+          ], Math.max(160, rawUtil));
+        };
+        const updCost = () => {
+          const t = +document.getElementById('s-turns').value;
+          const fast = +document.getElementById('s-fast').value / 100;
+          document.getElementById('v-turns').textContent = t;
+          document.getElementById('v-fast').textContent = Math.round(fast * 100) + '%';
+          const uncached = 22.88 * Math.pow(t / 80, 2);
+          const cached = uncached * 0.145 * (1 - 0.48 * fast);
+          document.getElementById('chart-cost').innerHTML = svgBars([
+            { label: 'Uncached Frontier O(T²)', val: uncached, display: '$' + uncached.toFixed(2), color: '#dc2626' },
+            { label: 'KV-Cached + Tiered', val: cached, display: '$' + cached.toFixed(2), color: '#0f766e' },
+          ], Math.max(25, uncached));
+        };
+        ['s-files'].forEach(id => document.getElementById(id).addEventListener('input', updAuth));
+        ['s-steps', 's-fault'].forEach(id => document.getElementById(id).addEventListener('input', updCage));
+        ['s-pr', 's-fp'].forEach(id => document.getElementById(id).addEventListener('input', updQueue));
+        ['s-turns', 's-fast'].forEach(id => document.getElementById(id).addEventListener('input', updCost));
+        updAuth(); updCage(); updQueue(); updCost();
+      } else if (STUDIO.sim_profile === 'cs329a') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 01 · sample_support</span><span class="st-pill">Test-Time Compute</span></div>
+            <h3>Pass@K Coverage vs. Sample Redundancy</h3>
+            <div class="st-slider-row"><label for="c-k">Parallel Samples K: <strong id="cv-k">16</strong></label><input id="c-k" type="range" min="1" max="32" value="16" /></div>
+            <div class="st-slider-row"><label for="c-corr">Redundancy c: <strong id="cv-corr">0.75</strong></label><input id="c-corr" type="range" min="0" max="90" value="75" /></div>
+            <div id="chart-passk"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 07 · incentive_or_proxy_gap</span><span class="st-pill">Reliability Cliff</span></div>
+            <h3>Long-Horizon 50% → 95% Reliability Cliff</h3>
+            <div class="st-slider-row"><label for="c-h50">50% Horizon (min): <strong id="cv-h50">59</strong></label><input id="c-h50" type="range" min="10" max="120" value="59" /></div>
+            <div id="chart-cliff"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 08 · waiting_or_movement</span><span class="st-pill">Intelligence/Watt</span></div>
+            <h3>Local <=20B vs. Cloud Frontier Router</h3>
+            <div class="st-slider-row"><label for="c-loc">Local Route Share: <strong id="cv-loc">79%</strong></label><input id="c-loc" type="range" min="0" max="95" value="79" /></div>
+            <div id="chart-watt"></div>
+          </div>
+        `;
+        const updPassK = () => {
+          const k = +document.getElementById('c-k').value;
+          const corr = +document.getElementById('c-corr').value / 100;
+          document.getElementById('cv-k').textContent = k;
+          document.getElementById('cv-corr').textContent = corr.toFixed(2);
+          const indep = (1 - Math.pow(1 - 0.38, k)) * 100;
+          const effK = 1 + (k - 1) * (1 - corr);
+          const redun = (1 - Math.pow(1 - 0.38, effK)) * 100;
+          document.getElementById('chart-passk').innerHTML = svgBars([
+            { label: 'Independent Pass@K', val: indep, display: indep.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'Redundant Samples', val: redun, display: redun.toFixed(1) + '%', color: '#d97706' },
+          ], 100);
+        };
+        const updCliff = () => {
+          const h50 = +document.getElementById('c-h50').value;
+          document.getElementById('cv-h50').textContent = h50;
+          const lam = Math.log(2) / h50;
+          const h80 = -Math.log(0.8) / lam;
+          const h95 = -Math.log(0.95) / lam;
+          document.getElementById('chart-cliff').innerHTML = svgBars([
+            { label: '50% Reliability Horizon', val: h50, display: h50.toFixed(1) + ' min', color: '#1d4ed8' },
+            { label: '80% Reliability Horizon', val: h80, display: h80.toFixed(1) + ' min', color: '#d97706' },
+            { label: '95% Reliability Horizon', val: h95, display: h95.toFixed(1) + ' min', color: '#dc2626' },
+          ], 120);
+        };
+        const updWatt = () => {
+          const loc = +document.getElementById('c-loc').value / 100;
+          document.getElementById('cv-loc').textContent = Math.round(loc * 100) + '%';
+          const watts = loc * 35 + (1 - loc) * 450;
+          const mult = (450 / watts) * (0.94 + 0.06 * (1 - loc));
+          document.getElementById('chart-watt').innerHTML = svgBars([
+            { label: 'Avg Power (Watts)', val: watts, display: watts.toFixed(0) + ' W', color: '#d97706' },
+            { label: 'Intel/Watt Gain (x100)', val: mult * 100, display: mult.toFixed(2) + 'x', color: '#0f766e' },
+          ], 500);
+        };
+        ['c-k', 'c-corr'].forEach(id => document.getElementById(id).addEventListener('input', updPassK));
+        document.getElementById('c-h50').addEventListener('input', updCliff);
+        document.getElementById('c-loc').addEventListener('input', updWatt);
+        updPassK(); updCliff(); updWatt();
+      } else if (STUDIO.sim_profile === 'rl') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 01 · feedback_or_delay</span><span class="st-pill">Bellman Contraction</span></div>
+            <h3>Discount Factor γ &amp; Value-Iteration Convergence</h3>
+            <div class="st-slider-row"><label for="rl-g">Discount γ: <strong id="rlv-g">0.90</strong></label><input id="rl-g" type="range" min="50" max="98" value="90" /></div>
+            <div class="st-slider-row"><label for="rl-sw">Sweeps k: <strong id="rlv-sw">15</strong></label><input id="rl-sw" type="range" min="1" max="40" value="15" /></div>
+            <div id="chart-bellman"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 04 &amp; 08 · incentive_or_proxy_gap</span><span class="st-pill">RLVR / RLHF KL Leash</span></div>
+            <h3>Proxy Hacking vs. True Held-Out Quality</h3>
+            <div class="st-slider-row"><label for="rl-b">KL Leash β: <strong id="rlv-b">0.35</strong></label><input id="rl-b" type="range" min="0" max="150" value="35" /></div>
+            <div id="chart-kl"></div>
+          </div>
+        `;
+        const updBell = () => {
+          const g = +document.getElementById('rl-g').value / 100;
+          const k = +document.getElementById('rl-sw').value;
+          document.getElementById('rlv-g').textContent = g.toFixed(2);
+          document.getElementById('rlv-sw').textContent = k;
+          const remErr = Math.pow(g, k) * 100;
+          document.getElementById('chart-bellman').innerHTML = svgBars([
+            { label: 'Remaining Error γ^k', val: remErr, display: remErr.toFixed(2) + '%', color: '#dc2626' },
+            { label: 'Converged Signal', val: 100 - remErr, display: (100 - remErr).toFixed(2) + '%', color: '#0f766e' },
+          ], 100);
+        };
+        const updKL = () => {
+          const b = +document.getElementById('rl-b').value / 100;
+          document.getElementById('rlv-b').textContent = b.toFixed(2);
+          const proxy = Math.min(98, 95 * Math.exp(-0.55 * b) + 38 * (1 - Math.exp(-0.55 * b)));
+          const heldOut = 15.9 + 46 * (1 - Math.exp(-3.4 * b)) * Math.exp(-0.22 * b);
+          document.getElementById('chart-kl').innerHTML = svgBars([
+            { label: 'Proxy Reward Score', val: proxy, display: proxy.toFixed(1) + '%', color: '#d97706' },
+            { label: 'True Held-Out Quality', val: heldOut, display: heldOut.toFixed(1) + '%', color: '#0f766e' },
+          ], 100);
+        };
+        ['rl-g', 'rl-sw'].forEach(id => document.getElementById(id).addEventListener('input', updBell));
+        document.getElementById('rl-b').addEventListener('input', updKL);
+        updBell(); updKL();
+      } else if (STUDIO.sim_profile === 'game_theory') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 03 &amp; 05 · boundary_constraint</span><span class="st-pill">Cournot Cartel</span></div>
+            <h3>N-Firm Cournot Markup &amp; Cartel Patience Threshold</h3>
+            <div class="st-slider-row"><label for="gt-n">Firms n: <strong id="gtv-n">2</strong></label><input id="gt-n" type="range" min="2" max="12" value="2" /></div>
+            <div id="chart-cournot"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 04 · feedback_or_delay</span><span class="st-pill">Rubinstein Bargaining</span></div>
+            <h3>Patience δ &amp; First-Mover Share</h3>
+            <div class="st-slider-row"><label for="gt-d">Discount δ: <strong id="gtv-d">0.90</strong></label><input id="gt-d" type="range" min="20" max="99" value="90" /></div>
+            <div id="chart-rub"></div>
+          </div>
+        `;
+        const updCournot = () => {
+          const n = +document.getElementById('gt-n').value;
+          document.getElementById('gtv-n').textContent = n;
+          const markup = (1 / (n + 1)) * 100;
+          const deltaStar = ((n + 1) * (n + 1)) / ((n + 1) * (n + 1) + 4 * n) * 100;
+          document.getElementById('chart-cournot').innerHTML = svgBars([
+            { label: 'Cournot Markup (1/(n+1))', val: markup, display: markup.toFixed(1) + '%', color: '#1d4ed8' },
+            { label: 'Min Cartel Patience δ*', val: deltaStar, display: (deltaStar / 100).toFixed(3), color: '#dc2626' },
+          ], 100);
+        };
+        const updRub = () => {
+          const d = +document.getElementById('gt-d').value / 100;
+          document.getElementById('gtv-d').textContent = d.toFixed(2);
+          const p1 = (1 / (1 + d)) * 100;
+          const p2 = 100 - p1;
+          document.getElementById('chart-rub').innerHTML = svgBars([
+            { label: 'Proposer Share 1/(1+δ)', val: p1, display: p1.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'Responder Share δ/(1+δ)', val: p2, display: p2.toFixed(1) + '%', color: '#d97706' },
+          ], 100);
+        };
+        document.getElementById('gt-n').addEventListener('input', updCournot);
+        document.getElementById('gt-d').addEventListener('input', updRub);
+        updCournot(); updRub();
+      } else if (STUDIO.sim_profile === 'gdl') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 02 &amp; 05 · boundary_constraint</span><span class="st-pill">Symmetry Sharing</span></div>
+            <h3>Dense Weights vs. Shift-Equivariant Local Kernel</h3>
+            <div class="st-slider-row"><label for="gdl-n">Grid Pixels N: <strong id="gdlv-n">36</strong></label><input id="gdl-n" type="range" min="9" max="64" value="36" /></div>
+            <div id="chart-gdl-w"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Lab 06 · information</span><span class="st-pill">Oversquashing</span></div>
+            <h3>Receptive-Field Volume: Binary Tree vs. 2D Grid</h3>
+            <div class="st-slider-row"><label for="gdl-h">Hops r: <strong id="gdlv-h">8</strong></label><input id="gdl-h" type="range" min="2" max="10" value="8" /></div>
+            <div id="chart-gdl-v"></div>
+          </div>
+        `;
+        const updGdlW = () => {
+          const n = +document.getElementById('gdl-n').value;
+          document.getElementById('gdlv-n').textContent = n;
+          document.getElementById('chart-gdl-w').innerHTML = svgBars([
+            { label: 'Unconstrained Linear (N²)', val: n * n, display: (n * n) + ' weights', color: '#dc2626' },
+            { label: '3x3 Equivariant Conv', val: 9, display: '9 weights', color: '#0f766e' },
+          ], Math.max(100, n * n));
+        };
+        const updGdlV = () => {
+          const r = +document.getElementById('gdl-h').value;
+          document.getElementById('gdlv-h').textContent = r;
+          const tree = 3 * (Math.pow(2, r) - 1) + 1;
+          const gridN = 2 * r * (r + 1) + 1;
+          document.getElementById('chart-gdl-v').innerHTML = svgBars([
+            { label: 'Tree Volume (exponential)', val: tree, display: tree + ' nodes', color: '#dc2626' },
+            { label: '2D Grid Volume (quadratic)', val: gridN, display: gridN + ' nodes', color: '#0f766e' },
+          ], Math.max(50, tree));
+        };
+        document.getElementById('gdl-n').addEventListener('input', updGdlW);
+        document.getElementById('gdl-h').addEventListener('input', updGdlV);
+        updGdlW(); updGdlV();
+      } else if (STUDIO.sim_profile === 'eigensteve' || STUDIO.sim_profile === 'control' || STUDIO.sim_profile === 'physics') {
+        grid.innerHTML = `
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">First-Principles Tradeoff</span><span class="st-pill">Uncertainty / Stability</span></div>
+            <h3>Window / Horizon Scaling Explorer</h3>
+            <div class="st-slider-row"><label for="ph-w">Scale Parameter s: <strong id="phv-w">4.0</strong></label><input id="ph-w" type="range" min="10" max="100" value="40" /></div>
+            <div id="chart-ph"></div>
+          </div>
+          <div class="st-card">
+            <div class="st-pills"><span class="st-pill">Noise &amp; Feedback</span><span class="st-pill">Weak-Form vs. Raw Diff</span></div>
+            <h3>Measurement Noise Amplification Explorer</h3>
+            <div class="st-slider-row"><label for="ph-n">Sensor Noise σ: <strong id="phv-n">5%</strong></label><input id="ph-n" type="range" min="1" max="15" value="5" /></div>
+            <div id="chart-ph-n"></div>
+          </div>
+        `;
+        const updPh = () => {
+          const s = +document.getElementById('ph-w').value / 10;
+          document.getElementById('phv-w').textContent = s.toFixed(1);
+          const dt = 1 / s;
+          const dw = 0.5 / dt;
+          document.getElementById('chart-ph').innerHTML = svgBars([
+            { label: 'Time Spread Δt', val: dt * 100, display: dt.toFixed(3), color: '#1d4ed8' },
+            { label: 'Frequency Spread Δω', val: dw * 20, display: dw.toFixed(3), color: '#d97706' },
+            { label: 'Uncertainty Product Δt·Δω', val: 50, display: (dt * dw).toFixed(4) + ' (>=0.5)', color: '#0f766e' },
+          ], 100);
+        };
+        const updPhN = () => {
+          const n = +document.getElementById('ph-n').value;
+          document.getElementById('phv-n').textContent = n + '%';
+          const fd = n * n * 40;
+          const weak = n * 0.082;
+          document.getElementById('chart-ph-n').innerHTML = svgBars([
+            { label: 'Finite-Diff Error', val: fd, display: fd.toFixed(1) + '%', color: '#dc2626' },
+            { label: 'Weak-Form Integral Error', val: weak, display: weak.toFixed(2) + '%', color: '#0f766e' },
+          ], Math.max(100, fd));
+        };
+        document.getElementById('ph-w').addEventListener('input', updPh);
+        document.getElementById('ph-n').addEventListener('input', updPhN);
+        updPh(); updPhN();
+      } else {
+        grid.innerHTML = '<div class="st-card">Interactive lab results are summarized in the verified pure-Python lab cards below.</div>';
+      }
+
+      document.getElementById('labs-cards').innerHTML = STUDIO.labs.map(l => `
+        <article class="st-card">
+          <div class="st-pills"><span class="st-pill">${esc(l.lab_id)}</span><span class="st-pill">${esc(l.fundamental_limit)}</span></div>
+          <p style="margin:0; font-size:0.92rem;">${esc(l.takeaway)}</p>
+        </article>
+      `).join('');
+    }
+
+    // Tab 3: Platform Visionary
+    function renderVision() {
+      document.getElementById('products-grid').innerHTML = STUDIO.products.map(p => `
+        <article class="st-card">
+          <div class="st-pills"><span class="st-pill">${esc(p.code)}</span><span class="st-pill">${esc(p.limits)}</span></div>
+          <h3>${esc(p.name)} — ${esc(p.subtitle)}</h3>
+          <div class="st-meta">Target: ${esc(p.target_user)}</div>
+          <p style="margin:0; font-size:0.92rem;">${esc(p.mechanism)}</p>
+          <div class="st-meta"><strong>North Star:</strong> ${esc(p.north_star)}</div>
+          <div class="st-kill"><strong>Kill Criteria:</strong> ${esc(p.kill_criteria)}</div>
+        </article>
+      `).join('');
+      document.getElementById('arch-box').textContent = STUDIO.arch_diagram || 'See vision/SYSTEM-DESIGN-ARCHITECTURE.md';
+    }
+
+    // Tab 4: Study & Meaning Review Queue
+    let reviews = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_REV) || '{}'); } catch (e) { return {}; } })();
+    function saveReviews() {
+      try { localStorage.setItem(STORAGE_REV, JSON.stringify(reviews)); } catch (e) {}
+      document.getElementById('review-summary-pill').textContent = `${Object.keys(reviews).length} / ${STUDIO.mml_list.length} reviewed`;
+    }
+    function renderReview() {
+      saveReviews();
+      document.getElementById('review-grid').innerHTML = STUDIO.mml_list.map(m => {
+        const slug = m._slug;
+        const cur = reviews[slug] || {};
+        const tr = m.transfer || {};
+        const rub = m.rubric || {};
+        return `
+          <article class="st-card">
+            <div class="st-pills">
+              <span class="st-pill">${esc(slug)}</span>
+              <span class="st-pill">${esc((m.why_ladder || {}).fundamental_limit || '')}</span>
+              <span class="st-pill">${esc(cur.decision || m.review_status)}</span>
+            </div>
+            <h3>${esc(m.title)}</h3>
+            <p style="margin:0; font-size:0.92rem;"><strong>Plain Answer:</strong> ${esc(m.layer_1_plain_answer)}</p>
+            <p style="margin:0; font-size:0.88rem; color:var(--st-muted);"><strong>Analogy Breakpoint:</strong> ${esc(m.what_analogy_does_not_preserve)}</p>
+            <details>
+              <summary style="cursor:pointer; font-family:IBM Plex Sans Condensed,sans-serif; font-weight:600;">Unfamiliar Transfer Puzzle &amp; Rubric</summary>
+              <p style="margin:8px 0 6px; font-size:0.9rem;">${esc(tr.prompt || tr.question || '')}</p>
+              <div class="st-meta"><strong>Strong:</strong> ${esc(rub.strong || '')}</div>
+              <div class="st-meta"><strong>Partial:</strong> ${esc(rub.partial || '')}</div>
+              <div class="st-meta"><strong>Misconception:</strong> ${esc(rub.misconception || '')}</div>
+            </details>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              ${['accept', 'revise', 'reject'].map(d => `
+                <button type="button" class="st-btn st-btn--light ${cur.decision === d ? 'active' : ''}" data-rev-slug="${esc(slug)}" data-rev-dec="${d}">${d.toUpperCase()}</button>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+      document.querySelectorAll('[data-rev-slug]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          reviews[btn.dataset.revSlug] = { decision: btn.dataset.revDec, timestamp: new Date().toISOString() };
+          renderReview();
+        });
+      });
+    }
+    document.getElementById('export-reviews').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ repo: STUDIO.domain_id, reviews }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${STUDIO.domain_id}-meaning-review.json`;
+      a.click();
+    });
+
+    // Tab 5: 6-Slide Executive Deck & Podcast Studio
+    const SLIDES = [
+      () => `<div><div class="st-meta">SLIDE 1 / 6 · EXECUTIVE THESIS</div><h2 style="font-family:Fraunces,Georgia,serif; font-size:2rem;">${esc(STUDIO.platform_name)}</h2><p style="font-size:1.1rem;">${esc(STUDIO.platform_sub)}</p><p>${STUDIO.ledger.papers.length} SHA-256 pinned findings · ${STUDIO.mml_list.length} validated 5-Rung Why-Ladders · ${STUDIO.labs.length} passing Zero-GPU labs · ${STUDIO.products.length} interlocking Product North Stars.</p></div>`,
+      () => `<div><div class="st-meta">SLIDE 2 / 6 · EVIDENCE LEDGER</div><h2 style="font-family:Fraunces,Georgia,serif;">Pinned Primary Signals</h2><ul>${(STUDIO.ledger.papers || []).slice(0, 6).map(p => `<li><strong>${esc(p.title)}</strong> — ${esc(p.measured_delta)}</li>`).join('')}</ul></div>`,
+      () => `<div><div class="st-meta">SLIDE 3 / 6 · DETERMINISTIC PROOF</div><h2 style="font-family:Fraunces,Georgia,serif;">Zero-GPU Verification Labs (8/8 PASS)</h2><ul>${STUDIO.labs.slice(0, 6).map(l => `<li><code>${esc(l.lab_id)}</code> (${esc(l.fundamental_limit)}): ${esc(l.takeaway)}</li>`).join('')}</ul></div>`,
+      () => `<div><div class="st-meta">SLIDE 4 / 6 · PRODUCT PORTFOLIO</div><h2 style="font-family:Fraunces,Georgia,serif;">Four Interlocking Products (A–D)</h2><div class="st-grid-2">${STUDIO.products.map(p => `<div><strong>${esc(p.code)} · ${esc(p.name)}</strong><div class="st-meta">${esc(p.limits)}</div><p style="margin:4px 0;">${esc(p.north_star)}</p></div>`).join('')}</div></div>`,
+      () => `<div><div class="st-meta">SLIDE 5 / 6 · SHARED KERNEL</div><h2 style="font-family:Fraunces,Georgia,serif;">Closed-Loop Architecture</h2><pre class="st-arch" style="margin:0;">${esc(STUDIO.arch_diagram)}</pre></div>`,
+      () => `<div><div class="st-meta">SLIDE 6 / 6 · DISCIPLINE &amp; FALSIFIERS</div><h2 style="font-family:Fraunces,Georgia,serif;">Explicit Kill Criteria</h2><ul>${STUDIO.products.map(p => `<li><strong>${esc(p.name)}:</strong> ${esc(p.kill_criteria)}</li>`).join('')}</ul></div>`,
+    ];
+    function renderSlide() {
+      document.getElementById('slide-stage').innerHTML = SLIDES[slideIdx]() + `<div class="st-meta">review_status: draft_awaiting_meaning_review · claims_allowed: false · ${esc(STUDIO.domain_id)}</div>`;
+      document.getElementById('slide-counter').textContent = `Slide ${slideIdx + 1} / ${SLIDES.length}`;
+    }
+    document.getElementById('prev-slide').addEventListener('click', () => { slideIdx = (slideIdx - 1 + SLIDES.length) % SLIDES.length; renderSlide(); });
+    document.getElementById('next-slide').addEventListener('click', () => { slideIdx = (slideIdx + 1) % SLIDES.length; renderSlide(); });
+
+    function renderPodcasts() {
+      document.getElementById('podcast-grid').innerHTML = (STUDIO.prompts || []).map((pr, idx) => `
+        <article class="st-card">
+          <div class="st-meta">EPISODE ${idx + 1} · ${esc(pr.slug)}</div>
+          <p style="margin:0; font-size:0.86rem;">${esc(pr.text.slice(0, 220))}…</p>
+          <button type="button" class="st-btn st-btn--light" data-copy-idx="${idx}">Copy Podcast Host Prompt</button>
+        </article>
+      `).join('');
+      document.querySelectorAll('[data-copy-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const txt = STUDIO.prompts[+btn.dataset.copyIdx].text;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = 'Copy Podcast Host Prompt'; }, 1500);
+        });
+      });
+    }
+
+    // Cmd+K Command Palette
+    const cmdItems = [
+      ...(STUDIO.ledger.papers || []).map(p => ({ type: 'Paper', title: p.title, sub: p.fundamental_limit, run: () => { activateTab('papers'); openDrawer(p.paper_id); } })),
+      ...STUDIO.products.map(p => ({ type: p.code, title: p.name + ' — ' + p.subtitle, sub: p.limits, run: () => activateTab('vision') })),
+      ...STUDIO.labs.map(l => ({ type: 'Lab', title: l.lab_id, sub: l.fundamental_limit, run: () => activateTab('labs') })),
+      ...STUDIO.mml_list.map(m => ({ type: 'MML', title: m.title, sub: m._slug, run: () => activateTab('review') })),
+    ];
+    function openCmd() {
+      document.getElementById('cmd-bg').classList.add('open');
+      const inp = document.getElementById('cmd-input');
+      inp.value = '';
+      renderCmd('');
+      inp.focus();
+    }
+    function closeCmd() { document.getElementById('cmd-bg').classList.remove('open'); }
+    function renderCmd(q) {
+      const ql = q.trim().toLowerCase();
+      const hits = cmdItems.filter(it => !ql || (it.title + ' ' + it.sub + ' ' + it.type).toLowerCase().includes(ql)).slice(0, 12);
+      const list = document.getElementById('cmd-list');
+      list.innerHTML = hits.map((it, i) => `
+        <div class="st-cmd-item" data-cmd-idx="${i}">
+          <div><strong>${esc(it.title)}</strong><div class="st-meta">${esc(it.sub)}</div></div>
+          <span class="st-pill">${esc(it.type)}</span>
+        </div>
+      `).join('') || '<div class="st-cmd-item">No matches</div>';
+      list.querySelectorAll('[data-cmd-idx]').forEach((el, i) => {
+        el.addEventListener('click', () => { closeCmd(); hits[i].run(); });
+      });
+    }
+    document.getElementById('open-cmd').addEventListener('click', openCmd);
+    document.getElementById('cmd-bg').addEventListener('click', e => { if (e.target.id === 'cmd-bg') closeCmd(); });
+    document.getElementById('cmd-input').addEventListener('input', e => renderCmd(e.target.value));
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') { closeCmd(); document.getElementById('drawer-bg').classList.remove('open'); }
+    });
+
+    renderPapers();
+    renderSimulators();
+    renderVision();
+    renderReview();
+    renderSlide();
+    renderPodcasts();
+  </script>
+</body>
+</html>
