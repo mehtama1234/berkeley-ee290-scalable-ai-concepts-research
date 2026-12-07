@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify provider-review event proofs and page chains (2026-12-07)
+
+Each reconciliation-history attempt now includes its full local audit event, including the chained predecessor hash and stored details. The offline verifier recomputes both event and attempt digests, checks tenant/bundle/action bindings, and can combine separately downloaded history exports by matching their descending audit-ID cursors. It reports whether the supplied pages cover the full history; a partial first-page export remains valid as content but is explicitly incomplete. All proof hashes remain unkeyed local checks, not issuer authentication, independent custody, anti-rollback, or authorization.
+
+**Validation:** 5 focused provider-review API/verifier tests pass, including recomputing actual API event and attempt hashes and checking two API-returned pages form a complete cursor chain. Frontend TypeScript/Vite build and full browser journey pass; the journey covers 40 route/viewport/theme checks, 9 offline labs, mocked OIDC, and provider-history export download/readback. `git diff --check` passes. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** add an authenticated, independently controlled anchor or signed checkpoint for a provider-review history prefix, then verify retained prefixes after later appends. Do not present local self-contained hashes as external trust.
+
 ## Persistent North Star execution log — export provider-review history (2026-12-07)
 
 Added a tenant-bound download for the currently loaded reconciliation-history page and an offline CLI that checks the canonical export digest, expected tenant and bundle, attempt counts, and false authorization gates. The export preserves the API's local audit verification status and attempt references. It explicitly does not authenticate the issuer, establish independent custody, prevent rollback, or authorize evidence use, held-out execution, or production access.

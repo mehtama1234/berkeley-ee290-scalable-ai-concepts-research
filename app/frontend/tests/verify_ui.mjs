@@ -232,11 +232,12 @@ try {
             assert.match(historyArtifactDownload.suggestedFilename(), /^provider-review-history-[0-9a-f]{12}\.json$/);
             const historyArtifact = JSON.parse(await readFile(await historyArtifactDownload.path(), "utf8"));
             const { artifact_sha256: historyArtifactDigest, ...historyArtifactCore } = historyArtifact;
-            assert.equal(historyArtifact.schema, "aetherstack.provider-review-history-export/1");
+            assert.equal(historyArtifact.schema, "aetherstack.provider-review-history-export/2");
+            assert.equal(historyArtifact.pages.length, 1);
             assert.equal(historyArtifact.tenant_id, "local");
-            assert.equal(historyArtifact.history.bundle_sha256, uploadedBundle.bundle_sha256);
+            assert.equal(historyArtifact.pages[0].bundle_sha256, uploadedBundle.bundle_sha256);
             assert.equal(historyArtifactDigest, digestText(stableJson(historyArtifactCore)));
-            assert.equal(historyArtifact.history.production_access_granted, false);
+            assert.equal(historyArtifact.pages[0].production_access_granted, false);
             const reconcile = privateWorkspace.getByRole("button", { name: "Reconcile package as authorized reviewer" });
             assert.equal(await reconcile.isDisabled(), true, "reconciliation requires a tenant preregistration");
           }
