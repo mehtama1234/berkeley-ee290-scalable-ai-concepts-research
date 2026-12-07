@@ -2909,3 +2909,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** upgrade `FlywheelDiagram.tsx`, `TradeoffChart.tsx`, and `TradeoffLabPage.tsx` with an interactive Plane 1–5 topology canvas, hover/keyboard-inspectable Signal-Desk charts, assumption-breaking lab presets, and a synthetic Shadow-Policy Cost & Circuit-Breaker Explorer.
+
+## 2026-12-07 — Upgrade Flywheel Canvas, Signal-Desk Tradeoff Charts, and Tradeoff Lab Shadow-Policy Explorer
+
+- Upgraded `app/frontend/src/components/FlywheelDiagram.tsx` into an interactive Plane 1–5 AetherStack Architecture Canvas with theme-token styling, clickable SVG nodes and responsive plane selector buttons, causal handoff highlighting, and a live Plane Inspector linking to `/planes/<slug>` and `/lab`.
+- Upgraded `app/frontend/src/components/TradeoffChart.tsx` into a Signal-Desk editorial SVG chart with gridlines, X-axis ticks, baseline reference hairlines, threshold/breakpoint markers, and keyboard/mouse-accessible point inspection readouts.
+- Upgraded `app/frontend/src/pages/TradeoffLabPage.tsx` with an interactive "Break the Assumption" preset bar (Nominal / Stressed / Boundary failure) and a collapsible **Shadow-Policy Cost & Circuit-Breaker Explorer** explicitly labeled `"Synthetic interactive calculator — does not authorize deployment or held-out execution"`, computing retry-attributed cost multipliers, Wilson 95% CIs, and reversible circuit-breaker states matching `app/backend/shadow_evaluator.py`.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** upgrade `PapersAtlasPage.tsx`, `PaperCard.tsx`, and `FleetIntelligencePanel.tsx` into a 3-Lens Research & Papers Atlas and Cross-Course Signal-Desk Fleet Explorer.
