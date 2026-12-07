@@ -2567,3 +2567,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Validation: synthetic signed policy sequence 1→2, append rejection for replay, exact-head verification, v10/v11 version dispatch, Workbench report status, and API default/invalid-input tests passed. `raw-material/` and `mml/` remain untouched.
 
 **Next slice:** add a separately operated signed checkpoint and short-lived read-only current-head pointer for the succession registry. Test checkpoint succession, verify its signer under a distinct trust owner, and bind the checkpoint and pointer digests into calibration input v12 and Workbench status. Keep checkpoint/pointer origin and anti-rollback claims false until operators establish independent custody and recovery evidence.
+
+## 2026-12-07 — Add signed checkpoints and short-lived pins for policy succession
+
+- Added a signed checkpoint format and CLI for the deployment-policy succession registry. Checkpoints bind the registry bytes, entry count, current policy/head, signer trust manifest, validity window, and previous checkpoint digest. Verification requires the exact current registry head and a checkpoint signer distinct from the deployment policy owner.
+- Added a short-lived current-head pin format. Verification checks the exact pin bytes, checkpoint fields, expiry, and read-only mount state. Trust origin and rollback protection remain explicitly false.
+- Documented the CLI ceremony and its limits. These artifacts are preparatory: calibration v11 and Workbench still consume the registry digest directly; checkpoint and pointer are not yet wired into the estimate path. `raw-material/` and `mml/` remain untouched.
+- Validation: synthetic registry checkpoint sequence 1→2, signature/trust verification, distinct-owner enforcement, and read-only pin success/staleness checks passed.
+
+**Next slice:** integrate checkpoint and pointer verification into calibration input v12 and the Workbench status panel, including explicit false registry-origin, checkpoint-origin, pin-origin, and rollback-protection fields. Then exercise the full input→registry→checkpoint succession→current pointer→estimate→Workbench report chain. Keep held-out and production gates false.
