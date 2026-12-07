@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — prevent duplicate operator review appends (2026-12-07)
+
+Added per-review in-flight locks to the production-gate and trial-rights/custody review forms. While an append request is pending, the button disables and shows progress; a synchronous ref lock also ignores a repeated submit before React rerenders. This avoids duplicate append-only audit events from double clicks while keeping server authorization authoritative.
+
+**Validation:** TypeScript/Vite production build, mock OIDC journey, and full browser suite pass. The OIDC test delays the mocked write and confirms each form disables during the request; all 61 protected calls remain authenticated. `git diff --check` passes; `raw-material/` and `mml/` remain unchanged. This is a client-side duplicate-submit guard, not server idempotency.
+
+**Next persistent slice:** audit remaining readiness and private-evidence append forms for the same in-flight behavior, then reconcile their permission-disabled and error states with the backend response contract. Keep authorization gates false absent accountable evidence.
+
 ## Persistent North Star execution log — validate timezone-aware review expiries (2026-12-07)
 
 Aligned production-gate and trial-rights/custody review expiry inputs with the backend's timezone-aware datetime contract. Both forms now reject malformed or timezone-free expiry strings before protected writes, and reject already-past expiries for active reviews. The labels explain the explicit timezone requirement. Open reviews may still omit expiry; if one is supplied, it must be parseable and timezone-aware.

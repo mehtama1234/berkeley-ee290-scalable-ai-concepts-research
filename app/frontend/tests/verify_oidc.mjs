@@ -129,6 +129,7 @@ try {
     if (path.startsWith("trial/reviews/") && route.request().method() === "POST") {
       submittedTrialReviewAttestation = JSON.parse(route.request().postData() ?? "{}");
       trialReviewStatus = submittedTrialReviewAttestation.status;
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({
         ...submittedTrialReviewAttestation,
         actor_sub: "mock-operator", occurred_at: "2026-12-05T00:00:00+00:00",
@@ -170,6 +171,7 @@ try {
     if (path.startsWith("production-gates/") && route.request().method() === "POST") {
       submittedGateAttestation = JSON.parse(route.request().postData() ?? "{}");
       productionGateStatus = submittedGateAttestation.status;
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({
         ...submittedGateAttestation, actor_sub: "mock-operator", occurred_at: "2026-12-05T00:00:00+00:00",
       }) });
@@ -437,7 +439,10 @@ try {
   await dataRightsReview.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2099-12-31T23:59:59Z");
   await dataRightsReview.getByLabel("Approval reference").fill("approval:trial-rights-smoke");
   await dataRightsReview.getByLabel("Approval SHA-256").fill(createHash("sha256").update("synthetic trial approval").digest("hex"));
-  await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
+  const appendTrialReview = dataRightsReview.getByRole("button", { name: "Append trial review" });
+  await appendTrialReview.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Recording trial review")));
   await trialReview.getByText(/Trial data rights and access authorization review was appended/).waitFor();
   assert.equal(trialReviewStatus, "satisfied");
   assert.equal(submittedTrialReviewAttestation.protocol_sha256, "a".repeat(64));
@@ -490,7 +495,10 @@ try {
   await identityGate.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2099-12-31T23:59:59Z");
   await identityGate.getByLabel("Evidence reference").fill("approval:oidc-smoke");
   await identityGate.getByLabel("Evidence SHA-256").fill(createHash("sha256").update("mock approval").digest("hex"));
-  await identityGate.getByRole("button", { name: "Append operator review" }).click();
+  const appendProductionReview = identityGate.getByRole("button", { name: "Append operator review" });
+  await appendProductionReview.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Recording review")));
   await gateReview.getByText("Production identity and role mapping review was appended to the tenant audit history.").waitFor();
   await gateReview.getByText(/Production access granted: no\./).waitFor();
   assert.equal(productionGateStatus, "satisfied");
