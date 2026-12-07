@@ -58,6 +58,7 @@ let trialReviewStatus = "open";
 let submittedTrialReviewAttestation;
 const submittedReadinessReferences = [];
 const submittedHandoffAcknowledgements = [];
+const submittedEvidenceOriginMappings = [];
 let mockHandoffDigest = "e".repeat(64);
 let sourceCheckStatus = "verified";
 const missingApiMocks = [];
@@ -177,10 +178,31 @@ try {
       }) });
       return;
     }
+    if (path === "trial/evidence-origin-mappings" && route.request().method() === "POST") {
+      const input = JSON.parse(route.request().postData() ?? "{}");
+      const mapping = {
+        ...input,
+        status: input.status,
+        recorded_status: input.status,
+        actor_sub: "mock-data-steward",
+        occurred_at: "2026-12-07T00:00:00+00:00",
+        authorization_role: "aetherstack:trial:data-steward",
+        source_bytes_verified: false,
+        frozen_protocol_integrity: "verified",
+        mapping_claim_attested: input.status === "attested",
+        data_rights_verified: false,
+      };
+      const index = submittedEvidenceOriginMappings.findIndex((item) => item.source_sha256 === mapping.source_sha256);
+      if (index < 0) submittedEvidenceOriginMappings.push(mapping);
+      else submittedEvidenceOriginMappings[index] = mapping;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(mapping) });
+      return;
+    }
     let body = snapshots.get(path);
     if (path === "flywheel/status") body = JSON.stringify({ status: "running", cycle_status: "disabled", failure_traces: { received: 0, enqueued: 0, deduplicated: 0 } });
     if (path === "trial/evidence-origin-mappings") body = JSON.stringify({
-      mappings: [], can_record: true, data_rights_verified: false,
+      mappings: submittedEvidenceOriginMappings, can_record: true, data_rights_verified: false,
       held_out_execution_authorized: false, production_access_granted: false,
       note: "Synthetic OIDC mechanics fixture; no origin mapping is verified.",
     });
@@ -523,6 +545,35 @@ try {
     assert.equal(await gate.getByRole("button", { name: "Append operator review" }).count(), 0,
       `${title} review form was exposed without ${requiredRole}`);
   }
+  const originMappings = page.locator('section[aria-label="Evidence origin and rights mapping"]');
+  await originMappings.getByLabel("Source reference").fill("synthetic/source.json");
+  await originMappings.getByLabel("Source SHA-256").fill("f".repeat(64));
+  await originMappings.getByLabel("Attested origin").selectOption("synthetic");
+  await originMappings.getByLabel("Rights scope conclusion").selectOption("restricted");
+  await originMappings.getByLabel("Exact review scope").fill("synthetic OIDC mechanics fixture only");
+  await originMappings.getByLabel("Frozen protocol SHA-256").fill("a".repeat(64));
+  await originMappings.getByLabel("Attestation expiry").fill("2099-12-31T23:59");
+  await originMappings.getByLabel("Approval evidence reference").fill("synthetic/approval.json");
+  await originMappings.getByLabel("Approval evidence SHA-256").fill("b".repeat(64));
+  await originMappings.getByLabel("Rationale").fill("Synthetic UI mechanics only; no source bytes or rights are verified.");
+  const appendOriginMapping = originMappings.getByRole("button", { name: "Append origin and rights mapping" });
+  await appendOriginMapping.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Recording origin mapping")));
+  await originMappings.getByText(/Origin and rights-scope statement appended/).waitFor();
+  assert.equal(submittedEvidenceOriginMappings.length, 1);
+  assert.equal(submittedEvidenceOriginMappings[0].source_bytes_verified, false);
+  const revokeOriginMapping = originMappings.getByRole("button", { name: "Revoke this source mapping" });
+  await revokeOriginMapping.waitFor();
+  await originMappings.getByLabel("Revocation rationale").fill("Synthetic test revocation; no real source permission claim.");
+  await revokeOriginMapping.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Recording revocation")));
+  await originMappings.getByText(/Revocation appended/).waitFor();
+  assert.equal(submittedEvidenceOriginMappings.length, 1);
+  assert.equal(submittedEvidenceOriginMappings[0].recorded_status, "revoked");
+  assert.ok(protectedRequests.filter((request) => request.path === "trial/evidence-origin-mappings" && request.method === "POST")
+    .every((request) => request.authorization === "Bearer mock-access-token"));
   const firstTenantScope = createHash("sha256").update("aetherstack-draft-v1\0mock-tenant-1\0mock-operator").digest("hex");
   const workloadInput = page.getByLabel("Workload / cohort");
   await workloadInput.fill("tenant-one-private-draft");
