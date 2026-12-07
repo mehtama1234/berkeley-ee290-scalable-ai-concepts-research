@@ -1406,7 +1406,11 @@ def test_operator_status_reconciles_current_and_stale_rights_pin_checkpoints(tmp
     provider_review_signature_path.write_bytes(provider_signature_original)
     original_floor_signature = revocation_floor_signature_path.read_bytes()
     tampered_floor_signature = json.loads(original_floor_signature)
-    tampered_floor_signature["signature_base64"] = "A" + tampered_floor_signature["signature_base64"][1:]
+    original_floor_signature_text = tampered_floor_signature["signature_base64"]
+    tampered_floor_signature["signature_base64"] = (
+        ("B" if original_floor_signature_text[0] == "A" else "A")
+        + original_floor_signature_text[1:]
+    )
     revocation_floor_signature_path.write_text(json.dumps(tampered_floor_signature), encoding="utf-8")
     with pytest.raises(ValueError, match="anchor_floor_signature_invalid"):
         summarize(source, **inputs, **head_core_inputs, **runtime_inputs, **approval_inputs, **identity_binding_inputs)
