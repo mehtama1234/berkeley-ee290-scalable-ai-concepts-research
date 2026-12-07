@@ -434,7 +434,7 @@ try {
   await dataRightsReview.getByLabel("Review rationale").fill("Reviewed synthetic source permissions.");
   await dataRightsReview.getByLabel("Environment / trial scope").fill("synthetic trial source set and permitted internal use");
   await dataRightsReview.getByLabel("Frozen protocol SHA-256").fill("a".repeat(64));
-  await dataRightsReview.getByLabel("Review expiry (UTC, ISO 8601)").fill("2099-12-31T23:59:59Z");
+  await dataRightsReview.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2099-12-31T23:59:59Z");
   await dataRightsReview.getByLabel("Approval reference").fill("approval:trial-rights-smoke");
   await dataRightsReview.getByLabel("Approval SHA-256").fill(createHash("sha256").update("synthetic trial approval").digest("hex"));
   await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
@@ -442,13 +442,30 @@ try {
   assert.equal(trialReviewStatus, "satisfied");
   assert.equal(submittedTrialReviewAttestation.protocol_sha256, "a".repeat(64));
   assert.ok(protectedRequests.some((request) => request.path === "trial/reviews/data_rights" && request.method === "POST" && request.authorization === "Bearer mock-access-token"), "trial review omitted bearer authentication");
+  await dataRightsReview.getByLabel("Review rationale").fill("Past-expiry preflight case.");
+  await dataRightsReview.getByLabel("Environment / trial scope").fill("synthetic trial source set");
+  await dataRightsReview.getByLabel("Frozen protocol SHA-256").fill("a".repeat(64));
+  await dataRightsReview.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2000-01-01T00:00:00Z");
+  await dataRightsReview.getByLabel("Approval reference").fill("approval:expired-trial-review");
+  await dataRightsReview.getByLabel("Approval SHA-256").fill(createHash("sha256").update("expired trial approval").digest("hex"));
+  await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
+  await trialReview.getByRole("status").getByText("Active review expiry must be in the future.", { exact: true }).waitFor();
+  assert.equal(protectedRequests.filter((request) => request.path === "trial/reviews/data_rights" && request.method === "POST").length, 1,
+    "past active trial review expiry must be rejected before the protected API request");
   await dataRightsReview.getByLabel("Status for data_rights").selectOption("open");
   await dataRightsReview.getByLabel("Review rationale").fill("Reopened review; partial evidence must remain local.");
   await dataRightsReview.getByLabel("Approval reference").fill("approval:incomplete-trial-review");
+  await dataRightsReview.getByLabel("Approval SHA-256").fill("");
   await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
   await trialReview.getByRole("status").getByText("Provide both approval reference and SHA-256, or leave both empty.", { exact: true }).waitFor();
   assert.equal(protectedRequests.filter((request) => request.path === "trial/reviews/data_rights" && request.method === "POST").length, 1,
     "incomplete trial review evidence pair must be rejected before the protected API request");
+  await dataRightsReview.getByLabel("Approval reference").fill("");
+  await dataRightsReview.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2030-12-31T23:59:59");
+  await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
+  await trialReview.getByRole("status").getByText(/explicit timezone/, { exact: false }).waitFor();
+  assert.equal(protectedRequests.filter((request) => request.path === "trial/reviews/data_rights" && request.method === "POST").length, 1,
+    "timezone-free trial review expiry must be rejected before the protected API request");
   const gateReview = page.locator('section[aria-label="Production gate review register"]');
   const identityGate = gateReview.locator('article[aria-label="Production identity and role mapping"]');
   await identityGate.getByLabel("Status for identity").selectOption("satisfied");
@@ -461,10 +478,16 @@ try {
   await gateReview.getByRole("status").getByText("Provide both evidence reference and SHA-256, or leave both empty.", { exact: true }).waitFor();
   assert.equal(protectedRequests.filter((request) => request.path === "production-gates/identity" && request.method === "POST").length, 0,
     "incomplete evidence pair must be rejected before the protected API request");
+  await identityGate.getByLabel("Evidence reference").fill("");
+  await identityGate.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2030-12-31T23:59:59");
+  await identityGate.getByRole("button", { name: "Append operator review" }).click();
+  await gateReview.getByRole("status").getByText(/explicit timezone/, { exact: false }).waitFor();
+  assert.equal(protectedRequests.filter((request) => request.path === "production-gates/identity" && request.method === "POST").length, 0,
+    "timezone-free production review expiry must be rejected before the protected API request");
   await identityGate.getByLabel("Status for identity").selectOption("satisfied");
   await identityGate.getByLabel("Review rationale").fill("Reviewed the mocked provider role mapping.");
   await identityGate.getByLabel("Environment / configuration scope").fill("synthetic staging OIDC configuration");
-  await identityGate.getByLabel("Review expiry (UTC, ISO 8601)").fill("2099-12-31T23:59:59Z");
+  await identityGate.getByLabel("Review expiry (ISO 8601 with timezone)").fill("2099-12-31T23:59:59Z");
   await identityGate.getByLabel("Evidence reference").fill("approval:oidc-smoke");
   await identityGate.getByLabel("Evidence SHA-256").fill(createHash("sha256").update("mock approval").digest("hex"));
   await identityGate.getByRole("button", { name: "Append operator review" }).click();

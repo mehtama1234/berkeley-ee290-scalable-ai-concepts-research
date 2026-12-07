@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchTrialReadinessHandoff, fetchTrialReadinessHandoffChangePacket, readEvidenceOriginMappings, readTrialReadiness, readTrialReadinessEvidenceReferences, readTrialReadinessHandoff, readTrialReadinessHandoffAcknowledgements, readTrialReadinessHandoffChangeSummary, readTrialReviews, recordEvidenceOriginMapping, recordTrialReadinessEvidenceReference, recordTrialReadinessHandoffAcknowledgement, recordTrialReviewAttestation, type EvidenceOriginMapping, type EvidenceOriginMappingReport, type TrialReadinessEvidenceReferenceReport, type TrialReadinessHandoffAcknowledgementReport, type TrialReadinessHandoffChangeSummary, type TrialReview, type TrialReviewReport } from "../api/client";
 import type { TrialReadinessReport } from "../api/types";
 import { useResult } from "./shared";
+import { attestationExpiryError } from "../utils/attestationExpiry";
 
 export function TrialReadiness() {
   const report = useResult(() => readTrialReadiness(), []);
@@ -443,6 +444,11 @@ function TrialReviewRegister() {
       setMessage("Satisfied and accepted-exception trial reviews require an approval reference and SHA-256.");
       return;
     }
+    const expiryError = attestationExpiryError(expiresAt, status !== "open");
+    if (expiryError) {
+      setMessage(expiryError);
+      return;
+    }
     setMessage(`Recording ${review.title} review…`);
     try {
       await recordTrialReviewAttestation(review.id, {
@@ -490,7 +496,7 @@ function TrialReviewRegister() {
           <label>Review rationale<textarea name="rationale" required maxLength={4000} /></label>
           <label>Environment / trial scope<input name="review_scope" required={selectedStatus !== "open"} maxLength={500} placeholder="Name the exact trial, source set, and permitted use reviewed" /></label>
           <label>Frozen protocol SHA-256<input name="protocol_sha256" required={selectedStatus !== "open"} pattern="[0-9a-f]{64}" placeholder="64 lowercase hexadecimal characters" /></label>
-          <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
+          <label>Review expiry (ISO 8601 with timezone)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
           <label>Approval reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
           <label>Approval SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
           <button type="submit">Append trial review</button>
