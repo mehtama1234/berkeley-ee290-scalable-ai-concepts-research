@@ -17,6 +17,7 @@ import { PapersAtlasPage } from "./pages/PapersAtlasPage";
 import { TradeoffLabPage } from "./pages/TradeoffLabPage";
 import { PlaneDetailPage } from "./pages/PlaneDetailPage";
 import { LearnStudioPage } from "./pages/LearnStudioPage";
+import { DecisionReviewPage } from "./pages/DecisionReviewPage";
 import "./styles/tokens.css";
 export function App() {
   const [auth, setAuth] = useState<"loading" | "local" | "signed-out" | "signed-in" | "error">("loading");
@@ -98,6 +99,8 @@ function Workbench({ draftScope, trialActionPermissions, onSignOut }: { draftSco
           <VisionaryPage {...{ vision, health, findings, draftScope, trialActionPermissions }} />
         ) : path === "/papers" ? (
           <PapersAtlasPage {...{ vision, papers, findings }} />
+        ) : path === "/decisions" ? (
+          <DecisionReviewPage />
         ) : path === "/lab" ? (
           <TradeoffLabPage {...{ labs, vision }} initial={query.get("id")} />
         ) : path.startsWith("/planes") ? (
