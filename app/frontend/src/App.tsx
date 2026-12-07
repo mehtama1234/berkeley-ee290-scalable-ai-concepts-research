@@ -18,6 +18,7 @@ import { TradeoffLabPage } from "./pages/TradeoffLabPage";
 import { PlaneDetailPage } from "./pages/PlaneDetailPage";
 import { LearnStudioPage } from "./pages/LearnStudioPage";
 import { DecisionReviewPage } from "./pages/DecisionReviewPage";
+import { WelcomePage } from "./pages/WelcomePage";
 import "./styles/tokens.css";
 export function App() {
   const [auth, setAuth] = useState<"loading" | "local" | "signed-out" | "signed-in" | "error">("loading");
@@ -44,7 +45,7 @@ export function App() {
   }, []);
   if (auth === "loading") return <main>Checking sign-in…</main>;
   if (auth === "error") return <main><h1>Sign-in could not be completed</h1><button onClick={() => location.reload()}>Try again</button></main>;
-  if (auth === "signed-out") return <main><h1>AetherStack Workbench</h1><p>Sign in with your organization account to continue.</p><button onClick={() => void signIn().catch(() => setAuth("error"))}>Sign in</button></main>;
+  if (auth === "signed-out") return <WelcomePage onSignIn={() => void signIn().catch(() => setAuth("error"))} />;
   return <Workbench draftScope={draftScope} trialActionPermissions={trialActionPermissions} onSignOut={auth === "signed-in" ? () => { signOut(); location.reload(); } : undefined} />;
 }
 

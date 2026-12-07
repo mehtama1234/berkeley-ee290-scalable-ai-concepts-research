@@ -2584,4 +2584,14 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Added v12 input schema and estimate provenance schema fields plus a synthetic end-to-end witness-chain fixture through artifact verification and Workbench status. Backend adapter test, TypeScript production build, and browser smoke checks pass; remote review and merge are pending.
 - `raw-material/` and `mml/` remain protected and unchanged.
 
-**Next slice:** run broader checks, inspect the frontend's connected flows and landing page content, then submit this reviewed v12 work through the remote merge process. Continue with externally controlled identity, tenant authorization, audit, deployment, rights, and recovery evidence before any held-out execution.
+**Follow-on:** audit the operator UI against API contracts and continue with externally controlled identity, tenant authorization, audit, deployment, rights, and recovery evidence before any held-out execution.
+
+## 2026-12-07 — Build connected welcome and operator landing surfaces
+
+- Added an OIDC signed-out welcome page that explains the evaluation and review workflow, starts organization sign-in, and clearly states that a session grants neither held-out access nor production authorization.
+- Added a Workbench landing hero with backend-provided source-integrity and research-inventory values, direct links to tenant decision review, research, and tradeoff labs, and an explicit evidence boundary. Existing operator tools remain accessible below it.
+- Updated the frontend system design to document actual routes, API connections, and trust boundaries rather than the prior aspirational route/component inventory.
+- Build, responsive route/theme UI smoke, and mocked OIDC tests pass. This is a first landing-page delivery, not a claim that every product surface is complete; continue auditing forms, empty/error states, responsive navigation, and backend-to-UI workflows.
+- `raw-material/` and `mml/` remain untouched.
+
+**Next slice:** audit and complete the remaining operator workflows in the UI against their tenant-scoped API contracts, including empty/error states, submission feedback, and permission-disabled states. Preserve API authorization as the source of truth and keep every safety gate false until the responsible owner evidence is verified.

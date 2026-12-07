@@ -183,6 +183,9 @@ try {
           await page.getByRole("link", { name: "Decision review" }).waitFor();
         }
         if (path === "/") {
+          await page.getByRole("heading", { name: "Make the next coding-agent decision with evidence you can review." }).waitFor();
+          await page.getByRole("link", { name: "Review tenant decisions" }).waitFor();
+          await page.getByRole("link", { name: "Explore tradeoff labs" }).waitFor();
           const privateWorkspace = page.locator('section[aria-labelledby="private-evidence-title"]');
           await privateWorkspace.getByText("Local mode uses the shared", { exact: false }).waitFor();
           await privateWorkspace.getByText(/Retention is indefinite until a tenant member deletes a record/).waitFor();
