@@ -49,7 +49,7 @@ type Trial = {
   initialOperatorChoice: "adopt_aetherstack" | "adopt_serving_planner" | "retain_incumbent" | "defer" | "";
   frozenTrialProtocolSha256: string;
   preregistrationId: string;
-  evidence: "measured" | "modeled";
+  evidence: "measured" | "modeled" | "synthetic";
   evidenceOrigin: "unclassified" | "synthetic" | "public" | "operator_supplied";
   minimumReductionPct: string;
   eligibleTaskCount: string;
@@ -829,7 +829,7 @@ export function CodingDecision({ draftScope, trialActionPermissions }: { draftSc
       {trial.preregistrationId && <p>Preregistration ID: {trial.preregistrationId}. Changing the workload, rules, predicted policy, or gates requires a new registration.</p>}
       <fieldset disabled={!trial.preregistrationId}>
         <legend>Outcome data (unlocks after preregistration)</legend>
-      <label>Evidence status <select value={trial.evidence} onChange={e => update({ evidence: e.target.value as Trial["evidence"] })}><option value="measured">Measured outcomes</option><option value="modeled">Modeled estimates</option></select></label>
+      <label>Evidence status <select value={trial.evidence} onChange={e => update({ evidence: e.target.value as Trial["evidence"] })}><option value="measured">Measured outcomes</option><option value="modeled">Modeled estimates</option><option value="synthetic">Synthetic mechanics only</option></select></label>
       <label>Evidence origin (self-declared) <select aria-label="Evidence origin (self-declared)" value={trial.evidenceOrigin} onChange={e => update({ evidenceOrigin: e.target.value as Trial["evidenceOrigin"] })}><option value="unclassified">Unclassified</option><option value="synthetic">Synthetic mechanics/test data</option><option value="public">Public-source evidence</option><option value="operator_supplied">Operator-supplied evidence</option></select></label>
       <p>Origin labels only separate report populations; they are not verified. Operator-supplied evidence remains subject to the separate data-rights and held-out gates.</p>
       <details>

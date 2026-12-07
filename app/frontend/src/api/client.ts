@@ -81,7 +81,7 @@ export type SavedDecisionRecord = {
   id: string;
   created_at: string;
   workload?: string;
-  evidence_status?: "measured" | "modeled";
+  evidence_status?: "measured" | "modeled" | "synthetic";
   evidence_origin?: "unclassified" | "synthetic" | "public" | "operator_supplied";
   operator_feedback?: Array<{
     occurred_at: string;
