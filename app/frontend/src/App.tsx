@@ -101,7 +101,7 @@ function Workbench({ draftScope, trialActionPermissions, onSignOut }: { draftSco
         ) : path === "/papers" ? (
           <PapersAtlasPage {...{ vision, papers, findings }} />
         ) : path === "/decisions" ? (
-          <DecisionReviewPage />
+          <DecisionReviewPage trialActionPermissions={trialActionPermissions} />
         ) : path === "/lab" ? (
           <TradeoffLabPage {...{ labs, vision }} initial={query.get("id")} />
         ) : path.startsWith("/planes") ? (

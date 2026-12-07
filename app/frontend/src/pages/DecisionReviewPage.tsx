@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import {
+  appendDecisionFeedback,
   exportDecisionReviewPacket,
   listDecisionRecords,
   readDecisionRecord,
+  type TrialActionPermissions,
   type SavedDecisionRecord,
 } from "../api/client";
 import { Title } from "../components/shared";
@@ -12,12 +14,19 @@ function formatDate(value: string) {
   return Number.isNaN(date.valueOf()) ? value : date.toLocaleString();
 }
 
-export function DecisionReviewPage() {
+type ReviewChoice = "adopt_aetherstack" | "adopt_serving_planner" | "retain_incumbent" | "defer";
+
+export function DecisionReviewPage({ trialActionPermissions }: { trialActionPermissions: TrialActionPermissions }) {
   const [records, setRecords] = useState<SavedDecisionRecord[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [record, setRecord] = useState<SavedDecisionRecord | null>(null);
   const [message, setMessage] = useState("Loading tenant decision records…");
   const [exporting, setExporting] = useState(false);
+  const [loadingBasis, setLoadingBasis] = useState(false);
+  const [recordingDecision, setRecordingDecision] = useState(false);
+  const [reviewBasis, setReviewBasis] = useState<{ sha256: string; feedbackCursor: number } | null>(null);
+  const [reviewChoice, setReviewChoice] = useState<ReviewChoice>("retain_incumbent");
+  const [reviewRationale, setReviewRationale] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -39,6 +48,7 @@ export function DecisionReviewPage() {
     if (!selectedId) { setRecord(null); return; }
     let active = true;
     setRecord(null);
+    setReviewBasis(null);
     readDecisionRecord(selectedId).then((result) => {
       if (!active) return;
       setRecord(result ?? null);
@@ -48,6 +58,59 @@ export function DecisionReviewPage() {
     });
     return () => { active = false; };
   }, [selectedId]);
+
+  async function loadCurrentReviewBasis() {
+    if (!record) return;
+    setLoadingBasis(true);
+    try {
+      const blob = await exportDecisionReviewPacket(record.id);
+      const packet = JSON.parse(await blob.text()) as { review_basis_sha256?: unknown; review_basis_feedback_cursor?: unknown };
+      if (typeof packet.review_basis_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(packet.review_basis_sha256) ||
+          !Number.isInteger(packet.review_basis_feedback_cursor) || Number(packet.review_basis_feedback_cursor) < 0) {
+        throw Error("The Workbench returned an invalid decision-review basis.");
+      }
+      setReviewBasis({ sha256: packet.review_basis_sha256, feedbackCursor: Number(packet.review_basis_feedback_cursor) });
+      setMessage("Current review basis loaded. A later record change will make it stale.");
+    } catch (error) {
+      setReviewBasis(null);
+      setMessage(error instanceof Error ? error.message : "Unable to load the current review basis.");
+    } finally { setLoadingBasis(false); }
+  }
+
+  async function recordOperatorDecision() {
+    if (!record || !reviewBasis || !reviewRationale.trim() || !trialActionPermissions.can_record_operator_decision) return;
+    const predicted = record.prediction_assessment?.predicted_policy;
+    const selectedPolicy = {
+      adopt_aetherstack: "aetherstack",
+      adopt_serving_planner: "servingPlanner",
+      retain_incumbent: "incumbent",
+      defer: null,
+    }[reviewChoice];
+    const effect = reviewChoice === "defer" ? "deferred" : !predicted
+      ? "no_registered_recommendation"
+      : selectedPolicy === predicted ? "retained_recommendation" : "changed_recommendation";
+    setRecordingDecision(true);
+    try {
+      const event = await appendDecisionFeedback(record.id, "operator-decision", {
+        choice: reviewChoice,
+        rationale: reviewRationale.trim(),
+        reviewed_packet_basis_sha256: reviewBasis.sha256,
+        review_basis_feedback_cursor: reviewBasis.feedbackCursor,
+        recommendation_effect: effect,
+      });
+      if (!event) throw Error("Decision record is not available through the authenticated Workbench API.");
+      setReviewBasis(null);
+      setReviewRationale("");
+      const refreshed = await readDecisionRecord(record.id);
+      if (refreshed) setRecord(refreshed);
+      const next = await listDecisionRecords();
+      if (next) setRecords(next.records);
+      setMessage(`Packet-linked decision recorded (${effect.replaceAll("_", " ")}). This audit entry does not authorize policy or change a saved recommendation.`);
+    } catch (error) {
+      setReviewBasis(null);
+      setMessage(error instanceof Error ? error.message : "Unable to record the packet-linked decision.");
+    } finally { setRecordingDecision(false); }
+  }
 
   async function downloadPacket() {
     if (!record) return;
@@ -76,7 +139,7 @@ export function DecisionReviewPage() {
       {records.length > 0 && <label className="parameter">
         Saved tenant decision
         <select aria-label="Saved tenant decision" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
-          {records.map((item) => <option key={item.id} value={item.id}>
+        {records.map((item) => <option key={item.id} value={item.id}>
             {item.workload || item.id} · {formatDate(item.created_at)}
           </option>)}
         </select>
@@ -105,6 +168,32 @@ export function DecisionReviewPage() {
           {item.current_evidence_verification && <p>Evidence check: {item.current_evidence_verification.status || "unavailable"}; source bytes verified: {String(item.current_evidence_verification.source_bytes_verified ?? false)}.</p>}
         </li>)}</ol> : <p>No operator feedback has been recorded for this decision.</p>}
         <button onClick={() => void downloadPacket()} disabled={exporting}>{exporting ? "Preparing packet…" : "Download review packet"}</button>
+        <section aria-label="Packet-linked operator decision">
+          <h3>Record an operator decision</h3>
+          <p>Load the current review basis before recording a choice. The backend rejects the decision if newer feedback or evidence changes make the basis stale.</p>
+          <button type="button" onClick={() => void loadCurrentReviewBasis()} disabled={loadingBasis || recordingDecision}>
+            {loadingBasis ? "Loading review basis…" : reviewBasis ? "Refresh current review basis" : "Load current review basis"}
+          </button>
+          {reviewBasis && <>
+            <p>Review basis SHA-256 <code>{reviewBasis.sha256}</code> · feedback cursor {reviewBasis.feedbackCursor}.</p>
+            <label className="parameter">Operator choice
+              <select aria-label="Operator choice" value={reviewChoice} onChange={(event) => setReviewChoice(event.target.value as ReviewChoice)}>
+                <option value="retain_incumbent">Retain incumbent</option>
+                <option value="adopt_serving_planner">Adopt serving planner</option>
+                <option value="adopt_aetherstack">Adopt AetherStack</option>
+                <option value="defer">Defer</option>
+              </select>
+            </label>
+            <label className="parameter">Decision rationale
+              <textarea aria-label="Decision rationale" value={reviewRationale} onChange={(event) => setReviewRationale(event.target.value)} maxLength={4000} />
+            </label>
+            <button type="button" onClick={() => void recordOperatorDecision()} disabled={!trialActionPermissions.can_record_operator_decision || !reviewRationale.trim() || recordingDecision}>
+              {recordingDecision ? "Recording decision…" : "Append packet-linked operator decision"}
+            </button>
+            {!trialActionPermissions.can_record_operator_decision && <p>Recording requires <code>aetherstack:trial:decision-owner</code>.</p>}
+            <p>This creates an attributed audit event only. It does not authorize workload execution, grant production access, or automatically change the saved recommendation.</p>
+          </>}
+        </section>
       </>}
     </section>
   </>;

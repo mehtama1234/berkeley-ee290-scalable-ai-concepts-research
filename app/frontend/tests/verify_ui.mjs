@@ -179,6 +179,11 @@ try {
             await page.getByRole("button", { name: "Download review packet" }).click();
             const packet = await packetDownload;
             assert.match(packet.suggestedFilename(), /^aetherstack-decision-review-.+\.json$/);
+            await page.getByRole("button", { name: "Load current review basis" }).click();
+            await page.getByText(/Review basis SHA-256/).waitFor();
+            await page.getByLabel("Decision rationale").fill("UI smoke packet-linked review decision.");
+            await page.getByRole("button", { name: "Append packet-linked operator decision" }).click();
+            await page.getByRole("status").getByText(/Packet-linked decision recorded/).waitFor();
           }
           await page.getByRole("link", { name: "Decision review" }).waitFor();
         }
@@ -817,7 +822,7 @@ try {
         }));
         assert(
           overflow.pageWidth <= width,
-          path + " overflows at " + width + ": " + JSON.stringify(overflow.outside),
+          path + " overflows at " + width + ": " + JSON.stringify({ outside: overflow.outside, overflowing: overflow.elements }),
         );
         visits++;
       }

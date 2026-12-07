@@ -25,7 +25,7 @@ The overview then exposes operator tools for capacity tradeoffs, trial readiness
 
 ### Tenant decision review (`/decisions`)
 
-The page loads recent records from tenant-scoped backend APIs, shows evidence origin/status, prediction assessment blockers, and operator feedback, and exports a review packet. Any decision or outcome mutation is bounded by backend tenant scope and role permissions. Frontend visibility does not grant backend permission.
+The page loads recent records from tenant-scoped backend APIs, shows evidence origin/status, prediction assessment blockers, and operator feedback, and exports a review packet. A decision owner can load the current packet review-basis digest and feedback cursor, then append a choice bound to that basis. If the packet is stale, the backend rejects the write and the operator must load the new basis. This audit decision does not itself change a saved recommendation or authorize execution. Any decision or outcome mutation is bounded by backend tenant scope and role permissions. Frontend visibility does not grant backend permission.
 
 ### Research and evidence atlas (`/papers`)
 

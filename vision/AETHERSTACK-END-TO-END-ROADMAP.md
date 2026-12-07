@@ -2595,3 +2595,10 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - `raw-material/` and `mml/` remain untouched.
 
 **Next slice:** audit and complete the remaining operator workflows in the UI against their tenant-scoped API contracts, including empty/error states, submission feedback, and permission-disabled states. Preserve API authorization as the source of truth and keep every safety gate false until the responsible owner evidence is verified.
+
+## 2026-12-07 — Put packet-linked operator decisions on the review page
+
+- Added a dedicated decision-owner action on `/decisions`: load the current backend-generated packet basis, display its digest and feedback cursor, and append a choice/rationale bound to that snapshot.
+- The server remains authoritative for role and tenant checks and rejects stale review bases. The UI refreshes the record after success, clears the stale basis after any write attempt, and states that the audit decision does not change a recommendation or authorize execution.
+- Extended the browser smoke to perform this live API flow. Fixed mobile overflow from long audit JSON in feedback history. Frontend build, responsive route/theme smoke, and OIDC flow checks pass.
+- Next audit target: outcome follow-up and preflight on the dedicated review page, plus robust empty/error states and explicit role-disabled affordances. The operator workflow remains tenant-scoped; production and held-out gates remain false.
