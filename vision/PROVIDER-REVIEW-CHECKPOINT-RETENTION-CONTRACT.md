@@ -63,6 +63,12 @@ the response is the newest head. This protocol does not make a signed response
 monotonic by itself: the client needs a protected last-seen generation or an
 independently witnessed head to detect a service rollback.
 
+A last-seen pin must also bind `tenant_id`, `bundle_sha256`, `service_id`, and
+`service_key_id`, in addition to `generation`, `checkpoint_sequence`, and
+`checkpoint_sha256`. The offline verifier rejects reuse across tenant, bundle,
+service, or key scopes. This local comparison still cannot show that the pin
+was stored where the service administrator cannot roll it back.
+
 ## Service identity and transport
 
 The eventual client must authenticate the service using a configured issuer,
@@ -111,7 +117,18 @@ The local checkpoint verifier remains useful for signature and byte-integrity
 checks, but it must not report external retention, latest-head assurance,
 independent service identity, or anti-rollback as established.
 
-## Local receipt mechanics verifier
+## Tenant workspace and local receipt mechanics verifier
+
+The tenant Private evidence workspace includes a review-only form for this
+check. It loads the receipt and exact artifacts from a tenant-scoped stored
+bundle, checks the API session's provider-package-reviewer permission, submits
+the request to the authenticated Workbench API, and records a hash-only access
+event in the tenant audit chain. No service network call occurs. The API uses
+the authenticated tenant ID and a separately entered provider-review bundle
+digest; the uploaded storage bundle digest is only an artifact container ID.
+The reviewer supplies the expected service identifier and SHA-256 of the
+service public-key file from separately controlled configuration. The UI
+shows the current trust limitations and does not persist verification results.
 
 The provider-neutral offline checker verifies a receipt signature under an
 operator-pinned Ed25519 public key, exact tenant/bundle/checkpoint/export

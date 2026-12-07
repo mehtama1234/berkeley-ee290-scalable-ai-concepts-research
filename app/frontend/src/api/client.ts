@@ -17,6 +17,7 @@ export const isApiLive = () => !offline;
 export type TrialActionPermissions = {
   can_record_operator_decision: boolean;
   can_report_outcomes: boolean;
+  can_review_provider_packages: boolean;
 };
 export async function readAuthSession(): Promise<{ draft_scope: string; trial_action_permissions: TrialActionPermissions }> {
   const response = await apiFetch(base + "api/v1/auth/session");
@@ -29,7 +30,8 @@ export async function readAuthSession(): Promise<{ draft_scope: string; trial_ac
     throw Error("Workbench returned an invalid draft scope");
   }
   if (typeof payload.trial_action_permissions?.can_record_operator_decision !== "boolean" ||
-      typeof payload.trial_action_permissions?.can_report_outcomes !== "boolean") {
+      typeof payload.trial_action_permissions?.can_report_outcomes !== "boolean" ||
+      typeof payload.trial_action_permissions?.can_review_provider_packages !== "boolean") {
     throw Error("Workbench returned invalid trial action permissions");
   }
   return { draft_scope: payload.draft_scope, trial_action_permissions: payload.trial_action_permissions as TrialActionPermissions };

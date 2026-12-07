@@ -73,7 +73,7 @@ export function VisionaryPage({
       <ProductionGatePanel />
       <RestoreAcceptancePanel />
       <SignerRotationLifecyclePanel />
-      <PrivateEvidenceWorkspace />
+      <PrivateEvidenceWorkspace canVerifyRetention={trialActionPermissions.can_review_provider_packages} />
       <section>
         <h2>Where existing tools help</h2>
         <p>

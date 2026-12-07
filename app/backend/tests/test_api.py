@@ -81,6 +81,7 @@ def test_local_auth_session_enables_synthetic_trial_feedback_actions(client):
     assert response.json()["trial_action_permissions"] == {
         "can_record_operator_decision": True,
         "can_report_outcomes": True,
+        "can_review_provider_packages": False,
     }
 
 
