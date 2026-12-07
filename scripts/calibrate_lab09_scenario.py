@@ -23,6 +23,7 @@ from app.backend.decision_records import extract_json_pointer_value
 from services.common.private_files import hash_file_no_follow
 from services.common.strict_json import decode_unique_json
 from scripts.source_evidence_contract import verify_receipt
+from scripts.lab09_split_custody import verify_attestation as verify_split_custody_attestation
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 BOOTSTRAP_RESAMPLES = 10_000
@@ -60,9 +61,9 @@ def _percentile(values: list[float], probability: float) -> float:
 
 def calibrate(bundle: object, source_root: Path) -> dict:
     bundle_schema = bundle.get("schema") if isinstance(bundle, dict) else None
-    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2"}:
+    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3"}:
         raise ValueError("unsupported Lab 09 calibration input schema")
-    schema_version = "v2" if bundle_schema.endswith("/2") else "v1"
+    schema_version = f"v{bundle_schema.rsplit('/', 1)[1]}"
     schema = decode_unique_json((ROOT / f"vision/schemas/lab09-calibration-input-{schema_version}.schema.json").read_text(encoding="utf-8"))
     errors = sorted(Draft202012Validator(schema).iter_errors(bundle), key=lambda error: tuple(str(x) for x in error.absolute_path))
     if errors:
@@ -102,7 +103,7 @@ def calibrate(bundle: object, source_root: Path) -> dict:
     rights_evidence = {"cohort_manifest_rights_decision_verified": False,
         "internal_evaluation_use_permitted": False, "rights_decision_sha256": None,
         "rights_decision_owner": None, "production_data_rights_gate": False}
-    if schema_version == "v2":
+    if schema_version in {"v2", "v3"}:
         receipt_raw = _read_pinned(source_root, bundle["cohort_manifest_receipt"]["source_reference"], bundle["cohort_manifest_receipt"]["source_sha256"])
         receipt = decode_unique_json(receipt_raw.decode("utf-8"))
         rights_pins = {}
@@ -123,6 +124,21 @@ def calibrate(bundle: object, source_root: Path) -> dict:
         rights_evidence = {"cohort_manifest_rights_decision_verified": True,
             "internal_evaluation_use_permitted": True, "rights_decision_sha256": verified["rights_decision_sha256"],
             "rights_decision_owner": verified["rights_decision_owner"], "production_data_rights_gate": False}
+    if schema_version == "v3":
+        custody_paths = {}
+        for key in ("split_custody_attestation", "split_custody_signature", "split_custody_public_key", "split_custody_trust_manifest"):
+            pin = bundle[key]
+            _read_pinned(source_root, pin["source_reference"], pin["source_sha256"])
+            custody_paths[key] = source_root / pin["source_reference"]
+            source_pins.add((pin["source_reference"], pin["source_sha256"]))
+        custody = verify_split_custody_attestation(
+            custody_paths["split_custody_attestation"], custody_paths["split_custody_signature"],
+            custody_paths["split_custody_public_key"], custody_paths["split_custody_trust_manifest"],
+            bundle["split_custody_trust_manifest_sha256"],
+            source_root / bundle["cohort_manifest"]["source_reference"])
+        split_custody_evidence = {"attestation_signature_verified": True,
+            "commitments_match_manifest": True, "custodian_id": custody["custodian_id"],
+            "split_custody_verified": False, "held_out_execution_authorized": False}
     if not isinstance(manifest, dict):
         raise ValueError("cohort manifest must be a JSON object")
     if (manifest.get("schema") != "aetherstack.lab09-calibration-cohort/1"
@@ -242,6 +258,8 @@ def calibrate(bundle: object, source_root: Path) -> dict:
         "promotion_status": "blocked_pending_responsible_operator_review",
         "artifact_sha256": "",
     }
+    if schema_version == "v3":
+        artifact["split_custody_evidence"] = split_custody_evidence
     artifact["artifact_sha256"] = _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"})
     output_schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text(encoding="utf-8"))
     output_errors = sorted(Draft202012Validator(output_schema).iter_errors(artifact), key=lambda error: tuple(str(x) for x in error.absolute_path))

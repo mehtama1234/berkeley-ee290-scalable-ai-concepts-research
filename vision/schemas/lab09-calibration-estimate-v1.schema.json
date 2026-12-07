@@ -220,6 +220,37 @@
           "const": false
         }
       }
+    },
+    "split_custody_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_signature_verified",
+        "commitments_match_manifest",
+        "custodian_id",
+        "split_custody_verified",
+        "held_out_execution_authorized"
+      ],
+      "properties": {
+        "attestation_signature_verified": {
+          "type": "boolean"
+        },
+        "commitments_match_manifest": {
+          "type": "boolean"
+        },
+        "custodian_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "split_custody_verified": {
+          "const": false
+        },
+        "held_out_execution_authorized": {
+          "const": false
+        }
+      }
     }
   },
   "$defs": {

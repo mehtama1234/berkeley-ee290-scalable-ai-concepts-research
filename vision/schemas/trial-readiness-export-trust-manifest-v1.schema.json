@@ -103,7 +103,8 @@
                 "provider_review_evidence_manifest_pin",
                 "source_evidence_rights_pin_checkpoint_head",
                 "source_evidence_rights_pin_runtime_pin_approval",
-                "source_evidence_rights_pin_approval_digest_checkpoint_pin_witness"
+                "source_evidence_rights_pin_approval_digest_checkpoint_pin_witness",
+                "lab09_split_custody_attestation"
               ]
             }
           },
