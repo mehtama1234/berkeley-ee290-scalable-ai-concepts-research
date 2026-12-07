@@ -1,5 +1,23 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — reject stale tenant review bases (2026-12-07)
+
+Extended the private-evidence browser journey through the separate tenant Decision Review page. It loads a packet basis, appends a concurrent synthetic outcome to stale that basis, verifies the operator choice receives HTTP 409 with no decision audit event, reloads the current basis, and records a changed-recommendation choice successfully. The effect remains an attributed review event; it does not alter the saved forecast or authorize execution. The workflow uses synthetic evidence only, so data rights, held-out, evidence-use, deployment, and production gates remain false.
+
+**Validation:** full `npm run verify:e2e` passes: 40 live route/viewport/theme checks, 9 offline labs, 67 OIDC-protected requests through key rotation, and the private-evidence, stale-basis rejection, outcome, review, export, and deletion flow. `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** integrate the existing recommendation-feedback package review into the tenant operator workflow, preserving source pins and tenant scope while making the review output explicit that synthetic/public evidence does not authorize held-out execution. Keep all production gates closed.
+
+## Persistent North Star execution log — make Workbench data modes explicit (2026-12-07)
+
+Completed the frontend source-boundary audit across PRs #29–#31. The fleet panel now distinguishes its live backend report from a dated static snapshot. Repository-hosted research panels identify their numbers as fixed experiment artifacts, not live runs or tenant workloads. The Workbench now enters static mode only when built for a static-only host; API network errors, server errors, non-JSON responses, and required-route misses surface as errors instead of changing the session to fixture data. Optional missing endpoints remain unavailable. The overview labels static-only builds as offline snapshots.
+
+The operator Workbench is the repository's React application and consumes backend APIs for its live inventory, simulations, authenticated decision review, and operator workflows. `signal-desk-ui` builds the separate static course site. Fixed experiment reports are still repository artifacts served as files; they are not live workload telemetry. No data-rights, held-out, trust-origin, anti-rollback, deployment, or production gate was opened.
+
+**Validation:** frontend production build and full `npm run verify:e2e` pass, covering 40 live route/viewport/theme checks, 9 offline labs, 67 authenticated OIDC requests through key rotation, and the private-evidence/decision/outcome/export/deletion flow. Browser checks also confirm API-backed 503 and required-route 404 failures do not show static snapshots. Both required GitHub workbench checks passed; changes merged through PRs #29–#31. `raw-material/` and `mml/` remain unchanged.
+
+The stale-basis and changed-choice path is verified in the tenant Decision Review page in the next log entry. Actual held-out execution still requires the workload and responsible owners to provide rights and custody evidence; production authorization remains false.
+
 ## Persistent North Star execution log — connect retention receipt review to the tenant workspace (2026-12-07)
 
 Added a read-only, tenant-scoped Workbench action for retention receipt verification. The browser sends the stored artifact names, separate provider-review bundle digest, caller-entered expected service ID and public-key file digest to a role-gated API route. The API restores the private bundle only inside a temporary directory, rechecks the exact key bytes, invokes the provider-neutral verifier, and records a hash-only access event. The authenticated OIDC session now exposes `can_review_provider_packages`; the UI keeps the form disabled without `aetherstack:trial:provider-review-package-reviewer`. The uploaded artifact-container digest is intentionally separate from the provider-review bundle digest.

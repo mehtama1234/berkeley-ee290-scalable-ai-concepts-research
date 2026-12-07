@@ -374,6 +374,46 @@ try {
   assert.match(packetLinkedDecisionBody.reviewed_packet_basis_sha256, /^[0-9a-f]{64}$/);
   assert.equal(typeof packetLinkedDecisionBody.review_basis_feedback_cursor, "number");
 
+  await page.goto(origin + "/decisions");
+  const decisionReview = page.locator('section[aria-label="Tenant decision record review"]');
+  const selectedReviewRecord = decisionReview.getByLabel("Saved tenant decision");
+  await selectedReviewRecord.waitFor();
+  await selectedReviewRecord.selectOption(decisionRecord.id);
+  const packetDecision = decisionReview.getByRole("region", { name: "Packet-linked operator decision" });
+  await packetDecision.getByRole("button", { name: "Load current review basis" }).click();
+  await packetDecision.getByText(/Review basis SHA-256 [0-9a-f]{64} · feedback cursor \d+/).waitFor();
+  await packetDecision.getByLabel("Decision rationale").fill("Synthetic review verifies stale-basis rejection before the new basis is accepted.");
+  const beforeStaleAttempt = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+  const operatorDecisionCountBeforeStaleAttempt = beforeStaleAttempt.operator_feedback.filter((event) => event.action === "decision_record.operator_decision").length;
+  const concurrentOutcome = await page.request.post(origin + `/api/v1/decision-records/${decisionRecord.id}/outcomes`, {
+    data: { status: "not_run", result: "not_measured", summary: "Synthetic concurrent update used to stale the open review basis." },
+  });
+  assert.equal(concurrentOutcome.status(), 201);
+  const staleDecisionResponse = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith(`/api/v1/decision-records/${decisionRecord.id}/operator-decision`),
+  );
+  await packetDecision.getByRole("button", { name: "Append packet-linked operator decision" }).click();
+  assert.equal((await staleDecisionResponse).status(), 409);
+  await decisionReview.getByRole("status").getByText(/Decision review packet is stale/).waitFor();
+  const afterStaleAttempt = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+  assert.equal(afterStaleAttempt.operator_feedback.filter((event) => event.action === "decision_record.operator_decision").length, operatorDecisionCountBeforeStaleAttempt);
+
+  await packetDecision.getByRole("button", { name: "Load current review basis" }).click();
+  await packetDecision.getByText(/Review basis SHA-256 [0-9a-f]{64} · feedback cursor \d+/).waitFor();
+  await packetDecision.getByLabel("Operator choice").selectOption(
+    decisionRecord.prediction_assessment.predicted_policy === "aetherstack" ? "adopt_serving_planner" : "adopt_aetherstack",
+  );
+  await packetDecision.getByLabel("Decision rationale").fill("Synthetic follow-up deliberately changes the registered recommendation after reviewing fresh outcomes.");
+  const currentDecisionResponse = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith(`/api/v1/decision-records/${decisionRecord.id}/operator-decision`),
+  );
+  await packetDecision.getByRole("button", { name: "Append packet-linked operator decision" }).click();
+  const currentDecision = await currentDecisionResponse;
+  assert.equal(currentDecision.status(), 201, await currentDecision.text());
+  assert.equal((await currentDecision.json()).details.recommendation_effect, "changed_recommendation");
+  await decisionReview.getByRole("status").getByText(/Packet-linked decision recorded \(changed recommendation\)/).waitFor();
+
+  await page.goto(origin + "/");
   const downloadReady = page.waitForEvent("download");
   await row.getByRole("button", { name: "Download JSON" }).click();
   const download = await downloadReady;
