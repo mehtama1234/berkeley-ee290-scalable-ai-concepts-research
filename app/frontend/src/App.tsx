@@ -20,6 +20,17 @@ import { LearnStudioPage } from "./pages/LearnStudioPage";
 import { DecisionReviewPage } from "./pages/DecisionReviewPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import "./styles/tokens.css";
+type WorkbenchRouteData =
+  | { route: "home"; health: Health; vision: Vision; findings: Findings }
+  | { route: "papers"; vision: Vision; findings: Findings; papers: Paper[] }
+  | { route: "lab"; vision: Vision; labs: Record<string, Lab> }
+  | { route: "planes"; vision: Vision; findings: Findings; papers: Paper[]; labs: Record<string, Lab> }
+  | { route: "learn"; mml: { packets: Summary[]; drive_url: string } };
+function OfflineSnapshotNotice() {
+  return isApiLive() ? null : <div className="integrity" role="note">
+    <strong>Offline static snapshot · </strong>Research data is bundled; tenant operator actions require a live Workbench API.
+  </div>;
+}
 export function App() {
   const [auth, setAuth] = useState<"loading" | "local" | "signed-out" | "signed-in" | "error">("loading");
   const [draftScope, setDraftScope] = useState("local");
@@ -80,52 +91,73 @@ function WorkbenchContent({ draftScope, trialActionPermissions, onSignOut }: { d
     ),
     path = url.pathname,
     query = url.searchParams;
-  const data = useResult(async () => {
-    const health = await read<Health>("health");
-    const [vision, findings, papers, labs, mml] = await Promise.all([
-      read<Vision>("vision/planes"),
-      read<Findings>("findings/summary"),
-      read<{ papers: Paper[] }>("papers"),
-      read<Record<string, Lab>>("labs"),
-      read<{ packets: Summary[]; drive_url: string }>("mml"),
-    ]);
-    return { health, vision, findings, papers: papers.papers, labs, mml };
-  }, []);
-  if (!data) return <main>Loading workbench…</main>;
-  const { health, vision, findings, papers, labs, mml } = data;
+  const route = path === "/" ? "home"
+    : path === "/decisions" ? "decisions"
+    : path === "/papers" ? "papers"
+    : path === "/lab" ? "lab"
+    : path.startsWith("/planes") ? "planes"
+    : path === "/learn" ? "learn" : "unavailable";
+  const data = useResult<WorkbenchRouteData | undefined>(async () => {
+    switch (route) {
+      case "home": {
+        const [health, vision, findings] = await Promise.all([
+          read<Health>("health"), read<Vision>("vision/planes"), read<Findings>("findings/summary"),
+        ]);
+        return { route, health, vision, findings };
+      }
+      case "papers": {
+        const [vision, findings, result] = await Promise.all([
+          read<Vision>("vision/planes"), read<Findings>("findings/summary"), read<{ papers: Paper[] }>("papers"),
+        ]);
+        return { route, vision, findings, papers: result.papers };
+      }
+      case "lab": {
+        const [vision, labs] = await Promise.all([
+          read<Vision>("vision/planes"), read<Record<string, Lab>>("labs"),
+        ]);
+        return { route, vision, labs };
+      }
+      case "planes": {
+        const [vision, findings, result, labs] = await Promise.all([
+          read<Vision>("vision/planes"), read<Findings>("findings/summary"),
+          read<{ papers: Paper[] }>("papers"), read<Record<string, Lab>>("labs"),
+        ]);
+        return { route, vision, findings, papers: result.papers, labs };
+      }
+      case "learn":
+        return { route, mml: await read<{ packets: Summary[]; drive_url: string }>("mml") };
+      default:
+        return undefined;
+    }
+  }, [route]);
+  if (route === "decisions") {
+    return <>
+      <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
+      <main><OfflineSnapshotNotice /><DecisionReviewPage trialActionPermissions={trialActionPermissions} /></main>
+    </>;
+  }
+  if (route === "unavailable") return <>
+    <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
+    <main><h1>Page unavailable</h1></main>
+  </>;
+  if (!data || data.route !== route) return <main>Loading workbench…</main>;
   return (
     <>
       <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
       <main>
-        <div className="integrity">
-          {!isApiLive() && <strong>Offline static snapshot · </strong>}
-          <span className={health.sha256_integrity_ok ? "ok" : "bad"}></span>
-          SHA-256{" "}
-          {health.sha256_integrity_ok ? "verified" : "integrity failure"} ·{" "}
-          {health.papers_count} papers · {health.labs_count} labs · Draft MML
-        </div>
-        {path === "/" ? (
-          <VisionaryPage {...{ vision, health, findings, draftScope, trialActionPermissions }} />
-        ) : path === "/papers" ? (
-          <PapersAtlasPage {...{ vision, papers, findings }} />
-        ) : path === "/decisions" ? (
-          <DecisionReviewPage trialActionPermissions={trialActionPermissions} />
-        ) : path === "/lab" ? (
-          <TradeoffLabPage {...{ labs, vision }} initial={query.get("id")} />
-        ) : path.startsWith("/planes") ? (
-          <PlaneDetailPage
-            {...{ vision, papers, labs, findings }}
-            id={path.split("/")[2]}
-          />
-        ) : path === "/learn" ? (
-          <LearnStudioPage
-            packets={mml.packets}
-            drive={mml.drive_url}
-            initial={query.get("theme")}
-          />
-        ) : (
-          <h1>Page unavailable</h1>
-        )}
+        {data.route !== "home" && <OfflineSnapshotNotice />}
+        {data.route === "home" && <>
+          <div className="integrity">
+            {!isApiLive() && <strong>Offline static snapshot · </strong>}
+            <span className={data.health.sha256_integrity_ok ? "ok" : "bad"}></span>
+            SHA-256 {data.health.sha256_integrity_ok ? "verified" : "integrity failure"} · {data.health.papers_count} papers · {data.health.labs_count} labs · Draft MML
+          </div>
+          <VisionaryPage {...{ vision: data.vision, health: data.health, findings: data.findings, draftScope, trialActionPermissions }} />
+        </>}
+        {data.route === "papers" && <PapersAtlasPage {...{ vision: data.vision, papers: data.papers, findings: data.findings }} />}
+        {data.route === "lab" && <TradeoffLabPage {...{ labs: data.labs, vision: data.vision }} initial={query.get("id")} />}
+        {data.route === "planes" && <PlaneDetailPage {...{ vision: data.vision, papers: data.papers, labs: data.labs, findings: data.findings }} id={path.split("/")[2]} />}
+        {data.route === "learn" && <LearnStudioPage packets={data.mml.packets} drive={data.mml.drive_url} initial={query.get("theme")} />}
       </main>
     </>
   );
