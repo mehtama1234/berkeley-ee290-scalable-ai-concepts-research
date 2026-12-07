@@ -769,6 +769,46 @@ def test_server_bundle_reconciliation_uses_tenant_policy_and_audits_reject_then_
     assert all(group["data_rights_verified"] is False and group["held_out_execution_authorized"] is False
                for group in feedback_report["groups"])
     assert feedback_report["package_review_choice_measurements_are_causal"] is False
+    history_response = tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations", headers=alpha,
+    )
+    assert history_response.status_code == 200, history_response.text
+    history = history_response.json()
+    assert history["audit_chain_integrity"] == "verified"
+    assert history["attempt_count_total"] == 2
+    assert history["attempt_count_returned"] == 2
+    assert history["history_truncated"] is False
+    assert history["attempts"][0]["is_latest_attempt"] is True
+    assert history["attempts"][0]["status"] == "current"
+    assert history["attempts"][0]["outcome"] == "rejected"
+    assert all(item["status"] == "stale" for item in history["attempts"][1:])
+    assert history["evidence_use_authorized"] is False
+    assert history["held_out_execution_authorized"] is False
+    assert history["production_access_granted"] is False
+    assert tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations", headers=beta,
+    ).status_code == 404
+    limited_history = tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations?limit=1", headers=alpha,
+    ).json()
+    assert limited_history["attempt_count_total"] == 2
+    assert limited_history["attempt_count_returned"] == 1
+    assert limited_history["history_truncated"] is True
+    assert tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations?limit=0", headers=alpha,
+    ).status_code == 422
+    current_policy = tenant_client.get("/api/v1/provider-review/package-pin-policy", headers=alpha).json()
+    changed_policy = tenant_client.post("/api/v1/provider-review/package-pin-policy", headers=alpha, json={
+        "require_manifest_pin": False,
+        "supersedes_policy_sha256": current_policy["policy_sha256"],
+        "justification": "Synthetic test confirms old bundle reviews become stale after policy change",
+    })
+    assert changed_policy.status_code == 201, changed_policy.text
+    stale_history = tenant_client.get(
+        f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations", headers=alpha,
+    ).json()
+    assert all(item["status"] == "stale" and item["policy_current"] is False
+               for item in stale_history["attempts"])
     tampered = json.loads(json.dumps(packet))
     tampered_event = next(item for item in tampered["feedback_events"] if item["action"] == "decision_record.outcome")
     tampered_event["current_provider_review_bundle_verification"]["preregistration_id"] = "other-registration"

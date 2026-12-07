@@ -1192,6 +1192,38 @@ def get_private_evidence_bundle(request: Request, bundle_sha256: str):
     return bundle
 
 
+@app.get(API + "/private-evidence/bundles/{bundle_sha256}/reconciliations")
+def get_private_evidence_bundle_reconciliation_history(
+    request: Request, bundle_sha256: str, limit: int = 25,
+):
+    """Return tenant-scoped provider-review attempts and current-basis status."""
+    tenant_id = request.state.identity.tenant_id
+    try:
+        if PrivateEvidenceStore(PRIVATE_EVIDENCE_ROOT, ROOT).get_bundle(tenant_id, bundle_sha256) is None:
+            raise HTTPException(404, "Private evidence bundle not found")
+        audit = _private_evidence_audit()
+        audit.record_private_evidence_action(
+            actor_sub=request.state.identity.subject,
+            tenant_id=tenant_id,
+            action="private_evidence.bundle_reconciliation_history",
+            record_id=bundle_sha256,
+        )
+        history = DecisionRecordStore(
+            DECISION_DB_PATH, DECISION_SOURCE_ROOT, private_evidence_root=PRIVATE_EVIDENCE_ROOT,
+        ).provider_review_bundle_reconciliation_history(
+            bundle_sha256, tenant_id=tenant_id, limit=limit,
+        )
+    except HTTPException:
+        raise
+    except AuditChainIntegrityError:
+        raise HTTPException(503, "Tenant evidence audit chain integrity check failed") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except OSError:
+        raise HTTPException(503, "Tenant bundle history is unavailable") from None
+    return JSONResponse(history, headers={"Cache-Control": "private, no-store"})
+
+
 @app.post(API + "/private-evidence/bundles/{bundle_sha256}/reconcile")
 def reconcile_private_evidence_bundle(
     request: Request, bundle_sha256: str, body: ProviderReviewBundleReconcileRequest,

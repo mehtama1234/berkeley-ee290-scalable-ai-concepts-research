@@ -25,6 +25,35 @@ type EvidenceComparison = {
 
 const MAX_BUNDLE_ARTIFACTS = 64;
 const MAX_BUNDLE_BYTES = 4 * 1024 * 1024;
+type ReconciliationHistory = {
+  bundle_sha256: string;
+  audit_chain_integrity: string;
+  current_policy_sequence: number | null;
+  current_policy_sha256: string | null;
+  attempts: Array<{
+    audit_id: number;
+    occurred_at: string;
+    actor_sub: string;
+    attempt_sequence: number;
+    attempt_sha256: string;
+    outcome: "accepted" | "rejected";
+    reason_code: string | null;
+    report_sha256: string | null;
+    preregistration_id: string;
+    preregistration_sha256: string;
+    policy_sequence: number | null;
+    policy_sha256: string | null;
+    is_latest_attempt: boolean;
+    current_basis_matched: boolean;
+    status: "current" | "stale";
+  }>;
+  attempt_count_total: number;
+  attempt_count_returned: number;
+  history_truncated: boolean;
+  evidence_use_authorized: false;
+  held_out_execution_authorized: false;
+  production_access_granted: false;
+};
 
 function toBase64(bytes: Uint8Array) {
   let binary = "";
@@ -58,6 +87,32 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
   const [revocationReceiptArtifact, setRevocationReceiptArtifact] = useState("");
   const [revocationSignatureArtifact, setRevocationSignatureArtifact] = useState("");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [history, setHistory] = useState<ReconciliationHistory | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
+
+  async function loadHistory(digest: string) {
+    if (!/^[0-9a-f]{64}$/.test(digest)) {
+      setHistory(null);
+      setMessage("Enter a lowercase 64-character SHA-256 bundle digest to inspect reconciliation history.");
+      return;
+    }
+    setHistoryBusy(true);
+    try {
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(digest)}/reconciliations`);
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => ({}))) as { detail?: string };
+        throw Error(detail.detail ?? `Reconciliation history unavailable (${response.status})`);
+      }
+      const value = await response.json() as ReconciliationHistory;
+      setHistory(value);
+      setMessage(value.attempts.length
+        ? `${value.attempts.length} tenant reconciliation attempts loaded. Current-basis and stale status are calculated against the latest policy and preregistration.`
+        : "No provider-review reconciliation attempts have been recorded for this tenant bundle.");
+    } catch (error) {
+      setHistory(null);
+      setMessage(error instanceof Error ? error.message : "Reconciliation history could not be loaded.");
+    } finally { setHistoryBusy(false); }
+  }
 
   async function importBundle(files: FileList | null) {
     if (!files?.length) return;
@@ -96,6 +151,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
       const receipt = await response.json() as { bundle_sha256: string; artifact_count: number; decoded_size_bytes: number; status: string };
       setBundleDigest(receipt.bundle_sha256);
       setMessage(`Stored ${receipt.artifact_count} bundle artifacts (${receipt.decoded_size_bytes.toLocaleString()} decoded bytes) in this tenant. Bundle integrity is not evidence authorization.`);
+      await loadHistory(receipt.bundle_sha256);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private evidence bundle import failed.");
     } finally { setBusy(false); }
@@ -132,6 +188,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
       }
       setResult(payload);
       setMessage(response.ok ? "Provider-review reconciliation completed. It does not authorize evidence use or production access." : "Provider-review bundle was rejected and the attempt was recorded in the tenant audit trail.");
+      await loadHistory(bundleDigest);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Provider-review bundle reconciliation failed.");
     } finally { setBusy(false); }
@@ -147,6 +204,21 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
       }} />
     </label>
     {bundleDigest && <p>Current tenant bundle SHA-256: <code>{bundleDigest}</code></p>}
+    <label>Bundle SHA-256 for reconciliation history
+      <input aria-label="Provider review bundle SHA-256" value={bundleDigest} onChange={(event) => setBundleDigest(event.currentTarget.value)} />
+    </label>
+    <button type="button" disabled={historyBusy || !isApiLive()} onClick={() => void loadHistory(bundleDigest)}>Load reconciliation history</button>
+    {history && <section aria-label="Provider review reconciliation history">
+      <h4>Tenant audit history</h4>
+      <p>Audit-chain integrity: <strong>{history.audit_chain_integrity}</strong>. Latest policy: sequence {history.current_policy_sequence ?? "not configured"} · <code>{history.current_policy_sha256 || "not pinned"}</code>.</p>
+      {history.attempts.length ? <ol>{history.attempts.map((attempt) => <li key={attempt.audit_id}>
+        <strong>{attempt.outcome}</strong> · {attempt.status === "current" ? "matches current review basis" : "stale or superseded"} · {new Date(attempt.occurred_at).toLocaleString()} · reviewer <code>{attempt.actor_sub}</code>
+        <p>Attempt {attempt.attempt_sequence} · preregistration {attempt.preregistration_id} ({attempt.current_basis_matched ? "current digest" : "basis changed"}) · policy {attempt.policy_sequence ?? "none"} ({attempt.policy_sha256 || "not pinned"})</p>
+        <p>{attempt.reason_code ? `Reason: ${attempt.reason_code}.` : `Report SHA-256: ${attempt.report_sha256 || "not recorded"}.`} Attempt SHA-256: <code>{attempt.attempt_sha256}</code>.</p>
+      </li>)}</ol> : <p>No provider-review reconciliation attempts have been recorded for this tenant bundle.</p>}
+      {history.history_truncated && <p>Showing the most recent {history.attempt_count_returned} of {history.attempt_count_total} attempts.</p>}
+      <p>Evidence use authorized: no. Held-out execution authorized: no. Production access granted: no.</p>
+    </section>}
     <details>
       <summary>Reconcile stored package</summary>
       <p>Use the preregistration ID created by the coding-decision workflow. Optional trust and identity references must name exact files included in this bundle.</p>
