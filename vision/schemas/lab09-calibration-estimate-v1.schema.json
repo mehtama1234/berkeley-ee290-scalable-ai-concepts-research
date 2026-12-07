@@ -265,7 +265,18 @@
         "runtime_pin_origin_review_trust_manifest_origin_independently_verified",
         "runtime_pin_origin_review_trust_manifest_sha256",
         "runtime_pin_origin_review_reviewer_id",
-        "runtime_pin_origin_review_reviewer_key_id"
+        "runtime_pin_origin_review_reviewer_key_id",
+        "runtime_pin_origin_review_registry_current_head_matched",
+        "runtime_pin_origin_review_registry_sha256",
+        "runtime_pin_origin_review_registry_entry_count",
+        "runtime_pin_origin_review_registry_head_sequence",
+        "runtime_pin_origin_review_registry_checkpoint_sha256",
+        "runtime_pin_origin_review_registry_checkpoint_owner_id",
+        "runtime_pin_origin_review_registry_checkpoint_matched",
+        "runtime_pin_origin_review_registry_read_only_mount_verified",
+        "runtime_pin_origin_review_registry_checkpoint_read_only_mount_verified",
+        "runtime_pin_origin_review_registry_checkpoint_origin_independently_authenticated",
+        "runtime_pin_origin_review_rollback_protection_independently_verified"
       ],
       "properties": {
         "source_rights_manifest_approval_verified": {
@@ -298,6 +309,21 @@
         "runtime_pin_origin_review_reviewer_key_id": {
           "oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
         },
+        "runtime_pin_origin_review_registry_current_head_matched": {"type": "boolean"},
+        "runtime_pin_origin_review_registry_sha256": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/sourcePin/properties/source_sha256"}]
+        },
+        "runtime_pin_origin_review_registry_entry_count": {"type": ["integer", "null"], "minimum": 1},
+        "runtime_pin_origin_review_registry_head_sequence": {"type": ["integer", "null"], "minimum": 1},
+        "runtime_pin_origin_review_registry_checkpoint_sha256": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/sourcePin/properties/source_sha256"}]
+        },
+        "runtime_pin_origin_review_registry_checkpoint_owner_id": {"type": ["string", "null"]},
+        "runtime_pin_origin_review_registry_checkpoint_matched": {"type": "boolean"},
+        "runtime_pin_origin_review_registry_read_only_mount_verified": {"type": "boolean"},
+        "runtime_pin_origin_review_registry_checkpoint_read_only_mount_verified": {"type": "boolean"},
+        "runtime_pin_origin_review_registry_checkpoint_origin_independently_authenticated": {"const": false},
+        "runtime_pin_origin_review_rollback_protection_independently_verified": {"const": false},
         "approval_signer_trust_manifest_runtime_pin_matched": {
           "type": "boolean"
         },

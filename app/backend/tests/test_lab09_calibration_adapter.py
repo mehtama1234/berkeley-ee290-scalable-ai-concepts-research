@@ -20,6 +20,7 @@ from scripts.lab09_split_custody import create_attestation as create_split_custo
 from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_pin,
     create_custody_approval, sign_custody_approval)
 from scripts import lab09_runtime_pin_origin_review as pin_origin_review
+from scripts import lab09_runtime_pin_origin_review_registry as pin_review_registry
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -475,6 +476,101 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     with pytest.raises(ValueError,match="external_digest_mismatch"):
         calibration.calibrate(bundle,source_root,**{**v6_args,**review_args,
             "runtime_pin_origin_review_sha256":"0"*64})
+    bundle["schema"]="aetherstack.lab09-calibration-input/8"
+    review_v8=pin_origin_review.create_review(review_id="synthetic-lab09-pin-origin-review-v8",
+        reviewer_id="synthetic independent reviewer",calibration_input_sha256=calibration._digest(bundle),
+        pins=pins,sources=sources,valid_for_seconds=1800,now=now)
+    review_v8_path=external/"runtime-pin-origin-review-v8.json"
+    review_v8_path.write_text(json.dumps(review_v8,sort_keys=True,indent=2)+"\n")
+    review_v8_signature=pin_origin_review.sign_review(review_path=review_v8_path,private_key_path=reviewer_private)
+    review_v8_signature_path=external/"runtime-pin-origin-review-v8.signature.json"
+    review_v8_signature_path.write_text(json.dumps(review_v8_signature,sort_keys=True)+"\n")
+    review_args_v8={**review_args,"runtime_pin_origin_review":review_v8_path,
+        "runtime_pin_origin_review_signature":review_v8_signature_path,
+        "runtime_pin_origin_review_sha256":review_v8["review_sha256"]}
+    verified_review=pin_origin_review.verify_review(review_path=review_v8_path,
+        signature_path=review_v8_signature_path,public_key_path=reviewer_public_path,
+        trust_manifest_path=reviewer_trust_path,trust_manifest_sha256=reviewer_trust_sha,
+        expected_calibration_input_sha256=calibration._digest(bundle),expected_pins=pins,now=now)
+    review_registry_path=external/"runtime-pin-origin-review-v8.registry.jsonl"
+    pin_review_registry.append_verified_review(review_registry_path,verified_review)
+    review_v8_next=pin_origin_review.create_review(review_id="synthetic-lab09-pin-origin-review-v8-successor",
+        reviewer_id="synthetic independent reviewer",calibration_input_sha256=calibration._digest(bundle),
+        pins=pins,sources=sources,valid_for_seconds=1800,now=now)
+    review_v8_next_path=external/"runtime-pin-origin-review-v8-successor.json"
+    review_v8_next_path.write_text(json.dumps(review_v8_next,sort_keys=True,indent=2)+"\n")
+    review_v8_next_signature=pin_origin_review.sign_review(review_path=review_v8_next_path,
+        private_key_path=reviewer_private)
+    review_v8_next_signature_path=external/"runtime-pin-origin-review-v8-successor.signature.json"
+    review_v8_next_signature_path.write_text(json.dumps(review_v8_next_signature,sort_keys=True)+"\n")
+    verified_review_next=pin_origin_review.verify_review(review_path=review_v8_next_path,
+        signature_path=review_v8_next_signature_path,public_key_path=reviewer_public_path,
+        trust_manifest_path=reviewer_trust_path,trust_manifest_sha256=reviewer_trust_sha,
+        expected_calibration_input_sha256=calibration._digest(bundle),expected_pins=pins,now=now)
+    pin_review_registry.append_verified_review(review_registry_path,verified_review_next)
+    review_args_v8_first=dict(review_args_v8)
+    review_args_v8={**review_args_v8,"runtime_pin_origin_review":review_v8_next_path,
+        "runtime_pin_origin_review_signature":review_v8_next_signature_path,
+        "runtime_pin_origin_review_sha256":review_v8_next["review_sha256"]}
+    checkpoint_key=Ed25519PrivateKey.generate()
+    checkpoint_private=external/"checkpoint-private.pem"
+    checkpoint_private.write_bytes(checkpoint_key.private_bytes(serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    checkpoint_public=checkpoint_key.public_key().public_bytes(serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    checkpoint_public_path=external/"checkpoint-public.pem"; checkpoint_public_path.write_bytes(checkpoint_public)
+    checkpoint_key_id=hashlib.sha256(checkpoint_key.public_key().public_bytes(
+        serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    checkpoint_trust={"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"synthetic-lab09-review-checkpoint",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":checkpoint_key_id,"owner":"synthetic review checkpoint custodian",
+            "allowed_artifacts":["lab09_runtime_pin_origin_review_registry_checkpoint"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    checkpoint_trust_path=external/"checkpoint-trust.json"
+    checkpoint_trust_raw=(json.dumps(checkpoint_trust,sort_keys=True,separators=(",",":"))+"\n").encode()
+    checkpoint_trust_path.write_bytes(checkpoint_trust_raw)
+    checkpoint_trust_sha=hashlib.sha256(checkpoint_trust_raw).hexdigest()
+    checkpoint=pin_review_registry.create_checkpoint(registry_path=review_registry_path,
+        calibration_input_sha256=calibration._digest(bundle),
+        checkpoint_owner_id="synthetic review checkpoint custodian",
+        trust_manifest_path=checkpoint_trust_path,trust_manifest_sha256=checkpoint_trust_sha)
+    checkpoint_path=external/"runtime-pin-origin-review.checkpoint.json"
+    checkpoint_path.write_text(json.dumps(checkpoint,sort_keys=True,indent=2)+"\n")
+    checkpoint_signature=pin_review_registry.sign_checkpoint(checkpoint_path=checkpoint_path,
+        private_key_path=checkpoint_private)
+    checkpoint_signature_path=external/"runtime-pin-origin-review.checkpoint.signature.json"
+    checkpoint_signature_path.write_text(json.dumps(checkpoint_signature,sort_keys=True)+"\n")
+    mountinfo_path.write_text(
+        f"1 0 0:1 / {runtime_pin_path.parent} ro - tmpfs tmpfs ro\n"
+        f"2 0 0:2 / {external} ro - tmpfs tmpfs ro\n")
+    checkpoint_args={"runtime_pin_origin_review_registry":review_registry_path,
+        "runtime_pin_origin_review_checkpoint":checkpoint_path,
+        "runtime_pin_origin_review_checkpoint_signature":checkpoint_signature_path,
+        "runtime_pin_origin_review_checkpoint_public_key":checkpoint_public_path,
+        "runtime_pin_origin_review_checkpoint_trust_manifest":checkpoint_trust_path,
+        "runtime_pin_origin_review_checkpoint_trust_manifest_sha256":checkpoint_trust_sha,
+        "runtime_pin_origin_review_checkpoint_sha256":checkpoint["checkpoint_sha256"]}
+    v8_args={**v6_args,**review_args_v8,**checkpoint_args}
+    estimate=calibration.calibrate(bundle,source_root,**v8_args)
+    provenance=estimate["trust_pin_provenance_evidence"]
+    assert provenance["runtime_pin_origin_review_registry_current_head_matched"] is True
+    assert provenance["runtime_pin_origin_review_registry_checkpoint_matched"] is True
+    assert provenance["runtime_pin_origin_review_registry_entry_count"] == 2
+    assert provenance["runtime_pin_origin_review_registry_head_sequence"] == 2
+    assert provenance["runtime_pin_origin_review_registry_read_only_mount_verified"] is True
+    assert provenance["runtime_pin_origin_review_registry_checkpoint_read_only_mount_verified"] is True
+    assert provenance["runtime_pin_origin_review_registry_checkpoint_origin_independently_authenticated"] is False
+    assert provenance["runtime_pin_origin_review_rollback_protection_independently_verified"] is False
+    assert estimate["limitations"]["held_out_execution_authorized"] is False
+    assert estimate["limitations"]["production_authorization"] is False
+    assert estimate["limitations"]["promotion_eligible"] is False
+    assert verify_artifact(estimate,bundle,source_root,**v8_args)["valid"] is True
+    with pytest.raises(ValueError,match="does_not_match_current_registry_head"):
+        calibration.calibrate(bundle,source_root,**{**v6_args,**review_args_v8_first,**checkpoint_args})
+    with pytest.raises(ValueError,match="external_digest_mismatch"):
+        calibration.calibrate(bundle,source_root,**{**v8_args,"runtime_pin_origin_review_checkpoint_sha256":"0"*64})
     bundle["schema"]="aetherstack.lab09-calibration-input/5"
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)

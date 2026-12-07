@@ -1,12 +1,20 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — checkpoint Lab 09 trust-review succession (2026-12-07)
+
+Added calibration input v8 with a per-input hash-linked registry for signed runtime-pin review receipts. A separately authorized checkpoint signer covers the exact registry bytes, entry count, and review head; calibration requires the caller-pinned checkpoint digest, verifies its signature and reviewer-policy digest, checks that the submitted v7 review is the current registry head, and confirms the registry and checkpoint mounts report read-only. The estimate records registry/checkpoint digests, sequence, owner, and mount results. A caller-supplied checkpoint digest is only an external byte pin: checkpoint origin and rollback protection remain false, as do trust-root origin and all authorization gates.
+
+**Validation:** the Lab 09 adapter test exercises two review registrations, current-head checkpoint verification, stale predecessor rejection, mismatched checkpoint pin rejection, estimate recomputation, and false-gate assertions. Focused tests and the remote workflow are pending. Fixtures use synthetic keys and read-only mount simulations; `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** bind the checkpoint digest and signer policy to independently reviewed deployment configuration and a replay-resistant succession source; then expose the checkpointed review status in the Workbench while keeping workload permission and production authorization separate.
+
 ## Persistent North Star execution log — bind Lab 09 trust pins to independent review (2026-12-07)
 
 Added calibration input v7 and a signed, short-lived reviewer receipt over the exact five pin digests used by Lab 09: predecessor approval policy, runtime pin file, custodian approval receipt, custodian trust policy, and custodian public key. Review sources record a reference, owner, and review time; the reviewer must differ from every source owner and verify under an externally pinned reviewer trust policy. The estimator and recomputing verifier require this receipt for v7 and record its materials in the evidence pins. The receipt proves only that the configured reviewer key signed this binding: reviewed source claims are not independently observed, the reviewer trust root's origin remains false, replay prevention is absent, and every authorization gate stays closed.
 
-**Validation:** Lab 09 adapter tests pass with v7 positive recomputation, missing-review rejection, source-owner conflict rejection, changed receipt-digest rejection, writable mount rejection, and false-origin/gate assertions. Full focused and remote checks are pending. Fixtures are synthetic; `raw-material/` and `mml/` are unchanged.
+**Validation:** Lab 09 adapter tests pass with v7 positive recomputation, missing-review rejection, source-owner conflict rejection, changed receipt-digest rejection, writable mount rejection, and false-origin/gate assertions. PR #9 passed both full Workbench workflows and merged as `242914e`. Fixtures are synthetic; `raw-material/` and `mml/` are unchanged.
 
-**Next persistent slice:** add a tenant/environment-scoped append-only succession registry and independently checkpointed current head for these review receipts, then expose the verified review and current-head state in operator feedback without treating it as workload permission or production authorization.
+**Next persistent slice:** bind each signed review to a hash-linked registry and require a separately signed checkpoint over the current registry head before recomputation.
 
 ## Persistent North Star execution log — verify runtime pin custody and mount (2026-12-07)
 
