@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify route-specific outage and retry behavior (2026-12-07)
+
+Extended the live browser suite to force a 503 from each catalog route's own data dependency: home health, papers, lab data, plane detail lab data, and learning packets. Each route must show the backend error, avoid describing the live failure as an offline static snapshot, and issue a fresh request when the operator retries. The existing tenant decision check continues to verify that Decision Review does not request the unrelated research health endpoint.
+
+**Validation:** TypeScript/Vite production build and the UI browser suite pass (40 route/viewport/theme checks and 9 offline labs); the outage cases verify all five route dependencies and their retries. `git diff --check` passes, and `raw-material/` and `mml/` are unchanged. This validates local route handling only; it does not establish availability of a deployed backend.
+
+**Next persistent slice:** continue auditing operator forms and endpoint contracts for paired fields, expiry and digest validation, duplicate submissions, retry behavior, and explicit empty/error/permission states. Keep data-rights, held-out, and production gates false absent responsible owner evidence.
+
 ## Persistent North Star execution log — prevent invalid production-gate evidence submissions (2026-12-07)
 
 Aligned the Production Gate Review form with the backend attestation schema. Evidence reference and SHA-256 must now be supplied together; both are required for “satisfied” or “accepted with exception” reviews. Incomplete optional evidence is rejected in the browser before any protected request, while API authorization remains authoritative and gate state remains advisory.

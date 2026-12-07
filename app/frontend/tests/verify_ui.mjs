@@ -898,6 +898,34 @@ try {
       await isolatedDecisionPage.getByRole("heading", { name: "Decision review" }).waitFor();
       assert.equal(unrelatedHealthRequested, false, "tenant decision review must not depend on the research health endpoint");
       await isolatedDecisionPage.close();
+      const routeDependencyOutages = [
+        { path: "/", api: "health" },
+        { path: "/papers", api: "papers" },
+        { path: "/lab", api: "labs" },
+        { path: "/planes/" + planes.planes[0].id, api: "labs" },
+        { path: "/learn", api: "mml" },
+      ];
+      for (const { path, api } of routeDependencyOutages) {
+        const outagePage = await ctx.newPage();
+        let requests = 0;
+        await outagePage.route("**/api/v1/" + api + "**", (route) => {
+          requests += 1;
+          return route.fulfill({
+            status: 503,
+            contentType: "application/json",
+            body: JSON.stringify({ detail: `synthetic ${api} outage` }),
+          });
+        });
+        await outagePage.goto(origin + path);
+        const outageAlert = outagePage.getByRole("alert");
+        await outageAlert.getByText(`synthetic ${api} outage`, { exact: false }).waitFor();
+        assert.equal(await outagePage.getByText(/Offline static snapshot/).count(), 0,
+          `${path} must not disguise a live API failure as an offline snapshot`);
+        await outageAlert.getByRole("button", { name: "Retry this view" }).click();
+        await outageAlert.getByText(`synthetic ${api} outage`, { exact: false }).waitFor();
+        assert.equal(requests, 2, `${path} retry must re-fetch its failed ${api} dependency`);
+        await outagePage.close();
+      }
       await ctx.close();
     }
   const completedReadinessPage = await browser.newPage();
