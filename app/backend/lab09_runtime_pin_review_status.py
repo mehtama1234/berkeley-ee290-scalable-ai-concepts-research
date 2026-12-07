@@ -22,6 +22,11 @@ def unavailable_status() -> dict:
         "checkpoint_current_registry_head_matched": False,
         "deployment_policy_succession_pin_matched": False, "deployment_policy_sequence": None,
         "deployment_policy_previous_sha256": None,
+        "deployment_policy_registry_sha256": None,
+        "deployment_policy_registry_entry_count": None,
+        "deployment_policy_registry_head_entry_sha256": None,
+        "deployment_policy_registry_current_head_matched": False,
+        "deployment_policy_registry_origin_independently_authenticated": False,
         "trust_root_origin_independently_verified": False,
         "rollback_protection_independently_verified": False,
         "held_out_execution_authorized": False, "production_authorization": False}
@@ -56,6 +61,11 @@ def load_status(path_value: str | None, expected_sha256: str | None) -> dict:
             "deployment_policy_succession_pin_matched": provenance.get("runtime_pin_origin_review_deployment_policy_succession_pin_matched") is True,
             "deployment_policy_sequence": provenance.get("runtime_pin_origin_review_deployment_policy_sequence"),
             "deployment_policy_previous_sha256": provenance.get("runtime_pin_origin_review_deployment_policy_previous_sha256"),
+            "deployment_policy_registry_sha256": provenance.get("runtime_pin_origin_review_deployment_policy_registry_sha256"),
+            "deployment_policy_registry_entry_count": provenance.get("runtime_pin_origin_review_deployment_policy_registry_entry_count"),
+            "deployment_policy_registry_head_entry_sha256": provenance.get("runtime_pin_origin_review_deployment_policy_registry_head_entry_sha256"),
+            "deployment_policy_registry_current_head_matched": provenance.get("runtime_pin_origin_review_deployment_policy_registry_current_head_matched") is True,
+            "deployment_policy_registry_origin_independently_authenticated": False,
             "trust_root_origin_independently_verified": False,
             "rollback_protection_independently_verified": provenance.get("runtime_pin_origin_review_deployment_rollback_protection_independently_verified") is True,
             "held_out_execution_authorized": False, "production_authorization": False}

@@ -338,6 +338,18 @@
         },
         "runtime_pin_origin_review_deployment_policy_succession_pin_matched": {"type": "boolean"},
         "runtime_pin_origin_review_deployment_policy_sequence_pin_origin_independently_verified": {"const": false},
+        "runtime_pin_origin_review_deployment_policy_registry_sha256": {
+          "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"
+        },
+        "runtime_pin_origin_review_deployment_policy_registry_entry_count": {
+          "type": ["integer", "null"], "minimum": 1
+        },
+        "runtime_pin_origin_review_deployment_policy_registry_head_entry_sha256": {
+          "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"
+        },
+        "runtime_pin_origin_review_deployment_policy_registry_current_head_matched": {"type": "boolean"},
+        "runtime_pin_origin_review_deployment_policy_registry_origin_independently_authenticated": {"const": false},
+        "runtime_pin_origin_review_deployment_policy_registry_rollback_protection_independently_verified": {"const": false},
         "approval_signer_trust_manifest_runtime_pin_matched": {
           "type": "boolean"
         },

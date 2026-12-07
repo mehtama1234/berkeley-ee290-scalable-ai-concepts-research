@@ -150,7 +150,8 @@ def verify_policy(*, policy_path: Path, signature_path: Path, public_key_path: P
         key_id=key_id, artifact_kind=KIND, now=now)
     if trust["owner"] != policy["deployment_owner_id"]:
         raise ValueError("lab09_runtime_pin_deployment_policy_trust_owner_mismatch")
-    return {"policy_sha256": digest, "deployment_owner_id": policy["deployment_owner_id"],
+    return {"policy_sha256": digest, "calibration_input_sha256": policy["calibration_input_sha256"],
+        "deployment_owner_id": policy["deployment_owner_id"],
         "deployment_signer_key_id": key_id, "checkpoint_binding_matched": True,
         "policy_sequence": policy.get("sequence"),
         "previous_policy_sha256": policy.get("previous_policy_sha256"),

@@ -251,6 +251,11 @@ export type Lab09RuntimePinReviewStatus = {
   deployment_policy_succession_pin_matched: boolean;
   deployment_policy_sequence: number | null;
   deployment_policy_previous_sha256: string | null;
+  deployment_policy_registry_sha256: string | null;
+  deployment_policy_registry_entry_count: number | null;
+  deployment_policy_registry_head_entry_sha256: string | null;
+  deployment_policy_registry_current_head_matched: boolean;
+  deployment_policy_registry_origin_independently_authenticated: false;
   trust_root_origin_independently_verified: false;
   rollback_protection_independently_verified: boolean;
   held_out_execution_authorized: false;
