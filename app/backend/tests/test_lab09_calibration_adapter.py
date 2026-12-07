@@ -22,6 +22,7 @@ from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_
 from scripts import lab09_runtime_pin_origin_review as pin_origin_review
 from scripts import lab09_runtime_pin_origin_review_registry as pin_review_registry
 from scripts import lab09_runtime_pin_review_deployment_policy as pin_deployment_policy
+from scripts import lab09_runtime_pin_review_deployment_policy_registry as pin_policy_registry
 from app.backend.lab09_runtime_pin_review_status import load_status as load_lab09_pin_status
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
@@ -177,6 +178,11 @@ def test_lab09_calibration_estimates_use_matched_blocks_and_stay_unpromoted(tmp_
     tampered["artifact_sha256"] = calibration._digest({key: value for key, value in tampered.items() if key != "artifact_sha256"})
     with pytest.raises(ValueError, match="does not match recomputed"):
         verify_artifact(tampered, bundle, source_root)
+
+
+def test_lab09_calibration_accepts_v10_and_v11_input_schema_versions():
+    assert "aetherstack.lab09-calibration-input/10" in calibration.SUPPORTED_BUNDLE_SCHEMAS
+    assert "aetherstack.lab09-calibration-input/11" in calibration.SUPPORTED_BUNDLE_SCHEMAS
 
 
 def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(tmp_path):
@@ -657,6 +663,87 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     assert estimate_v9["limitations"]["held_out_execution_authorized"] is False
     assert estimate_v9["limitations"]["production_authorization"] is False
     assert verify_artifact(estimate_v9,bundle_v9,source_root,**v9_args)["valid"] is True
+    bundle_v11={**bundle,"schema":"aetherstack.lab09-calibration-input/11"}
+    input_v11_sha=calibration._digest(bundle_v11)
+    review_v11=pin_origin_review.create_review(review_id="synthetic-lab09-pin-origin-review-v11",
+        reviewer_id="synthetic independent reviewer",calibration_input_sha256=input_v11_sha,
+        pins=pins,sources=sources,valid_for_seconds=1800,now=now)
+    review_v11_path=external/"runtime-pin-origin-review-v11.json"
+    review_v11_path.write_text(json.dumps(review_v11,sort_keys=True,indent=2)+"\n")
+    review_v11_signature=pin_origin_review.sign_review(review_path=review_v11_path,private_key_path=reviewer_private)
+    review_v11_signature_path=external/"runtime-pin-origin-review-v11.signature.json"
+    review_v11_signature_path.write_text(json.dumps(review_v11_signature,sort_keys=True)+"\n")
+    review_v11_verified=pin_origin_review.verify_review(review_path=review_v11_path,
+        signature_path=review_v11_signature_path,public_key_path=reviewer_public_path,
+        trust_manifest_path=reviewer_trust_path,trust_manifest_sha256=reviewer_trust_sha,
+        expected_calibration_input_sha256=input_v11_sha,expected_pins=pins,now=now)
+    registry_v11_path=external/"runtime-pin-origin-review-v11.registry.jsonl"
+    pin_review_registry.append_verified_review(registry_v11_path,review_v11_verified)
+    checkpoint_v11=pin_review_registry.create_checkpoint(registry_path=registry_v11_path,
+        calibration_input_sha256=input_v11_sha,checkpoint_owner_id="synthetic review checkpoint custodian",
+        trust_manifest_path=checkpoint_trust_path,trust_manifest_sha256=checkpoint_trust_sha)
+    checkpoint_v11_path=external/"runtime-pin-origin-review-v11.checkpoint.json"
+    checkpoint_v11_path.write_text(json.dumps(checkpoint_v11,sort_keys=True,indent=2)+"\n")
+    checkpoint_v11_signature=pin_review_registry.sign_checkpoint(
+        checkpoint_path=checkpoint_v11_path,private_key_path=checkpoint_private)
+    checkpoint_v11_signature_path=external/"runtime-pin-origin-review-v11.checkpoint.signature.json"
+    checkpoint_v11_signature_path.write_text(json.dumps(checkpoint_v11_signature,sort_keys=True)+"\n")
+    checkpoint_report_v11=pin_review_registry.verify_checkpoint(
+        checkpoint_path=checkpoint_v11_path,signature_path=checkpoint_v11_signature_path,
+        public_key_path=checkpoint_public_path,trust_manifest_path=checkpoint_trust_path,
+        trust_manifest_sha256=checkpoint_trust_sha,registry_path=registry_v11_path,
+        calibration_input_sha256=input_v11_sha,expected_checkpoint_sha256=checkpoint_v11["checkpoint_sha256"],
+        expected_review_sha256=review_v11["review_sha256"])
+    policy_v11=pin_deployment_policy.create_policy(policy_id="synthetic-deployment-policy-v11-sequence-1",
+        deployment_owner_id="synthetic deployment owner",calibration_input_sha256=input_v11_sha,
+        checkpoint=checkpoint_v11,trust_manifest_sha256=deployment_trust_sha,
+        valid_for_seconds=1800,sequence=1,previous_policy_sha256=None,now=now)
+    policy_v11_path=external/"runtime-pin-origin-deployment-policy-v11.json"
+    policy_v11_path.write_text(json.dumps(policy_v11,sort_keys=True,indent=2)+"\n")
+    policy_v11_signature=pin_deployment_policy.sign_policy(
+        policy_path=policy_v11_path,private_key_path=deployment_private)
+    policy_v11_signature_path=external/"runtime-pin-origin-deployment-policy-v11.signature.json"
+    policy_v11_signature_path.write_text(json.dumps(policy_v11_signature,sort_keys=True)+"\n")
+    policy_v11_report=pin_deployment_policy.verify_policy(
+        policy_path=policy_v11_path,signature_path=policy_v11_signature_path,
+        public_key_path=deployment_public_path,trust_manifest_path=deployment_trust_path,
+        trust_manifest_sha256=deployment_trust_sha,expected_policy_sha256=policy_v11["policy_sha256"],
+        expected_calibration_input_sha256=input_v11_sha,checkpoint=checkpoint_report_v11,
+        expected_sequence=1,expected_previous_policy_sha256=None,now=now)
+    policy_registry_v11=external/"runtime-pin-origin-deployment-policy-v11.registry.jsonl"
+    pin_policy_registry.append_verified_policy(
+        policy_registry_v11,policy_v11_report,calibration_input_sha256=input_v11_sha)
+    review_args_v11={**review_args_v8,"runtime_pin_origin_review":review_v11_path,
+        "runtime_pin_origin_review_signature":review_v11_signature_path,
+        "runtime_pin_origin_review_sha256":review_v11["review_sha256"]}
+    checkpoint_args_v11={**checkpoint_args,"runtime_pin_origin_review_registry":registry_v11_path,
+        "runtime_pin_origin_review_checkpoint":checkpoint_v11_path,
+        "runtime_pin_origin_review_checkpoint_signature":checkpoint_v11_signature_path,
+        "runtime_pin_origin_review_checkpoint_sha256":checkpoint_v11["checkpoint_sha256"]}
+    policy_args_v11={"runtime_pin_origin_review_deployment_policy":policy_v11_path,
+        "runtime_pin_origin_review_deployment_policy_signature":policy_v11_signature_path,
+        "runtime_pin_origin_review_deployment_policy_public_key":deployment_public_path,
+        "runtime_pin_origin_review_deployment_policy_trust_manifest":deployment_trust_path,
+        "runtime_pin_origin_review_deployment_policy_trust_manifest_sha256":deployment_trust_sha,
+        "runtime_pin_origin_review_deployment_policy_sha256":policy_v11["policy_sha256"],
+        "runtime_pin_origin_review_deployment_policy_sequence":1,
+        "runtime_pin_origin_review_deployment_policy_previous_sha256":None,
+        "runtime_pin_origin_review_deployment_policy_registry":policy_registry_v11,
+        "runtime_pin_origin_review_deployment_policy_registry_sha256":hashlib.sha256(policy_registry_v11.read_bytes()).hexdigest()}
+    v11_args={**v6_args,**review_args_v11,**checkpoint_args_v11,**policy_args_v11}
+    estimate_v11=calibration.calibrate(bundle_v11,source_root,**v11_args)
+    provenance_v11=estimate_v11["trust_pin_provenance_evidence"]
+    assert provenance_v11["runtime_pin_origin_review_deployment_policy_registry_current_head_matched"] is True
+    assert provenance_v11["runtime_pin_origin_review_deployment_policy_registry_rollback_protection_independently_verified"] is False
+    assert verify_artifact(estimate_v11,bundle_v11,source_root,**v11_args)["valid"] is True
+    estimate_v11_path=external/"estimate-v11-report.json"
+    estimate_v11_raw=(json.dumps(estimate_v11,sort_keys=True,separators=(",",":"))+"\n").encode()
+    estimate_v11_path.write_bytes(estimate_v11_raw)
+    review_status_v11=load_lab09_pin_status(
+        str(estimate_v11_path),hashlib.sha256(estimate_v11_raw).hexdigest())
+    assert review_status_v11["deployment_policy_registry_current_head_matched"] is True
+    assert review_status_v11["deployment_policy_registry_origin_independently_authenticated"] is False
+    assert review_status_v11["rollback_protection_independently_verified"] is False
     estimate_report_path=external/"estimate-v9-report.json"
     estimate_report_raw=(json.dumps(estimate_v9,sort_keys=True,separators=(",",":"))+"\n").encode()
     estimate_report_path.write_bytes(estimate_report_raw)
@@ -684,6 +771,53 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
         expected_sequence=1,expected_previous_policy_sha256=None,now=now)
     assert succession_verified["succession_pin_matched"] is True
     assert succession_verified["policy_sequence"] == 1
+    succession_registry_path=external/"runtime-pin-origin-deployment-policy.registry.jsonl"
+    with pytest.raises(ValueError,match="calibration_input_mismatch"):
+        pin_policy_registry.append_verified_policy(
+            succession_registry_path,succession_verified,calibration_input_sha256="0"*64)
+    first_registry_entry=pin_policy_registry.append_verified_policy(
+        succession_registry_path,succession_verified,calibration_input_sha256=input_v9_sha)
+    assert first_registry_entry["policy_sequence"] == 1
+    registry_raw=succession_registry_path.read_bytes()
+    registry_report=pin_policy_registry.verify_current_head(
+        succession_registry_path,expected_registry_sha256=hashlib.sha256(registry_raw).hexdigest(),
+        expected_policy_sha256=succession_policy["policy_sha256"],expected_policy_sequence=1,
+        expected_previous_policy_sha256=None)
+    assert registry_report["registry_current_head_matched"] is True
+    assert registry_report["rollback_protection_independently_verified"] is False
+    successor_policy=pin_deployment_policy.create_policy(
+        policy_id="synthetic-deployment-acceptance-v2-sequence-2",
+        deployment_owner_id="synthetic deployment owner",calibration_input_sha256=input_v9_sha,
+        checkpoint=checkpoint_v9,trust_manifest_sha256=deployment_trust_sha,
+        valid_for_seconds=1800,sequence=2,
+        previous_policy_sha256=succession_policy["policy_sha256"],now=now)
+    successor_path=external/"runtime-pin-origin-deployment-policy-v2-sequence-2.json"
+    successor_path.write_text(json.dumps(successor_policy,sort_keys=True,indent=2)+"\n")
+    successor_signature=pin_deployment_policy.sign_policy(
+        policy_path=successor_path,private_key_path=deployment_private)
+    successor_signature_path=external/"runtime-pin-origin-deployment-policy-v2-sequence-2.signature.json"
+    successor_signature_path.write_text(json.dumps(successor_signature,sort_keys=True)+"\n")
+    successor_verified=pin_deployment_policy.verify_policy(
+        policy_path=successor_path,signature_path=successor_signature_path,
+        public_key_path=deployment_public_path,trust_manifest_path=deployment_trust_path,
+        trust_manifest_sha256=deployment_trust_sha,expected_policy_sha256=successor_policy["policy_sha256"],
+        expected_calibration_input_sha256=input_v9_sha,checkpoint=checkpoint_report_v9,
+        expected_sequence=2,expected_previous_policy_sha256=succession_policy["policy_sha256"],now=now)
+    pin_policy_registry.append_verified_policy(
+        succession_registry_path,successor_verified,calibration_input_sha256=input_v9_sha)
+    current_registry_sha=hashlib.sha256(succession_registry_path.read_bytes()).hexdigest()
+    assert pin_policy_registry.verify_current_head(
+        succession_registry_path,expected_registry_sha256=current_registry_sha,
+        expected_policy_sha256=successor_policy["policy_sha256"],expected_policy_sequence=2,
+        expected_previous_policy_sha256=succession_policy["policy_sha256"])["registry_head_policy_sequence"] == 2
+    with pytest.raises(ValueError,match="does_not_succeed_current_head"):
+        pin_policy_registry.append_verified_policy(
+            succession_registry_path,succession_verified,calibration_input_sha256=input_v9_sha)
+    with pytest.raises(ValueError,match="external_digest_mismatch"):
+        pin_policy_registry.verify_current_head(
+            succession_registry_path,expected_registry_sha256="0"*64,
+            expected_policy_sha256=successor_policy["policy_sha256"],expected_policy_sequence=2,
+            expected_previous_policy_sha256=succession_policy["policy_sha256"])
     with pytest.raises(ValueError,match="succession_pin_mismatch"):
         pin_deployment_policy.verify_policy(
             policy_path=succession_path,signature_path=succession_signature_path,

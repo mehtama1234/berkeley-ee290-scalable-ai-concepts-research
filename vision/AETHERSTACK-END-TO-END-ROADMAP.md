@@ -2558,3 +2558,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Validation: backend API defaults/rejection and synthetic signed-policy/report status tests passed (28 backend tests); the frontend TypeScript/Vite build passed; the UI smoke passed with 40 live route/viewport/theme checks and 9 offline lab checks.
 
 **Next slice:** replace the caller-supplied succession values with an independently administered monotonic policy source and recovery-durable append-only successor record, then connect its signed freshness evidence to estimate verification and the Workbench. Keep rollback, held-out, and production gates false until that source and its recovery behavior are independently evidenced.
+
+## 2026-12-07 — Record deployment-policy succession in calibration v11
+
+- Added a locked append-only JSONL registry for signed Lab 09 deployment-policy reports. Each entry binds the policy digest, increasing sequence, exact predecessor digest, calibration input digest, signer owner/key, and preceding registry-entry digest. The verifier requires an externally supplied registry-byte digest and the calibrated policy to be the exact current registry head.
+- Added calibration input v11, runner/verifier support, estimate provenance fields, and Workbench status display for registry digest, entry count, head entry, and head match. Also corrected calibration input version dispatch to accept the already introduced v10 schema.
+- The log is local and can still be replaced or rolled back by an administrator. Its externally supplied digest is not independently sourced. Registry origin, external rollback protection, held-out execution, and production authorization remain false.
+- Validation: synthetic signed policy sequence 1→2, append rejection for replay, exact-head verification, v10/v11 version dispatch, Workbench report status, and API default/invalid-input tests passed. `raw-material/` and `mml/` remain untouched.
+
+**Next slice:** add a separately operated signed checkpoint and short-lived read-only current-head pointer for the succession registry. Test checkpoint succession, verify its signer under a distinct trust owner, and bind the checkpoint and pointer digests into calibration input v12 and Workbench status. Keep checkpoint/pointer origin and anti-rollback claims false until operators establish independent custody and recovery evidence.

@@ -47,6 +47,8 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_deployment_policy_sha256: str | None = None,
         runtime_pin_origin_review_deployment_policy_sequence: int | None = None,
         runtime_pin_origin_review_deployment_policy_previous_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_registry: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_registry_sha256: str | None = None,
         runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
         runtime_pin_statvfs_fn=None) -> dict:
     if not isinstance(artifact, dict):
@@ -85,6 +87,8 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_deployment_policy_sha256=runtime_pin_origin_review_deployment_policy_sha256,
         runtime_pin_origin_review_deployment_policy_sequence=runtime_pin_origin_review_deployment_policy_sequence,
         runtime_pin_origin_review_deployment_policy_previous_sha256=runtime_pin_origin_review_deployment_policy_previous_sha256,
+        runtime_pin_origin_review_deployment_policy_registry=runtime_pin_origin_review_deployment_policy_registry,
+        runtime_pin_origin_review_deployment_policy_registry_sha256=runtime_pin_origin_review_deployment_policy_registry_sha256,
         runtime_pin_mountinfo_path=runtime_pin_mountinfo_path,
         runtime_pin_statvfs_fn=runtime_pin_statvfs_fn)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
@@ -132,8 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest", type=Path, help="deployment policy signer trust manifest (required for input v9/v10)")
     parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest-sha256", help="separately configured deployment policy trust digest (required for input v9/v10)")
     parser.add_argument("--runtime-pin-origin-review-deployment-policy-sha256", help="separately configured current deployment policy digest (required for input v9/v10)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sequence", type=int, help="operator-pinned expected policy sequence (required for input v10)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-previous-sha256", help="operator-pinned expected predecessor policy digest (required for input v10; omit for sequence 1)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sequence", type=int, help="operator-pinned expected policy sequence (required for input v10/v11)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-previous-sha256", help="operator-pinned expected predecessor policy digest (required for input v10/v11; omit for sequence 1)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry", type=Path, help="append-only succession registry (required for input v11)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry-sha256", help="external registry-byte digest (required for input v11)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -171,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
             runtime_pin_origin_review_deployment_policy_trust_manifest_sha256=args.runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
             runtime_pin_origin_review_deployment_policy_sha256=args.runtime_pin_origin_review_deployment_policy_sha256,
             runtime_pin_origin_review_deployment_policy_sequence=args.runtime_pin_origin_review_deployment_policy_sequence,
-            runtime_pin_origin_review_deployment_policy_previous_sha256=args.runtime_pin_origin_review_deployment_policy_previous_sha256)
+            runtime_pin_origin_review_deployment_policy_previous_sha256=args.runtime_pin_origin_review_deployment_policy_previous_sha256,
+            runtime_pin_origin_review_deployment_policy_registry=args.runtime_pin_origin_review_deployment_policy_registry,
+            runtime_pin_origin_review_deployment_policy_registry_sha256=args.runtime_pin_origin_review_deployment_policy_registry_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, ValidationError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2

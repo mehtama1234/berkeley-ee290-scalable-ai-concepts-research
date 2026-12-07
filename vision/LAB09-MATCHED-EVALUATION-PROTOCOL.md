@@ -59,7 +59,18 @@ The current repository status is intentionally **not ready**: `data_rights_verif
 
 The Lab 09 view lists source and status for each baseline input. The H100 SXM bandwidth and sparsity-enabled BF16 peak are source-pinned vendor specifications; dense BF16 throughput is derived from the latter and truncated down to a whole TFLOP/s. The 4x W4A16 weight-byte reduction is a mechanism-level precision comparison. The test-time scaling source supports the research direction but does not select `k=8`. Interactive batch size 64, single-sample success probabilities 62% and 28%, normalized compact-attempt cost 0.035, `k=8`, and the verifier-noise penalty 35% are illustrative scenario settings, not empirically supported default values. Their per-input status and source digest are shown in the report; inputs without a source are explicitly marked. No numeric assumption is validated for an operator workload by these references.
 
-The Workbench can display an externally pinned calibration estimate at `GET /api/v1/lab09/runtime-pin-review-status`, configured with `AETHERSTACK_LAB09_ESTIMATE_PATH` and its exact `AETHERSTACK_LAB09_ESTIMATE_SHA256`. The endpoint validates the report schema and artifact digest and presents the checkpoint and signed deployment-policy result for review. Calibration input v10 supports deployment-policy v2 sequence and predecessor pins; the caller must supply the expected sequence and predecessor digest during calibration and verification. Those values are only as current as the operator-controlled configuration that supplies them. A displayed report is not recomputed against its original evidence on the status page, and these pins do not prove an independently administered monotonic log, trust-root origin, rollback protection, held-out authorization, or production approval. Keep those gates closed until their accountable owners provide independently verifiable evidence.
+The Workbench can display an externally pinned calibration estimate at `GET /api/v1/lab09/runtime-pin-review-status`, configured with `AETHERSTACK_LAB09_ESTIMATE_PATH` and its exact `AETHERSTACK_LAB09_ESTIMATE_SHA256`. The endpoint validates the report schema and artifact digest and presents the checkpoint and signed deployment-policy result for review. Calibration input v10 supports deployment-policy v2 sequence and predecessor pins; input v11 additionally requires the policy to match the current head of a separately configured JSONL succession registry. Append only a deployment policy that has already passed signature and trust-policy verification:
+
+```sh
+python -m scripts.lab09_runtime_pin_review_deployment_policy_registry append \
+  --registry /secure/operator-state/lab09-deployment-policy.jsonl \
+  --verified-policy-report verified-policy-report.json \
+  --calibration-input-sha256 INPUT_SHA256
+```
+
+Then calibrate and verify input v11 with `--runtime-pin-origin-review-deployment-policy-sequence`, `--runtime-pin-origin-review-deployment-policy-previous-sha256`, `--runtime-pin-origin-review-deployment-policy-registry`, and `--runtime-pin-origin-review-deployment-policy-registry-sha256`. The verifier checks the registry bytes, full hash chain, increasing policy sequence, predecessor link, and exact current policy head. Keep the registry outside the evidence source root and configure its expected digest separately from the calibration inputs.
+
+The registry is a locked, append-only local file with protected file permissions; a local administrator can still replace or restore it. The expected registry digest is also caller-supplied. The Workbench summarizes the validated report and does not recompute its original evidence. Registry origin, rollback protection, held-out authorization, and production approval remain false until an accountable operator independently establishes external custody, a current signed witness, and recovery behavior.
 
 ## Source-pinned calibration estimate preflight
 
