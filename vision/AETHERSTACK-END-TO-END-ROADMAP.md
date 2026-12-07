@@ -2893,3 +2893,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 -m pytest -v services/audit_retention/` (19/19 passed) and `git diff --check` pass locally. All adapters were tested offline using local filesystem and mock transports; no real S3 Object-Lock bucket or external KMS/HSM key was exercised. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** add the closed-loop shadow-to-decision retry cost evaluator + circuit-breaker (`app/backend/shadow_evaluator.py`) and the vLLM/SGLang Prometheus metrics adapter (`services/orchestrator/vllm_metrics.py`).
+
+## 2026-12-07 — Add closed-loop shadow cost evaluator with circuit breaker and vLLM/SGLang Prometheus metrics adapter
+
+- Added `app/backend/shadow_evaluator.py` and `app/backend/tests/test_shadow_evaluator.py` implementing full retry- and guardrail-attributed cost accounting, `p50`/`p95` TTFT/TPOT percentiles, Wilson 95% score CIs, deterministic seeded bootstrap & normal cost-delta CIs, reversible circuit-breaker evaluation (`max_p95_ttft_ms`, `max_cost_multiplier`, `max_guardrail_block_rate`, `max_error_rate`), and tenant-scoped `content_sha256`-pinned decision comparison packets (`evidence_status: "shadow_synthetic"`, `claims_allowed: False`, all four authorization gates strictly `False`).
+- Added `services/orchestrator/vllm_metrics.py` and `services/orchestrator/test_vllm_metrics.py` implementing a zero-extra-dependency Prometheus exposition text parser normalizing real vLLM and SGLang engine metrics into `EngineTelemetrySnapshot`, plus `recommend_disaggregation_mode` and fail-closed `should_preempt_rlvr`.
+- **Validation:** `python3 -m pytest -v app/backend/tests/test_shadow_evaluator.py services/orchestrator/test_vllm_metrics.py` (12/12 passed) and `git diff --check` pass locally. Synthetic/mock metrics fixtures only; real GPU clusters, external OIDC, WORM custody, held-out execution, and production authorization gates remain `false`. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** once GitHub Packages `Manage Actions access` (`packages: read`) is granted for `@mehtama1234/signal-desk-ui`, adopt the shared UI kit tokens/components in `app/frontend/`; in parallel, wire real external owner OIDC, WORM custody, and the permissioned held-out operator trial.
