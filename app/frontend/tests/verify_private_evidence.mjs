@@ -590,6 +590,32 @@ package = helpers["build_package"](
   await secondRow.waitFor({ state: "detached" });
   assert.equal(await workspace.getByRole("row").count(), 0);
   assert.deepEqual(await (await page.request.get(origin + "/api/v1/private-evidence")).json(), { records: [] });
+  const trustStatusUrl = origin + "/api/v1/decision-records/recommendation-feedback-package/trust-status";
+  let trustStatusFailure = 404;
+  await page.route(trustStatusUrl, (route) => route.fulfill({
+    status: trustStatusFailure,
+    contentType: "application/json",
+    body: JSON.stringify({ detail: "synthetic trust status failure" }),
+  }));
+  await page.goto(origin + "/decisions");
+  const signedPreflightDisclosure = page.getByText(
+    "Optional signed preflight verification (provide all ten files together)",
+    { exact: true },
+  );
+  await signedPreflightDisclosure.click();
+  const unavailableTrustReadout = page.getByText(
+    "Server runtime trust pin status is unavailable. Configuration and signed-report verification status could not be determined.",
+    { exact: true },
+  );
+  await unavailableTrustReadout.waitFor();
+  trustStatusFailure = 503;
+  await page.reload();
+  await page.getByText(
+    "Optional signed preflight verification (provide all ten files together)",
+    { exact: true },
+  ).click();
+  await unavailableTrustReadout.waitFor();
+  await page.unroute(trustStatusUrl);
   assert.deepEqual(errors, []);
   console.log("Private evidence -> tenant-scoped comparison -> preregistered matched record -> operator choice -> cohort-matched outcomes -> reload/review -> exact-byte export/deletion passed.");
 } finally {

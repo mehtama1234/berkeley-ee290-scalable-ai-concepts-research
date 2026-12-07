@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — distinguish unavailable trust status from absent configuration (2026-12-07)
+
+Changed the tenant package-review status readout to represent loading, unavailable, and returned server states separately. If the status endpoint is missing (404), the network is down, or the server rejects the request, the Workbench now says it could not determine pin configuration or signed-report verification readiness. It no longer turns an API failure into “not configured.” This is a display correction only; it does not change verification behavior or authorization. All independent-origin, data-rights, held-out, and production gates remain false.
+
+**Validation:** 24 focused backend checks pass; the TypeScript/Vite production build passes; and the full browser harness passes (40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC requests, and the private-evidence/tenant review journey). The tenant review browser flow forces both 404 and 503 trust-status responses and confirms the UI reports “unavailable,” never “not configured.” `git diff --check` passes. `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** add an owner-reviewed configuration provenance artifact and require the running service to verify it before indicating that its trust-root origin is authenticated. Until a responsible deployment owner supplies and independently reviews that evidence, keep trust origin and all production gates false.
+
 ## Persistent North Star execution log — expose runtime trust-pin readiness without claiming its origin (2026-12-07)
 
 Added a no-store backend status endpoint and tenant Decision Review readout for the server-configured preflight trust-root pin. The endpoint distinguishes missing, blocked, and verified read-only runtime pin content; the UI tells operators when signed preflight reports can be verified on this instance. A valid content pin is not independent proof of who supplied or controls it, so `pin_origin_independently_authenticated` remains false. Data-rights, held-out execution, and production access remain false. Current Cloud runtime inspection shows no configured runtime variables, secrets, or outbound identities, so this instance will report the pin as not configured; no owner-reviewed deployment pin was invented.
