@@ -237,7 +237,7 @@ try {
             assert.equal(historyArtifact.tenant_id, "local");
             assert.equal(historyArtifact.pages[0].bundle_sha256, uploadedBundle.bundle_sha256);
             assert.equal(historyArtifactDigest, digestText(stableJson(historyArtifactCore)));
-            assert.equal(historyArtifact.history.production_access_granted, false);
+            assert.equal(historyArtifact.pages[0].production_access_granted, false);
             const reconcile = privateWorkspace.getByRole("button", { name: "Reconcile package as authorized reviewer" });
             assert.equal(await reconcile.isDisabled(), true, "reconciliation requires a tenant preregistration");
           }
