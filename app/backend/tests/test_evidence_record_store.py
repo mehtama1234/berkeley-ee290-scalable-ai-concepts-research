@@ -645,14 +645,14 @@ def test_fresh_berkeley_mml_cli_output_imports_and_reconciles_end_to_end():
     records_dir.mkdir()
     output_path = records_dir / source_record.name
     lineage_path = output_path.with_suffix(".adapter-provenance.json")
+    source_uri = json.loads(source_record.read_bytes())["source"]["uri"]
+    source_revision = source_uri.split("/blob/", 1)[1].split("/", 1)[0]
     try:
         adapted = subprocess.run(
             [
                 sys.executable, str(ROOT / "scripts/adapt_berkeley_mml.py"),
                 "mml/moe-latent-kv-and-sparse-long-context.json",
-                "--revision", subprocess.run(
-                    ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
-                ).stdout.strip(),
+                "--revision", source_revision,
                 "--output", str(output_path),
             ],
             cwd=ROOT, capture_output=True, text=True, check=False,
@@ -696,15 +696,15 @@ def test_fresh_signaldesk_cli_output_imports_and_reconciles_end_to_end():
     records_dir.mkdir()
     output_path = records_dir / source_record.name
     lineage_path = output_path.with_suffix(".adapter-provenance.json")
+    source_uri = json.loads(source_record.read_bytes())["source"]["uri"]
+    source_revision = source_uri.split("/blob/", 1)[1].split("/", 1)[0]
     try:
         adapted = subprocess.run(
             [
                 sys.executable, str(ROOT / "scripts/adapt_signaldesk_signal.py"),
                 ledger.as_posix(), "sig:inference-aware-and-test-time-scaling-laws:001",
                 "--ledger-sha256", ledger_hash,
-                "--source-revision", subprocess.run(
-                    ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
-                ).stdout.strip(),
+                "--source-revision", source_revision,
                 "--output", str(output_path),
             ],
             cwd=ROOT, capture_output=True, text=True, check=False,

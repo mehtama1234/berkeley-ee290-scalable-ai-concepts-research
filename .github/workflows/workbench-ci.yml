@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,8 +33,14 @@ jobs:
         run: python scripts/check_private_state_gitignore.py
       - name: Build and exercise four-service Compose stack
         run: python scripts/e2e_compose_smoke.py
-      - run: |
-          python scripts/check_compose_loopback.py
+      - name: Check Compose port bindings
+        run: python scripts/check_compose_loopback.py
+      - name: Prepare disposable private-evidence root for team-mode tests
+        run: install -d -m 0700 "$RUNNER_TEMP/aetherstack-private-evidence"
+      - name: Run backend, service, and lab validation
+        env:
+          AETHERSTACK_PRIVATE_EVIDENCE_ROOT: ${{ runner.temp }}/aetherstack-private-evidence
+        run: |
           pip install -r app/backend/requirements.txt
           pip install numpy ijson
           python scripts/e2e_trial_input_preflight_smoke.py
