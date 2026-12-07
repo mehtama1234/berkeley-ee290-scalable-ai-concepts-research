@@ -3769,6 +3769,7 @@ class DecisionRecordStore:
             "private_evidence.compare",
             "private_evidence.bundle_import",
             "private_evidence.bundle_export",
+            "private_evidence.bundle_reconciliation_history",
         }
         if action not in allowed_actions:
             raise ValueError("unsupported private evidence audit action")
@@ -3866,6 +3867,83 @@ class DecisionRecordStore:
                 action="provider_review.bundle_reconciliation", record_id=bundle_sha256,
                 details=details)
         return {"audit_chain_integrity": "verified", **details}
+
+    def provider_review_bundle_reconciliation_history(
+        self, bundle_sha256: str, *, tenant_id: str, limit: int = 25,
+    ) -> dict:
+        """Return tenant-local attempts with current policy/preregistration freshness checks."""
+        tenant_id = self._validate_tenant_id(tenant_id)
+        if not re.fullmatch(r"[0-9a-f]{64}", bundle_sha256):
+            raise ValueError("provider_review_bundle_digest_invalid")
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("provider_review_bundle_history_limit_invalid")
+        with self._connect() as db:
+            integrity = self._verify_audit_db(db)
+            if not integrity["valid"]:
+                raise AuditChainIntegrityError(
+                    f"decision-record audit chain is invalid at event {integrity['invalid_event_id']}"
+                )
+            current_policy_row = db.execute(
+                "SELECT details_json FROM decision_record_audit WHERE tenant_id = ? "
+                "AND action = 'provider_review.manifest_pin_policy' ORDER BY audit_id DESC LIMIT 1",
+                (tenant_id,),
+            ).fetchone()
+            current_policy = decode_unique_json(current_policy_row[0]) if current_policy_row else None
+            total_attempts = db.execute(
+                "SELECT COUNT(*) FROM decision_record_audit WHERE tenant_id = ? "
+                "AND action = 'provider_review.bundle_reconciliation' AND record_id = ?",
+                (tenant_id, bundle_sha256),
+            ).fetchone()[0]
+            rows = db.execute(
+                "SELECT audit_id, occurred_at, actor_sub, event_hash, details_json "
+                "FROM decision_record_audit WHERE tenant_id = ? "
+                "AND action = 'provider_review.bundle_reconciliation' AND record_id = ? "
+                "ORDER BY audit_id DESC LIMIT ?",
+                (tenant_id, bundle_sha256, limit),
+            ).fetchall()
+            latest_id = rows[0][0] if rows else None
+            attempts = []
+            for row in rows:
+                audit_id, occurred_at, actor_sub, event_hash, details_raw = row
+                details = decode_unique_json(details_raw)
+                preregistration = db.execute(
+                    "SELECT payload_json FROM decision_preregistrations WHERE id = ? AND tenant_id = ?",
+                    (details["preregistration_id"], tenant_id),
+                ).fetchone()
+                preregistration_current = bool(preregistration) and hashlib.sha256(
+                    preregistration[0].encode("utf-8")
+                ).hexdigest() == details["preregistration_sha256"]
+                policy_current = (
+                    (current_policy.get("sequence"), current_policy.get("policy_sha256"))
+                    if current_policy else (None, None)
+                ) == (details["policy_sequence"], details["policy_sha256"])
+                is_latest = audit_id == latest_id
+                attempts.append({
+                    "audit_id": audit_id,
+                    "occurred_at": occurred_at,
+                    "actor_sub": actor_sub,
+                    "audit_event_sha256": event_hash,
+                    **details,
+                    "is_latest_attempt": is_latest,
+                    "preregistration_current": preregistration_current,
+                    "policy_current": policy_current,
+                    "current_basis_matched": preregistration_current and policy_current,
+                    "status": "current" if is_latest and preregistration_current and policy_current else "stale",
+                })
+        return {
+            "schema": "aetherstack.provider-review-bundle-reconciliation-history/1",
+            "bundle_sha256": bundle_sha256,
+            "audit_chain_integrity": "verified",
+            "current_policy_sequence": current_policy.get("sequence") if current_policy else None,
+            "current_policy_sha256": current_policy.get("policy_sha256") if current_policy else None,
+            "attempts": attempts,
+            "attempt_count_total": total_attempts,
+            "attempt_count_returned": len(attempts),
+            "history_truncated": total_attempts > len(attempts),
+            "evidence_use_authorized": False,
+            "held_out_execution_authorized": False,
+            "production_access_granted": False,
+        }
 
     def record_production_gate_attestation(
         self, gate_id: str, attestation: ProductionGateAttestation, *,

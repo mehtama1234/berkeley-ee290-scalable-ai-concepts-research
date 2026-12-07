@@ -23,7 +23,7 @@ The overview explains the primary decision: which coding-agent policy delivers a
 
 The overview then exposes operator tools for capacity tradeoffs, trial readiness, evidence, production gates, recovery, and signer rotation. These sections remain separate from the research landing hero so operators can navigate directly while the broader workbench remains available below it.
 
-The private-evidence workspace also imports bounded provider-review packages as individual artifact files, displays the resulting tenant bundle digest, and submits reconciliation against an existing tenant preregistration. The reviewer role is enforced by the API. A successful package reconciliation remains a review result: it grants neither evidence-use permission nor production access.
+The private-evidence workspace also imports bounded provider-review packages as individual artifact files, displays the resulting tenant bundle digest, and submits reconciliation against an existing tenant preregistration. It can load the append-only tenant attempt history and shows whether each attempt matches the latest package policy and preregistration. The reviewer role is enforced by the API. A successful package reconciliation remains a review result: it grants neither evidence-use permission nor production access.
 
 ### Tenant decision review (`/decisions`)
 

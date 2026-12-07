@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — surface provider-review audit history (2026-12-07)
+
+Added a tenant-scoped read endpoint for provider-review bundle attempts. It checks the current hash-linked audit chain and labels each attempt `current` or `stale` by comparing its policy digest and preregistration bytes with the tenant’s current state; the read itself is logged as a private-evidence action. The Private evidence page now loads this history after import and reconciliation, shows reviewer, outcome, reason/report and attempt digests, and keeps evidence-use, held-out, and production flags false. A policy change is verified to stale prior attempts. Cross-tenant history access returns not found.
+
+**Validation:** focused provider-review API test passes, including accepted/rejected attempt history, policy-change staleness, and tenant isolation. Frontend production build and route/viewport/theme smoke pass, including bundle upload/readback and empty history. Synthetic fixtures only; `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** add an independently verifiable, paginated export for the history and its current-basis determination. Keep the SQLite audit chain identified as local and non-independent; continue toward operator-retained external checkpoints, real review identity, and a permissioned held-out workload before any gate can move.
+
 ## Persistent North Star execution log — connect provider-review bundle reconciliation to the Workbench (2026-12-07)
 
 The tenant Private evidence workspace now accepts bounded provider-review packages as artifact files, hashes each artifact and the encoded upload, and stores the bundle through the existing tenant-scoped API. Operators can bind the stored bundle digest to a preregistration and supply optional trust, identity, and revocation artifact references for reconciliation. The page names the required `aetherstack:trial:provider-review-package-reviewer` OIDC role while leaving enforcement to the API. Successful reconciliation is labeled as report review only; it grants neither evidence-use permission nor production access. The browser smoke journey now imports a synthetic two-file bundle through the UI, reads it back from the API, and confirms reconciliation stays disabled without a preregistration.

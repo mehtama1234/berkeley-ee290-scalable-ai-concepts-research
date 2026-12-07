@@ -198,12 +198,18 @@ try {
             const bundleUpload = page.waitForResponse((response) =>
               response.request().method() === "POST" && response.url().endsWith("/api/v1/private-evidence/bundles"),
             );
+            const bundleHistoryLoad = page.waitForResponse((response) =>
+              response.request().method() === "GET" && /\/api\/v1\/private-evidence\/bundles\/[0-9a-f]{64}\/reconciliations$/.test(response.url()),
+            );
             await privateWorkspace.getByLabel("Import provider review package artifacts").setInputFiles([
               { name: "provider-review.json", mimeType: "application/json", buffer: Buffer.from('{"synthetic":"review artifact"}') },
               { name: "source-receipt.json", mimeType: "application/json", buffer: Buffer.from('{"synthetic":"receipt artifact"}') },
             ]);
             const uploadedBundleResponse = await bundleUpload;
+            const historyResponse = await bundleHistoryLoad;
             assert.equal(uploadedBundleResponse.status(), 201);
+            assert.equal(historyResponse.status(), 200);
+            assert.equal((await historyResponse.json()).attempt_count_returned, 0);
             const uploadedBundle = await uploadedBundleResponse.json();
             assert.equal(uploadedBundle.status, "stored_unverified_bundle");
             assert.equal(uploadedBundle.artifact_count, 2);
@@ -218,6 +224,7 @@ try {
             assert.deepEqual(storedBundle.artifacts.map((artifact) => artifact.name), ["provider-review.json", "source-receipt.json"]);
             await privateWorkspace.getByText(/Current tenant bundle SHA-256:/).waitFor();
             await privateWorkspace.getByText("Reconcile stored package", { exact: true }).click();
+            await privateWorkspace.getByLabel("Provider review reconciliation history").getByText(/No provider-review reconciliation attempts/).waitFor();
             const reconcile = privateWorkspace.getByRole("button", { name: "Reconcile package as authorized reviewer" });
             assert.equal(await reconcile.isDisabled(), true, "reconciliation requires a tenant preregistration");
           }
