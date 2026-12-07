@@ -5,7 +5,10 @@ import {
   listDecisionRecords,
   preflightDecisionOutcome,
   readDecisionRecord,
+  reviewRecommendationFeedbackPackage,
   type TrialActionPermissions,
+  type RecommendationFeedbackPackageInputs,
+  type RecommendationFeedbackPackageReview,
   type SavedDecisionRecord,
 } from "../api/client";
 import { Title } from "../components/shared";
@@ -37,6 +40,9 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   const [outcomeEvidenceSha256, setOutcomeEvidenceSha256] = useState("");
   const [outcomePreflight, setOutcomePreflight] = useState<{ status: string; source_bytes_verified: boolean; metrics_reconciliation?: string } | null>(null);
   const [outcomeBusy, setOutcomeBusy] = useState(false);
+  const [feedbackPackageInputs, setFeedbackPackageInputs] = useState<Partial<RecommendationFeedbackPackageInputs>>({});
+  const [feedbackPackageBusy, setFeedbackPackageBusy] = useState(false);
+  const [feedbackPackageReview, setFeedbackPackageReview] = useState<RecommendationFeedbackPackageReview | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +73,8 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     setOutcomeSummary("");
     setOutcomeEvidenceReference("");
     setOutcomeEvidenceSha256("");
+    setFeedbackPackageInputs({});
+    setFeedbackPackageReview(null);
     readDecisionRecord(selectedId).then((result) => {
       if (!active) return;
       setRecord(result ?? null);
@@ -200,6 +208,57 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     } finally { setExporting(false); }
   }
 
+  const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string }> = [
+    { key: "package_json", label: "Recommendation feedback package" },
+    { key: "trial_input_manifest_json", label: "Trial input manifest" },
+    { key: "source_preflight_json", label: "Trial input preflight report" },
+    { key: "outcome_preflight_json", label: "Decision outcome preflight report" },
+    { key: "outcome_evidence_json", label: "Outcome evidence" },
+    { key: "review_packet_before_json", label: "Review packet before operator feedback" },
+    { key: "review_packet_after_json", label: "Review packet after operator feedback" },
+  ];
+
+  async function loadFeedbackArtifact(key: keyof RecommendationFeedbackPackageInputs, file?: File) {
+    setFeedbackPackageReview(null);
+    if (!file) {
+      setFeedbackPackageInputs((current) => { const next = { ...current }; delete next[key]; return next; });
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setMessage(`${file.name} exceeds the 8 MiB per-artifact limit.`);
+      return;
+    }
+    try {
+      const content = await file.text();
+      JSON.parse(content);
+      setFeedbackPackageInputs((current) => ({ ...current, [key]: content }));
+      setMessage(`${file.name} loaded for exact-byte package replay.`);
+    } catch {
+      setMessage(`${file.name} is not valid JSON and was not loaded.`);
+    }
+  }
+
+  async function verifyFeedbackPackage() {
+    if (!record || !trialActionPermissions.can_record_operator_decision) return;
+    const inputs = feedbackPackageInputs as RecommendationFeedbackPackageInputs;
+    if (feedbackArtifactFields.some(({ key }) => typeof inputs[key] !== "string")) {
+      setMessage("Load all seven JSON artifacts before reviewing the feedback package.");
+      return;
+    }
+    setFeedbackPackageBusy(true);
+    setFeedbackPackageReview(null);
+    try {
+      const report = await reviewRecommendationFeedbackPackage(record.id, inputs);
+      if (!report || report.record_id !== record.id || report.review_is_read_only !== true) {
+        throw Error("The API did not return a tenant-scoped read-only package review.");
+      }
+      setFeedbackPackageReview(report);
+      setMessage("Package rebuilt and matched its source artifacts for this tenant record. Authorization gates remain closed.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Recommendation feedback package review failed.");
+    } finally { setFeedbackPackageBusy(false); }
+  }
+
   const assessment = record?.prediction_assessment;
   return <>
     <Title section="Tenant operator workflow" title="Decision review">
@@ -239,6 +298,23 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           {item.current_evidence_verification && <p>Evidence check: {item.current_evidence_verification.status || "unavailable"}; source bytes verified: {String(item.current_evidence_verification.source_bytes_verified ?? false)}.</p>}
         </li>)}</ol> : <p>No operator feedback has been recorded for this decision.</p>}
         <button onClick={() => void downloadPacket()} disabled={exporting}>{exporting ? "Preparing packet…" : "Download review packet"}</button>
+        <section aria-label="Recommendation feedback package review">
+          <h3>Verify recommendation feedback package</h3>
+          <p>Replay the package from its exact JSON inputs. Review packets must match this authenticated tenant and selected decision. This read-only check does not authenticate caller-supplied preflight claims or authorize held-out work.</p>
+          {feedbackArtifactFields.map(({ key, label }) => <label className="parameter" key={key}>{label}
+            <input aria-label={label} type="file" accept="application/json,.json" onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+            <span>{feedbackPackageInputs[key] ? "Loaded" : "Required JSON artifact"}</span>
+          </label>)}
+          <button type="button" onClick={() => void verifyFeedbackPackage()} disabled={!trialActionPermissions.can_record_operator_decision || feedbackPackageBusy}>
+            {feedbackPackageBusy ? "Rebuilding and checking…" : "Review package"}
+          </button>
+          {!trialActionPermissions.can_record_operator_decision && <p>Package review requires <code>aetherstack:trial:decision-owner</code>.</p>}
+          {feedbackPackageReview && <div role="status">
+            <p><strong>Verified package replay</strong> · SHA-256 <code>{feedbackPackageReview.package_sha256}</code></p>
+            <p>Source linkages replayed: yes. Caller-supplied artifacts: yes. Read-only tenant review: yes.</p>
+            <p>Data rights, held-out authorization, production access, causal interpretation, record independence, and policy authorization remain false. Recommendation changes are not deployment approval.</p>
+          </div>}
+        </section>
         <section aria-label="Packet-linked operator decision">
           <h3>Record an operator decision</h3>
           <p>Load the current review basis before recording a choice. The backend rejects the decision if newer feedback or evidence changes make the basis stale.</p>

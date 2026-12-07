@@ -178,6 +178,10 @@ try {
             await savedDecision.waitFor();
             await page.getByRole("heading", { name: "Recommendation check" }).waitFor();
             await page.getByRole("heading", { name: "Operator feedback" }).waitFor();
+            const packageReview = page.getByRole("region", { name: "Recommendation feedback package review" });
+            await packageReview.getByRole("heading", { name: "Verify recommendation feedback package" }).waitFor();
+            await packageReview.getByLabel("Recommendation feedback package").waitFor();
+            await packageReview.getByRole("button", { name: "Review package" }).waitFor();
             const packetDownload = page.waitForEvent("download");
             await page.getByRole("button", { name: "Download review packet" }).click();
             const packet = await packetDownload;

@@ -1395,7 +1395,11 @@ def test_operator_status_reconciles_current_and_stale_rights_pin_checkpoints(tmp
     provider_reviewer_identity_paths[1].write_bytes(original_provider_binding_signature)
     provider_signature_original = provider_review_signature_path.read_bytes()
     bad_provider_signature = json.loads(provider_signature_original)
-    bad_provider_signature["signature_base64"] = "A" + bad_provider_signature["signature_base64"][1:]
+    original_provider_signature_text = bad_provider_signature["signature_base64"]
+    bad_provider_signature["signature_base64"] = (
+        ("A" if original_provider_signature_text[0] != "A" else "B")
+        + original_provider_signature_text[1:]
+    )
     provider_review_signature_path.write_text(json.dumps(bad_provider_signature), encoding="utf-8")
     with pytest.raises(ValueError, match="provider_review_signature_invalid"):
         summarize(source, **inputs, **head_core_inputs, **runtime_inputs, **approval_inputs, **identity_binding_inputs)

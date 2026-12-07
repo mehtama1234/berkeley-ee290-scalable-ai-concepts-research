@@ -282,6 +282,37 @@ export async function exportDecisionReviewPacket(recordId: string): Promise<Blob
   }
   return response.blob();
 }
+export type RecommendationFeedbackPackageInputs = {
+  package_json: string;
+  trial_input_manifest_json: string;
+  source_preflight_json: string;
+  outcome_preflight_json: string;
+  outcome_evidence_json: string;
+  review_packet_before_json: string;
+  review_packet_after_json: string;
+};
+export type RecommendationFeedbackPackageReview = {
+  status: "verified";
+  package_sha256: string;
+  source_linkages_replayed: true;
+  data_rights_verified: false;
+  held_out_execution_authorized: false;
+  production_access_granted: false;
+  causal_interpretation: false;
+  record_independence_verified: false;
+  policy_authorization_granted: false;
+  recommendation_change_is_deployment_approval: false;
+  operator_identity_independently_authenticated: false;
+  record_id: string;
+  tenant_scoped_review: true;
+  review_is_read_only: true;
+  input_artifacts_are_caller_supplied: true;
+};
+export function reviewRecommendationFeedbackPackage(recordId: string, inputs: RecommendationFeedbackPackageInputs) {
+  return live<RecommendationFeedbackPackageReview>(
+    `decision-records/${encodeURIComponent(recordId)}/recommendation-feedback-package/review`, inputs,
+  );
+}
 export async function exportDecisionCalibrationArtifact(): Promise<Blob> {
   const response = await apiFetch(base + "api/v1/decision-records/calibration-artifact");
   if (!response.ok) {
