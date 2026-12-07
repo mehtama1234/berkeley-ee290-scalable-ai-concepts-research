@@ -773,7 +773,7 @@ try {
           const runtimeReview = page.locator('section[aria-label="Lab 09 runtime pin review status"]');
           await runtimeReview.getByRole("heading", { name: "Runtime trust review · operator status" }).waitFor();
           await runtimeReview.getByRole("status").getByText(/No externally pinned calibration estimate is configured/).waitFor();
-          await runtimeReview.getByText("Trust-root origin: no · Registry origin: no · Rollback protection: not verified · Held-out: no · Production: no", { exact: true }).waitFor();
+          await runtimeReview.getByText("Trust-root origin: no · Registry origin: no · Checkpoint origin: no · Head-pin origin: no · Rollback protection: not verified · Held-out: no · Production: no", { exact: true }).waitFor();
         }
         if (path === "/learn") {
           for (const item of await page.locator("article").all()) {

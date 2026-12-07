@@ -256,6 +256,15 @@ export type Lab09RuntimePinReviewStatus = {
   deployment_policy_registry_head_entry_sha256: string | null;
   deployment_policy_registry_current_head_matched: boolean;
   deployment_policy_registry_origin_independently_authenticated: false;
+  deployment_policy_succession_checkpoint_sha256: string | null;
+  deployment_policy_succession_checkpoint_sequence: number | null;
+  deployment_policy_succession_checkpoint_owner_id: string | null;
+  deployment_policy_succession_checkpoint_signature_verified: boolean;
+  deployment_policy_succession_checkpoint_current_head_matched: boolean;
+  deployment_policy_succession_head_pin_sha256: string | null;
+  deployment_policy_succession_head_pin_read_only_mount_verified: boolean;
+  deployment_policy_succession_checkpoint_origin_independently_authenticated: false;
+  deployment_policy_succession_head_pin_origin_independently_authenticated: false;
   trust_root_origin_independently_verified: false;
   rollback_protection_independently_verified: boolean;
   held_out_execution_authorized: false;
