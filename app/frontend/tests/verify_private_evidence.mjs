@@ -28,6 +28,10 @@ const matchedMetricsPath = fileURLToPath(new URL("../../backend/tests/fixtures/d
 const matchedMetricsBytes = await readFile(matchedMetricsPath);
 const matchedMetricsDigest = createHash("sha256").update(matchedMetricsBytes).digest("hex");
 const matchedMetricsReference = "app/backend/tests/fixtures/decision-record-matched-block-metrics.synthetic.json";
+const packageMetricsPath = fileURLToPath(new URL("../../backend/tests/fixtures/decision-record-feedback-package-two-blocks.synthetic.json", import.meta.url));
+const packageMetricsBytes = await readFile(packageMetricsPath);
+const packageMetricsDigest = createHash("sha256").update(packageMetricsBytes).digest("hex");
+const packageMetricsReference = "app/backend/tests/fixtures/decision-record-feedback-package-two-blocks.synthetic.json";
 const costManifestPath = fileURLToPath(new URL("../../backend/tests/fixtures/attempt-cost-evidence-manifest.synthetic.json", import.meta.url));
 const costManifestBytes = await readFile(costManifestPath);
 const costManifestDigest = createHash("sha256").update(costManifestBytes).digest("hex");
@@ -193,6 +197,7 @@ try {
   const saved = await saveResponse;
   assert.equal(saved.status(), 201);
   const decisionRecord = await saved.json();
+  const decisionCreatePayload = saved.request().postDataJSON();
   assert.equal(decisionRecord.evidence_origin, "synthetic");
   assert.equal(decisionRecord.comparison.next_measurement.action, "complete_registered_sample");
   assert.equal(decisionRecord.prediction_assessment.planned_matched_blocks_complete, false);
@@ -417,30 +422,79 @@ try {
 
   const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
   const feedbackFixtureDir = await mkdtemp(join(tmpdir(), "aetherstack-feedback-e2e-"));
+  const packageBlockMetrics = JSON.parse(packageMetricsBytes.toString("utf-8"));
+  const packageDecisionPayload = structuredClone(decisionCreatePayload);
+  packageDecisionPayload.evidence_status = "synthetic";
+  packageDecisionPayload.matched_blocks = packageBlockMetrics.blocks.map((metrics, index) => ({
+    ...metrics, source_reference: packageMetricsReference, source_sha256: packageMetricsDigest,
+    source_json_pointer: `/blocks/${index}`,
+  }));
+  packageDecisionPayload.task_records = packageDecisionPayload.task_records.map((task, index) => ({
+    ...task, block_id: packageBlockMetrics.blocks[index].block_id,
+  }));
+  const packageDecisionResponse = await page.request.post(origin + "/api/v1/decision-records", {
+    data: packageDecisionPayload,
+  });
+  assert.equal(packageDecisionResponse.status(), 201, await packageDecisionResponse.text());
+  const packageDecision = await packageDecisionResponse.json();
+  assert.equal(packageDecision.evidence_status, "synthetic");
+  assert.equal(packageDecision.matched_blocks.length, 2);
+  assert.equal(packageDecision.comparison.uncertainty.block_count, 2);
+  const packageBeforeResponse = await page.request.get(
+    origin + `/api/v1/decision-records/${packageDecision.id}/review-packet`,
+  );
+  assert.equal(packageBeforeResponse.status(), 200);
+  const packageBeforePacketBytes = await packageBeforeResponse.body();
+  const packageBeforePacket = JSON.parse(packageBeforePacketBytes.toString("utf-8"));
+  await page.goto(origin + "/decisions");
+  await selectedReviewRecord.waitFor();
+  await selectedReviewRecord.selectOption(packageDecision.id);
+  await packetDecision.getByRole("button", { name: "Load current review basis" }).click();
+  await packetDecision.getByText(/Review basis SHA-256 [0-9a-f]{64} · feedback cursor \d+/).waitFor();
+  await packetDecision.getByLabel("Operator choice").selectOption("adopt_serving_planner");
+  await packetDecision.getByLabel("Decision rationale").fill("Synthetic package journey records a changed choice from the exported current basis.");
+  const packageDecisionEventResponse = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith(`/api/v1/decision-records/${packageDecision.id}/operator-decision`),
+  );
+  await packetDecision.getByRole("button", { name: "Append packet-linked operator decision" }).click();
+  assert.equal((await packageDecisionEventResponse).status(), 201);
+  await decisionReview.getByRole("status").getByText(/Packet-linked decision recorded \(changed recommendation\)/).waitFor();
+  const packageAfterResponse = await page.request.get(
+    origin + `/api/v1/decision-records/${packageDecision.id}/review-packet`,
+  );
+  assert.equal(packageAfterResponse.status(), 200);
+  const packageAfterPacketBytes = await packageAfterResponse.body();
+  const packageAfterPacket = JSON.parse(packageAfterPacketBytes.toString("utf-8"));
+  const packageDecisionAudit = packageAfterPacket.feedback_events.find((event) =>
+    event.action === "decision_record.operator_decision",
+  );
+  assert.ok(packageDecisionAudit, "package review decision was not exported");
+  assert.equal(packageDecisionAudit.details.reviewed_packet_basis_sha256,
+    packageBeforePacket.review_basis_sha256, JSON.stringify({ before: packageBeforePacket.review_basis_sha256, event: packageDecisionAudit }));
+  assert.equal(packageDecisionAudit.details.review_basis_feedback_cursor,
+    packageBeforePacket.review_basis_feedback_cursor, JSON.stringify({ before: packageBeforePacket.review_basis_feedback_cursor, event: packageDecisionAudit }));
+  assert.equal(packageDecisionAudit.details.authorization_role, "local_synthetic", JSON.stringify(packageDecisionAudit));
+  assert.deepEqual(packageAfterPacket.record, packageBeforePacket.record);
+  assert.equal(packageAfterPacket.feedback_events.length, packageBeforePacket.feedback_events.length + 1);
+  await writeFile(join(feedbackFixtureDir, "review-before-live.json"), packageBeforePacketBytes);
+  await writeFile(join(feedbackFixtureDir, "review-after-live.json"), packageAfterPacketBytes);
   const feedbackFixtureScript = `
 import json, runpy, sys
 from pathlib import Path
 root = Path(sys.argv[1])
-tenant_id, record_id = sys.argv[2], sys.argv[3]
+before_path, after_path = Path(sys.argv[2]), Path(sys.argv[3])
 helpers = runpy.run_path("app/backend/tests/test_recommendation_feedback_package.py")
 paths = helpers["_inputs"](root)
-record = json.loads(paths[4].read_text(encoding="utf-8"))["record"]
-before = helpers["_packet"](record, [], tenant=tenant_id, record_id=record_id)
-details = {
-    "choice": "adopt_aetherstack",
-    "rationale": "Synthetic browser package review only.",
-    "reviewed_packet_basis_sha256": before["review_basis_sha256"],
-    "review_basis_feedback_cursor": 0,
-    "recommendation_effect": "changed_recommendation",
-    "authorization_role": "aetherstack:trial:decision-owner",
-}
-event = {
-    "audit_id": 7, "occurred_at": "2026-12-06T12:05:00Z", "actor_sub": "browser-synthetic-operator",
-    "tenant_id": tenant_id, "action": "decision_record.operator_decision", "record_id": record_id,
-    "previous_hash": "0" * 64, "details": details,
-}
-event["event_hash"] = helpers["_digest"](event, ascii_escape=True)
-after = helpers["_packet"](record, [event], tenant=tenant_id, record_id=record_id)
+before, after = json.loads(before_path.read_text()), json.loads(after_path.read_text())
+record = after["record"]
+outcome = json.loads(paths[2].read_text(encoding="utf-8"))
+outcome["evidence_status"] = record["evidence_status"]
+outcome["matched_block_count"] = len(record["matched_blocks"])
+outcome["planned_matched_block_count"] = record["planned_matched_block_count"]
+outcome["matched_block_plan_matches"] = True
+outcome["prediction_assessment"] = record["prediction_assessment"]
+outcome["uncertainty"] = record["comparison"]["uncertainty"]
+paths[2].write_text(json.dumps(outcome), encoding="utf-8")
 paths[4].write_text(json.dumps(before), encoding="utf-8")
 paths[5].write_text(json.dumps(after), encoding="utf-8")
 package = helpers["build_package"](
@@ -450,7 +504,8 @@ package = helpers["build_package"](
 (root / "recommendation-feedback-package.json").write_text(json.dumps(package), encoding="utf-8")
 `;
   try {
-    execFileSync("python3", ["-c", feedbackFixtureScript, feedbackFixtureDir, "local", decisionRecord.id], {
+    execFileSync("python3", ["-c", feedbackFixtureScript, feedbackFixtureDir,
+      join(feedbackFixtureDir, "review-before-live.json"), join(feedbackFixtureDir, "review-after-live.json")], {
       cwd: fileURLToPath(new URL("../../../", import.meta.url)), encoding: "utf-8",
     });
     const artifactPaths = [
@@ -467,7 +522,7 @@ package = helpers["build_package"](
       "Decision outcome preflight report", "Outcome evidence", "Review packet before operator feedback",
       "Review packet after operator feedback",
     ];
-    const beforePackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+    const beforePackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${packageDecision.id}`)).json();
     const tempArtifactsBefore = new Set((await readdir(tmpdir()))
       .filter((name) => name.startsWith("aetherstack-feedback-review-")));
     for (let index = 0; index < artifactLabels.length; index++) {
@@ -475,17 +530,22 @@ package = helpers["build_package"](
     }
     const packageReviewResponse = page.waitForResponse((response) =>
       response.request().method() === "POST" && response.url().endsWith(
-        `/api/v1/decision-records/${decisionRecord.id}/recommendation-feedback-package/review`,
+        `/api/v1/decision-records/${packageDecision.id}/recommendation-feedback-package/review`,
       ),
     );
     await packageReview.getByRole("button", { name: "Review package" }).click();
     const packageReviewHttp = await packageReviewResponse;
-    assert.equal(packageReviewHttp.status(), 422);
+    assert.equal(packageReviewHttp.status(), 200, await packageReviewHttp.text());
     assert.match(packageReviewHttp.headers()["cache-control"], /(?:^|,\s*)no-store(?:,|$)/);
     const packageReviewResult = await packageReviewHttp.json();
-    assert.match(packageReviewResult.detail, /review_packet_after_not_current_tenant_audit_snapshot/);
-    await decisionReview.getByRole("status").getByText(/review_packet_after_not_current_tenant_audit_snapshot/).waitFor();
-    const afterPackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+    assert.equal(packageReviewResult.status, "verified");
+    assert.equal(packageReviewResult.record_id, packageDecision.id);
+    assert.equal(packageReviewResult.after_packet_matches_current_audit_snapshot, true);
+    assert.equal(packageReviewResult.held_out_execution_authorized, false);
+    assert.equal(packageReviewResult.data_rights_verified, false);
+    assert.equal(packageReviewResult.production_access_granted, false);
+    await packageReview.getByText("Verified package replay").waitFor();
+    const afterPackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${packageDecision.id}`)).json();
     assert.equal(afterPackageReview.operator_feedback.length, beforePackageReview.operator_feedback.length);
     assert.deepEqual(afterPackageReview.operator_feedback, beforePackageReview.operator_feedback);
     const tempArtifactsAfter = new Set((await readdir(tmpdir()))

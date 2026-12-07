@@ -458,7 +458,7 @@ class DecisionRecordCreate(BaseModel):
 
     schema_version: Literal[1] = 1
     preregistration_id: str | None = Field(default=None, min_length=1, max_length=200)
-    evidence_status: Literal["measured", "modeled"]
+    evidence_status: Literal["measured", "modeled", "synthetic"]
     evidence_origin: Literal["unclassified", "synthetic", "public", "operator_supplied"] = "unclassified"
     workload: str = Field(min_length=1, max_length=1000)
     acceptance_rule: str = Field(min_length=1, max_length=2000)
@@ -489,6 +489,8 @@ class DecisionRecordCreate(BaseModel):
 
     @model_validator(mode="after")
     def all_comparators_present(self):
+        if self.evidence_status == "synthetic" and self.evidence_origin != "synthetic":
+            raise ValueError("synthetic evidence status requires a synthetic evidence origin")
         if set(self.policies) != {"incumbent", "servingPlanner", "aetherstack"}:
             raise ValueError("include incumbent, servingPlanner, and aetherstack policies")
         if self.policy_configurations is not None and set(self.policy_configurations) != {

@@ -46,7 +46,7 @@
       "required": ["actor_sub", "authorization_role_claim", "occurred_at", "choice", "recommendation_effect", "rationale_sha256", "reviewed_packet_basis_sha256", "review_basis_feedback_cursor", "audit_event_id", "audit_event_sha256"],
       "properties": {
         "actor_sub": {"type": "string", "minLength": 1, "maxLength": 255},
-        "authorization_role_claim": {"const": "aetherstack:trial:decision-owner"},
+        "authorization_role_claim": {"enum": ["aetherstack:trial:decision-owner", "local_synthetic"]},
         "occurred_at": {"type": "string", "format": "date-time"},
         "choice": {"enum": ["adopt_aetherstack", "adopt_serving_planner", "retain_incumbent"]},
         "recommendation_effect": {"const": "changed_recommendation"},
@@ -156,12 +156,14 @@
       "then": {
         "properties": {
           "outcome": {"properties": {"mechanics_only": {"const": true}, "trial_input_manifest_bound": {"const": false}, "pinned_rate_card_reconciled": {"const": false}, "runner_authenticity_verified": {"const": false}}},
+          "operator_feedback": {"properties": {"authorization_role_claim": {"enum": ["aetherstack:trial:decision-owner", "local_synthetic"]}}},
           "evidence_limits": {"properties": {"mechanics_only": {"const": true}}}
         }
       },
       "else": {
         "properties": {
           "outcome": {"properties": {"mechanics_only": {"const": false}, "trial_input_manifest_bound": {"const": true}, "execution_context_sha256": {"$ref": "#/$defs/sha256"}, "pinned_rate_card_reconciled": {"const": true}, "runner_authenticity_verified": {"const": true}}},
+          "operator_feedback": {"properties": {"authorization_role_claim": {"const": "aetherstack:trial:decision-owner"}}},
           "evidence_limits": {"properties": {"mechanics_only": {"const": false}, "preflight_report_signatures_verified": {"const": true}, "preflight_report_signer_independence_verified": {"const": true}, "preflight_trust_manifest_pin_approval_verified": {"const": true}, "pin_approval_trust_root_pin_from_runtime_configuration": {"const": true}, "preflight_trust_root_pin_file_read_only_mount_verified": {"const": true}, "preflight_trust_root_pin_file_owner_verified": {"const": true}}},
           "preflight_report_signatures": {"type": "object"}
         }

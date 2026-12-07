@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — replay a current exported packet pair end to end (2026-12-07)
+
+Extended the browser journey to create a separate two-block decision explicitly classified `synthetic`, export its actual tenant packets before and after a changed operator choice, build the feedback package from those exact packet bytes, and receive a successful read-only review against the live audit snapshot. Decision creation now permits `evidence_status: synthetic` only when `evidence_origin: synthetic`, and the Workbench exposes that status as “Synthetic mechanics only.” Mechanics-only packages can retain the local `local_synthetic` attribution; measured packages still require `aetherstack:trial:decision-owner`. The package schema encodes that distinction. The prior one-block decision remains as a separate incomplete-sample workflow. All rights, held-out, and production gates remain false.
+
+**Validation:** full isolated browser suite passes (40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC requests, and private-evidence/decision/package review journeys). Frontend production build passes. Focused package tests pass (18); synthetic status/origin pairing has dedicated backend coverage. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** replace caller-supplied source and outcome preflight reports in the mechanics replay with independently owner-reviewed source pins and evidence provenance, then build toward the held-out workload only after identity, authorization, audit, deployment, data-rights, and recovery evidence is real and reviewable.
+
 ## Persistent North Star execution log — bind package review to current tenant audit state (2026-12-07)
 
 The recommendation-feedback package review endpoint now retrieves the selected tenant decision's current review packet from the authoritative store and audit chain, then requires the caller's “after” packet to match its review basis, cursor, record, feedback events, and evidence-origin mappings before replay. A stale or synthetic packet that merely reuses a real record ID is rejected. The browser journey verifies this rejection for its synthetic fixture, so a mechanics-only package cannot be presented as a verified replay of live tenant state. OIDC role enforcement and read-only behavior remain; no authorization gates moved.

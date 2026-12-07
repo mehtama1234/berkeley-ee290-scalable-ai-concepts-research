@@ -497,6 +497,15 @@ def decision_body() -> DecisionRecordCreate:
     )
 
 
+def test_synthetic_decision_status_requires_synthetic_origin():
+    payload = decision_body().model_dump(mode="json")
+    payload["evidence_status"] = "synthetic"
+    with pytest.raises(ValidationError, match="synthetic evidence status requires a synthetic evidence origin"):
+        DecisionRecordCreate.model_validate(payload)
+    payload["evidence_origin"] = "synthetic"
+    assert DecisionRecordCreate.model_validate(payload).evidence_status == "synthetic"
+
+
 def _public_source_binding_with_signed_rights(tmp_path, *, decision="permitted"):
     from scripts.source_evidence_contract import build_receipt
     from scripts.source_evidence_rights_decision import create_decision, sign_decision

@@ -263,10 +263,13 @@ def build_package(*, trial_input_manifest_path: Path, source_preflight_path: Pat
         raise ValueError("no_unique_operator_decision_linked_to_reviewed_packet")
     event = linked[0]
     details = event["details"]
+    accepted_review_roles = {"aetherstack:trial:decision-owner"}
+    if mechanics_only:
+        accepted_review_roles.add("local_synthetic")
     if (event.get("action") != "decision_record.operator_decision"
             or details.get("review_basis_feedback_cursor") != before_cursor
             or not isinstance(event.get("actor_sub"), str) or not event["actor_sub"]
-            or details.get("authorization_role") != "aetherstack:trial:decision-owner"):
+            or details.get("authorization_role") not in accepted_review_roles):
         raise ValueError("operator_feedback_attribution_or_review_cursor_invalid")
     choice = details.get("choice")
     if choice == "defer":
