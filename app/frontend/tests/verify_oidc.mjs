@@ -92,6 +92,15 @@ try {
       }) });
       return;
     }
+    if (path === "vision/flywheel-calc") {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({
+        bottleneck_plane: 1, lifecycle_cost_index: 1, p99_itl_ms: 100,
+        task_success_pct: 50, tokens_per_success: 1000,
+        recommendations: ["Synthetic OIDC mechanics fixture."],
+        assumptions: "This fixture verifies authenticated frontend wiring only.",
+      }) });
+      return;
+    }
     if (path === "trial/reviews") {
       const baseReview = (id, title, role) => ({
         id, title, required_role: `aetherstack:trial:${role}`,

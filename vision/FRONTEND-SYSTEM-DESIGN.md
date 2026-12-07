@@ -48,6 +48,7 @@ Eight MML cards retain the visible `draft_awaiting_meaning_review · claims_allo
 ## 3. Connected data and trust boundaries
 
 - `App.tsx` resolves OIDC session scope and permissions before rendering the tenant workspace. In configured mode, browser requests attach the bearer token; expired sessions return to sign-in.
+- A static-only build labels its overview as an offline snapshot and reads the bundled catalogue fixtures. In API-backed mode, network errors, required-route misses, server errors, and non-JSON responses surface through the route error boundary instead of silently switching to fixture data. Optional 404s remain unavailable; they do not switch the Workbench into static mode.
 - `api/client.ts` owns typed API reads, tenant decision requests, review exports, and the Lab 09 runtime-pin status call. Decision review data comes from `/api/v1/decision-records`; the landing inventory comes from `/api/v1/health` and research endpoints.
 - Route-level API failures are contained by `WorkbenchErrorBoundary`, which reports the current error and retries the route subtree without losing the navigation shell or requiring a full reload.
 - The frontend displays backend-authored statuses. It does not replace server authorization, independently verify source bytes, authenticate trust-root origin, prove anti-rollback, or authorize a workload.

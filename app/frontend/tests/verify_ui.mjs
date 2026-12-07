@@ -134,9 +134,12 @@ try {
         if (msg.type() === "error" && msg.text() !== "Failed to load resource: the server responded with a status of 403 (Forbidden)") errors.push(msg.text());
       });
       page.on("pageerror", (err) => errors.push(err.message));
-      page.on("requestfailed", (req) =>
-        errors.push("Failed request " + req.method() + " " + req.url() + " (" + (req.failure()?.errorText ?? "unknown") + ")"),
-      );
+      page.on("requestfailed", (req) => {
+        const errorText = req.failure()?.errorText ?? "unknown";
+        // Route changes intentionally cancel background status reads in Chromium.
+        if (errorText === "net::ERR_ABORTED") return;
+        errors.push("Failed request " + req.method() + " " + req.url() + " (" + errorText + ")");
+      });
       page.on("response", (res) => {
         const expectedLocalGovernanceDeny = res.status() === 403 &&
           new URL(res.url()).pathname === "/api/v1/governance/signer-rotation-lifecycle";
@@ -911,16 +914,19 @@ try {
   // Simulate an HTML-only static host. Verify every offline scenario against the API.
   const page = await browser.newPage();
   page.on("pageerror", (err) => errors.push(err.message));
+  await page.route(origin + "/", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({
+      response,
+      body: html.replace('<meta name="workbench-api" content="live">', ""),
+    });
+  });
   await page.route("**/api/v1/**", (route) => {
-    if (route.request().url().endsWith("/api/v1/auth/config")) {
-      return route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({ enabled: false }),
-      });
-    }
     return route.fulfill({ contentType: "text/html", body: "<!doctype html>" });
   });
   await page.goto(origin + "/#/lab");
+  await page.getByText(/Offline static snapshot/).waitFor();
   for (let i = 1; i <= 9; i++) {
     await page.getByRole("button", { name: "Lab 0" + i, exact: true }).click();
     await page.locator(".chart svg").first().waitFor();
@@ -997,6 +1003,28 @@ try {
       { exact: true },
     )
     .waitFor();
+  const unavailableApiPage = await browser.newPage();
+  await unavailableApiPage.route("**/api/v1/health", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ detail: "synthetic backend outage" }),
+    }),
+  );
+  await unavailableApiPage.goto(origin + "/");
+  const apiFailure = unavailableApiPage.getByRole("alert");
+  await apiFailure.getByText(/synthetic backend outage/).waitFor();
+  assert.equal(await unavailableApiPage.getByText(/Offline static snapshot/).count(), 0);
+  await unavailableApiPage.close();
+  const missingRoutePage = await browser.newPage();
+  await missingRoutePage.route("**/api/v1/health", (route) =>
+    route.fulfill({ status: 404, contentType: "application/json", body: "{}" }),
+  );
+  await missingRoutePage.goto(origin + "/");
+  const missingRoute = missingRoutePage.getByRole("alert");
+  await missingRoute.getByText(/API route is unavailable for health/).waitFor();
+  assert.equal(await missingRoutePage.getByText(/Offline static snapshot/).count(), 0);
+  await missingRoutePage.close();
   assert.deepEqual(errors, []);
   console.log(
     visits +
