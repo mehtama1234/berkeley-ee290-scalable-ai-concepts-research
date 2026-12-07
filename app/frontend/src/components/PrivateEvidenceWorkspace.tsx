@@ -50,6 +50,9 @@ type ReconciliationHistory = {
   attempt_count_total: number;
   attempt_count_returned: number;
   history_truncated: boolean;
+  before_audit_id: number | null;
+  next_before_audit_id: number | null;
+  has_older_attempts: boolean;
   evidence_use_authorized: false;
   held_out_execution_authorized: false;
   production_access_granted: false;
@@ -90,7 +93,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
   const [history, setHistory] = useState<ReconciliationHistory | null>(null);
   const [historyBusy, setHistoryBusy] = useState(false);
 
-  async function loadHistory(digest: string) {
+  async function loadHistory(digest: string, beforeAuditId?: number, append = false) {
     if (!/^[0-9a-f]{64}$/.test(digest)) {
       setHistory(null);
       setMessage("Enter a lowercase 64-character SHA-256 bundle digest to inspect reconciliation history.");
@@ -98,13 +101,19 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
     }
     setHistoryBusy(true);
     try {
-      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(digest)}/reconciliations`);
+      const query = new URLSearchParams({ limit: "25" });
+      if (beforeAuditId !== undefined) query.set("before_audit_id", String(beforeAuditId));
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(digest)}/reconciliations?${query}`);
       if (!response.ok) {
         const detail = (await response.json().catch(() => ({}))) as { detail?: string };
         throw Error(detail.detail ?? `Reconciliation history unavailable (${response.status})`);
       }
       const value = await response.json() as ReconciliationHistory;
-      setHistory(value);
+      setHistory((current) => {
+        if (!append || current?.bundle_sha256 !== digest) return value;
+        const attempts = [...current.attempts, ...value.attempts];
+        return { ...value, attempts, attempt_count_returned: attempts.length };
+      });
       setMessage(value.attempts.length
         ? `${value.attempts.length} tenant reconciliation attempts loaded. Current-basis and stale status are calculated against the latest policy and preregistration.`
         : "No provider-review reconciliation attempts have been recorded for this tenant bundle.");
@@ -217,6 +226,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
         <p>{attempt.reason_code ? `Reason: ${attempt.reason_code}.` : `Report SHA-256: ${attempt.report_sha256 || "not recorded"}.`} Attempt SHA-256: <code>{attempt.attempt_sha256}</code>.</p>
       </li>)}</ol> : <p>No provider-review reconciliation attempts have been recorded for this tenant bundle.</p>}
       {history.history_truncated && <p>Showing the most recent {history.attempt_count_returned} of {history.attempt_count_total} attempts.</p>}
+      {history.has_older_attempts && history.next_before_audit_id !== null && <button type="button" disabled={historyBusy} onClick={() => void loadHistory(bundleDigest, history.next_before_audit_id!, true)}>Load older attempts</button>}
       <p>Evidence use authorized: no. Held-out execution authorized: no. Production access granted: no.</p>
     </section>}
     <details>

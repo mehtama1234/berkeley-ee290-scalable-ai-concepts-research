@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — page provider-review reconciliation history (2026-12-07)
+
+Extended the tenant reconciliation-history endpoint with a descending audit-ID cursor and explicit older-page metadata. The Workbench can now load subsequent pages and append them in order while still marking only the latest attempt against the current package policy and preregistration as current. Backend coverage checks page boundaries, latest-attempt classification, changed-policy staleness, and cross-tenant not-found behavior.
+
+**Validation:** focused provider-review API test passes. Frontend TypeScript/Vite build and full browser journeys pass, including route/viewport/theme checks, OIDC, private-evidence and decision flows. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** export each page with an offline-verifiable digest and include a proof that states exactly what the local audit chain can and cannot establish. Keep issuer identity, independent custody, anti-rollback, and production authorization false.
+
 ## Persistent North Star execution log — surface provider-review audit history (2026-12-07)
 
 Added a tenant-scoped read endpoint for provider-review bundle attempts. It checks the current hash-linked audit chain and labels each attempt `current` or `stale` by comparing its policy digest and preregistration bytes with the tenant’s current state; the read itself is logged as a private-evidence action. The Private evidence page now loads this history after import and reconciliation, shows reviewer, outcome, reason/report and attempt digests, and keeps evidence-use, held-out, and production flags false. A policy change is verified to stale prior attempts. Cross-tenant history access returns not found.
