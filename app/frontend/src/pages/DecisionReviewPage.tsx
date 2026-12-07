@@ -4,11 +4,13 @@ import {
   exportDecisionReviewPacket,
   listDecisionRecords,
   preflightDecisionOutcome,
+  readRecommendationFeedbackPackageTrustStatus,
   readDecisionRecord,
   reviewRecommendationFeedbackPackage,
   type TrialActionPermissions,
   type RecommendationFeedbackPackageInputs,
   type RecommendationFeedbackPackageReview,
+  type RecommendationFeedbackPackageTrustStatus,
   type SavedDecisionRecord,
 } from "../api/client";
 import { Title } from "../components/shared";
@@ -43,6 +45,17 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   const [feedbackPackageInputs, setFeedbackPackageInputs] = useState<Partial<RecommendationFeedbackPackageInputs>>({});
   const [feedbackPackageBusy, setFeedbackPackageBusy] = useState(false);
   const [feedbackPackageReview, setFeedbackPackageReview] = useState<RecommendationFeedbackPackageReview | null>(null);
+  const [feedbackPackageTrustStatus, setFeedbackPackageTrustStatus] = useState<RecommendationFeedbackPackageTrustStatus | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    readRecommendationFeedbackPackageTrustStatus().then((status) => {
+      if (active && status) setFeedbackPackageTrustStatus(status);
+    }).catch(() => {
+      if (active) setFeedbackPackageTrustStatus(null);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -319,6 +332,13 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           <details>
             <summary>Optional signed preflight verification (provide all ten files together)</summary>
             <p>These proofs authenticate the two preflight reports only when their trust chain matches the server's runtime pinned digest. The application does not accept a trust root supplied by these files alone.</p>
+            {feedbackPackageTrustStatus?.status === "verified_read_only_runtime_pin" ? <p>
+              Server runtime trust pin content verified: yes · manifest SHA-256 <code>{feedbackPackageTrustStatus.trust_manifest_sha256}</code> · expires {feedbackPackageTrustStatus.runtime_pin_expires_at}. Pin origin independently authenticated: no.
+            </p> : feedbackPackageTrustStatus?.status === "blocked" ? <p>
+              Server runtime trust pin blocked: <code>{feedbackPackageTrustStatus.reason}</code>. Signed preflight reports cannot be verified on this instance.
+            </p> : <p>
+              Server runtime trust pin: not configured. Signed preflight reports cannot be verified on this instance.
+            </p>}
             {feedbackArtifactFields.filter(({ optional }) => optional).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
               <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
               <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional proof file"}</span>

@@ -889,6 +889,48 @@ def decision_feedback_report(request: Request):
     )
 
 
+@app.get(API + "/decision-records/recommendation-feedback-package/trust-status")
+def recommendation_feedback_package_trust_status():
+    """Report runtime pin readiness without implying independent pin-origin authentication."""
+    from scripts.build_recommendation_feedback_package import PIN_APPROVAL_TRUST_SHA_ENV
+    from scripts.verify_operator_preflight_trust_root_pin import PIN_FILE_ENV, verify_pin_file
+
+    expected_sha256 = os.environ.get(PIN_APPROVAL_TRUST_SHA_ENV, "")
+    pin_path = os.environ.get(PIN_FILE_ENV, "")
+    response = {
+        "status": "not_configured",
+        "runtime_pin_file_configured": bool(pin_path),
+        "runtime_pin_digest_configured": bool(expected_sha256),
+        "runtime_pin_content_verified": False,
+        "trust_manifest_sha256": expected_sha256 if re.fullmatch(r"[0-9a-f]{64}", expected_sha256) else None,
+        "pin_origin_independently_authenticated": False,
+        "signed_preflight_reports_can_be_verified": False,
+        "data_rights_verified": False,
+        "held_out_execution_authorized": False,
+        "production_access_granted": False,
+    }
+    if not pin_path or not expected_sha256:
+        return JSONResponse(content=response, headers={"Cache-Control": "no-store"})
+    try:
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+            raise ValueError("runtime_preflight_trust_manifest_digest_invalid")
+        pin_report = verify_pin_file(Path(pin_path), expected_sha256)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        return JSONResponse(content={**response, "status": "blocked", "reason": str(exc)},
+                            headers={"Cache-Control": "no-store"})
+    return JSONResponse(content={
+        **response,
+        "status": pin_report["status"],
+        "runtime_pin_content_verified": True,
+        "signed_preflight_reports_can_be_verified": True,
+        "trust_manifest_sha256": pin_report["trust_manifest_sha256"],
+        "runtime_pin_file_sha256": pin_report["pin_file_sha256"],
+        "runtime_pin_expires_at": pin_report["expires_at"],
+        "runtime_pin_mount_read_only": pin_report["mount"]["runtime_read_only"],
+        "pin_origin_independently_authenticated": False,
+    }, headers={"Cache-Control": "no-store"})
+
+
 @app.post(API + "/decision-records/{record_id}/recommendation-feedback-package/review")
 def review_recommendation_feedback_package(
     request: Request, record_id: str, body: RecommendationFeedbackPackageReviewRequest,

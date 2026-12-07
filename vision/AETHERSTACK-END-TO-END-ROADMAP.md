@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — expose runtime trust-pin readiness without claiming its origin (2026-12-07)
+
+Added a no-store backend status endpoint and tenant Decision Review readout for the server-configured preflight trust-root pin. The endpoint distinguishes missing, blocked, and verified read-only runtime pin content; the UI tells operators when signed preflight reports can be verified on this instance. A valid content pin is not independent proof of who supplied or controls it, so `pin_origin_independently_authenticated` remains false. Data-rights, held-out execution, and production access remain false. Current Cloud runtime inspection shows no configured runtime variables, secrets, or outbound identities, so this instance will report the pin as not configured; no owner-reviewed deployment pin was invented.
+
+**Validation:** 24 focused checks pass (recommendation-feedback, trust-root, and rights-pin checkpoint regression); the frontend TypeScript/Vite production build passes; and the full browser harness passes (40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC requests through key rotation, and the private-evidence/tenant review journey). The hosted full suite exposed a pre-existing nondeterministic tamper test that sometimes reused its signature's existing leading Base64 character; it now deterministically changes that character. `git diff --check` passes. `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** acquire independently reviewed trust-root custody and provenance evidence from accountable deployment owners; until then, keep signed-measurement and all authorization gates closed and continue making synthetic/review-only platform workflows easier to inspect.
+
 ## Persistent North Star execution log — connect signed preflight verification to tenant review (2026-12-07)
 
 The tenant package-review API and Workbench now accept the package builder's ten-file preflight signature and trust-chain set. The API requires the complete set or none, writes it only into the review's temporary directory, and forwards its paths to the existing verifier. The Workbench exposes the proof set in an optional advanced section and distinguishes verified signed reports from unsigned mechanics replay. The verifier still requires the server's runtime-pinned trust-root digest; caller-uploaded trust material alone cannot establish its own trust. No runtime pin or production authorization was added in this slice, and all rights/held-out/production gates remain false.

@@ -240,6 +240,47 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
     assert json.loads(authorized.body)["status"] == "verified"
 
 
+def test_package_trust_status_exposes_runtime_pin_without_claiming_its_origin(monkeypatch):
+    from scripts.build_recommendation_feedback_package import PIN_APPROVAL_TRUST_SHA_ENV
+    from scripts.verify_operator_preflight_trust_root_pin import PIN_FILE_ENV
+    from scripts import verify_operator_preflight_trust_root_pin as pin_module
+
+    monkeypatch.delenv(PIN_APPROVAL_TRUST_SHA_ENV, raising=False)
+    monkeypatch.delenv(PIN_FILE_ENV, raising=False)
+    unconfigured = json.loads(backend_main.recommendation_feedback_package_trust_status().body)
+    assert unconfigured["status"] == "not_configured"
+    assert unconfigured["signed_preflight_reports_can_be_verified"] is False
+    assert unconfigured["pin_origin_independently_authenticated"] is False
+    assert unconfigured["data_rights_verified"] is False
+    assert unconfigured["held_out_execution_authorized"] is False
+    assert unconfigured["production_access_granted"] is False
+
+    monkeypatch.setenv(PIN_APPROVAL_TRUST_SHA_ENV, "a" * 64)
+    monkeypatch.setenv(PIN_FILE_ENV, "/run/aetherstack/preflight-trust-root-pin.json")
+    monkeypatch.setattr(pin_module, "verify_pin_file", lambda path, digest: {
+        "status": "verified_read_only_runtime_pin", "pin_file_sha256": "b" * 64,
+        "trust_manifest_sha256": digest, "expires_at": "2099-01-01T00:00:00Z",
+        "mount": {"runtime_read_only": True},
+    })
+    verified = json.loads(backend_main.recommendation_feedback_package_trust_status().body)
+    assert verified["runtime_pin_content_verified"] is True
+    assert verified["signed_preflight_reports_can_be_verified"] is True
+    assert verified["trust_manifest_sha256"] == "a" * 64
+    assert verified["runtime_pin_mount_read_only"] is True
+    assert verified["pin_origin_independently_authenticated"] is False
+    assert verified["data_rights_verified"] is False
+    assert verified["held_out_execution_authorized"] is False
+    assert verified["production_access_granted"] is False
+
+    monkeypatch.setattr(pin_module, "verify_pin_file", lambda *_args: (_ for _ in ()).throw(
+        ValueError("preflight_pin_expired"),
+    ))
+    blocked = json.loads(backend_main.recommendation_feedback_package_trust_status().body)
+    assert blocked["status"] == "blocked"
+    assert blocked["reason"] == "preflight_pin_expired"
+    assert blocked["runtime_pin_content_verified"] is False
+
+
 def test_package_labels_synthetic_uncertainty_and_changed_packet_review_mechanics_only(tmp_path):
     inputs = _inputs(tmp_path)
     package = build_package(

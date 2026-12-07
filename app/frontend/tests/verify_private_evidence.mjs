@@ -423,6 +423,17 @@ try {
   const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
   await packageReview.getByText("Optional signed preflight verification (provide all ten files together)", { exact: true }).waitFor();
   assert.equal(await packageReview.getByLabel("Trial input preflight signer public key").count(), 1);
+  const trustStatusResponse = await page.request.get(
+    origin + "/api/v1/decision-records/recommendation-feedback-package/trust-status",
+  );
+  assert.equal(trustStatusResponse.status(), 200);
+  assert.match(trustStatusResponse.headers()["cache-control"], /(?:^|,\s*)no-store(?:,|$)/);
+  const trustStatus = await trustStatusResponse.json();
+  assert.ok(["not_configured", "blocked", "verified_read_only_runtime_pin"].includes(trustStatus.status));
+  assert.equal(trustStatus.pin_origin_independently_authenticated, false);
+  assert.equal(trustStatus.data_rights_verified, false);
+  assert.equal(trustStatus.held_out_execution_authorized, false);
+  assert.equal(trustStatus.production_access_granted, false);
   const feedbackFixtureDir = await mkdtemp(join(tmpdir(), "aetherstack-feedback-e2e-"));
   const packageBlockMetrics = JSON.parse(packageMetricsBytes.toString("utf-8"));
   const packageDecisionPayload = structuredClone(decisionCreatePayload);

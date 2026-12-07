@@ -321,6 +321,25 @@ export type RecommendationFeedbackPackageReview = {
   preflight_trust_manifest_pin_approval_verified: boolean;
   pin_approval_trust_root_origin_independently_verified: false;
 };
+export type RecommendationFeedbackPackageTrustStatus = {
+  status: "not_configured" | "blocked" | "verified_read_only_runtime_pin";
+  runtime_pin_file_configured: boolean;
+  runtime_pin_digest_configured: boolean;
+  runtime_pin_content_verified: boolean;
+  trust_manifest_sha256: string | null;
+  pin_origin_independently_authenticated: false;
+  signed_preflight_reports_can_be_verified: boolean;
+  data_rights_verified: false;
+  held_out_execution_authorized: false;
+  production_access_granted: false;
+  reason?: string;
+  runtime_pin_file_sha256?: string;
+  runtime_pin_expires_at?: string;
+  runtime_pin_mount_read_only?: boolean;
+};
+export function readRecommendationFeedbackPackageTrustStatus() {
+  return live<RecommendationFeedbackPackageTrustStatus>("decision-records/recommendation-feedback-package/trust-status");
+}
 export function reviewRecommendationFeedbackPackage(recordId: string, inputs: RecommendationFeedbackPackageInputs) {
   return live<RecommendationFeedbackPackageReview>(
     `decision-records/${encodeURIComponent(recordId)}/recommendation-feedback-package/review`, inputs,
