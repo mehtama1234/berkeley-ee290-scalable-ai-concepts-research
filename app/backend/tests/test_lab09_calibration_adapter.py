@@ -251,6 +251,62 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     assert estimate["split_custody_evidence"]["split_custody_verified"] is False
     assert estimate["split_custody_evidence"]["held_out_execution_authorized"] is False
     assert verify_artifact(estimate,bundle,source_root)["valid"] is True
+    approval_key=Ed25519PrivateKey.generate()
+    approval_private=tmp_path/"pin-approval-private.pem"
+    approval_private.write_bytes(approval_key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    approval_public_der=approval_key.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
+    approval_public_pem=approval_key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo)
+    approval_key_id=hashlib.sha256(approval_public_der).hexdigest()
+    approval_base={"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"synthetic-approval-base",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":approval_key_id,"owner":"synthetic pin approver",
+            "allowed_artifacts":["trust_manifest_pin_approval_receipt"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    approval_base_ref="pin-approval/base.json"; approval_base_sha=_write(source_root,approval_base_ref,approval_base)
+    approval_public_ref="pin-approval/public.pem"; approval_public_sha=_write(source_root,approval_public_ref,approval_public_pem)
+    generated_approvals={}
+    for label,candidate_ref,candidate_sha in (("source_rights",trust_ref,trust_sha),("split_custody",custody_trust_ref,custody_trust_sha)):
+        candidate=json.loads((source_root/candidate_ref).read_text())
+        rollover={"schema":"aetherstack.trust-manifest-rollover-packet/1",
+            "current":{"manifest_id":approval_base["manifest_id"],"sha256":approval_base_sha},
+            "proposed":{"manifest_id":candidate["manifest_id"],"sha256":candidate_sha},
+            "transition_review":{"fixture":"synthetic-only"},"exact_bytes_match_supplied_digests":True,
+            "current_pin_provenance_authenticated":False,"proposed_pin_independently_approved":False,
+            "proposed_manifest_activated":False,"authorization_changed":False}
+        rollover["rollover_packet_sha256"]=canonical_digest(rollover)
+        rollover_ref=f"pin-approval/{label}-rollover.json"; rollover_sha=_write(source_root,rollover_ref,rollover)
+        receipt={"schema":"aetherstack.trust-manifest-pin-approval-receipt/1","receipt_id":f"{label}-approval",
+            "approver_id":"synthetic pin approver","approved_at":now.isoformat().replace("+00:00","Z"),
+            "approval_reference":"synthetic://approval/fixture","rollover_packet_sha256":rollover["rollover_packet_sha256"],
+            "manifest_id":candidate["manifest_id"],"manifest_sha256":candidate_sha,
+            "previous_manifest_sha256":approval_base_sha,"decision":"approved"}
+        receipt["receipt_sha256"]=canonical_digest(receipt)
+        receipt_ref=f"pin-approval/{label}-receipt.json"; receipt_sha=_write(source_root,receipt_ref,receipt)
+        signature_bytes=approval_key.sign(f"aetherstack-external-governance-receipt-v1\0trust_manifest_pin_approval_receipt\0{receipt['receipt_sha256']}".encode())
+        signature={"schema":"aetherstack.external-governance-receipt-signature/1","algorithm":"Ed25519",
+            "artifact_kind":"trust_manifest_pin_approval_receipt","artifact_sha256":receipt["receipt_sha256"],
+            "key_id":approval_key_id,"signature_base64":base64.b64encode(signature_bytes).decode()}
+        signature_ref=f"pin-approval/{label}-signature.json"; signature_sha=_write(source_root,signature_ref,signature)
+        generated_approvals[label]={"receipt":{"source_reference":receipt_ref,"source_sha256":receipt_sha},
+            "signature":{"source_reference":signature_ref,"source_sha256":signature_sha},
+            "rollover":{"source_reference":rollover_ref,"source_sha256":rollover_sha}}
+    bundle["schema"]="aetherstack.lab09-calibration-input/4"
+    bundle.update({"trust_pin_approval_trust_manifest":{"source_reference":approval_base_ref,"source_sha256":approval_base_sha},
+        "trust_pin_approval_trust_manifest_sha256":approval_base_sha,
+        "trust_pin_approval_public_key":{"source_reference":approval_public_ref,"source_sha256":approval_public_sha},
+        "source_rights_pin_approval":generated_approvals["source_rights"]["receipt"],
+        "source_rights_pin_approval_signature":generated_approvals["source_rights"]["signature"],
+        "source_rights_pin_rollover_packet":generated_approvals["source_rights"]["rollover"],
+        "split_custody_pin_approval":generated_approvals["split_custody"]["receipt"],
+        "split_custody_pin_approval_signature":generated_approvals["split_custody"]["signature"],
+        "split_custody_pin_rollover_packet":generated_approvals["split_custody"]["rollover"]})
+    estimate=calibration.calibrate(bundle,source_root)
+    assert estimate["trust_pin_provenance_evidence"]["source_rights_manifest_approval_verified"] is True
+    assert estimate["trust_pin_provenance_evidence"]["split_custody_manifest_approval_verified"] is True
+    assert estimate["trust_pin_provenance_evidence"]["approval_signer_trust_manifest_origin_independently_verified"] is False
+    assert verify_artifact(estimate,bundle,source_root)["valid"] is True
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)
     with pytest.raises(ValueError, match="do not match the pinned digest"):
