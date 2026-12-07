@@ -2918,3 +2918,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** upgrade `PapersAtlasPage.tsx`, `PaperCard.tsx`, and `FleetIntelligencePanel.tsx` into a 3-Lens Research & Papers Atlas and Cross-Course Signal-Desk Fleet Explorer.
+
+## 2026-12-07 — Upgrade Papers Atlas to 3-Lens Research Explorer and Fleet Intelligence to Cross-Course Explorer
+
+- Upgraded `app/frontend/src/components/PaperCard.tsx` and `app/frontend/src/pages/PapersAtlasPage.tsx` with instant search across titles, venues, authors, planes, limits, mechanisms, and pinned local sources; interactive `aria-pressed` filter pills for AetherStack Plane, Fundamental Limit, and 3-Lens Triangulation with live counts; and expandable **Evidence & triangulation drawers** showing pinned source paths, full SHA-256 hashes, and inspection scopes.
+- Upgraded `app/frontend/src/components/FleetIntelligencePanel.tsx` into a searchable, filterable **Cross-Course Signal-Desk Fleet Explorer** with summary stats, proportional coverage bars, and per-repo health/coverage pills while preserving exact live-backend (`Live backend report`) vs dated-static-snapshot (`Static repository snapshot`) provenance distinctions.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** once GitHub Packages `Manage Actions access` (`packages: read`) is granted for `@mehtama1234/signal-desk-ui`, wire `.npmrc` + `packages: read` in CI and adopt `@mehtama1234/signal-desk-ui` components directly in `app/frontend/`; in parallel, complete real external owner OIDC, WORM custody, and the permissioned held-out operator trial.
