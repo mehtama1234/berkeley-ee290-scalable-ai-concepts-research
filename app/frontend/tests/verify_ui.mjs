@@ -224,7 +224,19 @@ try {
             assert.deepEqual(storedBundle.artifacts.map((artifact) => artifact.name), ["provider-review.json", "source-receipt.json"]);
             await privateWorkspace.getByText(/Current tenant bundle SHA-256:/).waitFor();
             await privateWorkspace.getByText("Reconcile stored package", { exact: true }).click();
-            await privateWorkspace.getByLabel("Provider review reconciliation history").getByText(/No provider-review reconciliation attempts/).waitFor();
+            const historyPanel = privateWorkspace.getByLabel("Provider review reconciliation history");
+            await historyPanel.getByText(/No provider-review reconciliation attempts/).waitFor();
+            const historyDownload = page.waitForEvent("download");
+            await historyPanel.getByRole("button", { name: "Download current history page" }).click();
+            const historyArtifactDownload = await historyDownload;
+            assert.match(historyArtifactDownload.suggestedFilename(), /^provider-review-history-[0-9a-f]{12}\.json$/);
+            const historyArtifact = JSON.parse(await readFile(await historyArtifactDownload.path(), "utf8"));
+            const { artifact_sha256: historyArtifactDigest, ...historyArtifactCore } = historyArtifact;
+            assert.equal(historyArtifact.schema, "aetherstack.provider-review-history-export/1");
+            assert.equal(historyArtifact.tenant_id, "local");
+            assert.equal(historyArtifact.history.bundle_sha256, uploadedBundle.bundle_sha256);
+            assert.equal(historyArtifactDigest, digestText(stableJson(historyArtifactCore)));
+            assert.equal(historyArtifact.history.production_access_granted, false);
             const reconcile = privateWorkspace.getByRole("button", { name: "Reconcile package as authorized reviewer" });
             assert.equal(await reconcile.isDisabled(), true, "reconciliation requires a tenant preregistration");
           }

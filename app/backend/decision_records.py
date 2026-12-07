@@ -3953,6 +3953,7 @@ class DecisionRecordStore:
                 ).fetchone() is not None
         return {
             "schema": "aetherstack.provider-review-bundle-reconciliation-history/1",
+            "tenant_id": tenant_id,
             "bundle_sha256": bundle_sha256,
             "audit_chain_integrity": "verified",
             "current_policy_sequence": current_policy.get("sequence") if current_policy else None,

@@ -26,6 +26,7 @@ type EvidenceComparison = {
 const MAX_BUNDLE_ARTIFACTS = 64;
 const MAX_BUNDLE_BYTES = 4 * 1024 * 1024;
 type ReconciliationHistory = {
+  tenant_id: string;
   bundle_sha256: string;
   audit_chain_integrity: string;
   current_policy_sequence: number | null;
@@ -70,6 +71,15 @@ function toBase64(bytes: Uint8Array) {
 async function sha256(bytes: ArrayBuffer) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)))
     .map((value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
 }
 
 function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
@@ -121,6 +131,27 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
       setHistory(null);
       setMessage(error instanceof Error ? error.message : "Reconciliation history could not be loaded.");
     } finally { setHistoryBusy(false); }
+  }
+
+  async function downloadHistory() {
+    if (!history) return;
+    const core = {
+      schema: "aetherstack.provider-review-history-export/1",
+      schema_version: 1,
+      tenant_id: history.tenant_id,
+      history,
+    };
+    const canonical = canonicalJson(core);
+    // The envelope digest covers the exact UTF-8 JSON value through canonical key ordering.
+    const artifact = { ...core, artifact_sha256: await sha256(new TextEncoder().encode(canonical).buffer) };
+    const blob = new Blob([JSON.stringify(artifact, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `provider-review-history-${history.bundle_sha256.slice(0, 12)}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMessage("Current tenant history page exported with a content digest. The digest is not an external signature or independent audit anchor.");
   }
 
   async function importBundle(files: FileList | null) {
@@ -219,6 +250,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
     <button type="button" disabled={historyBusy || !isApiLive()} onClick={() => void loadHistory(bundleDigest)}>Load reconciliation history</button>
     {history && <section aria-label="Provider review reconciliation history">
       <h4>Tenant audit history</h4>
+      <button type="button" disabled={historyBusy} onClick={() => void downloadHistory()}>Download current history page</button>
       <p>Audit-chain integrity: <strong>{history.audit_chain_integrity}</strong>. Latest policy: sequence {history.current_policy_sequence ?? "not configured"} · <code>{history.current_policy_sha256 || "not pinned"}</code>.</p>
       {history.attempts.length ? <ol>{history.attempts.map((attempt) => <li key={attempt.audit_id}>
         <strong>{attempt.outcome}</strong> · {attempt.status === "current" ? "matches current review basis" : "stale or superseded"} · {new Date(attempt.occurred_at).toLocaleString()} · reviewer <code>{attempt.actor_sub}</code>
