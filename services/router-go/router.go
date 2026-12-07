@@ -36,6 +36,11 @@ type Config struct {
 	RDMAGbps                float64
 	MaxPrefixNodes          int
 	ChatUpstreams           []string
+	DecodeURLs              []string
+	PrefillURLs             []string
+	GuardrailsURL           string
+	GuardrailsToken         string
+	GuardrailsTimeout       time.Duration
 	TenantChatUpstreams     map[string][]string
 	TenantWorkerCredentials map[string]string
 	ChatMaxInFlight         int
@@ -215,6 +220,7 @@ type Router struct {
 	decodeCursor  atomic.Uint64
 
 	interactiveQueueDepth atomic.Int64
+	inFlightInteractive   atomic.Int64
 
 	// Prometheus counters
 	requestsTotal      atomic.Uint64
@@ -233,10 +239,18 @@ type Router struct {
 // NewRouter constructs a Router with the requested worker pools and RDMA bandwidth.
 func NewRouter(cfg Config) *Router {
 	if cfg.PrefillWorkers <= 0 {
-		cfg.PrefillWorkers = 4
+		if len(cfg.PrefillURLs) > 0 {
+			cfg.PrefillWorkers = len(cfg.PrefillURLs)
+		} else {
+			cfg.PrefillWorkers = 4
+		}
 	}
 	if cfg.DecodeWorkers <= 0 {
-		cfg.DecodeWorkers = 4
+		if len(cfg.DecodeURLs) > 0 {
+			cfg.DecodeWorkers = len(cfg.DecodeURLs)
+		} else {
+			cfg.DecodeWorkers = 4
+		}
 	}
 	if cfg.RDMAGbps <= 0 {
 		cfg.RDMAGbps = 400.0
@@ -261,14 +275,29 @@ func NewRouter(cfg Config) *Router {
 		decodeByID[w.ID] = w
 	}
 
-	chatProxy, proxyErr := NewChatCompletionProxy(cfg.ChatUpstreams, cfg.ChatMaxInFlight, cfg.ChatMaxQueued, cfg.ChatQueueTimeout)
+	decodeURLs := cfg.ChatUpstreams
+	if len(cfg.DecodeURLs) > 0 {
+		decodeURLs = cfg.DecodeURLs
+	}
+
+	chatProxy, proxyErr := NewChatCompletionProxy(decodeURLs, cfg.ChatMaxInFlight, cfg.ChatMaxQueued, cfg.ChatQueueTimeout)
 	if proxyErr != nil {
 		chatProxy, _ = NewChatCompletionProxy(nil, cfg.ChatMaxInFlight, cfg.ChatMaxQueued, cfg.ChatQueueTimeout)
 		chatProxy.configError = proxyErr
 	}
+	if len(cfg.PrefillURLs) > 0 && chatProxy.configError == nil {
+		if err := chatProxy.ConfigurePrefillUpstreams(cfg.PrefillURLs); err != nil {
+			chatProxy.configError = err
+		}
+	}
+	if strings.TrimSpace(cfg.GuardrailsURL) != "" && chatProxy.configError == nil {
+		if err := chatProxy.ConfigureGuardrails(cfg.GuardrailsURL, cfg.GuardrailsToken, cfg.GuardrailsTimeout); err != nil {
+			chatProxy.configError = err
+		}
+	}
 	if cfg.TeamMode {
 		chatProxy.teamMode = true
-		if len(cfg.ChatUpstreams) != 0 {
+		if len(decodeURLs) != 0 || len(cfg.PrefillURLs) != 0 {
 			chatProxy.configError = fmt.Errorf("shared chat worker pool is forbidden in team mode")
 		}
 		if err := chatProxy.ConfigureTenantPools(cfg.TenantChatUpstreams, cfg.TenantWorkerCredentials); err != nil {
@@ -323,6 +352,11 @@ func (r *Router) SetInteractiveQueueDepth(depth int64) {
 // InteractiveQueueDepth returns the current interactive queue depth.
 func (r *Router) InteractiveQueueDepth() int64 {
 	return r.interactiveQueueDepth.Load()
+}
+
+// InFlightInteractive returns the current number of active in-flight interactive proxy requests.
+func (r *Router) InFlightInteractive() int64 {
+	return r.inFlightInteractive.Load()
 }
 
 func (r *Router) preemptActiveRLVR() {
@@ -504,10 +538,14 @@ func (r *Router) Route(req RouteRequest) RouteDecision {
 }
 
 // RouteRLVR leases an idle decode worker slot to Plane 3 RLVR rollouts ONLY when
-// interactive queue depth == 0, and immediately preempts/defers when interactive traffic is present.
+// interactive queue depth == 0 and in-flight interactive traffic == 0, and
+// immediately preempts/defers when interactive traffic is present.
 func (r *Router) RouteRLVR(req RLVRLeaseRequest) RLVRLeaseDecision {
 	start := time.Now()
 	queueDepth := r.interactiveQueueDepth.Load()
+	if inFlight := r.inFlightInteractive.Load(); inFlight > queueDepth {
+		queueDepth = inFlight
+	}
 	if req.InteractiveQueueDepth != nil && *req.InteractiveQueueDepth > queueDepth {
 		queueDepth = *req.InteractiveQueueDepth
 	}
@@ -580,7 +618,7 @@ func (r *Router) RouteRLVR(req RLVRLeaseRequest) RLVRLeaseDecision {
 func (r *Router) MetricsText() string {
 	_, p99Us := r.OverheadPercentilesUs()
 	var b strings.Builder
-	b.Grow(1024)
+	b.Grow(1536)
 
 	fmt.Fprintf(&b, "# HELP aetherstack_router_requests_total Total inference routing requests processed.\n")
 	fmt.Fprintf(&b, "# TYPE aetherstack_router_requests_total counter\n")
@@ -609,9 +647,15 @@ func (r *Router) MetricsText() string {
 	fmt.Fprintf(&b, "# HELP aetherstack_router_cpu_goroutines Current number of active Go runtime goroutines.\n")
 	fmt.Fprintf(&b, "# TYPE aetherstack_router_cpu_goroutines gauge\n")
 	fmt.Fprintf(&b, "aetherstack_router_cpu_goroutines %d\n", runtime.NumGoroutine())
+
 	fmt.Fprintf(&b, "# HELP aetherstack_router_interactive_queue_depth Current interactive requests (running or waiting) that preempt RLVR leases.\n")
 	fmt.Fprintf(&b, "# TYPE aetherstack_router_interactive_queue_depth gauge\n")
 	fmt.Fprintf(&b, "aetherstack_router_interactive_queue_depth %d\n", r.interactiveQueueDepth.Load())
+
+	fmt.Fprintf(&b, "# HELP aetherstack_router_inflight_interactive Current live in-flight interactive proxy requests executing at upstream workers.\n")
+	fmt.Fprintf(&b, "# TYPE aetherstack_router_inflight_interactive gauge\n")
+	fmt.Fprintf(&b, "aetherstack_router_inflight_interactive %d\n", r.inFlightInteractive.Load())
+
 	b.WriteString(r.chatProxy.metrics())
 
 	return b.String()

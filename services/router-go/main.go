@@ -20,6 +20,10 @@ func main() {
 	decodeWorkers := flag.Int("decode-workers", 4, "Number of decode pool workers")
 	rdmaGbps := flag.Float64("rdma-gbps", 400.0, "Default RDMA interconnect bandwidth in Gbps")
 	chatUpstreams := flag.String("chat-upstreams", os.Getenv("AETHERSTACK_CHAT_UPSTREAMS"), "Comma-separated OpenAI-compatible worker base URLs")
+	decodeURLsFlag := flag.String("decode-urls", os.Getenv("AETHERSTACK_DECODE_URLS"), "Comma-separated OpenAI-compatible decode worker base URLs")
+	prefillURLsFlag := flag.String("prefill-urls", os.Getenv("AETHERSTACK_PREFILL_URLS"), "Comma-separated OpenAI-compatible prefill worker base URLs")
+	guardrailsURL := flag.String("guardrails-url", os.Getenv("AETHERSTACK_GUARDRAILS_URL"), "Optional Plane 5 guardrails sidecar base URL for inline POST /v1/check")
+	guardrailsTimeout := flag.Duration("guardrails-timeout", defaultGuardrailsTimeout, "Timeout for inline guardrails /v1/check calls")
 	tenantPoolsJSON := os.Getenv("AETHERSTACK_CHAT_TENANT_UPSTREAMS")
 	tenantCredentialsJSON := os.Getenv("AETHERSTACK_CHAT_TENANT_CREDENTIALS")
 	chatMaxInFlight := flag.Int("chat-max-in-flight", 8, "Maximum concurrent chat completion upstream requests")
@@ -34,12 +38,32 @@ func main() {
 	if err != nil {
 		log.Fatalf("invalid --chat-upstreams: %v", err)
 	}
+	decodeURLs, err := parseChatUpstreams(strings.TrimSpace(*decodeURLsFlag))
+	if err != nil {
+		log.Fatalf("invalid --decode-urls: %v", err)
+	}
+	prefillURLs, err := parseChatUpstreams(strings.TrimSpace(*prefillURLsFlag))
+	if err != nil {
+		log.Fatalf("invalid --prefill-urls: %v", err)
+	}
 	tenantPools, tenantCredentials, err := parseTenantChatConfig(tenantPoolsJSON, tenantCredentialsJSON)
 	if err != nil {
 		log.Fatalf("invalid tenant chat configuration: %v", err)
 	}
-	if _, err := NewChatCompletionProxy(upstreamURLs, *chatMaxInFlight, *chatMaxQueued, *chatQueueTimeout); err != nil {
+	effectiveDecodeURLs := upstreamURLs
+	if len(decodeURLs) > 0 {
+		effectiveDecodeURLs = decodeURLs
+	}
+	validatorProxy, err := NewChatCompletionProxy(effectiveDecodeURLs, *chatMaxInFlight, *chatMaxQueued, *chatQueueTimeout)
+	if err != nil {
 		log.Fatalf("invalid chat proxy configuration: %v", err)
+	}
+	if err := validatorProxy.ConfigurePrefillUpstreams(prefillURLs); err != nil {
+		log.Fatalf("invalid prefill worker configuration: %v", err)
+	}
+	guardrailsToken := os.Getenv("AETHERSTACK_GUARDRAILS_TOKEN")
+	if err := validatorProxy.ConfigureGuardrails(*guardrailsURL, guardrailsToken, *guardrailsTimeout); err != nil {
+		log.Fatalf("invalid --guardrails-url: %v", err)
 	}
 	serviceToken := os.Getenv("AETHERSTACK_ROUTER_TOKEN")
 	chatServiceToken := os.Getenv("AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN")
@@ -48,8 +72,8 @@ func main() {
 	if teamMode && serviceToken == "" {
 		log.Fatal("AETHERSTACK_ROUTER_TOKEN is required when AETHERSTACK_AUTH_MODE=oidc_api")
 	}
-	if teamMode && len(upstreamURLs) != 0 {
-		log.Fatal("AETHERSTACK_CHAT_UPSTREAMS is forbidden in oidc_api mode; configure per-tenant pools")
+	if teamMode && (len(effectiveDecodeURLs) != 0 || len(prefillURLs) != 0) {
+		log.Fatal("shared worker URLs (--chat-upstreams/--decode-urls/--prefill-urls) are forbidden in oidc_api mode; configure per-tenant pools")
 	}
 	if teamMode && (len(chatServiceToken) < 32 || strings.IndexFunc(chatServiceToken, unicode.IsSpace) >= 0) {
 		log.Fatal("AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN must contain at least 32 non-whitespace characters in oidc_api mode")
@@ -80,6 +104,11 @@ func main() {
 		DecodeWorkers:           *decodeWorkers,
 		RDMAGbps:                *rdmaGbps,
 		ChatUpstreams:           upstreamURLs,
+		DecodeURLs:              decodeURLs,
+		PrefillURLs:             prefillURLs,
+		GuardrailsURL:           strings.TrimSpace(*guardrailsURL),
+		GuardrailsToken:         guardrailsToken,
+		GuardrailsTimeout:       *guardrailsTimeout,
 		TenantChatUpstreams:     tenantPools,
 		TenantWorkerCredentials: tenantCredentials,
 		ChatMaxInFlight:         *chatMaxInFlight,

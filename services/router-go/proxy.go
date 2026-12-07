@@ -1,12 +1,17 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -14,7 +19,10 @@ import (
 	"unicode"
 )
 
-const maxChatRequestBytes int64 = 32 << 20
+const (
+	maxChatRequestBytes      int64 = 32 << 20
+	defaultGuardrailsTimeout       = 5 * time.Second
+)
 
 type chatUpstream struct {
 	proxy      *httputil.ReverseProxy
@@ -23,24 +31,39 @@ type chatUpstream struct {
 	healthy    *atomic.Bool
 }
 
+// GuardrailDecision mirrors the structured JSON decision returned by POST /v1/check.
+type GuardrailDecision struct {
+	Allowed          bool    `json:"allowed"`
+	BlockedBy        string  `json:"blocked_by,omitempty"`
+	Reason           string  `json:"reason,omitempty"`
+	LatencyUs        float64 `json:"latency_us,omitempty"`
+	SanitizedContext string  `json:"sanitized_context,omitempty"`
+}
+
 // ChatCompletionProxy forwards OpenAI-compatible chat requests to configured workers.
 // The request context is preserved so client disconnects cancel upstream work.
 type ChatCompletionProxy struct {
-	upstreams     []chatUpstream
-	tenantPools   map[string][]chatUpstream
-	teamMode      bool
-	semaphore     chan struct{}
-	maxQueued     int64
-	queueTimeout  time.Duration
-	cursor        atomic.Uint64
-	queueDepth    atomic.Int64
-	inFlight      atomic.Int64
-	requestsTotal atomic.Uint64
-	errorsTotal   atomic.Uint64
-	rejectedTotal atomic.Uint64
-	configError   error
-	healthEnabled atomic.Bool
-	healthClient  *http.Client
+	upstreams              []chatUpstream
+	prefillUpstreams       []chatUpstream
+	tenantPools            map[string][]chatUpstream
+	teamMode               bool
+	semaphore              chan struct{}
+	maxQueued              int64
+	queueTimeout           time.Duration
+	cursor                 atomic.Uint64
+	queueDepth             atomic.Int64
+	inFlight               atomic.Int64
+	requestsTotal          atomic.Uint64
+	proxyRequestsTotal     atomic.Uint64
+	guardrailsBlockedTotal atomic.Uint64
+	errorsTotal            atomic.Uint64
+	rejectedTotal          atomic.Uint64
+	configError            error
+	healthEnabled          atomic.Bool
+	healthClient           *http.Client
+	guardrailsURL          *url.URL
+	guardrailsToken        string
+	guardrailsClient       *http.Client
 }
 
 func NewChatCompletionProxy(upstreamURLs []string, maxInFlight, maxQueued int, queueTimeout time.Duration) (*ChatCompletionProxy, error) {
@@ -251,6 +274,226 @@ func (p *ChatCompletionProxy) healthyWorkers() int {
 	return count
 }
 
+func (p *ChatCompletionProxy) ConfigurePrefillUpstreams(urls []string) error {
+	if len(urls) == 0 {
+		return nil
+	}
+	pool, err := NewChatCompletionProxy(urls, cap(p.semaphore), int(p.maxQueued), p.queueTimeout)
+	if err != nil {
+		return fmt.Errorf("invalid prefill upstreams: %w", err)
+	}
+	p.prefillUpstreams = pool.upstreams
+	return nil
+}
+
+// ConfigureGuardrails enables inline Plane 5 guardrails enforcement via POST <url>/v1/check.
+func (p *ChatCompletionProxy) ConfigureGuardrails(rawURL, token string, timeout time.Duration) error {
+	rawURL = strings.TrimSpace(rawURL)
+	if rawURL == "" {
+		return nil
+	}
+	parsed, err := url.Parse(rawURL)
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.User != nil {
+		if err == nil {
+			err = fmt.Errorf("guardrails URL must be an http(s) URL without user information")
+		}
+		return fmt.Errorf("invalid guardrails URL %q: %w", rawURL, err)
+	}
+	checkURL := *parsed
+	basePath := strings.TrimRight(checkURL.Path, "/")
+	if !strings.HasSuffix(basePath, "/v1/check") {
+		checkURL.Path = basePath + "/v1/check"
+	} else {
+		checkURL.Path = basePath
+	}
+	checkURL.RawPath = ""
+	checkURL.RawQuery = ""
+	checkURL.Fragment = ""
+	if timeout <= 0 {
+		timeout = defaultGuardrailsTimeout
+	}
+	p.guardrailsURL = &checkURL
+	p.guardrailsToken = strings.TrimSpace(token)
+	p.guardrailsClient = &http.Client{Timeout: timeout}
+	return nil
+}
+
+type chatMessageProbe struct {
+	Role    string          `json:"role"`
+	Content json.RawMessage `json:"content"`
+}
+
+type chatCompletionProbe struct {
+	Messages  []chatMessageProbe `json:"messages"`
+	Prompt    string             `json:"prompt"`
+	MaxTokens int                `json:"max_tokens"`
+}
+
+type parsedChatRequest struct {
+	promptTokens int
+	prefixHashes []string
+	promptText   string
+	maxTokens    int
+}
+
+func sha256Hex(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(sum[:])
+}
+
+func extractMessageText(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	var text string
+	if err := json.Unmarshal(raw, &text); err == nil {
+		return text
+	}
+	var parts []struct {
+		Text string `json:"text"`
+	}
+	if err := json.Unmarshal(raw, &parts); err == nil && len(parts) > 0 {
+		var b strings.Builder
+		for _, part := range parts {
+			if part.Text == "" {
+				continue
+			}
+			if b.Len() > 0 {
+				b.WriteByte('\n')
+			}
+			b.WriteString(part.Text)
+		}
+		return b.String()
+	}
+	return ""
+}
+
+func inspectChatPayload(body []byte) parsedChatRequest {
+	var probe chatCompletionProbe
+	if len(body) == 0 || json.Unmarshal(body, &probe) != nil {
+		return parsedChatRequest{}
+	}
+
+	var allText strings.Builder
+	var prefixHashes []string
+
+	if len(probe.Messages) > 0 {
+		for _, m := range probe.Messages {
+			content := extractMessageText(m.Content)
+			if content != "" {
+				if allText.Len() > 0 {
+					allText.WriteByte('\n')
+				}
+				allText.WriteString(content)
+			}
+		}
+		if len(probe.Messages) == 1 {
+			m := probe.Messages[0]
+			content := extractMessageText(m.Content)
+			if content != "" || m.Role != "" {
+				if len(content) > 256 {
+					prefixHashes = append(prefixHashes, sha256Hex(m.Role+":"+content[:256]))
+				}
+				prefixHashes = append(prefixHashes, sha256Hex(m.Role+":"+content))
+			}
+		} else {
+			limit := len(probe.Messages)
+			if limit > 4 {
+				limit = 4
+			}
+			var acc strings.Builder
+			for i := 0; i < limit; i++ {
+				m := probe.Messages[i]
+				acc.WriteString(m.Role)
+				acc.WriteByte(':')
+				acc.WriteString(extractMessageText(m.Content))
+				acc.WriteByte('\n')
+				prefixHashes = append(prefixHashes, sha256Hex(acc.String()))
+			}
+		}
+	}
+
+	if probe.Prompt != "" {
+		if allText.Len() > 0 {
+			allText.WriteByte('\n')
+		}
+		allText.WriteString(probe.Prompt)
+		if len(prefixHashes) == 0 {
+			if len(probe.Prompt) > 256 {
+				prefixHashes = append(prefixHashes, sha256Hex("prompt:"+probe.Prompt[:256]))
+			}
+			prefixHashes = append(prefixHashes, sha256Hex("prompt:"+probe.Prompt))
+		}
+	}
+
+	promptText := allText.String()
+	promptTokens := 0
+	if len(promptText) > 0 {
+		promptTokens = (len(promptText) + 3) / 4
+	}
+	return parsedChatRequest{
+		promptTokens: promptTokens,
+		prefixHashes: prefixHashes,
+		promptText:   promptText,
+		maxTokens:    probe.MaxTokens,
+	}
+}
+
+func (p *ChatCompletionProxy) checkGuardrails(ctx context.Context, prompt string) (GuardrailDecision, error) {
+	payload, err := json.Marshal(map[string]any{
+		"prompt": prompt,
+	})
+	if err != nil {
+		return GuardrailDecision{}, err
+	}
+	checkReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.guardrailsURL.String(), bytes.NewReader(payload))
+	if err != nil {
+		return GuardrailDecision{}, err
+	}
+	checkReq.Header.Set("Content-Type", "application/json")
+	if p.guardrailsToken != "" {
+		checkReq.Header.Set("X-AetherStack-Service-Token", p.guardrailsToken)
+	}
+	resp, err := p.guardrailsClient.Do(checkReq)
+	if err != nil {
+		return GuardrailDecision{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return GuardrailDecision{}, fmt.Errorf("guardrails returned HTTP %d", resp.StatusCode)
+	}
+	var decision GuardrailDecision
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&decision); err != nil {
+		return GuardrailDecision{}, err
+	}
+	return decision, nil
+}
+
+func parseWorkerIndex(workerID string) int {
+	pos := strings.LastIndexByte(workerID, '-')
+	if pos < 0 || pos+1 >= len(workerID) {
+		return -1
+	}
+	idx, err := strconv.Atoi(workerID[pos+1:])
+	if err != nil || idx < 0 {
+		return -1
+	}
+	return idx
+}
+
+func (p *ChatCompletionProxy) selectUpstreamForWorker(pool []chatUpstream, workerID string) (chatUpstream, bool) {
+	if len(pool) == 0 {
+		return chatUpstream{}, false
+	}
+	if idx := parseWorkerIndex(workerID); idx >= 0 {
+		cand := pool[idx%len(pool)]
+		if !p.healthEnabled.Load() || cand.healthy.Load() {
+			return cand, true
+		}
+	}
+	return p.selectUpstream(pool)
+}
+
 func (p *ChatCompletionProxy) selectUpstream(pool []chatUpstream) (chatUpstream, bool) {
 	eligible := make([]chatUpstream, 0, len(pool))
 	for _, worker := range pool {
@@ -271,6 +514,24 @@ func writeChatError(w http.ResponseWriter, status int, code, message string) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"error": map[string]string{"type": "server_error", "code": code, "message": message},
+	})
+}
+
+func writeGuardrailBlocked(w http.ResponseWriter, decision GuardrailDecision) {
+	msg := decision.Reason
+	if msg == "" {
+		msg = "request blocked by guardrails policy"
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusForbidden)
+	_ = json.NewEncoder(w).Encode(map[string]any{
+		"error": map[string]string{
+			"type":    "guardrail_blocked",
+			"code":    "guardrail_blocked",
+			"message": msg,
+		},
+		"guardrail": decision,
 	})
 }
 
@@ -297,16 +558,34 @@ func (p *ChatCompletionProxy) ServeHTTP(router *Router, w http.ResponseWriter, r
 		writeChatError(w, http.StatusServiceUnavailable, "chat_proxy_unconfigured", "configure at least one model worker upstream")
 		return
 	}
-	upstream, available := p.selectUpstream(upstreams)
-	if !available {
-		w.Header().Set("Retry-After", "1")
-		writeChatError(w, http.StatusServiceUnavailable, "no_healthy_workers", "no healthy model worker is available for this tenant")
-		return
-	}
 	if req.ContentLength > maxChatRequestBytes {
 		writeChatError(w, http.StatusRequestEntityTooLarge, "request_too_large", "chat request exceeds the 32 MiB limit")
 		return
 	}
+
+	var bodyBytes []byte
+	if req.Body != nil {
+		limited := io.LimitReader(req.Body, maxChatRequestBytes+1)
+		var err error
+		bodyBytes, err = io.ReadAll(limited)
+		_ = req.Body.Close()
+		if err != nil {
+			writeChatError(w, http.StatusBadRequest, "invalid_request_body", "could not read chat request body")
+			return
+		}
+		if int64(len(bodyBytes)) > maxChatRequestBytes {
+			writeChatError(w, http.StatusRequestEntityTooLarge, "request_too_large", "chat request exceeds the 32 MiB limit")
+			return
+		}
+		req.Body = io.NopCloser(bytes.NewReader(bodyBytes))
+		req.ContentLength = int64(len(bodyBytes))
+		req.GetBody = func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewReader(bodyBytes)), nil
+		}
+	}
+
+	parsed := inspectChatPayload(bodyBytes)
+
 	requestCtx, cancel := context.WithCancel(req.Context())
 	watchDone := make(chan struct{})
 	if notifier, ok := w.(http.CloseNotifier); ok {
@@ -323,7 +602,47 @@ func (p *ChatCompletionProxy) ServeHTTP(router *Router, w http.ResponseWriter, r
 	defer close(watchDone)
 	defer cancel()
 	req = req.WithContext(requestCtx)
-	req.Body = http.MaxBytesReader(w, req.Body, maxChatRequestBytes)
+
+	p.proxyRequestsTotal.Add(1)
+
+	// Optional inline Plane 5 guardrails check before routing/proxying to any LLM worker.
+	if p.guardrailsURL != nil {
+		grDecision, err := p.checkGuardrails(requestCtx, parsed.promptText)
+		if err != nil {
+			p.errorsTotal.Add(1)
+			writeChatError(w, http.StatusServiceUnavailable, "guardrails_unavailable", "inline guardrails check failed")
+			return
+		}
+		if !grDecision.Allowed {
+			p.guardrailsBlockedTotal.Add(1)
+			writeGuardrailBlocked(w, grDecision)
+			return
+		}
+	}
+
+	var decision RouteDecision
+	hasDecision := false
+	if router != nil {
+		decision = router.Route(RouteRequest{
+			PromptTokens: parsed.promptTokens,
+			PrefixHashes: parsed.prefixHashes,
+		})
+		hasDecision = true
+	}
+
+	var upstream chatUpstream
+	var available bool
+	if hasDecision {
+		upstream, available = p.selectUpstreamForWorker(upstreams, decision.DecodeWorker)
+	} else {
+		upstream, available = p.selectUpstream(upstreams)
+	}
+	if !available {
+		w.Header().Set("Retry-After", "1")
+		writeChatError(w, http.StatusServiceUnavailable, "no_healthy_workers", "no healthy model worker is available for this tenant")
+		return
+	}
+
 	if router != nil {
 		router.EnterInteractive()
 		defer router.LeaveInteractive()
@@ -366,11 +685,38 @@ func (p *ChatCompletionProxy) ServeHTTP(router *Router, w http.ResponseWriter, r
 	p.inFlight.Add(1)
 	defer p.inFlight.Add(-1)
 
+	if router != nil {
+		router.inFlightInteractive.Add(1)
+		router.preemptActiveRLVR()
+		defer router.inFlightInteractive.Add(-1)
+		if hasDecision {
+			if worker, ok := router.decodeByID[decision.DecodeWorker]; ok {
+				worker.inFlight.Add(1)
+				defer worker.inFlight.Add(-1)
+			}
+		}
+	}
+
+	if hasDecision {
+		w.Header().Set("X-AetherStack-Mode", decision.Mode)
+		w.Header().Set("X-AetherStack-Worker", decision.DecodeWorker)
+		w.Header().Set("X-AetherStack-Prefix-Hit", strconv.FormatBool(decision.PrefixHit))
+		if decision.Mode == "disaggregated" && decision.PrefillWorker != "" {
+			w.Header().Set("X-AetherStack-Prefill-Worker", decision.PrefillWorker)
+		}
+	}
+
 	upstream.proxy.ServeHTTP(w, req)
 }
 
 func (p *ChatCompletionProxy) metrics() string {
 	return fmt.Sprintf(strings.Join([]string{
+		"# HELP aetherstack_router_proxy_requests_total Total OpenAI proxy requests handled by /v1/chat/completions.",
+		"# TYPE aetherstack_router_proxy_requests_total counter",
+		"aetherstack_router_proxy_requests_total %d",
+		"# HELP aetherstack_router_guardrails_blocked_total Total proxy requests blocked by inline guardrails enforcement.",
+		"# TYPE aetherstack_router_guardrails_blocked_total counter",
+		"aetherstack_router_guardrails_blocked_total %d",
 		"# HELP aetherstack_router_chat_requests_total Chat completion requests accepted by the proxy.",
 		"# TYPE aetherstack_router_chat_requests_total counter",
 		"aetherstack_router_chat_requests_total %d",
@@ -392,7 +738,17 @@ func (p *ChatCompletionProxy) metrics() string {
 		"# HELP aetherstack_router_chat_configured_workers Total configured chat workers.",
 		"# TYPE aetherstack_router_chat_configured_workers gauge",
 		"aetherstack_router_chat_configured_workers %d",
-	}, "\n")+"\n", p.requestsTotal.Load(), p.errorsTotal.Load(), p.rejectedTotal.Load(), p.inFlight.Load(), p.queueDepth.Load(), p.healthyWorkers(), p.configuredWorkers())
+	}, "\n")+"\n",
+		p.proxyRequestsTotal.Load(),
+		p.guardrailsBlockedTotal.Load(),
+		p.requestsTotal.Load(),
+		p.errorsTotal.Load(),
+		p.rejectedTotal.Load(),
+		p.inFlight.Load(),
+		p.queueDepth.Load(),
+		p.healthyWorkers(),
+		p.configuredWorkers(),
+	)
 }
 
 func parseChatUpstreams(value string) ([]string, error) {
