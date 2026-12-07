@@ -435,6 +435,14 @@ function TrialReviewRegister() {
     const evidenceReference = String(values.get("evidence_reference") ?? "").trim();
     const evidenceSha256 = String(values.get("evidence_sha256") ?? "").trim();
     const protocolSha256 = String(values.get("protocol_sha256") ?? "").trim();
+    if (Boolean(evidenceReference) !== Boolean(evidenceSha256)) {
+      setMessage("Provide both approval reference and SHA-256, or leave both empty.");
+      return;
+    }
+    if (status !== "open" && (!evidenceReference || !evidenceSha256)) {
+      setMessage("Satisfied and accepted-exception trial reviews require an approval reference and SHA-256.");
+      return;
+    }
     setMessage(`Recording ${review.title} review…`);
     try {
       await recordTrialReviewAttestation(review.id, {
@@ -458,7 +466,9 @@ function TrialReviewRegister() {
     <p>Role-scoped review statements are audit records only. They do not set the readiness checklist, verify evidence bytes, establish legal rights by themselves, or authorize held-out access.</p>
     <p role="status">{message}</p>
     {report && <>
-      {report.reviews.map((review) => <article key={review.id} aria-label={review.title}>
+      {report.reviews.map((review) => {
+        const selectedStatus = statuses[review.id] ?? "open";
+        return <article key={review.id} aria-label={review.title}>
         <h3>{review.title}</h3>
         <p>Status: <strong>{review.status === "accepted_exception" ? "accepted with exception" : review.status === "protocol_invalid" ? "protocol bundle invalid" : review.status}</strong>{(review.status === "expired" || review.status === "protocol_invalid") && ` (previously ${review.recorded_status})`}</p>
         {review.protocol_integrity && <p>Frozen protocol bundle integrity: <strong>{review.protocol_integrity}</strong>.</p>}
@@ -471,21 +481,22 @@ function TrialReviewRegister() {
         {review.evidence_reference && <p>Evidence reference: <code>{review.evidence_reference}</code> · SHA-256 recorded, bytes unverified.</p>}
         {review.can_record && <form onSubmit={(event) => void submit(review, event)}>
           <label>Status for {review.id}
-            <select name="status" value={statuses[review.id] ?? "open"} onChange={(event) => setStatuses((current) => ({ ...current, [review.id]: event.target.value as "satisfied" | "accepted_exception" | "open" }))}>
+            <select name="status" value={selectedStatus} onChange={(event) => setStatuses((current) => ({ ...current, [review.id]: event.target.value as "satisfied" | "accepted_exception" | "open" }))}>
               <option value="open">Reopen / not accepted</option>
               <option value="satisfied">Reviewed as satisfied</option>
               <option value="accepted_exception">Accepted with exception</option>
             </select>
           </label>
           <label>Review rationale<textarea name="rationale" required maxLength={4000} /></label>
-          <label>Environment / trial scope<input name="review_scope" required={statuses[review.id] !== "open" && statuses[review.id] !== undefined} maxLength={500} placeholder="Name the exact trial, source set, and permitted use reviewed" /></label>
-          <label>Frozen protocol SHA-256<input name="protocol_sha256" required={statuses[review.id] !== "open" && statuses[review.id] !== undefined} pattern="[0-9a-f]{64}" placeholder="64 lowercase hexadecimal characters" /></label>
-          <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={statuses[review.id] !== "open" && statuses[review.id] !== undefined} placeholder="2030-01-31T23:59:59Z" /></label>
-          <label>Approval reference<input name="evidence_reference" maxLength={2000} /></label>
-          <label>Approval SHA-256<input name="evidence_sha256" pattern="[0-9a-fA-F]{64}" /></label>
+          <label>Environment / trial scope<input name="review_scope" required={selectedStatus !== "open"} maxLength={500} placeholder="Name the exact trial, source set, and permitted use reviewed" /></label>
+          <label>Frozen protocol SHA-256<input name="protocol_sha256" required={selectedStatus !== "open"} pattern="[0-9a-f]{64}" placeholder="64 lowercase hexadecimal characters" /></label>
+          <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
+          <label>Approval reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
+          <label>Approval SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
           <button type="submit">Append trial review</button>
         </form>}
-      </article>)}
+      </article>;
+      })}
       <p>Data rights verified: no. Held-out execution authorized: no. {report.note}</p>
     </>}
   </section>;
