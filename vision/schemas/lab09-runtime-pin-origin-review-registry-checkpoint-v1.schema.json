@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-pin-origin-review-registry-checkpoint-v1.schema.json",
+  "title": "Lab 09 runtime pin origin review registry checkpoint v1",
+  "description": "A signed snapshot of the exact registry bytes and head. Its external pin must be supplied separately; the checkpoint does not authenticate its own origin or protect against rollback by itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "calibration_input_sha256", "checkpoint_owner_id", "trust_manifest_sha256", "created_at", "registry_sha256", "entry_count", "head_entry_sha256", "head_review_sha256", "authorization_changed", "production_access_granted", "checkpoint_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-runtime-pin-origin-review-registry-checkpoint/1"},
+    "calibration_input_sha256": {"$ref": "#/$defs/digest"},
+    "checkpoint_owner_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "trust_manifest_sha256": {"$ref": "#/$defs/digest"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "registry_sha256": {"$ref": "#/$defs/digest"},
+    "entry_count": {"type": "integer", "minimum": 1},
+    "head_entry_sha256": {"$ref": "#/$defs/digest"},
+    "head_review_sha256": {"$ref": "#/$defs/digest"},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "checkpoint_sha256": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

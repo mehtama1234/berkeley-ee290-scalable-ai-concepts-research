@@ -44,7 +44,8 @@
         "source_evidence_rights_pin_approval_digest_checkpoint_pin_witness",
         "lab09_split_custody_attestation",
         "lab09_runtime_trust_pin_custody_approval",
-        "lab09_runtime_pin_origin_review"
+        "lab09_runtime_pin_origin_review",
+        "lab09_runtime_pin_origin_review_registry_checkpoint"
       ]
     },
     "artifact_sha256": {
