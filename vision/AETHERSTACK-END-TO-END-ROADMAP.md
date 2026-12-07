@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — custodian-signed provider-review export checkpoints (2026-12-07)
+
+Added `provider_review_history_checkpoint` to the pinned trial-readiness trust-manifest artifact vocabulary and added a create/verify workflow for Ed25519 checkpoints over complete provider-review history exports. A checkpoint binds the exact export digest, tenant, bundle, page and attempt counts, sequence, custodian label, and predecessor checkpoint. Successors reuse the same signer and must show the previously checkpointed attempt-event hashes remain in the new complete export. A changed signer fails closed pending a separately reviewed key-transition flow. The CLI and operator guide state that signatures do not authenticate real-world custodian identity, trust-manifest origin, independent custody, latest retained head, or anti-rollback. Authorization gates remain false.
+
+**Validation:** pending focused checkpoint, export, frontend, and remote workflow checks. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** define a tenant-safe way for a separately administered retention service to publish and retrieve a monotonic latest-checkpoint pointer, including stale-pointer detection, service identity, recovery, and outage behavior. Keep this unimplemented contract separate from signature verification and keep external durability/rollback gates false until a real owner and provider are independently reviewed.
+
 ## Persistent North Star execution log — verify provider-review event proofs and page chains (2026-12-07)
 
 Each reconciliation-history attempt now includes its full local audit event, including the chained predecessor hash and stored details. The offline verifier recomputes both event and attempt digests, checks tenant/bundle/action bindings, and can combine separately downloaded history exports by matching their descending audit-ID cursors. It reports whether the supplied pages cover the full history; a partial first-page export remains valid as content but is explicitly incomplete. All proof hashes remain unkeyed local checks, not issuer authentication, independent custody, anti-rollback, or authorization.
