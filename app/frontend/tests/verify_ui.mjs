@@ -302,6 +302,7 @@ try {
           assert.equal(await trialReviews.getByRole("button", { name: "Append trial review" }).count(), 0);
           const productionGates = page.locator('section[aria-label="Production gate review register"]');
           await productionGates.getByText(/These entries do not verify the referenced bytes/).waitFor();
+          await productionGates.locator("article").first().waitFor();
           assert.equal(await productionGates.locator("article").count(), 5);
           await productionGates.getByText("Production access granted: no.").waitFor();
           assert.equal(await productionGates.getByRole("button", { name: "Append operator review" }).count(), 0);
