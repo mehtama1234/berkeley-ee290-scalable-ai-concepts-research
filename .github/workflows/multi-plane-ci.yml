@@ -47,9 +47,9 @@ jobs:
       - name: Install Python service dependencies
         run: python -m pip install -r app/backend/requirements.txt
       - name: Verify audit_retention package imports
-        run: python -c "import services.audit_retention, services.audit_retention.external_sink, services.audit_retention.provider_adapter, services.audit_retention.registry"
+        run: python -c "import services.audit_retention, services.audit_retention.custody_adapters, services.audit_retention.external_sink, services.audit_retention.provider_adapter, services.audit_retention.registry"
       - name: Run Python service test suite
-        run: python -m pytest -v services/common services/guardrails services/orchestrator
+        run: python -m pytest -v services/common services/guardrails services/orchestrator services/audit_retention app/backend/tests/test_shadow_evaluator.py
 
   k8s-manifest-lint:
     name: Kubernetes Manifest Security & Schema Lint

@@ -2926,3 +2926,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** once GitHub Packages `Manage Actions access` (`packages: read`) is granted for `@mehtama1234/signal-desk-ui`, wire `.npmrc` + `packages: read` in CI and adopt `@mehtama1234/signal-desk-ui` components directly in `app/frontend/`; in parallel, complete real external owner OIDC, WORM custody, and the permissioned held-out operator trial.
+
+## 2026-12-07 — Expand multi-plane CI to WORM/KMS and shadow-evaluator suites and add Vite route code-splitting
+
+- Extended `.github/workflows/multi-plane-ci.yml` (`services-python` job) to import `services.audit_retention.custody_adapters` and run `pytest` across `services/audit_retention` (19 tests) and `app/backend/tests/test_shadow_evaluator.py` (6 tests) in addition to `services/common`, `services/guardrails`, and `services/orchestrator`.
+- Updated `app/frontend/src/App.tsx` to lazy-load the research, lab, plane, learning, and visionary route pages (`VisionaryPage`, `PapersAtlasPage`, `TradeoffLabPage`, `PlaneDetailPage`, `LearnStudioPage`) behind `React.lazy` + `Suspense` (keeping `DecisionReviewPage` eager), dropping the entry chunk from 501 kB to 202.7 kB (`64.2 kB` gzip) with zero Vite chunk-size warnings.
+- **Validation:** `python3 -m pytest -v services/common services/guardrails services/orchestrator services/audit_retention app/backend/tests/test_shadow_evaluator.py`, `npm run build` (zero chunk-size warnings), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui` adoption, plus external enterprise OIDC, WORM custody, and the real permissioned held-out operator trial.
