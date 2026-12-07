@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-calibration-input-v10.schema.json",
+  "title": "AetherStack Lab 09 Calibration Input v10",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "calibration_cohort_id",
+    "confirmatory_cohort_id",
+    "preregistration_sha256",
+    "bootstrap_seed",
+    "cohort_manifest",
+    "tasks",
+    "preregistration",
+    "acceptance_rubric",
+    "cost_rate_card",
+    "large_model_configuration",
+    "compact_model_configuration",
+    "large_model_arm",
+    "compact_model_arm",
+    "cohort_manifest_receipt",
+    "rights_decision",
+    "rights_decision_signature",
+    "rights_decision_public_key",
+    "rights_decision_trust_manifest",
+    "rights_decision_trust_manifest_sha256",
+    "split_custody_attestation",
+    "split_custody_signature",
+    "split_custody_public_key",
+    "split_custody_trust_manifest",
+    "split_custody_trust_manifest_sha256",
+    "trust_pin_approval_trust_manifest",
+    "trust_pin_approval_public_key",
+    "source_rights_pin_approval",
+    "source_rights_pin_approval_signature",
+    "source_rights_pin_rollover_packet",
+    "split_custody_pin_approval",
+    "split_custody_pin_approval_signature",
+    "split_custody_pin_rollover_packet",
+    "trust_pin_approval_trust_manifest_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.lab09-calibration-input/10"
+    },
+    "calibration_cohort_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirmatory_cohort_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preregistration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bootstrap_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "cohort_manifest": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 50000,
+      "items": {
+        "$ref": "#/$defs/calibrationTask"
+      }
+    },
+    "preregistration": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "acceptance_rubric": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "cost_rate_card": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "large_model_configuration": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "compact_model_configuration": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "large_model_arm": {
+      "enum": [
+        "incumbent",
+        "servingPlanner",
+        "aetherstack"
+      ]
+    },
+    "compact_model_arm": {
+      "enum": [
+        "incumbent",
+        "servingPlanner",
+        "aetherstack"
+      ]
+    },
+    "cohort_manifest_receipt": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "rights_decision": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "rights_decision_signature": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "rights_decision_public_key": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "rights_decision_trust_manifest": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "rights_decision_trust_manifest_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "split_custody_attestation": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_signature": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_public_key": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_trust_manifest": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_trust_manifest_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "trust_pin_approval_trust_manifest": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "trust_pin_approval_public_key": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "source_rights_pin_approval": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "source_rights_pin_approval_signature": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "source_rights_pin_rollover_packet": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_pin_approval": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_pin_approval_signature": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "split_custody_pin_rollover_packet": {
+      "$ref": "#/$defs/sourcePin"
+    },
+    "trust_pin_approval_trust_manifest_sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourcePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_reference",
+        "source_sha256"
+      ],
+      "properties": {
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "calibrationTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "block_id",
+        "task_source_reference",
+        "task_source_sha256",
+        "outcome_source_reference",
+        "outcome_source_sha256",
+        "outcome_json_pointer",
+        "cost_source_reference",
+        "cost_source_sha256",
+        "cost_json_pointer"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "block_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "task_source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "task_source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "outcome_source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "outcome_source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "outcome_json_pointer": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "cost_source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "cost_source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "cost_json_pointer": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      }
+    }
+  }
+}

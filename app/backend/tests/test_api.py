@@ -52,6 +52,29 @@ def test_health(client):
     assert [health[k] for k in ("papers_count","labs_count","mml_count")] == [13,9,8]
 
 
+def test_lab09_runtime_pin_review_status_is_unconfigured_by_default(client, monkeypatch, tmp_path):
+    monkeypatch.delenv("AETHERSTACK_LAB09_ESTIMATE_PATH", raising=False)
+    monkeypatch.delenv("AETHERSTACK_LAB09_ESTIMATE_SHA256", raising=False)
+    response = client.get("/api/v1/lab09/runtime-pin-review-status")
+    assert response.status_code == 200
+    status = response.json()
+    assert status["status"] == "unconfigured"
+    assert status["deployment_policy_signature_verified"] is False
+    assert status["checkpoint_current_registry_head_matched"] is False
+    assert status["deployment_policy_succession_pin_matched"] is False
+    assert status["rollback_protection_independently_verified"] is False
+    assert status["held_out_execution_authorized"] is False
+    assert status["production_authorization"] is False
+
+    estimate = tmp_path / "estimate.json"
+    estimate.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("AETHERSTACK_LAB09_ESTIMATE_PATH", str(estimate))
+    monkeypatch.setenv("AETHERSTACK_LAB09_ESTIMATE_SHA256", hashlib.sha256(b"{}").hexdigest())
+    invalid = client.get("/api/v1/lab09/runtime-pin-review-status").json()
+    assert invalid["status"] == "invalid_estimate"
+    assert str(tmp_path) not in json.dumps(invalid)
+
+
 def test_local_auth_session_enables_synthetic_trial_feedback_actions(client):
     response = client.get("/api/v1/auth/session")
     assert response.status_code == 200

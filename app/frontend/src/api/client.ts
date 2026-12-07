@@ -240,6 +240,25 @@ export function listDecisionRecords(limit = 25): Promise<{ records: SavedDecisio
 export function readDecisionRecord(recordId: string): Promise<SavedDecisionRecord | undefined> {
   return live<SavedDecisionRecord>(`decision-records/${encodeURIComponent(recordId)}`);
 }
+export type Lab09RuntimePinReviewStatus = {
+  status: "unconfigured" | "invalid_configuration" | "digest_mismatch" | "invalid_estimate" | "externally_pinned_report";
+  estimate_sha256: string | null;
+  calibration_input_sha256: string | null;
+  deployment_policy_sha256: string | null;
+  deployment_owner_id: string | null;
+  deployment_policy_signature_verified: boolean;
+  checkpoint_current_registry_head_matched: boolean;
+  deployment_policy_succession_pin_matched: boolean;
+  deployment_policy_sequence: number | null;
+  deployment_policy_previous_sha256: string | null;
+  trust_root_origin_independently_verified: false;
+  rollback_protection_independently_verified: boolean;
+  held_out_execution_authorized: false;
+  production_authorization: false;
+};
+export function readLab09RuntimePinReviewStatus(): Promise<Lab09RuntimePinReviewStatus | undefined> {
+  return live<Lab09RuntimePinReviewStatus>("lab09/runtime-pin-review-status");
+}
 export async function exportDecisionReviewPacket(recordId: string): Promise<Blob> {
   const response = await apiFetch(
     base + "api/v1/decision-records/" + encodeURIComponent(recordId) + "/review-packet",
