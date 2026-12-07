@@ -775,12 +775,15 @@ def test_server_bundle_reconciliation_uses_tenant_policy_and_audits_reject_then_
     assert history_response.status_code == 200, history_response.text
     history = history_response.json()
     assert history["audit_chain_integrity"] == "verified"
+    assert history["tenant_id"] == "tenant-alpha"
     assert history["attempt_count_total"] == 2
     assert history["attempt_count_returned"] == 2
     assert history["history_truncated"] is False
     assert history["attempts"][0]["is_latest_attempt"] is True
     assert history["attempts"][0]["status"] == "current"
     assert history["attempts"][0]["outcome"] == "rejected"
+    assert history["attempts"][0]["audit_event"]["action"] == "provider_review.bundle_reconciliation"
+    assert history["attempts"][0]["audit_event"]["event_hash"] == history["attempts"][0]["audit_event_sha256"]
     assert all(item["status"] == "stale" for item in history["attempts"][1:])
     assert history["evidence_use_authorized"] is False
     assert history["held_out_execution_authorized"] is False
@@ -804,6 +807,23 @@ def test_server_bundle_reconciliation_uses_tenant_policy_and_audits_reject_then_
     assert older_history["has_older_attempts"] is False
     assert older_history["attempts"][0]["is_latest_attempt"] is False
     assert older_history["attempts"][0]["status"] == "stale"
+    from scripts.provider_review_history_export import canonical_json, verify_export, verify_page_chain
+    page_chain = verify_page_chain(
+        [limited_history, older_history], expected_tenant_id="tenant-alpha",
+        expected_bundle_sha256=pinned_bundle_sha,
+    )
+    assert page_chain["page_chain_complete"] is True
+    assert page_chain["attempt_count"] == history["attempt_count_total"]
+    export_core = {
+        "schema": "aetherstack.provider-review-history-export/2",
+        "schema_version": 2,
+        "tenant_id": "tenant-alpha",
+        "pages": [limited_history, older_history],
+    }
+    export_artifact = {**export_core, "artifact_sha256": hashlib.sha256(
+        canonical_json(export_core).encode("utf-8")).hexdigest()}
+    assert verify_export(export_artifact, expected_tenant_id="tenant-alpha",
+        expected_bundle_sha256=pinned_bundle_sha)["event_hashes_consistent"] is True
     assert tenant_client.get(
         f"/api/v1/private-evidence/bundles/{pinned_bundle_sha}/reconciliations?limit=0", headers=alpha,
     ).status_code == 422

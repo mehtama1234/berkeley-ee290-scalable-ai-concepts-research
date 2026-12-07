@@ -3909,7 +3909,8 @@ class DecisionRecordStore:
             cursor_sql = " AND audit_id < ?" if before_audit_id is not None else ""
             cursor_values = (before_audit_id,) if before_audit_id is not None else ()
             rows = db.execute(
-                "SELECT audit_id, occurred_at, actor_sub, event_hash, details_json "
+                "SELECT audit_id, tenant_id, action, record_id, occurred_at, actor_sub, "
+                "previous_hash, event_hash, details_json "
                 "FROM decision_record_audit WHERE tenant_id = ? "
                 "AND action = 'provider_review.bundle_reconciliation' AND record_id = ?"
                 + cursor_sql + " ORDER BY audit_id DESC LIMIT ?",
@@ -3917,8 +3918,19 @@ class DecisionRecordStore:
             ).fetchall()
             attempts = []
             for row in rows:
-                audit_id, occurred_at, actor_sub, event_hash, details_raw = row
+                audit_id, event_tenant_id, action, record_id, occurred_at, actor_sub, previous_hash, event_hash, details_raw = row
                 details = decode_unique_json(details_raw)
+                audit_event = {
+                    "audit_id": audit_id,
+                    "occurred_at": occurred_at,
+                    "actor_sub": actor_sub,
+                    "tenant_id": event_tenant_id,
+                    "action": action,
+                    "record_id": record_id,
+                    "previous_hash": previous_hash,
+                    "details": details,
+                    "event_hash": event_hash,
+                }
                 preregistration = db.execute(
                     "SELECT payload_json FROM decision_preregistrations WHERE id = ? AND tenant_id = ?",
                     (details["preregistration_id"], tenant_id),
@@ -3936,6 +3948,7 @@ class DecisionRecordStore:
                     "occurred_at": occurred_at,
                     "actor_sub": actor_sub,
                     "audit_event_sha256": event_hash,
+                    "audit_event": audit_event,
                     **details,
                     "is_latest_attempt": is_latest,
                     "preregistration_current": preregistration_current,

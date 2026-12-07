@@ -35,6 +35,18 @@ type ReconciliationHistory = {
     audit_id: number;
     occurred_at: string;
     actor_sub: string;
+    audit_event_sha256: string;
+    audit_event: {
+      audit_id: number;
+      occurred_at: string;
+      actor_sub: string;
+      tenant_id: string;
+      action: string;
+      record_id: string;
+      previous_hash: string;
+      details: Record<string, unknown>;
+      event_hash: string;
+    };
     attempt_sequence: number;
     attempt_sha256: string;
     outcome: "accepted" | "rejected";
@@ -101,6 +113,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
   const [revocationSignatureArtifact, setRevocationSignatureArtifact] = useState("");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [history, setHistory] = useState<ReconciliationHistory | null>(null);
+  const [historyPages, setHistoryPages] = useState<ReconciliationHistory[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
 
   async function loadHistory(digest: string, beforeAuditId?: number, append = false) {
@@ -119,6 +132,9 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
         throw Error(detail.detail ?? `Reconciliation history unavailable (${response.status})`);
       }
       const value = await response.json() as ReconciliationHistory;
+      setHistoryPages((current) => (
+        !append || current[0]?.bundle_sha256 !== digest ? [value] : [...current, value]
+      ));
       setHistory((current) => {
         if (!append || current?.bundle_sha256 !== digest) return value;
         const attempts = [...current.attempts, ...value.attempts];
@@ -136,10 +152,10 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
   async function downloadHistory() {
     if (!history) return;
     const core = {
-      schema: "aetherstack.provider-review-history-export/1",
-      schema_version: 1,
+      schema: "aetherstack.provider-review-history-export/2",
+      schema_version: 2,
       tenant_id: history.tenant_id,
-      history,
+      pages: historyPages,
     };
     const canonical = canonicalJson(core);
     // The envelope digest covers the exact UTF-8 JSON value through canonical key ordering.
@@ -151,7 +167,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
     link.download = `provider-review-history-${history.bundle_sha256.slice(0, 12)}.json`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Current tenant history page exported with a content digest. The digest is not an external signature or independent audit anchor.");
+    setMessage(`${historyPages.length} tenant history page${historyPages.length === 1 ? "" : "s"} exported with event proofs and cursor links. Local proofs are not an external signature or independent audit anchor.`);
   }
 
   async function importBundle(files: FileList | null) {
