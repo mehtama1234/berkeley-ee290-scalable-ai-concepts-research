@@ -251,6 +251,26 @@
           "const": false
         }
       }
+    },
+    "trust_pin_provenance_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_rights_manifest_approval_verified",
+        "split_custody_manifest_approval_verified",
+        "approval_signer_trust_manifest_origin_independently_verified"
+      ],
+      "properties": {
+        "source_rights_manifest_approval_verified": {
+          "type": "boolean"
+        },
+        "split_custody_manifest_approval_verified": {
+          "type": "boolean"
+        },
+        "approval_signer_trust_manifest_origin_independently_verified": {
+          "const": false
+        }
+      }
     }
   },
   "$defs": {

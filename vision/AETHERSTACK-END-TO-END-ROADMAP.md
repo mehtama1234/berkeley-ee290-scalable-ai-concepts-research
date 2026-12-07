@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify Lab 09 trust-manifest pin approvals (2026-12-07)
+
+Added calibration input v4, which requires separate signed trust-manifest pin-approval receipts and exact rollover packets for the source-rights and split-custody signer policies. Both approvals are checked against the exact proposed manifest bytes and a supplied predecessor policy that must authorize the approval signer. The estimate records these narrow approval checks while explicitly leaving the predecessor policy origin, global source rights, split custody, held-out execution, and production authorization unverified.
+
+**Validation:** six focused Lab 09 and source-rights tests pass, including synthetic rights, split-custody, and two manifest rollover approvals through estimate recomputation. Python compilation, v4/output schema parsing, and `git diff --check` pass. Synthetic signers and policies only; `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** anchor the predecessor approval policy's digest in an independently administered, current pin registry or runtime approval receipt, and require that evidence before reporting trust-pin provenance as established. Keep authorization gates false.
+
 ## Persistent North Star execution log — bind Lab 09 calibration to split-custody assertions (2026-12-07)
 
 Added input v3 and `scripts/lab09_split_custody.py` to create, sign, and verify a custodian assertion that binds the exact cohort-manifest bytes and sorted calibration/confirmatory task-ID commitments. The signer must be allowed for the new artifact kind in the caller-pinned trust manifest. Calibration recomputes the assertion against the current manifest and reports the narrow signature/commitment checks. Global split-custody verification, source-rights completion, held-out execution, and production access remain false because a signature authenticates the assertion but does not establish its truth, independent pin origin, or the controls named in it.
