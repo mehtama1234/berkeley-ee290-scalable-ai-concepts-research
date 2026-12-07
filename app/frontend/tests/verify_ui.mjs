@@ -817,7 +817,7 @@ try {
         }));
         assert(
           overflow.pageWidth <= width,
-          path + " overflows at " + width + ": " + JSON.stringify(overflow.outside),
+          path + " overflows at " + width + ": " + JSON.stringify({ outside: overflow.outside, overflowing: overflow.elements }),
         );
         visits++;
       }

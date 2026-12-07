@@ -271,6 +271,11 @@ summary {
 dd {
   margin: 0 0 12px;
 }
+pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .limit {
   display: inline-block;
   padding: 2px 8px;
