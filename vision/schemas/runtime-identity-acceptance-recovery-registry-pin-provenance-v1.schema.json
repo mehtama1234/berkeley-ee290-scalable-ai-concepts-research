@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/runtime-identity-acceptance-recovery-registry-pin-provenance-v1.schema.json",
+  "title": "Recovery registry runtime pin deployment provenance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "supersedes_receipt_sha256",
+    "review_decision",
+    "reviewer_id",
+    "deployment_system",
+    "environment_id",
+    "pin_sha256",
+    "pin_path",
+    "pin_mountpoint",
+    "registry_sha256",
+    "registry_path",
+    "registry_mountpoint",
+    "checkpoint_sha256",
+    "checkpoint_sequence",
+    "checkpoint_path",
+    "checkpoint_mountpoint",
+    "checkpoint_signature_path",
+    "checkpoint_signature_mountpoint",
+    "recovery_registry_review_sequence",
+    "review_sequence",
+    "review_receipt_sha256",
+    "deployment_workload_identity",
+    "deployment_revision",
+    "deployment_trust_manifest_sha256",
+    "runtime_source_configuration_trust_manifest_sha256",
+    "issued_at",
+    "expires_at",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "pin_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "review_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "deployment_trust_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "runtime_source_configuration_trust_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checkpoint_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "review_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "recovery_registry_review_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "schema": {
+      "const": "aetherstack.runtime-identity-acceptance-recovery-registry-pin-provenance/1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deployment_system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pin_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pin_mountpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_mountpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_mountpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_signature_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_signature_mountpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deployment_workload_identity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deployment_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedes_receipt_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "review_decision": {
+      "enum": [
+        "authorize",
+        "revoke"
+      ]
+    }
+  }
+}

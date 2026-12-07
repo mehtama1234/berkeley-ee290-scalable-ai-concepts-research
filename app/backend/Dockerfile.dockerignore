@@ -1,0 +1,5 @@
+**
+!app/
+!app/backend/
+!app/backend/Dockerfile
+!app/backend/requirements.lock

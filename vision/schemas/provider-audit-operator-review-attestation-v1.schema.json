@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-operator-review-attestation-v1.schema.json",
+  "title": "Provider audit operator review attestation v1",
+  "description": "A signed, role-specific human review statement bound to one exact, preflight-ready packet. It does not authorize production access.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "packet_id", "packet_sha256", "reviewer_role", "reviewer_id", "reviewed_at", "disposition", "rationale", "supersedes_receipt_sha256", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-operator-review-attestation/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "packet_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviewer_role": {"enum": ["decision_owner", "security_reviewer", "identity_reviewer", "audit_custodian", "data_steward"]},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "disposition": {"enum": ["reviewed", "changes_requested"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

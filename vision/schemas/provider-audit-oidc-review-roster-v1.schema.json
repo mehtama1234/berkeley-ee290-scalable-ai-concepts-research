@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-oidc-review-roster-v1.schema.json",
+  "title": "Provider audit OIDC reviewer roster v1",
+  "description": "Operator-managed mapping from packet reviewer assignments to issuer, tenant, subject, and signed role claims.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "roster_id", "issuer", "audience", "issued_at", "expires_at", "bindings"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-oidc-review-roster/1"},
+    "roster_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "issuer": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 300},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "bindings": {"type": "array", "minItems": 5, "maxItems": 5,
+      "items": {"type": "object", "additionalProperties": false,
+        "required": ["reviewer_role", "reviewer_id", "tenant_id", "subject", "role_claim"],
+        "properties": {
+          "reviewer_role": {"enum": ["decision_owner", "security_reviewer", "identity_reviewer", "audit_custodian", "data_steward"]},
+          "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "subject": {"type": "string", "minLength": 1, "maxLength": 255},
+          "role_claim": {"type": "string", "minLength": 1, "maxLength": 100}
+        }}}
+  }
+}

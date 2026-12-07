@@ -1,0 +1,12 @@
+{
+  "data_rights_verified": false,
+  "execution_authorized": false,
+  "frozen_at": "2026-12-05T09:54:38+00:00",
+  "protocol_sha256": "8e7bcdb90dcce02cc319b524186e204765d3d76b104173846f6e644779113614",
+  "registration_fields_complete": true,
+  "schema": "aetherstack.frozen-trial-registration/1",
+  "source_protocol": "app/backend/tests/fixtures/frozen-matched-trial-protocol.synthetic.md",
+  "source_protocol_sha256": "a450c6812ffb7edb60d58c761c84d48ad0ba2dd93c04d6833128aef9209f5946",
+  "tenant_namespace": "tenant-25bf8e1a2393f1108d37029b3df5593236c755742ec93465bbafa9b290bddcf6",
+  "workbench_preregistration_sha256": "9b94fa088f2948e29c8040f1184c12dc296397aa4e35afea2af2509611fa0ef1"
+}

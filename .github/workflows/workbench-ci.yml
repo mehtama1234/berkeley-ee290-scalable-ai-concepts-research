@@ -23,24 +23,35 @@ jobs:
           repository: mehtama1234/frontier-signal-atlas
           ref: b04de9ef90e746a97f2b9460eb9ad442e4497ee7
           path: .validator
+      - name: Verify locked Workbench dependencies
+        run: |
+          python -m pip install uv==0.13.9
+          python scripts/check_requirements_lock.py
+      - name: Keep private runtime data out of version control
+        run: python scripts/check_private_state_gitignore.py
+      - name: Build and exercise four-service Compose stack
+        run: python scripts/e2e_compose_smoke.py
       - run: |
+          python scripts/check_compose_loopback.py
           pip install -r app/backend/requirements.txt
           pip install numpy ijson
+          python scripts/e2e_trial_input_preflight_smoke.py
           PYTHONDONTWRITEBYTECODE=1 pytest app/frontend/tests/
-          pytest app/backend/tests services/guardrails/test_guardrails.py services/orchestrator/test_orchestrator.py
+          pytest app/backend/tests services/common/test_service_auth.py services/common/test_tenant_assertion.py services/common/test_request_body_limit.py services/guardrails/test_guardrails.py services/orchestrator/test_orchestrator.py services/orchestrator/test_server.py
           (cd services/router-go && go test -v -race ./... && go vet ./...)
           python scripts/e2e_flywheel_smoke.py
+          python scripts/e2e_tenant_inference_smoke.py
+          python scripts/e2e_workbench_recovery_smoke.py
           for packet in mml/*.json; do python .validator/engine/why_ladder.py validate "$packet"; done
           python labs/run_all_labs.py
+          python scripts/diagnose_federated_exports.py
           python app/backend/export_static.py
+          python scripts/check_federated_report_snapshot.py
       - working-directory: app/frontend
         run: |
           npm ci
           npx tsc --noEmit
           npm run build
           npx playwright install --with-deps chromium
-      - run: |
-          uvicorn app.backend.main:app --port 8000 &
-          trap 'kill $!' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/api/v1/health
-          node app/frontend/tests/verify_ui.mjs
+      - name: Run full isolated Workbench browser journeys
+        run: python scripts/e2e_workbench_browser_smoke.py

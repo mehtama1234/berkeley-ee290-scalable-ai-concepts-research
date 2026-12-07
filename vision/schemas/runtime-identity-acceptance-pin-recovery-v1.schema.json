@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/runtime-identity-acceptance-pin-recovery-v1.schema.json",
+  "title": "Runtime identity acceptance pin recovery review v1",
+  "description": "A signed distinct-operator review authorizing only regeneration of a pin for a currently verified acceptance checkpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "environment_id", "sequence", "supersedes_receipt_sha256", "reviewer_id", "review_decision", "recovery_reason", "previous_pin_sha256", "registry_sha256", "checkpoint_sha256", "checkpoint_sequence", "acceptance_sequence", "acceptance_receipt_sha256", "reviewed_at", "expires_at", "rationale", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.runtime-identity-acceptance-pin-recovery/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "environment_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sequence": {"type": "integer", "minimum": 1},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "review_decision": {"enum": ["authorize", "revoke"]},
+    "recovery_reason": {"enum": ["lost", "expired"]},
+    "previous_pin_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "acceptance_sequence": {"type": "integer", "minimum": 1},
+    "acceptance_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

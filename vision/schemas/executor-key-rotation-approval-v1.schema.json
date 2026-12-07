@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/executor-key-rotation-approval-v1.schema.json",
+  "title": "Executor key rotation approval v1",
+  "description": "Dual-control signed approval bound to a trial-input manifest with this proof artifact omitted from the binding digest. It does not itself grant execution or production access.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "rotation_id", "trial_binding_sha256", "trust_manifest_sha256", "trust_manifest_reference", "previous_key", "successor_key", "effective_at", "old_key_disposition", "approvals", "rotation_payload_sha256", "production_access_granted", "authorization_changed"],
+  "properties": {
+    "schema": {"const": "aetherstack.executor-key-rotation-approval/1"},
+    "rotation_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "trial_binding_sha256": {"$ref": "#/$defs/sha256"},
+    "trust_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "trust_manifest_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "previous_key": {"$ref": "#/$defs/key"},
+    "successor_key": {"$ref": "#/$defs/key"},
+    "effective_at": {"type": "string", "format": "date-time"},
+    "old_key_disposition": {"enum": ["revoked", "overlap_approved"]},
+    "approvals": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["approver_id", "role", "signer_public_key_reference", "signer_public_key_sha256", "signature_base64"],
+        "properties": {
+          "approver_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "role": {"enum": ["executor_key_owner", "independent_security_approver"]},
+          "signer_public_key_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "signer_public_key_sha256": {"$ref": "#/$defs/sha256"},
+          "signature_base64": {"type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$"}
+        }
+      }
+    },
+    "rotation_payload_sha256": {"$ref": "#/$defs/sha256"},
+    "production_access_granted": {"const": false},
+    "authorization_changed": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "key": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key_id", "public_key_reference", "public_key_pem_sha256"],
+      "properties": {
+        "key_id": {"$ref": "#/$defs/sha256"},
+        "public_key_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "public_key_pem_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

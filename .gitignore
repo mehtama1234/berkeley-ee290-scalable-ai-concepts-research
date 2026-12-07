@@ -4,3 +4,10 @@ __pycache__/
 raw-material/lectures/*.pdf
 node_modules/
 .venv/
+
+# Runtime operator state and tenant-private uploads are local data, not source.
+/data/state/*.sqlite3
+/data/state/*.sqlite3-journal
+/data/state/*.sqlite3-shm
+/data/state/*.sqlite3-wal
+/data/state/private-evidence/

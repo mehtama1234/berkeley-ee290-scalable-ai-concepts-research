@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/private-tenant-restore-map-v1.schema.json",
+  "title": "Private tenant restore namespace map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "identity_source", "review", "tenants"],
+  "properties": {
+    "schema": {"const": "aetherstack.private-tenant-restore-map/1"},
+    "identity_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "sha256"],
+      "properties": {
+        "reference": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "reviewer_reference", "reviewed_at"],
+      "properties": {
+        "role": {"const": "aetherstack:gate:identity"},
+        "reviewer_reference": {"type": "string", "minLength": 1},
+        "reviewed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "tenants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tenant_id"],
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^\\S+$"}
+        }
+      }
+    }
+  }
+}

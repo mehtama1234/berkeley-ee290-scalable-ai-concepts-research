@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-provider-readback-observation-v1.schema.json",
+  "title": "External audit provider retention receipt v1",
+  "description": "Provider-signed normalized retention receipt. Provider-specific adapters may verify native receipt formats before mapping them to this contract.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "provider_id", "external_receipt_id", "object_identity", "checkpoint_sha256", "stored_artifact_sha256", "retention_until", "observed_at", "retrieval_reference", "receipt_sha256", "signature"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-provider-readback-observation/1"},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "external_receipt_id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "object_identity": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stored_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "retention_until": {"type": "string", "format": "date-time"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "retrieval_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {"type": "object", "additionalProperties": false,
+      "required": ["schema", "algorithm", "key_id", "signature_base64"],
+      "properties": {
+        "schema": {"const": "aetherstack.external-audit-provider-retention-signature/1"},
+        "algorithm": {"const": "Ed25519"},
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$"}
+      }}
+  }
+}

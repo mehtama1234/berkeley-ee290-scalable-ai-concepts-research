@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "block_id": "synthetic-reversal-block-0",
+      "eligible_tasks": 1,
+      "policies": {
+        "incumbent": {
+          "total_spend_usd": 5.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "servingPlanner": {
+          "total_spend_usd": 4.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "aetherstack": {
+          "total_spend_usd": 7.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        }
+      }
+    },
+    {
+      "block_id": "synthetic-reversal-block-1",
+      "eligible_tasks": 1,
+      "policies": {
+        "incumbent": {
+          "total_spend_usd": 5.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "servingPlanner": {
+          "total_spend_usd": 4.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "aetherstack": {
+          "total_spend_usd": 7.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        }
+      }
+    }
+  ]
+}

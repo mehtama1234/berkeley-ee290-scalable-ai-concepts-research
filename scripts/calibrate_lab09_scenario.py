@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Estimate Lab 09 calibration parameters from source-pinned matched tasks.
+
+The output is an analysis draft. It never promotes scenario values or grants trial,
+rights, held-out, or production authorization.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+from pathlib import Path
+import sys
+from datetime import datetime, timezone
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from jsonschema import Draft202012Validator
+from app.backend.decision_records import extract_json_pointer_value
+from services.common.private_files import hash_file_no_follow
+from services.common.strict_json import decode_unique_json
+
+MAX_SOURCE_BYTES = 32 * 1024 * 1024
+BOOTSTRAP_RESAMPLES = 10_000
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
+def _read_pinned(root: Path, reference: str, expected_sha256: str) -> bytes:
+    relative = Path(reference)
+    if relative.is_absolute() or ".." in relative.parts or not reference:
+        raise ValueError("calibration source reference is unsafe")
+    candidate = root / relative
+    cursor = root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError("calibration source reference cannot contain symlinks")
+    observed, _, raw = hash_file_no_follow(candidate, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
+    if raw is None or observed != expected_sha256:
+        raise ValueError("calibration source bytes are unavailable or do not match the pinned digest")
+    return raw
+
+
+def _percentile(values: list[float], probability: float) -> float:
+    if not values:
+        raise ValueError("bootstrap interval has no valid resamples")
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * probability
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    return ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower)
+
+
+def calibrate(bundle: object, source_root: Path) -> dict:
+    schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-input-v1.schema.json").read_text(encoding="utf-8"))
+    errors = sorted(Draft202012Validator(schema).iter_errors(bundle), key=lambda error: tuple(str(x) for x in error.absolute_path))
+    if errors:
+        error = errors[0]
+        raise ValueError(f"calibration input schema violation at {list(error.absolute_path)}: {error.message}")
+    source_root = source_root.resolve()
+    source_pins = set()
+    for key in ("preregistration", "acceptance_rubric", "cost_rate_card",
+                "large_model_configuration", "compact_model_configuration"):
+        pin = bundle[key]
+        raw = _read_pinned(source_root, pin["source_reference"], pin["source_sha256"])
+        source_pins.add((pin["source_reference"], pin["source_sha256"]))
+        if key == "preregistration":
+            preregistration = decode_unique_json(raw.decode("utf-8"))
+            if not isinstance(preregistration, dict) or preregistration.get("schema_version") != 6 or not isinstance(
+                preregistration.get("lab09_scenario_configuration"), dict
+            ):
+                raise ValueError("calibration must be tied to a schema-v6 preregistration with explicit Lab 09 values")
+            prereg_schema = decode_unique_json((ROOT / "vision/schemas/decision-preregistration-v6.schema.json").read_text(encoding="utf-8"))
+            prereg_errors = list(Draft202012Validator(prereg_schema).iter_errors(preregistration))
+            if prereg_errors:
+                raise ValueError("pinned Lab 09 preregistration does not satisfy the v6 schema")
+            if pin["source_sha256"] != bundle["preregistration_sha256"]:
+                raise ValueError("preregistration source digest does not match the declared preregistration pin")
+            policy_configs = preregistration.get("policy_configurations")
+            for role in ("large_model", "compact_model"):
+                arm = bundle[f"{role}_arm"]
+                expected = policy_configs.get(arm) if isinstance(policy_configs, dict) else None
+                if (arm == bundle["compact_model_arm" if role == "large_model" else "large_model_arm"]
+                        or not isinstance(expected, dict)
+                        or expected.get("source_reference") != bundle[f"{role}_configuration"]["source_reference"]
+                        or expected.get("source_sha256") != bundle[f"{role}_configuration"]["source_sha256"]):
+                    raise ValueError("model role configuration must match distinct arms in the v6 preregistration")
+    manifest_raw = _read_pinned(source_root, bundle["cohort_manifest"]["source_reference"], bundle["cohort_manifest"]["source_sha256"])
+    source_pins.add((bundle["cohort_manifest"]["source_reference"], bundle["cohort_manifest"]["source_sha256"]))
+    manifest = decode_unique_json(manifest_raw.decode("utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("cohort manifest must be a JSON object")
+    if (manifest.get("schema") != "aetherstack.lab09-calibration-cohort/1"
+            or bundle["calibration_cohort_id"] == bundle["confirmatory_cohort_id"]
+            or manifest.get("calibration_cohort_id") != bundle["calibration_cohort_id"]
+            or manifest.get("confirmatory_cohort_id") != bundle["confirmatory_cohort_id"]
+            or manifest.get("preregistration_sha256") != bundle["preregistration_sha256"]):
+        raise ValueError("cohort manifest identity does not match the calibration bundle")
+    calibration_ids = manifest.get("calibration_task_ids")
+    confirmatory_ids = manifest.get("confirmatory_task_ids")
+    block_ids = manifest.get("calibration_block_ids")
+    if (not isinstance(calibration_ids, list) or not all(isinstance(item, str) and item for item in calibration_ids)
+            or not isinstance(confirmatory_ids, list) or not all(isinstance(item, str) and item for item in confirmatory_ids)
+            or not isinstance(block_ids, list) or not all(isinstance(item, str) and item for item in block_ids)
+            or len(calibration_ids) != len(set(calibration_ids))
+            or len(confirmatory_ids) != len(set(confirmatory_ids)) or len(block_ids) != len(set(block_ids))
+            or set(calibration_ids) & set(confirmatory_ids)
+            or set(calibration_ids) != {task["task_id"] for task in bundle["tasks"]}
+            or set(block_ids) != {task["block_id"] for task in bundle["tasks"]}):
+        raise ValueError("calibration and confirmatory task manifests must be disjoint and match the selected tasks")
+    if len(block_ids) < 2:
+        raise ValueError("Lab 09 calibration requires at least two independent matched blocks")
+
+    materialized = []
+    cost_evidence_classes: set[str] = set()
+    for task in bundle["tasks"]:
+        task_raw = _read_pinned(source_root, task["task_source_reference"], task["task_source_sha256"])
+        task_value = decode_unique_json(task_raw.decode("utf-8"))
+        if not isinstance(task_value, dict) or task_value.get("task_id") != task["task_id"]:
+            raise ValueError("task source does not match its registered task ID")
+        outcome_raw = _read_pinned(source_root, task["outcome_source_reference"], task["outcome_source_sha256"])
+        outcome = extract_json_pointer_value(outcome_raw, task["outcome_json_pointer"])
+        cost_raw = _read_pinned(source_root, task["cost_source_reference"], task["cost_source_sha256"])
+        cost = extract_json_pointer_value(cost_raw, task["cost_json_pointer"])
+        if (not isinstance(outcome, dict) or outcome.get("task_id") != task["task_id"]
+                or outcome.get("reviewer_blinded_to_policy") is not True
+                or outcome.get("rubric_sha256") != bundle["acceptance_rubric"]["source_sha256"]
+                or not isinstance(cost, dict) or cost.get("task_id") != task["task_id"]
+                or cost.get("rate_card_sha256") != bundle["cost_rate_card"]["source_sha256"]
+                or cost.get("cost_attribution_complete") is not True
+                or cost.get("cost_basis") not in {"metered", "registered_allocation"}):
+            raise ValueError("task labels or costs do not match the pinned blinded rubric and rate card")
+        cost_evidence_classes.add(cost["cost_basis"])
+        large_success = outcome.get("large_model_first_sample_acceptable")
+        compact_success = outcome.get("compact_model_first_sample_acceptable")
+        large_cost = cost.get("large_model_first_attempt_cost_usd")
+        compact_cost = cost.get("compact_model_first_attempt_cost_usd")
+        if (not isinstance(large_success, bool) or not isinstance(compact_success, bool)
+                or isinstance(large_cost, bool) or not isinstance(large_cost, (int, float)) or large_cost <= 0
+                or isinstance(compact_cost, bool) or not isinstance(compact_cost, (int, float)) or compact_cost < 0):
+            raise ValueError("task outcome or attributable attempt costs are invalid")
+        for reference_key, digest_key in (
+            ("task_source_reference", "task_source_sha256"),
+            ("outcome_source_reference", "outcome_source_sha256"),
+            ("cost_source_reference", "cost_source_sha256"),
+        ):
+            source_pins.add((task[reference_key], task[digest_key]))
+        materialized.append({
+            "task_id": task["task_id"], "block_id": task["block_id"],
+            "large_success": large_success, "compact_success": compact_success,
+            "large_cost": float(large_cost), "compact_cost": float(compact_cost),
+        })
+    if len({task["task_id"] for task in materialized}) != len(materialized):
+        raise ValueError("calibration task IDs must be unique")
+    by_block = {block_id: [task for task in materialized if task["block_id"] == block_id] for block_id in block_ids}
+    if any(not rows for rows in by_block.values()):
+        raise ValueError("every declared calibration block must contain at least one task")
+
+    rng = random.Random(bundle["bootstrap_seed"])
+    large_rates, compact_rates, cost_ratios = [], [], []
+    for _ in range(BOOTSTRAP_RESAMPLES):
+        sampled_blocks = [rng.choice(block_ids) for _ in block_ids]
+        sampled = [task for block_id in sampled_blocks for task in by_block[block_id]]
+        large_rates.append(100 * sum(task["large_success"] for task in sampled) / len(sampled))
+        compact_rates.append(100 * sum(task["compact_success"] for task in sampled) / len(sampled))
+        large_cost = sum(task["large_cost"] for task in sampled)
+        if large_cost > 0:
+            cost_ratios.append(sum(task["compact_cost"] for task in sampled) / large_cost)
+    if len(cost_ratios) < int(0.95 * BOOTSTRAP_RESAMPLES):
+        raise ValueError("fewer than 95% of paired block bootstrap cost-ratio resamples are defined")
+    values = {
+        "large_model_single_sample_success_pct": 100 * sum(task["large_success"] for task in materialized) / len(materialized),
+        "compact_model_single_sample_success_pct": 100 * sum(task["compact_success"] for task in materialized) / len(materialized),
+        "compact_attempt_cost_ratio": sum(task["compact_cost"] for task in materialized) / sum(task["large_cost"] for task in materialized),
+    }
+    estimates = {
+        "large_model_single_sample_success_pct": {"estimate": values["large_model_single_sample_success_pct"], "unit": "percent", "block_bootstrap_95": [_percentile(large_rates, .025), _percentile(large_rates, .975)]},
+        "compact_model_single_sample_success_pct": {"estimate": values["compact_model_single_sample_success_pct"], "unit": "percent", "block_bootstrap_95": [_percentile(compact_rates, .025), _percentile(compact_rates, .975)]},
+        "compact_attempt_cost_ratio": {"estimate": values["compact_attempt_cost_ratio"], "unit": "compact_total_usd / large_total_usd", "block_bootstrap_95": [_percentile(cost_ratios, .025), _percentile(cost_ratios, .975)]},
+    }
+    artifact = {
+        "schema_version": 1, "artifact_type": "aetherstack.lab09_calibration_estimate",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "calibration_cohort_id": bundle["calibration_cohort_id"],
+        "confirmatory_cohort_id": bundle["confirmatory_cohort_id"],
+        "preregistration_sha256": bundle["preregistration_sha256"],
+        "calibration_input_sha256": _digest(bundle),
+        "policy_arm_bindings": {
+            "large_model_arm": bundle["large_model_arm"],
+            "compact_model_arm": bundle["compact_model_arm"],
+            "large_model_configuration_sha256": bundle["large_model_configuration"]["source_sha256"],
+            "compact_model_configuration_sha256": bundle["compact_model_configuration"]["source_sha256"],
+        },
+        "bootstrap_seed": bundle["bootstrap_seed"], "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
+        "independent_block_count": len(block_ids), "task_count": len(materialized),
+        "cost_evidence_classes": sorted(cost_evidence_classes),
+        "estimates": estimates,
+        "source_pins": [{"source_reference": ref, "source_sha256": sha} for ref, sha in sorted(source_pins)],
+        "limitations": {
+            "sources_rehashed": True, "source_rights_verified": False,
+            "operator_identity_verified": False, "held_out_execution_authorized": False,
+            "split_custody_verified": False,
+            "confirmatory_outcomes_observed": False, "production_authorization": False,
+            "promotion_eligible": False,
+        },
+        "promotion_status": "blocked_pending_responsible_operator_review",
+        "artifact_sha256": "",
+    }
+    artifact["artifact_sha256"] = _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"})
+    output_schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text(encoding="utf-8"))
+    output_errors = sorted(Draft202012Validator(output_schema).iter_errors(artifact), key=lambda error: tuple(str(x) for x in error.absolute_path))
+    if output_errors:
+        raise ValueError(f"calibration estimate schema violation: {output_errors[0].message}")
+    return artifact
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="source-pinned Lab 09 calibration bundle JSON")
+    parser.add_argument("--source-root", type=Path, required=True, help="root for pinned cohort evidence files")
+    args = parser.parse_args(argv)
+    try:
+        input_digest, _, raw = hash_file_no_follow(args.input, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
+        if raw is None:
+            raise ValueError("calibration input could not be read")
+        bundle = decode_unique_json(raw.decode("utf-8"))
+        artifact = calibrate(bundle, args.source_root)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        print(json.dumps({"valid": False, "input_sha256": locals().get("input_digest"), "error": str(exc)}, sort_keys=True), file=sys.stderr)
+        return 2
+    print(json.dumps(artifact, indent=2, sort_keys=True, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

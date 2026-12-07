@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-pin-origin-review-v1.schema.json",
+  "title": "AetherStack external audit pin-origin review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "review_id", "sequence", "supersedes_review_sha256", "review_action", "reviewer_id", "inventory_sha256", "inspection_manifest_sha256", "pin_sources", "issued_at", "expires_at", "review_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-pin-origin-review/1"},
+    "review_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sequence": {"type": "integer", "minimum": 1},
+    "supersedes_review_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "review_action": {"enum": ["accept", "revoke"]},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "inspection_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pin_sources": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["pin_name", "pin_sha256", "source_reference", "source_owner", "reviewed_at"],
+        "properties": {
+          "pin_name": {"enum": ["checkpoint_public_key", "provider_public_key", "attestor_public_key", "custody_trust_manifest"]},
+          "pin_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "source_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+          "source_owner": {"type": "string", "minLength": 1, "maxLength": 200},
+          "reviewed_at": {"type": "string", "format": "date-time"}
+        }
+      }
+    },
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "review_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,739 @@
+{
+  "$defs": {
+    "AttemptCostBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "model_inference_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Model Inference Usd",
+          "type": "number"
+        },
+        "tool_execution_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Tool Execution Usd",
+          "type": "number"
+        },
+        "evaluation_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Evaluation Usd",
+          "type": "number"
+        },
+        "human_review_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Human Review Usd",
+          "type": "number"
+        },
+        "infrastructure_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Infrastructure Usd",
+          "type": "number"
+        },
+        "other_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Other Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "model_inference_usd",
+        "tool_execution_usd",
+        "evaluation_usd",
+        "human_review_usd",
+        "infrastructure_usd",
+        "other_usd"
+      ],
+      "title": "AttemptCostBreakdown",
+      "type": "object"
+    },
+    "MatchedBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "block_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "eligible_tasks": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eligible Tasks"
+        },
+        "source_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Source Reference",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_json_pointer": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Json Pointer"
+        },
+        "policies": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PolicyOutcomes"
+          },
+          "propertyNames": {
+            "enum": [
+              "incumbent",
+              "servingPlanner",
+              "aetherstack"
+            ]
+          },
+          "title": "Policies",
+          "type": "object"
+        }
+      },
+      "required": [
+        "block_id",
+        "source_reference",
+        "source_sha256",
+        "policies"
+      ],
+      "title": "MatchedBlock",
+      "type": "object"
+    },
+    "PolicyOutcomes": {
+      "additionalProperties": false,
+      "properties": {
+        "total_spend_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Total Spend Usd",
+          "type": "number"
+        },
+        "submitted": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Submitted",
+          "type": "integer"
+        },
+        "accepted": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "on_time": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "On Time",
+          "type": "integer"
+        },
+        "accepted_on_time": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Accepted On Time",
+          "type": "integer"
+        },
+        "human_interventions": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Human Interventions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total_spend_usd",
+        "submitted",
+        "accepted",
+        "on_time",
+        "accepted_on_time",
+        "human_interventions"
+      ],
+      "title": "PolicyOutcomes",
+      "type": "object"
+    },
+    "TaskAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_number": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Attempt Number",
+          "type": "integer"
+        },
+        "spend_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Spend Usd",
+          "type": "number"
+        },
+        "cost_breakdown": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttemptCostBreakdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cost_source_reference": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Source Reference"
+        },
+        "cost_source_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Source Sha256"
+        },
+        "automated_checks": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ],
+          "title": "Automated Checks",
+          "type": "string"
+        },
+        "human_review": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "not_reviewed",
+            "not_required"
+          ],
+          "title": "Human Review",
+          "type": "string"
+        },
+        "patch_reference": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patch Reference"
+        },
+        "patch_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patch Sha256"
+        },
+        "review_reference": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Reference"
+        },
+        "review_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Sha256"
+        },
+        "verifier_audit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerifierAudit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "failure_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Failure Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "attempt_number",
+        "spend_usd",
+        "automated_checks",
+        "human_review"
+      ],
+      "title": "TaskAttempt",
+      "type": "object"
+    },
+    "TaskPolicyRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "submitted": {
+          "title": "Submitted",
+          "type": "boolean"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "on_time": {
+          "title": "On Time",
+          "type": "boolean"
+        },
+        "review_required": {
+          "title": "Review Required",
+          "type": "boolean"
+        },
+        "human_interventions": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Human Interventions",
+          "type": "integer"
+        },
+        "attempts": {
+          "items": {
+            "$ref": "#/$defs/TaskAttempt"
+          },
+          "maxItems": 100,
+          "title": "Attempts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "submitted",
+        "accepted",
+        "on_time",
+        "review_required",
+        "human_interventions",
+        "attempts"
+      ],
+      "title": "TaskPolicyRecord",
+      "type": "object"
+    },
+    "TaskRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Task Id",
+          "type": "string"
+        },
+        "block_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "task_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Task Reference",
+          "type": "string"
+        },
+        "task_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Task Sha256",
+          "type": "string"
+        },
+        "execution_context_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Execution Context Sha256"
+        },
+        "policies": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TaskPolicyRecord"
+          },
+          "propertyNames": {
+            "enum": [
+              "incumbent",
+              "servingPlanner",
+              "aetherstack"
+            ]
+          },
+          "title": "Policies",
+          "type": "object"
+        }
+      },
+      "required": [
+        "task_id",
+        "block_id",
+        "task_reference",
+        "task_sha256",
+        "policies"
+      ],
+      "title": "TaskRecord",
+      "type": "object"
+    },
+    "VerifierAudit": {
+      "additionalProperties": false,
+      "description": "Source-pinned stratified adjudication of one verifier decision.",
+      "properties": {
+        "sampling_stratum": {
+          "enum": [
+            "verifier_pass",
+            "verifier_fail"
+          ],
+          "title": "Sampling Stratum",
+          "type": "string"
+        },
+        "sampling_design": {
+          "enum": [
+            "weighted_block_cluster",
+            "within_block_stratified_srs"
+          ],
+          "title": "Sampling Design",
+          "type": "string"
+        },
+        "sampling_plan_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Sampling Plan Reference",
+          "type": "string"
+        },
+        "sampling_plan_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Sampling Plan Sha256",
+          "type": "string"
+        },
+        "stratum_frame_size": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stratum Frame Size"
+        },
+        "stratum_sample_size": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stratum Sample Size"
+        },
+        "inclusion_probability": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Inclusion Probability",
+          "type": "number"
+        },
+        "adjudicated_truth": {
+          "enum": [
+            "acceptable",
+            "unacceptable"
+          ],
+          "title": "Adjudicated Truth",
+          "type": "string"
+        },
+        "reviewer_blinded": {
+          "title": "Reviewer Blinded",
+          "type": "boolean"
+        },
+        "policy_configuration_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Policy Configuration Sha256",
+          "type": "string"
+        },
+        "acceptance_rubric_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Acceptance Rubric Reference",
+          "type": "string"
+        },
+        "acceptance_rubric_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Acceptance Rubric Sha256",
+          "type": "string"
+        },
+        "verifier_output_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Verifier Output Reference",
+          "type": "string"
+        },
+        "verifier_output_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Verifier Output Sha256",
+          "type": "string"
+        },
+        "adjudication_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Adjudication Reference",
+          "type": "string"
+        },
+        "adjudication_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Adjudication Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sampling_stratum",
+        "sampling_design",
+        "sampling_plan_reference",
+        "sampling_plan_sha256",
+        "inclusion_probability",
+        "adjudicated_truth",
+        "reviewer_blinded",
+        "policy_configuration_sha256",
+        "acceptance_rubric_reference",
+        "acceptance_rubric_sha256",
+        "verifier_output_reference",
+        "verifier_output_sha256",
+        "adjudication_reference",
+        "adjudication_sha256"
+      ],
+      "title": "VerifierAudit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Source-pinned aggregate outcomes, optionally with matched uncertainty evidence.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "eligible_task_count": {
+      "maximum": 10000000,
+      "minimum": 1,
+      "title": "Eligible Task Count",
+      "type": "integer"
+    },
+    "policies": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PolicyOutcomes"
+      },
+      "propertyNames": {
+        "enum": [
+          "incumbent",
+          "servingPlanner",
+          "aetherstack"
+        ]
+      },
+      "title": "Policies",
+      "type": "object"
+    },
+    "evidence_status": {
+      "anyOf": [
+        {
+          "enum": [
+            "measured",
+            "modeled",
+            "synthetic"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence Status"
+    },
+    "trial_input_manifest_reference": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trial Input Manifest Reference"
+    },
+    "trial_input_manifest_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trial Input Manifest Sha256"
+    },
+    "execution_context_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Context Sha256"
+    },
+    "execution_observation_reference": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Observation Reference"
+    },
+    "execution_observation_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Observation Sha256"
+    },
+    "executor_custody_proof_reference": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Executor Custody Proof Reference"
+    },
+    "executor_custody_proof_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Executor Custody Proof Sha256"
+    },
+    "matched_blocks": {
+      "items": {
+        "$ref": "#/$defs/MatchedBlock"
+      },
+      "maxItems": 1000,
+      "title": "Matched Blocks",
+      "type": "array"
+    },
+    "task_records": {
+      "items": {
+        "$ref": "#/$defs/TaskRecord"
+      },
+      "maxItems": 50000,
+      "title": "Task Records",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "eligible_task_count",
+    "policies"
+  ],
+  "title": "DecisionOutcomeEvidence",
+  "type": "object"
+}

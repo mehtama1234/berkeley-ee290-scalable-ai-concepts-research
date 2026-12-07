@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-evidence-reference-v1.schema.json",
+  "title": "AetherStack trial readiness evidence reference v1",
+  "description": "A tenant-scoped citation submitted by the assigned owner for one open readiness field. This is not evidence verification, field completion, data-rights approval, or execution authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_sha256",
+    "field_name",
+    "owner",
+    "evidence_reference",
+    "evidence_sha256",
+    "rationale"
+  ],
+  "properties": {
+    "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "field_name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "owner": {
+      "type": "string",
+      "enum": [
+        "Decision Owner", "Policy Owner", "Data Steward", "Reviewers",
+        "Trial Coordinator", "Trial Analyst", "Workbench Freezer", "Custodian",
+        "Data Owner", "Cost Owner", "Cost Owners"
+      ]
+    },
+    "evidence_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/source-evidence-rights-pin-approval-digest-checkpoint-witness-v1.schema.json",
+  "title": "Approval digest checkpoint pointer witness v1",
+  "description": "A second-person signed witness receipt binding the exact current runtime pointer to the signed checkpoint and tenant head.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "witness_id", "tenant_id", "checkpoint_pin_file_sha256", "checkpoint_sha256",
+    "checkpoint_sequence", "registry_sha256", "tenant_sequence", "head_approval_receipt_sha256",
+    "witness_reference", "witnessed_at", "expires_at", "trust_manifest_sha256",
+    "authorization_changed", "production_access_granted", "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "aetherstack.source-evidence-rights-pin-approval-digest-checkpoint-witness/1"},
+    "witness_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "checkpoint_pin_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tenant_sequence": {"type": "integer", "minimum": 1},
+    "head_approval_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "witness_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "witnessed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

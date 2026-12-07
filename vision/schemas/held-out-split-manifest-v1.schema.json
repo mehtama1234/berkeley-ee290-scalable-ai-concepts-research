@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/held-out-split-manifest-v1.schema.json",
+  "title": "AetherStack held-out split manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "eligible_task_manifest_sha256", "held_out_task_ids"],
+  "properties": {
+    "schema": { "const": "aetherstack.held-out-split-manifest/1" },
+    "eligible_task_manifest_sha256": { "$ref": "#/$defs/sha256" },
+    "held_out_task_ids": {
+      "type": "array", "minItems": 1, "maxItems": 100000,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "uniqueItems": true
+    }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+}

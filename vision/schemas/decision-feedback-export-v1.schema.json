@@ -1,0 +1,702 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/decision-feedback-export-v1.schema.json",
+  "title": "AetherStack tenant-bound decision feedback export v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "tenant_id",
+    "report",
+    "report_sha256",
+    "artifact_sha256",
+    "audit_event",
+    "report_canonical_json"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.decision-feedback-export/1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report": {
+      "$ref": "#/$defs/feedbackReport"
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_event": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audit_id",
+            "occurred_at",
+            "actor_sub",
+            "tenant_id",
+            "action",
+            "record_id",
+            "previous_hash",
+            "event_hash",
+            "details"
+          ],
+          "properties": {
+            "audit_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "occurred_at": {
+              "type": "string"
+            },
+            "actor_sub": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "action": {
+              "const": "decision_record.feedback_report.export"
+            },
+            "record_id": {
+              "type": "null"
+            },
+            "previous_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "event_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "details": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "report_sha256",
+                "report_schema_version"
+              ],
+              "properties": {
+                "report_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "report_schema_version": {
+                  "const": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report_canonical_json": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "feedbackReport": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://aetherstack.dev/schemas/decision-feedback-report-v1.schema.json",
+      "title": "AetherStack authenticated tenant decision feedback report v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schema_version",
+        "scope",
+        "basis",
+        "cohort_calibration_method",
+        "decision_record_count",
+        "operator_decision_count",
+        "reported_outcome_count",
+        "evidence_origin_claims_verified",
+        "data_rights_verified",
+        "held_out_execution_authorized",
+        "held_out_outcomes_included",
+        "operator_review_effects_are_causal",
+        "package_review_choice_measurements_are_causal",
+        "operator_review_effects_authorize_policy",
+        "feedback_changes_saved_recommendations",
+        "held_out_outcome_count",
+        "package_review_choice_measurements",
+        "reviewed_provider_review_bundle_current_status_counts",
+        "groups"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aetherstack.decision-feedback-report/1"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "scope": {
+          "const": "authenticated_tenant"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "cohort_calibration_method": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unit",
+            "eligibility",
+            "estimate",
+            "interval",
+            "interval_inputs",
+            "causal_interpretation",
+            "provenance_verified",
+            "policy_authorization"
+          ],
+          "properties": {
+            "unit": {
+              "type": "string"
+            },
+            "eligibility": {
+              "type": "string"
+            },
+            "estimate": {
+              "type": "string"
+            },
+            "interval": {
+              "type": "string"
+            },
+            "interval_inputs": {
+              "type": "string"
+            },
+            "causal_interpretation": {
+              "const": false
+            },
+            "provenance_verified": {
+              "const": false
+            },
+            "policy_authorization": {
+              "const": false
+            }
+          }
+        },
+        "decision_record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator_decision_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reported_outcome_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_origin_claims_verified": {
+          "const": false
+        },
+        "data_rights_verified": {
+          "const": false
+        },
+        "held_out_execution_authorized": {
+          "const": false
+        },
+        "held_out_outcomes_included": {
+          "const": false
+        },
+        "operator_review_effects_are_causal": {
+          "const": false
+        },
+        "package_review_choice_measurements_are_causal": {
+          "const": false
+        },
+        "operator_review_effects_authorize_policy": {
+          "const": false
+        },
+        "feedback_changes_saved_recommendations": {
+          "const": false
+        },
+        "held_out_outcome_count": {
+          "const": 0
+        },
+        "package_review_choice_measurements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first_follow_up",
+            "changed",
+            "retained",
+            "deferred_follow_up",
+            "missing_baseline",
+            "repeated_follow_up"
+          ],
+          "properties": {
+            "first_follow_up": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retained": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "deferred_follow_up": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_baseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "repeated_follow_up": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reviewed_provider_review_bundle_current_status_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workload",
+              "evidence_status",
+              "evidence_origin",
+              "evidence_origin_verified",
+              "data_rights_verified",
+              "held_out_execution_authorized",
+              "decision_record_count",
+              "operator_decisions",
+              "reported_outcomes",
+              "source_verification",
+              "prediction_assessments",
+              "execution_evidence_statuses",
+              "reported_metric_comparisons",
+              "recommendation_review_effects",
+              "reviewed_provider_review_bundle_counts",
+              "reviewed_provider_review_bundle_current_status_counts",
+              "operator_choice_vs_prediction",
+              "operator_choice_vs_initial_plan",
+              "operator_choice_after_reported_metrics",
+              "prediction_check_eligible_record_count",
+              "execution_evidence_required_record_count",
+              "execution_evidence_verified_record_count",
+              "outcomes_by_prediction_assessment",
+              "outcomes_by_source_class",
+              "outcomes_after_review_effect",
+              "cohort_calibration_by_source_class",
+              "frozen_cohort_calibration_by_source_class",
+              "package_review_choice_measurements"
+            ],
+            "properties": {
+              "workload": {
+                "type": "string"
+              },
+              "evidence_status": {
+                "type": "string"
+              },
+              "evidence_origin": {
+                "type": "string"
+              },
+              "evidence_origin_verified": {
+                "const": false
+              },
+              "data_rights_verified": {
+                "const": false
+              },
+              "held_out_execution_authorized": {
+                "const": false
+              },
+              "decision_record_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "operator_decisions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "reported_outcomes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "source_verification": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "prediction_assessments": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "execution_evidence_statuses": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "reported_metric_comparisons": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "recommendation_review_effects": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "reviewed_provider_review_bundle_counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "reviewed_provider_review_bundle_current_status_counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "operator_choice_vs_prediction": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "operator_choice_vs_initial_plan": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "operator_choice_after_reported_metrics": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "prediction_check_eligible_record_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "execution_evidence_required_record_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "execution_evidence_verified_record_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outcomes_by_prediction_assessment": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/countMap"
+                }
+              },
+              "outcomes_by_source_class": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "results",
+                    "source_checks",
+                    "metrics_reconciliation"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "source_checks": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "metrics_reconciliation": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "outcomes_after_review_effect": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/countMap"
+                  }
+                }
+              },
+              "cohort_calibration_by_source_class": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "latest_record_count",
+                    "eligible_binary_outcome_count",
+                    "confirmed_count",
+                    "reversed_count",
+                    "excluded_unverified_source_count",
+                    "excluded_nonbinary_result_count",
+                    "confirmed_rate",
+                    "wilson_95"
+                  ],
+                  "properties": {
+                    "latest_record_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "eligible_binary_outcome_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "confirmed_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "reversed_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "excluded_unverified_source_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "excluded_nonbinary_result_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "confirmed_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "wilson_95": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "lower",
+                            "upper"
+                          ],
+                          "properties": {
+                            "lower": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "upper": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "frozen_cohort_calibration_by_source_class": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "latest_record_count",
+                    "eligible_binary_outcome_count",
+                    "confirmed_count",
+                    "reversed_count",
+                    "excluded_unverified_source_count",
+                    "excluded_nonbinary_result_count",
+                    "confirmed_rate",
+                    "wilson_95",
+                    "frozen_eligible_record_count",
+                    "excluded_frozen_ineligible_count"
+                  ],
+                  "properties": {
+                    "latest_record_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "eligible_binary_outcome_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "confirmed_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "reversed_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "excluded_unverified_source_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "excluded_nonbinary_result_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "confirmed_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "wilson_95": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "lower",
+                            "upper"
+                          ],
+                          "properties": {
+                            "lower": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "upper": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "frozen_eligible_record_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "excluded_frozen_ineligible_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "package_review_choice_measurements": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "first_follow_up",
+                  "changed",
+                  "retained",
+                  "deferred_follow_up",
+                  "missing_baseline",
+                  "repeated_follow_up"
+                ],
+                "properties": {
+                  "first_follow_up": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "changed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "retained": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "deferred_follow_up": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "missing_baseline": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "repeated_follow_up": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "countMap": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

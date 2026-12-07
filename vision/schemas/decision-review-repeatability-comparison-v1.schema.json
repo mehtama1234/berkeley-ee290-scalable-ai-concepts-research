@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-repeatability-comparison-v1.schema.json",
+  "title": "AetherStack decision review repeatability comparison v1",
+  "description": "Durable side-by-side aggregate comparison with explicit but unauthenticated reviewer disposition; does not establish evidence rights or authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "valid_input", "left", "right", "same_implementation", "projection_comparison", "reviewer_disposition", "comparison_interpretable", "second_person_approval_required", "source_evidence_reauthenticated", "task_rows_included", "authorization_changed", "data_rights_verified", "held_out_execution_authorized", "production_access_granted", "comparison_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-repeatability-comparison/1"},
+    "valid_input": {"const": true},
+    "left": {"$ref": "#/$defs/side"},
+    "right": {"$ref": "#/$defs/side"},
+    "same_implementation": {"type": "boolean"},
+    "projection_comparison": {"type": "object", "additionalProperties": {"type": "object"}},
+    "reviewer_disposition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["compatibility", "reviewer_id", "rationale", "authenticated", "cross_version_compatibility_asserted_by_reviewer"],
+      "properties": {
+        "compatibility": {"enum": ["comparable", "not_comparable"]},
+        "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "authenticated": {"const": false},
+        "cross_version_compatibility_asserted_by_reviewer": {"type": "boolean"}
+      }
+    },
+    "comparison_interpretable": {"type": "boolean"},
+    "second_person_approval_required": {"type": "boolean"},
+    "source_evidence_reauthenticated": {"const": false},
+    "task_rows_included": {"const": false},
+    "authorization_changed": {"const": false},
+    "data_rights_verified": {"const": false},
+    "held_out_execution_authorized": {"const": false},
+    "production_access_granted": {"const": false},
+    "comparison_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "side": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_sha256", "file_sha256", "origin_packet_sha256", "calculation_implementation"],
+      "properties": {
+        "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "origin_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "calculation_implementation": {"type": "object"}
+      }
+    }
+  }
+}

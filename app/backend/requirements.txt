@@ -4,3 +4,5 @@ uvicorn>=0.32,<1
 pytest>=8,<10
 httpx>=0.27,<0.29
 pscript==0.8.1
+jsonschema>=4.20,<5
+PyJWT[crypto]>=2.10,<3

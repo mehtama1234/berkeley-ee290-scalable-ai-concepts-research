@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { base } from "../api/client";
 
 const folder = base + "static-data/experiments/harness-compaction/";
+const liveRunFolder = folder + "live-llm-run-47044203397/";
+const replicationRunFolder = folder + "live-llm-run-47194727242/";
 const armNames: Record<string, string> = {
   raw_append: "Raw append (incumbent)",
   window_last1: "Sliding window (last 1 turn)",
@@ -47,6 +49,7 @@ interface Comparison {
 interface HarnessScore {
   schema_version: string;
   execution_mode: string;
+  cost_model?: { type?: string; llm_model?: string };
   max_attempts: number;
   deadline_s: number;
   bootstrap_draws: number;
@@ -64,19 +67,37 @@ interface HarnessScore {
 
 const pct = (n: number | null) =>
   n === null ? "Undefined" : (100 * n).toFixed(1) + "%";
+const pctExact = (n: number | null) =>
+  n === null ? "Undefined" : (100 * n).toFixed(4) + "%";
 
 export function HarnessCompaction() {
   const [score, setScore] = useState<HarnessScore>();
+  const [liveScore, setLiveScore] = useState<HarnessScore>();
+  const [replicationScore, setReplicationScore] = useState<HarnessScore>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(folder + "score.json", { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw Error("Missing harness compaction measurements");
-        return res.json();
+    Promise.all([
+      fetch(folder + "score.json", { signal: controller.signal }),
+      fetch(liveRunFolder + "score.json", { signal: controller.signal }),
+      fetch(replicationRunFolder + "score.json", { signal: controller.signal }),
+    ])
+      .then(async ([localRes, liveRes, replicationRes]) => {
+        if (!localRes.ok || !liveRes.ok || !replicationRes.ok) {
+          throw Error("Missing local, live, or replication harness measurements");
+        }
+        return Promise.all([
+          localRes.json(),
+          liveRes.json(),
+          replicationRes.json(),
+        ]) as Promise<[HarnessScore, HarnessScore, HarnessScore]>;
       })
-      .then(setScore)
+      .then(([local, live, replication]) => {
+        setScore(local);
+        setLiveScore(live);
+        setReplicationScore(replication);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
@@ -85,11 +106,15 @@ export function HarnessCompaction() {
 
   const pfArm = score?.totals["compact_plus_preflight"];
   const scArm = score?.totals["structured_compact"];
+  const replicationStructured =
+    replicationScore?.comparisons_vs_raw_append.structured_compact;
+  const replicationPreflight =
+    replicationScore?.comparisons_vs_raw_append.compact_plus_preflight;
 
   return (
     <section aria-label="Context compaction and step-verification harness trial">
-      <h3>Plane 5: Does structured compaction + AST pre-flight beat raw append?</h3>
-      {!score ? (
+      <h3>Plane 5: Compaction evidence across execution modes</h3>
+      {!score || !liveScore || !replicationScore ? (
         <p role="status">
           {failed
             ? "Harness compaction measurements could not be loaded."
@@ -97,6 +122,175 @@ export function HarnessCompaction() {
         </p>
       ) : (
         <>
+          <p>
+            The deterministic local trial and live Qwen trials use different
+            inference-cost models and deadlines. Compare each policy with its
+            own <em>raw append</em> reference; effective seconds are not
+            cross-run or production dollar costs.
+          </p>
+          <div className="scroll">
+            <table aria-label="Deterministic and live Qwen harness results">
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Local qualified / submitted</th>
+                  <th>Local effective s / qualified</th>
+                  <th>Local cost delta vs. raw append (95% CI)</th>
+                  <th>Local gate</th>
+                  <th>Run 47044203397 qualified / submitted</th>
+                  <th>Run 47044203397 effective s / qualified</th>
+                  <th>Run 47044203397 cost delta vs. raw append (95% CI)</th>
+                  <th>Run 47044203397 gate</th>
+                  <th>Run 47194727242 qualified / submitted</th>
+                  <th>Run 47194727242 effective s / qualified</th>
+                  <th>Run 47194727242 cost delta vs. raw append (95% CI)</th>
+                  <th>Run 47194727242 gate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {armOrder.map((key) => {
+                  const localTotal = score.totals[key];
+                  const liveTotal = liveScore.totals[key];
+                  const localComparison = score.comparisons_vs_raw_append[key];
+                  const liveComparison =
+                    liveScore.comparisons_vs_raw_append[key];
+                  const replicationTotal = replicationScore.totals[key];
+                  const replicationComparison =
+                    replicationScore.comparisons_vs_raw_append[key];
+                  const comparisonText = (comparison: Comparison | undefined) =>
+                    comparison?.interval
+                      ? `${pctExact(comparison.fraction_difference)} (${pctExact(comparison.interval[0])} to ${pctExact(comparison.interval[1])})`
+                      : "Reference";
+                  const gateText = (comparison: Comparison | undefined) =>
+                    comparison
+                      ? comparison.clear
+                        ? "Clears registered gate"
+                        : "Does not clear gate"
+                      : "Reference arm";
+                  return (
+                    <tr key={key}>
+                      <th>{armNames[key]}</th>
+                      <td>
+                        {localTotal.qualified} / {localTotal.submitted}
+                      </td>
+                      <td>
+                        {localTotal.effective_cost_s_per_qualified?.toFixed(6) ??
+                          "Undefined"}
+                      </td>
+                      <td>{comparisonText(localComparison)}</td>
+                      <td>{gateText(localComparison)}</td>
+                      <td>
+                        {liveTotal.qualified} / {liveTotal.submitted}
+                      </td>
+                      <td>
+                        {liveTotal.effective_cost_s_per_qualified?.toFixed(6) ??
+                          "Undefined"}
+                      </td>
+                      <td>{comparisonText(liveComparison)}</td>
+                      <td>{gateText(liveComparison)}</td>
+                      <td>
+                        {replicationTotal.qualified} / {replicationTotal.submitted}
+                      </td>
+                      <td>
+                        {replicationTotal.effective_cost_s_per_qualified?.toFixed(6) ??
+                          "Undefined"}
+                      </td>
+                      <td>{comparisonText(replicationComparison)}</td>
+                      <td>{gateText(replicationComparison)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>Decision across trials:</strong> the deterministic score
+            advanced {score.advance.map((arm) => armNames[arm] ?? arm).join(", ")}
+            to live endpoint evaluation. Run 47044203397 then cleared the
+            registered 15% gate for structured state compaction and did not
+            clear it for compaction plus AST pre-flight. Fresh run 47194727242 did not
+            clear the gate for any arm: structured compaction measured{" "}
+            {pctExact(replicationStructured?.fraction_difference ?? null)}{" "}
+            cost delta (95% interval: [
+            {pctExact(replicationStructured?.interval?.[0] ?? null)},{" "}
+            {pctExact(replicationStructured?.interval?.[1] ?? null)}]).
+            Compaction plus pre-flight measured{" "}
+            {pctExact(replicationPreflight?.fraction_difference ?? null)}{" "}
+            (95% interval: [
+            {pctExact(replicationPreflight?.interval?.[0] ?? null)},{" "}
+            {pctExact(replicationPreflight?.interval?.[1] ?? null)}]). The
+            replication verdict retains raw append for this benchmark.
+          </p>
+          <details>
+            <summary>
+              Live run 47044203397 evidence boundary ({liveScore.execution_mode})
+            </summary>
+            <p>
+              Model: {liveScore.cost_model?.llm_model ?? "live endpoint"};
+              deadline: {liveScore.deadline_s.toFixed(1)} seconds; preregistered
+              reduction threshold: {Math.abs(liveScore.advance_threshold_fraction * 100).toFixed(0)}%.
+            </p>
+            <p>
+              This live endpoint run measured Qwen-generated patch trajectories
+              and endpoint wall time for its 32-task evaluation cohort. Those
+              observations apply to this run and do not establish transfer to
+              another model or workload.
+            </p>
+            <p><strong>Measured in this run:</strong></p>
+            <ul>
+              {liveScore.what_is_measured.map((item, idx) => (
+                <li key={`live-measured-${idx}`}>{item}</li>
+              ))}
+            </ul>
+            <p><strong>Still not established:</strong></p>
+            <ul>
+              {liveScore.what_requires_live_llm_endpoint
+                .filter((item) => /KV-cache|Human code-review/.test(item))
+                .map((item, idx) => (
+                <li key={`live-limits-${idx}`}>{item}</li>
+                ))}
+            </ul>
+            <p>
+              <a href={liveRunFolder + "provenance.json"}>Run and artifact provenance</a>
+              {" · "}
+              <a href={liveRunFolder + "score.json"}>Live score</a>
+              {" · "}
+              <a href={liveRunFolder + "ledger.json"}>Live attempt ledger</a>
+            </p>
+          </details>
+          <details>
+            <summary>
+              Live replication 47194727242 evidence boundary ({replicationScore.execution_mode})
+            </summary>
+            <p>
+              Model: {replicationScore.cost_model?.llm_model ?? "live endpoint"};
+              deadline: {replicationScore.deadline_s.toFixed(1)} seconds;
+              preregistered reduction threshold: {Math.abs(replicationScore.advance_threshold_fraction * 100).toFixed(0)}%.
+            </p>
+            <p>
+              The run made fresh Qwen endpoint calls on the same fixed Eval/0–Eval/31
+              task definitions as run 47044203397. It is a replication on that held-out
+              task cohort, not a fresh task population. Structured compaction measured{" "}
+              {pctExact(replicationStructured?.fraction_difference ?? null)} cost delta
+              with a 95% block-bootstrap interval of{" "}
+              [{pctExact(replicationStructured?.interval?.[0] ?? null)},{" "}
+              {pctExact(replicationStructured?.interval?.[1] ?? null)}], so it did not
+              meet the 15% point threshold. No arm cleared all registered gates; the
+              score verdict is to retain raw append for this benchmark.
+            </p>
+            <p>
+              This run does not establish human review acceptance, production GPU-dollar
+              savings, or a matched operator-serving-planner comparison. Keep production
+              expansion at no-go pending a permissioned, matched workload trial.
+            </p>
+            <p>
+              <a href={replicationRunFolder + "provenance.json"}>Run and artifact provenance</a>
+              {" · "}
+              <a href={replicationRunFolder + "score.json"}>Replication score</a>
+              {" · "}
+              <a href={replicationRunFolder + "ledger.json"}>Replication attempt ledger</a>
+            </p>
+          </details>
           <p>
             Thirty-two held-out Python bug-repair tasks ran in eight disjoint
             four-task blocks after an eight-task calibration split. Every arm

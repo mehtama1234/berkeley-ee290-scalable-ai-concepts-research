@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/preflight-report-signature-v1.schema.json",
+  "title": "AetherStack preflight report detached signature v1",
+  "description": "Ed25519 signature over the exact raw bytes of one trial-input or decision-outcome preflight report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "algorithm", "artifact_kind", "report_sha256", "key_id", "signature_base64"],
+  "properties": {
+    "schema": {"const": "aetherstack.preflight-report-signature/1"},
+    "algorithm": {"const": "Ed25519"},
+    "artifact_kind": {"enum": ["trial_input_preflight_report", "decision_outcome_preflight_report"]},
+    "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature_base64": {"type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$"}
+  }
+}

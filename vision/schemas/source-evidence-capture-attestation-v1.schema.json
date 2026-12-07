@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/source-evidence-capture-attestation-v1.schema.json",
+  "title": "Signed source evidence capture attestation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "attestation_id", "source_evidence_receipt_sha256", "content_sha256", "source_reference", "retrieved_by", "retrieval_method", "capture_system_id", "captured_at", "valid_until", "signer_trust_manifest_sha256", "attestation_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.source-evidence-capture-attestation/1"},
+    "attestation_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "source_evidence_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_reference": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "retrieved_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "retrieval_method": {"enum": ["synthetic_fixture", "manual_export", "authenticated_adapter"]},
+    "capture_system_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "signer_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "attestation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

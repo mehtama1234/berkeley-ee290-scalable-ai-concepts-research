@@ -1,0 +1,389 @@
+{
+  "schema_version": 3,
+  "entries": [
+    {
+      "task_id": "browser-task-1",
+      "policy": "incumbent",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/0"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/1"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/2"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/3"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/4"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/5"
+        }
+      ]
+    },
+    {
+      "task_id": "browser-task-1",
+      "policy": "servingPlanner",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/6"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/7"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/8"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/9"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/10"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/11"
+        }
+      ]
+    },
+    {
+      "task_id": "browser-task-1",
+      "policy": "aetherstack",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/12"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/13"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/14"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/15"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/16"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/17"
+        }
+      ]
+    },
+    {
+      "task_id": "browser-task-2",
+      "policy": "incumbent",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/18"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/19"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/20"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/21"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/22"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/23"
+        }
+      ]
+    },
+    {
+      "task_id": "browser-task-2",
+      "policy": "servingPlanner",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/24"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/25"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/26"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/27"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/28"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/29"
+        }
+      ]
+    },
+    {
+      "task_id": "browser-task-2",
+      "policy": "aetherstack",
+      "attempt_number": 1,
+      "spend_usd": 6.0,
+      "cost_breakdown": {
+        "model_inference_usd": 4.0,
+        "tool_execution_usd": 1.0,
+        "evaluation_usd": 0.5,
+        "human_review_usd": 0.5,
+        "infrastructure_usd": 0.0,
+        "other_usd": 0.0
+      },
+      "component_evidence": [
+        {
+          "component": "model_inference_usd",
+          "amount_usd": 4.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/30"
+        },
+        {
+          "component": "tool_execution_usd",
+          "amount_usd": 1.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/31"
+        },
+        {
+          "component": "evaluation_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/32"
+        },
+        {
+          "component": "human_review_usd",
+          "amount_usd": 0.5,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/33"
+        },
+        {
+          "component": "infrastructure_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/34"
+        },
+        {
+          "component": "other_usd",
+          "amount_usd": 0.0,
+          "source_reference": "app/backend/tests/fixtures/attempt-cost-evidence-source.synthetic.json",
+          "source_sha256": "a759087008aa85c6d7ac72bfd34a671c3b2739832ef04dcbba0aadaab00895d9",
+          "allocation_basis": "synthetic fixture allocation from the matched task cost schedule",
+          "source_json_pointer": "/claims/35"
+        }
+      ]
+    }
+  ]
+}

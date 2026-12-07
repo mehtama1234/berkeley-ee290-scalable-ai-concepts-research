@@ -1,11 +1,13 @@
 # Codex Implementation Handoff Specification — AetherStack Full-Stack Workbench
 
 > **Audience:** Autonomous coding agent (Codex) tasked with building the full-stack **AetherStack Research & Platform Visionary Workbench** inside `mehtama1234/berkeley-ee290-scalable-ai-concepts-research`.
+>
+> **Lab inventory:** The interactive simulator currently covers lab01–lab09, including a cross-plane hypothetical Horizon 3 scenario whose assumptions must remain visibly labeled.
 > **Canonical Specs to Read First:**
 > 1. `vision/NORTH-STAR-VISION.md` (5 Product Planes, 3 Flywheels, 3 Horizons)
 > 2. `vision/BACKEND-SYSTEM-DESIGN.md` (FastAPI services, parameterized simulators, REST contracts)
 > 3. `vision/FRONTEND-SYSTEM-DESIGN.md` (5 Views, component tree, tokens, responsive/a11y budgets)
-> 4. `papers/catalog.json`, `vision/planes.json`, `mml/*.json`, `labs/lab01..lab08*.py`, `data/exports/lab-verification-results.json`
+> 4. `papers/catalog.json`, `vision/planes.json`, `mml/*.json`, `labs/lab01..lab09*.py`, `data/exports/lab-verification-results.json`
 
 ---
 
@@ -55,7 +57,7 @@ app/
 4. **Gate:** `pytest app/backend/tests/test_api.py` passes 100%, `sha256_integrity_ok == True`, and `claims_allowed == False` is preserved on all 8 draft MML packets.
 
 ### Milestone 2 — Parameterized Zero-GPU Simulators & Cross-Plane Flywheel Calculator
-1. Implement `app/backend/simulators.py` covering all 8 labs (`lab01`–`lab08`) with Pydantic range validation and explicit `BreakpointAlert` triggers (matching `vision/BACKEND-SYSTEM-DESIGN.md` §3).
+1. Implement `app/backend/simulators.py` covering all 9 labs (`lab01`–`lab09`) with Pydantic range validation and explicit `BreakpointAlert` triggers (matching `vision/BACKEND-SYSTEM-DESIGN.md` §3).
 2. **Baseline Parity Invariant:** Calling `simulate(lab_id, default_params)` MUST reproduce the exact baseline metrics in `data/exports/lab-verification-results.json` within `0.1%` tolerance.
 3. Implement `app/backend/flywheel.py` (`POST /api/v1/vision/flywheel-calc`) combining KV memory, RDMA disaggregation, RLVR rollout cost, and $p^T$ harness survival into one unified diagnosis.
 4. Implement `app/backend/export_static.py`.

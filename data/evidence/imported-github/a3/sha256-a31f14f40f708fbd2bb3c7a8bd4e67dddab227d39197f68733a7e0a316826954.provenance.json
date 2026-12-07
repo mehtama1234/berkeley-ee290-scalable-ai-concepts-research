@@ -1,0 +1,11 @@
+{
+  "commit": "60bcc692c1b73c6300dd03eba4656aad107523da",
+  "imported_at": "2026-12-03T23:29:00.014989+00:00",
+  "local_reference": "data/evidence/imported-github/a3/sha256-a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954.blob",
+  "repository": "mehtama1234/frontier-signal-atlas",
+  "schema": "aetherstack.github-evidence-import/1",
+  "sha256": "a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954",
+  "source_path": "data/signal-ledger.json",
+  "source_uri": "https://github.com/mehtama1234/frontier-signal-atlas/blob/60bcc692c1b73c6300dd03eba4656aad107523da/data/signal-ledger.json",
+  "status": "content_hash_verified"
+}

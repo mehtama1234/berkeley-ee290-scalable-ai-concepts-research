@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/source-evidence-rights-decision-v1.schema.json",
+  "title": "AetherStack source-evidence rights decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "decision_id", "decision_owner", "basis_reference", "source_evidence_receipt_sha256", "content_sha256", "requested_use", "decision", "issued_at", "expires_at", "decision_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.source-evidence-rights-decision/1"},
+    "decision_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "decision_owner": {"type": "string", "minLength": 1, "maxLength": 200},
+    "basis_reference": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "source_evidence_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "requested_use": {"enum": ["public_evaluation", "internal_evaluation", "private_workload", "held_out_workload"]},
+    "decision": {"enum": ["permitted", "denied"]},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "decision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

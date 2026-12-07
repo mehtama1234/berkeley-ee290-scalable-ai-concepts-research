@@ -1,0 +1,62 @@
+{
+  "schema": "aetherstack.external-audit-sink-intake/1",
+  "intake_id": "UNSET",
+  "status": "draft",
+  "sink": {
+    "sink_id": "UNSELECTED",
+    "service": "UNSELECTED",
+    "account_reference": "UNSET",
+    "service_endpoint": "https://sink.example",
+    "api_version": "UNSET",
+    "documentation_reference": "UNSET"
+  },
+  "authentication": {
+    "mode": "unselected",
+    "identity_owner": "UNSET",
+    "credential_reference": "UNSET",
+    "inline_secret_present": false
+  },
+  "write_contract": {
+    "method_reference": "UNSET",
+    "overwrite_policy": "unselected",
+    "idempotency_reference": "UNSET",
+    "idempotency_window_seconds": 0,
+    "checksum_algorithm": "unselected",
+    "object_identity_reference": "UNSET",
+    "independent_readback_method": "UNSET",
+    "readback_evidence_reference": "UNSET"
+  },
+  "receipt_contract": {
+    "format_reference": "UNSET",
+    "signature_algorithm": "unselected",
+    "signer_key_sha256": "UNSET",
+    "trust_source_reference": "UNSET",
+    "native_semantics_reference": "UNSET"
+  },
+  "retention": {
+    "minimum_days": 0,
+    "deletion_protection": "unselected",
+    "legal_hold_behavior": "UNSET",
+    "policy_reference": "UNSET"
+  },
+  "recovery": {
+    "owner": "UNSET",
+    "runbook_reference": "UNSET",
+    "last_drill_at": "UNSET",
+    "rpo_seconds": 0,
+    "rto_seconds": 0,
+    "drill_receipt_reference": "UNSET"
+  },
+  "owners": {
+    "service_owner": "UNSET",
+    "audit_custodian": "UNSET",
+    "security_reviewer": "UNSET",
+    "identity_owner": "UNSET",
+    "recovery_owner": "UNSET"
+  },
+  "review": {
+    "selected_at": "UNSET",
+    "decision_reference": "UNSET",
+    "reviewer_ids": []
+  }
+}

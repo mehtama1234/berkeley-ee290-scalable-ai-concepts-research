@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-repeatability-manifest-v2.schema.json",
+  "title": "AetherStack decision review repeatability manifest v2",
+  "description": "Privacy-reduced inputs for reproducing aggregate and paired-block calculations; not evidence authentication or authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "origin_packet_sha256", "calculation_implementation", "replay_inputs", "source_integrity_status_reused_from_packet", "expected_projection_sha256", "expected_projection_values", "task_rows_included", "source_references_included", "authorization_changed", "manifest_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-repeatability-manifest/2"},
+    "origin_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "calculation_implementation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "bootstrap_method", "bootstrap_resamples", "source_sha256", "python_version", "pydantic_version", "cross_version_comparison_rule"],
+      "properties": {
+        "version": {"type": "string", "minLength": 1, "maxLength": 120},
+        "bootstrap_method": {"type": ["string", "null"]},
+        "bootstrap_resamples": {"type": ["integer", "null"], "minimum": 0},
+        "source_sha256": {
+          "type": "object", "additionalProperties": false,
+          "required": ["decision_records.py", "replay_decision_review_uncertainty.py"],
+          "properties": {
+            "decision_records.py": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "replay_decision_review_uncertainty.py": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        },
+        "python_version": {"type": "string", "minLength": 1, "maxLength": 100},
+        "pydantic_version": {"type": "string", "minLength": 1, "maxLength": 100},
+        "cross_version_comparison_rule": {"type": "string", "minLength": 1, "maxLength": 300}
+      }
+    },
+    "replay_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bootstrap_seed", "bootstrap_rng_seed", "evidence_status", "eligible_task_denominator", "denominator_source", "minimum_reduction_pct", "minimum_acceptance_rate_pct", "minimum_deadline_rate_pct", "acceptance_noninferiority_margin_pct", "deadline_noninferiority_margin_pct", "policies", "matched_blocks"],
+      "properties": {
+        "bootstrap_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "bootstrap_rng_seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        "evidence_status": {"enum": ["measured", "modeled"]},
+        "eligible_task_denominator": {"type": ["integer", "null"], "minimum": 1},
+        "denominator_source": {"type": ["string", "null"], "maxLength": 100},
+        "minimum_reduction_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "minimum_acceptance_rate_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "minimum_deadline_rate_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "acceptance_noninferiority_margin_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "deadline_noninferiority_margin_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "policies": {"$ref": "#/$defs/policies"},
+        "matched_blocks": {
+          "type": "array", "maxItems": 1000,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["eligible_tasks", "policies"],
+            "properties": {
+              "eligible_tasks": {"type": "integer", "minimum": 1},
+              "policies": {"$ref": "#/$defs/policies"}
+            }
+          }
+        }
+      }
+    },
+    "source_integrity_status_reused_from_packet": {"type": "boolean"},
+    "expected_projection_sha256": {
+      "type": "object", "additionalProperties": false,
+      "required": ["uncertainty", "point", "feasibility", "gate_components"],
+      "properties": {
+        "uncertainty": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "point": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "feasibility": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "gate_components": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "expected_projection_values": {
+      "type": "object", "additionalProperties": false,
+      "required": ["uncertainty", "point", "feasibility", "gate_components"],
+      "properties": {
+        "uncertainty": {"type": "object"},
+        "point": {"type": "object"},
+        "feasibility": {"type": "object"},
+        "gate_components": {"type": "object"}
+      }
+    },
+    "task_rows_included": {"const": false},
+    "source_references_included": {"const": false},
+    "authorization_changed": {"const": false},
+    "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["total_spend_usd", "submitted", "accepted", "on_time", "accepted_on_time", "human_interventions"],
+      "properties": {
+        "total_spend_usd": {"type": "number", "minimum": 0},
+        "submitted": {"type": "integer", "minimum": 0},
+        "accepted": {"type": "integer", "minimum": 0},
+        "on_time": {"type": "integer", "minimum": 0},
+        "accepted_on_time": {"type": "integer", "minimum": 0},
+        "human_interventions": {"type": "integer", "minimum": 0}
+      }
+    },
+    "policies": {
+      "type": "object", "additionalProperties": false,
+      "required": ["incumbent", "servingPlanner", "aetherstack"],
+      "properties": {
+        "incumbent": {"$ref": "#/$defs/outcome"},
+        "servingPlanner": {"$ref": "#/$defs/outcome"},
+        "aetherstack": {"$ref": "#/$defs/outcome"}
+      }
+    }
+  }
+}

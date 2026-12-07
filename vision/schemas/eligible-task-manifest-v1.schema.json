@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/eligible-task-manifest-v1.schema.json",
+  "title": "AetherStack eligible trial task manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "workload_definition_sha256", "eligible_task_ids"],
+  "properties": {
+    "schema": { "const": "aetherstack.eligible-task-manifest/1" },
+    "workload_definition_sha256": { "$ref": "#/$defs/sha256" },
+    "eligible_task_ids": {
+      "type": "array", "minItems": 1, "maxItems": 100000,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "uniqueItems": true
+    }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+}

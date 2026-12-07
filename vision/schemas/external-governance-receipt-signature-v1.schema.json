@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-governance-receipt-signature-v1.schema.json",
+  "title": "AetherStack external governance receipt signature v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "algorithm",
+    "artifact_kind",
+    "artifact_sha256",
+    "key_id",
+    "signature_base64"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.external-governance-receipt-signature/1"
+    },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "artifact_kind": {
+      "enum": [
+        "trust_manifest_pin_approval_receipt",
+        "decision_review_checkpoint_retention_receipt",
+        "operator_key_custody_attestation",
+        "operator_key_identity_binding",
+        "operator_key_revocation_registry",
+        "operator_key_revocation_registry_head",
+        "operator_key_revocation_head_anchor_checkpoint",
+        "operator_key_revocation_head_anchor_floor_receipt",
+        "operator_key_revocation_head_anchor_provider_review",
+        "recovery_recipient_restore_drill_receipt",
+        "signer_rotation_review_acknowledgement",
+        "provider_audit_operator_review_attestation",
+        "lab09_calibration_review_attestation",
+        "lab09_configuration_proposal_acceptance",
+        "deployment_identity_configuration_acknowledgement",
+        "controller_fetch_identity_acceptance",
+        "external_audit_pin_origin_review",
+        "source_evidence_rights_decision",
+        "source_evidence_rights_pin_checkpoint_head",
+        "source_evidence_rights_pin_runtime_pin_approval",
+        "source_evidence_rights_pin_approval_digest_checkpoint_pin_witness"
+      ]
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "key_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature_base64": {
+      "type": "string",
+      "minLength": 88,
+      "maxLength": 88,
+      "pattern": "^[A-Za-z0-9+/]{86}==$"
+    }
+  }
+}

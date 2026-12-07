@@ -63,7 +63,7 @@ var _pymeth_repeat = function(count) { // nargs: 0
 var flywheel, scenario;
 "Python/PScript-compatible scenario equations from labs/lab01 through lab08.\n\nScenario metrics omit fixed scenario names (e.g. 'at_128k') so changing inputs\ncannot silently mislabel a result. All percentages use the 0..100 scale.\n";
 scenario = function flx_scenario (lab, p) {
-    var alert, alerts, batch, best_total, best_train, capped, comm, d, effective, hybrid, i, idle, intensity, length, lengths, m, mha, mla, n, optimal_n, optimal_train, padded, prompts, rate, raw, recall, remaining, residual, retry, state, steps, stub1_, stub1_i0, stub1_iter0, stub1_x, survival, tile, tokens, total, train, train_choice_total, transfer, vectors, verified;
+    var alert, alerts, batch, best_total, best_train, bf16_critical, capped, comm, compact_cost_per_success, compact_success, cost_advantage, d, effective, hybrid, i, idle, intensity, k, large_cost_per_success, large_success, length, lengths, m, mha, mla, n, noise_adjusted, optimal_n, optimal_train, padded, pass_k, prompts, rate, raw, recall, remaining, residual, retry, state, steps, stub1_, stub1_i0, stub1_iter0, stub1_x, survival, tile, tokens, total, train, train_choice_total, transfer, vectors, verified, w4a16_critical;
     m = ({});
     alerts = [];
     alert = (function flx_alert (code, message) {
@@ -186,6 +186,28 @@ scenario = function flx_scenario (lab, p) {
         }
         if ((m["hosted_bypass_pct"] > 10)) {
             alert("hosted_bypass", "Average residual hosted bypass exceeds 10%.");
+        }
+    } else if (_pyfunc_op_equals(lab, "lab09")) {
+        bf16_critical = 989 / 3.35;
+        w4a16_critical = bf16_critical / 4;
+        batch = p["interactive_batch_size"];
+        large_success = p["large_model_single_sample_success_pct"] / 100;
+        compact_success = p["compact_model_single_sample_success_pct"] / 100;
+        k = p["test_time_samples"];
+        pass_k = 1 - (Math.pow((1 - compact_success), k));
+        compact_cost_per_success = p["compact_attempt_cost_ratio"] / compact_success;
+        large_cost_per_success = 1 / large_success;
+        cost_advantage = large_cost_per_success / compact_cost_per_success;
+        noise_adjusted = _pyfunc_op_mult(pass_k, (1 - (p["verifier_noise_penalty_pct"] / 100)));
+        m = ({h100_bf16_critical_batch: bf16_critical, w4a16_critical_batch: w4a16_critical, bf16_util_at_interactive_batch_pct: Math.min(100, (_pyfunc_op_mult(100, batch) / bf16_critical)), w4a16_util_at_interactive_batch_pct: Math.min(100, (_pyfunc_op_mult(100, batch) / w4a16_critical)), large_model_single_sample_success_pct: _pyfunc_op_mult(100, large_success), compact_model_pass_at_k_pct: _pyfunc_op_mult(100, pass_k), cost_per_success_large_vs_compact_x: cost_advantage, verifier_noise_adjusted_pass_proxy_pct: _pyfunc_op_mult(100, noise_adjusted)});
+        if (_pyfunc_op_equals(k, 1)) {
+            alert("no_test_time_gain", "One compact sample provides no test-time sampling gain.");
+        }
+        if ((cost_advantage < 1)) {
+            alert("compact_cost_advantage_lost", "Under these assumed costs and success rates, the compact-model strategy costs more per success.");
+        }
+        if ((noise_adjusted < large_success)) {
+            alert("verifier_noise", "The illustrative noise penalty lowers the compact pass proxy below the large-model single-sample assumption.");
         }
     }
     return ({metrics: m, breakpoints: alerts});

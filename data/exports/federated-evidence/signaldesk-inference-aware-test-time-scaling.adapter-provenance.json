@@ -1,0 +1,38 @@
+{
+  "adapter": "signaldesk_signal",
+  "adapter_sources": [
+    {
+      "path": "scripts/adapt_signaldesk_signal.py",
+      "sha256": "9733589cc1ad0ef44cfd95b9ee8b661ff35e9d6246c6b849b8829e955e2d3e02"
+    },
+    {
+      "path": "app/backend/evidence_adapters.py",
+      "sha256": "af5fa2231e7c28459a72137b2d816117a52d240c80e81e86f52ed32a77cdf21e"
+    },
+    {
+      "path": "app/backend/github_evidence.py",
+      "sha256": "1c325879ccefa94f8712d3fac2786ce99fdcf9a2442928479217ea21c491550a"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "imported_github",
+      "receipt_reference": "data/evidence/imported-github/a3/sha256-a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954.provenance.json",
+      "receipt_sha256": "bf634f7262fc9f6e581245d63a386c13b7d357c818e2c3277a948fa9c668a17e",
+      "reference": "data/evidence/imported-github/a3/sha256-a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954.blob",
+      "role": "signaldesk_ledger",
+      "sha256": "a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954"
+    },
+    {
+      "kind": "repository_source",
+      "reference": "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+      "revision": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d",
+      "role": "cited_source",
+      "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"
+    }
+  ],
+  "record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001",
+  "record_sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44",
+  "schema": "aetherstack.evidence-adapter-lineage/1",
+  "status": "inputs_verified_at_adaptation"
+}

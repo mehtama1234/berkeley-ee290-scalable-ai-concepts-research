@@ -1,0 +1,15 @@
+{
+  "schema": "aetherstack.provider-audit-oidc-review-roster/1",
+  "roster_id": "UNSET",
+  "issuer": "https://identity.example.invalid/",
+  "audience": "UNSET",
+  "issued_at": "2026-01-01T00:00:00Z",
+  "expires_at": "2026-01-02T00:00:00Z",
+  "bindings": [
+    {"reviewer_role":"decision_owner","reviewer_id":"UNSET","tenant_id":"UNSET","subject":"UNSET","role_claim":"UNSET"},
+    {"reviewer_role":"security_reviewer","reviewer_id":"UNSET","tenant_id":"UNSET","subject":"UNSET","role_claim":"UNSET"},
+    {"reviewer_role":"identity_reviewer","reviewer_id":"UNSET","tenant_id":"UNSET","subject":"UNSET","role_claim":"UNSET"},
+    {"reviewer_role":"audit_custodian","reviewer_id":"UNSET","tenant_id":"UNSET","subject":"UNSET","role_claim":"UNSET"},
+    {"reviewer_role":"data_steward","reviewer_id":"UNSET","tenant_id":"UNSET","subject":"UNSET","role_claim":"UNSET"}
+  ]
+}

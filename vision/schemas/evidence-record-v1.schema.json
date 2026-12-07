@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aetherstack:evidence-record:1.0",
+  "title": "AetherStack Federated Evidence Record v1",
+  "description": "Proposed versioned envelope for evidence shared between AetherStack repositories. It preserves provenance, measurement class, evaluation scope, uncertainty, and human review state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "origin",
+    "source",
+    "classification",
+    "claim",
+    "evaluation",
+    "uncertainty",
+    "decision",
+    "review"
+  ],
+  "properties": {
+    "schema_version": { "const": "aetherstack.evidence/1.0" },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "revision", "path"],
+      "properties": {
+        "repository": { "type": "string", "format": "uri", "maxLength": 2048 },
+        "revision": { "type": "string", "minLength": 7, "maxLength": 64 },
+        "path": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uri", "sha256", "inspection_scope"],
+      "properties": {
+        "uri": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "inspection_scope": {
+          "enum": ["complete_source_read", "selected_sections_read"]
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_class", "scope_note"],
+      "properties": {
+        "evidence_class": { "enum": ["measured", "modeled", "proposed"] },
+        "scope_note": { "type": "string", "minLength": 1, "maxLength": 4000 }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "metrics"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "metrics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/metric" }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workload", "population", "acceptance_rule", "deadline", "cost_attribution"],
+      "properties": {
+        "workload": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "population": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["submitted"],
+          "properties": {
+            "submitted": { "type": "integer", "minimum": 0 },
+            "qualified": { "type": ["integer", "null"], "minimum": 0 },
+            "description": { "type": "string", "maxLength": 2000 }
+          }
+        },
+        "acceptance_rule": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "deadline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unit"],
+          "properties": {
+            "value": { "type": ["number", "null"], "minimum": 0 },
+            "unit": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "cost_attribution": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "protocol_uri": { "type": "string", "format": "uri", "maxLength": 2048 }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "summary"],
+      "properties": {
+        "method": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "confidence_level": { "type": ["number", "null"], "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "interval": {
+          "type": ["array", "null"],
+          "prefixItems": [{ "type": "number" }, { "type": "number" }],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "outcome", "reversal_condition"],
+      "properties": {
+        "rule": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "outcome": { "enum": ["advance", "stop", "inconclusive", "not_applicable"] },
+        "reversal_condition": { "type": "string", "minLength": 1, "maxLength": 4000 }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_status", "claims_allowed"],
+      "properties": {
+        "review_status": {
+          "enum": ["draft_awaiting_meaning_review", "accepted", "revise", "rejected", "not_applicable"]
+        },
+        "claims_allowed": { "type": "boolean" },
+        "reviewed_by": { "type": "string", "maxLength": 256 },
+        "reviewed_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "boundaries": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review": {
+            "properties": { "review_status": { "const": "draft_awaiting_meaning_review" } },
+            "required": ["review_status"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "properties": { "claims_allowed": { "const": false } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "unit", "reference", "candidate"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "reference": { "type": ["number", "string", "null"] },
+        "candidate": { "type": ["number", "string", "null"] },
+        "relative_difference": { "type": ["number", "null"] },
+        "evidence_note": { "type": "string", "maxLength": 2000 }
+      }
+    }
+  }
+}

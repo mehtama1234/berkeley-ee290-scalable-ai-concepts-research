@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-retention-attestation-v1.schema.json",
+  "title": "External audit retention attestation v1",
+  "description": "Provider-neutral custodian-signed binding between a signed AetherStack checkpoint, external receipt evidence, and retrieved checkpoint bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "attestation_id", "provider_id", "external_receipt_id", "custodian_id", "recorded_at", "retrieved_at", "retention_until", "checkpoint_sha256", "checkpoint_artifact_sha256", "retrieved_artifact_sha256", "provider_receipt_evidence_sha256", "provider_observation_sha256", "provider_signer_key_id", "object_identity", "retrieval_reference", "attestation_sha256", "signature"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-retention-attestation/1"},
+    "attestation_id": {"type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$"},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "external_receipt_id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "retention_until": {"type": "string", "format": "date-time"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "retrieved_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provider_receipt_evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provider_observation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provider_signer_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "object_identity": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "retrieval_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "attestation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "algorithm", "key_id", "signature_base64"],
+      "properties": {
+        "schema": {"const": "aetherstack.external-audit-retention-attestation-signature/1"},
+        "algorithm": {"const": "Ed25519"},
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$"}
+      }
+    }
+  }
+}

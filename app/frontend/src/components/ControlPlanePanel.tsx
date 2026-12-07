@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { base } from "../api/client";
+import { apiFetch, base } from "../api/client";
 import { LimitBadge } from "./LimitBadge";
 
 interface PlaneSummary {
@@ -63,6 +63,70 @@ interface DemoBundle {
 const demoUrl = base + "static-data/control-plane-demo.json";
 const ingestUrl = base + "api/v1/control-plane/ingest/prometheus";
 const evaluateUrl = base + "api/v1/control-plane/evaluate";
+const flywheelStatusUrl = base + "api/v1/flywheel/status";
+
+interface FlywheelServiceStatus {
+  status: string;
+  cycle_status: string;
+  cycles_completed?: number;
+  last_cycle_at?: string | null;
+  last_error?: string | null;
+  failure_traces?: { received: number; enqueued: number; deduplicated: number };
+}
+
+function LiveFlywheelStatus() {
+  const [status, setStatus] = useState<FlywheelServiceStatus>();
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const response = await apiFetch(flywheelStatusUrl);
+        if (!response.ok) throw new Error("Flywheel service unavailable");
+        const value = (await response.json()) as FlywheelServiceStatus;
+        if (active) setStatus(value);
+      } catch {
+        if (active) setStatus({ status: "unavailable", cycle_status: "unknown" });
+      }
+      if (active) timer = setTimeout(() => void poll(), 5000);
+    };
+    void poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  const running = status?.status === "running";
+  const cycleState = status?.cycle_status ?? "checking";
+
+  return (
+    <aside className="stats" aria-label="Persistent flywheel service status">
+      <div>
+        <strong>{running ? "RUNNING" : status?.status === "unavailable" ? "UNAVAILABLE" : "CHECKING"}</strong>
+        Persistent orchestrator
+      </div>
+      <div>
+        <strong>{cycleState.toUpperCase()}</strong>
+        Last cycle state
+      </div>
+      <div>
+        <strong>{status?.cycles_completed ?? "—"}</strong>
+        Completed cycles
+      </div>
+      <div>
+        <strong>{status?.failure_traces?.enqueued ?? "—"}</strong>
+        Failure traces queued
+      </div>
+      {status?.last_error && (
+        <p role="status" className="bad">
+          Latest cycle error: {status.last_error}
+        </p>
+      )}
+    </aside>
+  );
+}
 
 export function ControlPlanePanel() {
   const [bundle, setBundle] = useState<DemoBundle>();
@@ -106,7 +170,7 @@ export function ControlPlanePanel() {
     setStatusNote("");
     setBusy(true);
     try {
-      const res = await fetch(evaluateUrl, {
+      const res = await apiFetch(evaluateUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(scenario.report.snapshot),
@@ -133,7 +197,7 @@ export function ControlPlanePanel() {
     setBusy(true);
     setStatusNote("");
     try {
-      const res = await fetch(ingestUrl, {
+      const res = await apiFetch(ingestUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain; charset=utf-8" },
         body: promText,
@@ -179,6 +243,7 @@ export function ControlPlanePanel() {
         breach to its fundamental limit, recommended remediation knob, and
         production deploy gate.
       </p>
+      <LiveFlywheelStatus />
       {!report || !bundle ? (
         <p role="status">
           {failed

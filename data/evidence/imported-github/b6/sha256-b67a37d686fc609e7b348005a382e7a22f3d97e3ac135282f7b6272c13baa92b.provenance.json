@@ -1,0 +1,11 @@
+{
+  "commit": "647f932663b203e5e10ba96d16b43176d30c6512",
+  "imported_at": "2026-12-03T23:42:53.209880+00:00",
+  "local_reference": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob",
+  "repository": "mehtama1234/google-deepmind-scaling-book-concepts-research",
+  "schema": "aetherstack.github-evidence-import/1",
+  "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+  "source_path": "research/deep-surveys/roofline-arithmetic-intensity.md",
+  "source_uri": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research/blob/647f932663b203e5e10ba96d16b43176d30c6512/research/deep-surveys/roofline-arithmetic-intensity.md",
+  "status": "content_hash_verified"
+}

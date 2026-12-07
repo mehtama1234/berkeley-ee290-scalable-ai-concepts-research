@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/evidence-origin-attestation-v1.schema.json",
+  "title": "AetherStack Evidence Origin Attestation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "source_reference", "source_sha256", "evidence_origin", "rights_scope", "review_scope", "protocol_sha256", "rationale"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "status": {"enum": ["attested", "revoked"]},
+    "source_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_origin": {"enum": ["synthetic", "public", "operator_supplied"]},
+    "rights_scope": {"enum": ["permitted_within_scope", "restricted", "not_permitted"]},
+    "review_scope": {"type": "string", "minLength": 1, "maxLength": 500},
+    "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "expires_at": {"type": ["string", "null"], "format": "date-time"},
+    "approval_reference": {"type": ["string", "null"], "minLength": 1, "maxLength": 2000},
+    "approval_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "attested"}}, "required": ["status"]},
+      "then": {"required": ["expires_at", "approval_reference", "approval_sha256"]}
+    },
+    {
+      "if": {"required": ["approval_reference"]},
+      "then": {"required": ["approval_sha256"]}
+    },
+    {
+      "if": {"required": ["approval_sha256"]},
+      "then": {"required": ["approval_reference"]}
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { TopNav } from "./components/TopNav";
 import { useState, useEffect } from "react";
 
-import { base, read } from "./api/client";
+import { base, read, readAuthSession, type TrialActionPermissions } from "./api/client";
 import type {
   Health,
   Vision,
@@ -11,6 +11,7 @@ import type {
   Summary,
 } from "./api/types";
 import { useResult } from "./components/shared";
+import { bearerToken, initializeOidc, signIn, signOut } from "./api/oidc";
 import { VisionaryPage } from "./pages/VisionaryPage";
 import { PapersAtlasPage } from "./pages/PapersAtlasPage";
 import { TradeoffLabPage } from "./pages/TradeoffLabPage";
@@ -18,6 +19,35 @@ import { PlaneDetailPage } from "./pages/PlaneDetailPage";
 import { LearnStudioPage } from "./pages/LearnStudioPage";
 import "./styles/tokens.css";
 export function App() {
+  const [auth, setAuth] = useState<"loading" | "local" | "signed-out" | "signed-in" | "error">("loading");
+  const [draftScope, setDraftScope] = useState("local");
+  const [trialActionPermissions, setTrialActionPermissions] = useState<TrialActionPermissions>({
+    can_record_operator_decision: true,
+    can_report_outcomes: true,
+  });
+  useEffect(() => {
+    initializeOidc().then(async (enabled) => {
+      if (!enabled) { setDraftScope("local"); setAuth("local"); return; }
+      if (!bearerToken()) { setAuth("signed-out"); return; }
+      const session = await readAuthSession();
+      setDraftScope(session.draft_scope);
+      setTrialActionPermissions(session.trial_action_permissions);
+      setAuth("signed-in");
+    })
+      .catch(() => setAuth("error"));
+  }, []);
+  useEffect(() => {
+    const expired = () => setAuth("signed-out");
+    window.addEventListener("aetherstack:auth-expired", expired);
+    return () => window.removeEventListener("aetherstack:auth-expired", expired);
+  }, []);
+  if (auth === "loading") return <main>Checking sign-in…</main>;
+  if (auth === "error") return <main><h1>Sign-in could not be completed</h1><button onClick={() => location.reload()}>Try again</button></main>;
+  if (auth === "signed-out") return <main><h1>AetherStack Workbench</h1><p>Sign in with your organization account to continue.</p><button onClick={() => void signIn().catch(() => setAuth("error"))}>Sign in</button></main>;
+  return <Workbench draftScope={draftScope} trialActionPermissions={trialActionPermissions} onSignOut={auth === "signed-in" ? () => { signOut(); location.reload(); } : undefined} />;
+}
+
+function Workbench({ draftScope, trialActionPermissions, onSignOut }: { draftScope: string; trialActionPermissions: TrialActionPermissions; onSignOut?: () => void }) {
   const [dark, setDark] = useState(() =>
     localStorage.getItem("theme")
       ? localStorage.theme === "dark"
@@ -56,7 +86,7 @@ export function App() {
   const { health, vision, findings, papers, labs, mml } = data;
   return (
     <>
-      <TopNav path={path} dark={dark} setDark={setDark} />
+      <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
       <main>
         <div className="integrity">
           <span className={health.sha256_integrity_ok ? "ok" : "bad"}></span>
@@ -65,7 +95,7 @@ export function App() {
           {health.papers_count} papers · {health.labs_count} labs · Draft MML
         </div>
         {path === "/" ? (
-          <VisionaryPage {...{ vision, health, findings }} />
+          <VisionaryPage {...{ vision, health, findings, draftScope, trialActionPermissions }} />
         ) : path === "/papers" ? (
           <PapersAtlasPage {...{ vision, papers, findings }} />
         ) : path === "/lab" ? (

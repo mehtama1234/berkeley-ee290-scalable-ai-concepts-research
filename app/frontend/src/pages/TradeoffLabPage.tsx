@@ -20,6 +20,7 @@ const presets: Record<string, Params> = {
   lab06: { kv_link_gbps: 10, router_cores: 1 },
   lab07: { steps_T: 50, step_reliability_p: 0.7 },
   lab08: { use_tar: false, enable_guardrails: false, enable_sandbox: false },
+  lab09: { test_time_samples: 1, verifier_noise_penalty_pct: 75 },
 };
 function Experiment({
   id,
@@ -28,7 +29,7 @@ function Experiment({
 }: {
   id: string;
   lab: Lab;
-  theme: string;
+  theme?: string;
 }) {
   const [params, set] = useState<Params>(() => defaults(lab)),
     result = useResult(() => simulate(id, lab, params), [id, params]);
@@ -84,8 +85,40 @@ function Experiment({
       <section>
         <h2>Verified baseline takeaway</h2>
         <p>{lab.report.takeaway}</p>
-        <a href={href("/learn?theme=" + theme)}>MML brief</a> ·{" "}
-        <a href={doc(theme + ".md")}>Deep survey</a>
+        {theme ? <><a href={href("/learn?theme=" + theme)}>MML brief</a> ·{" "}
+        <a href={doc(theme + ".md")}>Deep survey</a></> : <>
+          <p>Cross-plane Horizon 3 scenario. Inputs are assumptions; this output is a mechanism simulation, not measured evaluation or deployment evidence.</p>
+          {lab.report.evidence && <div aria-label="Lab 09 evidence status">
+            <h3>Evidence status: {lab.report.evidence.status.replaceAll("_", " ")}</h3>
+            <p>Production claims allowed: {lab.report.evidence.production_claims_allowed ? "yes" : "no"}.</p>
+            <h4>Default evidence by input</h4>
+            <ul>{lab.report.evidence.default_evidence.map((item) => <li key={item.parameter}>
+              <strong>{item.parameter}: {item.default_value}</strong> · {item.status.replaceAll("_", " ")}. {item.source && item.sha256
+                ? <><code>{item.source}</code> · SHA-256 <code>{item.sha256}</code>. </>
+                : <>No source pin. </>}{item.scope}
+            </li>)}</ul>
+            <h4>Source pins and scope</h4>
+            <ul>{lab.report.evidence.source_pins.map((pin) => <li key={pin.sha256}>
+              <code>{pin.source}</code> · SHA-256 <code>{pin.sha256}</code>. {pin.claim_scope}
+            </li>)}</ul>
+            <h4>Reviewed vendor source</h4>
+            <ul>{lab.report.evidence.checked_sources.map((source) => <li key={source.sha256}>
+              <strong>{source.status.replaceAll("_", " ")}: {source.title}</strong> ({source.sku}); reports {source.reported_memory_bandwidth_gb_s.toLocaleString()} GB/s. <a href={source.upstream}>NVIDIA source</a>. <code>{source.source}</code> · SHA-256 <code>{source.sha256}</code>. {source.scope_note}
+            </li>)}</ul>
+            <h4>Unverified assumptions</h4>
+            <ul>{lab.report.evidence.unverified_assumptions.map((item) => <li key={item.parameter}>
+              <strong>{item.parameter}</strong> ({item.values}). Required next evidence: {item.required_evidence}
+            </li>)}</ul>
+            {lab.report.evaluation_contract && <>
+              <h3>Matched evaluation: {lab.report.evaluation_contract.status.replaceAll("_", " ")}</h3>
+              <p>{lab.report.evaluation_contract.calibration_scope}</p>
+              <p><strong>Confirmatory outcome:</strong> {lab.report.evaluation_contract.confirmatory_primary_outcome}</p>
+              <p><strong>Uncertainty:</strong> {lab.report.evaluation_contract.uncertainty_method}</p>
+              <p>Data rights verified: {String(lab.report.evaluation_contract.data_rights_verified)}. Held-out execution authorized: {String(lab.report.evaluation_contract.held_out_execution_authorized)}. Production claims allowed: {String(lab.report.evaluation_contract.production_claims_allowed)}.</p>
+              <a href={doc("LAB09-MATCHED-EVALUATION-PROTOCOL.md")}>Open matched evaluation protocol</a>
+            </>}
+          </div>}
+        </>}
       </section>
     </>
   );
@@ -102,9 +135,10 @@ export function TradeoffLabPage({
   const [id, set] = useState(initial && initial in labs ? initial : "lab01");
   const plane = vision.planes.find((p) =>
     p.lab_ids.some((l) => l.startsWith(id)),
-  )!;
-  const theme =
-    plane.theme_slugs[plane.lab_ids.findIndex((l) => l.startsWith(id))];
+  );
+  const theme = plane
+    ? plane.theme_slugs[plane.lab_ids.findIndex((l) => l.startsWith(id))]
+    : undefined;
   return (
     <>
       <Title section="Simulation workspace" title="Zero-GPU tradeoff lab" />

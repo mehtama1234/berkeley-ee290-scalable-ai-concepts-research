@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/runtime-identity-acceptance-v1.schema.json",
+  "title": "Runtime identity acceptance receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "acceptance_id", "sequence", "supersedes_receipt_sha256", "reviewer_id", "environment_id", "issuer", "jwks_url", "audience", "discovery_sha256", "jwks_sha256", "deployment_trust_manifest_sha256", "runtime_source_configuration_trust_manifest_sha256", "required_claims", "decision", "reviewed_at", "expires_at", "rationale", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.runtime-identity-acceptance/1"},
+    "acceptance_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sequence": {"type": "integer", "minimum": 1},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "environment_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "issuer": {"type": "string", "format": "uri", "pattern": "^https://", "maxLength": 500},
+    "jwks_url": {"type": "string", "format": "uri", "pattern": "^https://", "maxLength": 1000},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 500},
+    "discovery_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "jwks_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "deployment_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "runtime_source_configuration_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "required_claims": {"const": ["sub", "workload_identity", "deployment_revision", "deployment_trust_manifest_sha256", "runtime_source_configuration_trust_manifest_sha256", "runtime_identity_acceptance_receipt_sha256"]},
+    "decision": {"enum": ["accept", "reject"]},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

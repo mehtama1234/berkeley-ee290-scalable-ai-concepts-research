@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { base } from "../api/client";
+import { apiFetch, base } from "../api/client";
 import { LimitBadge } from "./shared";
 
 interface FleetRepo {
@@ -31,7 +31,7 @@ export function FleetIntelligencePanel() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch("/api/v1/fleet/intelligence", { signal: ctrl.signal })
+    apiFetch(base + "api/v1/fleet/intelligence", { signal: ctrl.signal })
       .then((res) => {
         if (!res.ok) throw new Error("fallback");
         return res.json();

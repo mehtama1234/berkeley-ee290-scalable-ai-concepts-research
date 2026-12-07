@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/feedback-anchor-key-transition-v1.schema.json",
+  "title": "Feedback anchor custodian key transition review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "transition_id", "previous_anchor_sha256", "previous_sequence", "previous_custodian_id", "previous_key_id", "successor_custodian_id", "successor_key_id", "sequence", "effective_at", "reviewer_id", "reason", "transition_sha256", "signatures", "anchor_activation_changed", "production_access_granted"],
+  "properties": {
+    "schema": {"const": "aetherstack.feedback-anchor-key-transition/1"},
+    "transition_id": {"type": "string", "minLength": 16, "maxLength": 128},
+    "previous_anchor_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_sequence": {"type": "integer", "minimum": 1},
+    "previous_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "previous_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "successor_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "successor_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sequence": {"type": "integer", "minimum": 2},
+    "effective_at": {"type": "string", "format": "date-time"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "transition_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signatures": {"type": "array", "minItems": 3, "maxItems": 3, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role", "key_id", "signature_base64"],
+      "properties": {
+        "role": {"enum": ["previous_custodian", "successor_custodian", "independent_reviewer"]},
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$"}
+      }
+    }},
+    "anchor_activation_changed": {"const": false},
+    "production_access_granted": {"const": false}
+  }
+}

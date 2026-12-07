@@ -1,0 +1,39 @@
+{
+  "adapter": "imported_mml_packet",
+  "adapter_sources": [
+    {
+      "path": "scripts/adapt_imported_mml.py",
+      "sha256": "e70fa847c8230bacd7afbf41a6ed75150cb2953e0aa99debd6ac2e682ee131c7"
+    },
+    {
+      "path": "app/backend/evidence_adapters.py",
+      "sha256": "af5fa2231e7c28459a72137b2d816117a52d240c80e81e86f52ed32a77cdf21e"
+    },
+    {
+      "path": "app/backend/github_evidence.py",
+      "sha256": "1c325879ccefa94f8712d3fac2786ce99fdcf9a2442928479217ea21c491550a"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "imported_github",
+      "receipt_reference": "data/evidence/imported-github/1c/sha256-1c37ead0a21d11913d2bbb964bec7a6c1d19f85fe698b6cdcbb41a4c1604a15f.provenance.json",
+      "receipt_sha256": "a7ba4e9c0bef20945d46b8404fe7e64fe88a248337bff9eaaa46f90da7d4fb92",
+      "reference": "data/evidence/imported-github/1c/sha256-1c37ead0a21d11913d2bbb964bec7a6c1d19f85fe698b6cdcbb41a4c1604a15f.blob",
+      "role": "mml_packet",
+      "sha256": "1c37ead0a21d11913d2bbb964bec7a6c1d19f85fe698b6cdcbb41a4c1604a15f"
+    },
+    {
+      "kind": "imported_github",
+      "receipt_reference": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.provenance.json",
+      "receipt_sha256": "38cb6410bf9ecece922285bb49e2251d4a69d7d8f70ba0a0570dc8f0735e2869",
+      "reference": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob",
+      "role": "cited_source",
+      "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b"
+    }
+  ],
+  "record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity",
+  "record_sha256": "3c6878fad613fc6e69b0cab9d1f4834583721fff1ba0f00d7508f31137c6bee9",
+  "schema": "aetherstack.evidence-adapter-lineage/1",
+  "status": "inputs_verified_at_adaptation"
+}

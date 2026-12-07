@@ -1,0 +1,352 @@
+import hashlib
+import base64
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from scripts import calibrate_lab09_scenario as calibration
+from scripts.verify_lab09_calibration_estimate import verify_artifact
+from scripts.check_lab09_calibration_review_packet import create_packet, check_packet
+from scripts.lab09_calibration_review import create_attestation, sign_attestation, verify_attestation
+from scripts.index_external_governance_receipt import append_governance_receipt
+from scripts.propose_lab09_calibration import create_proposal, verify_proposal
+from scripts.accept_lab09_configuration_proposal import create_acceptance, sign_acceptance, verify_acceptance
+from scripts.decision_review_registry_checkpoint import canonical_digest
+from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+import os
+from datetime import datetime, timedelta, timezone
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _write(root: Path, reference: str, value: object) -> str:
+    path = root / reference
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = value if isinstance(value, bytes) else (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    path.write_bytes(raw)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _fixture(tmp_path: Path) -> tuple[dict, Path, dict[str, str]]:
+    root = tmp_path / "evidence"
+    config_pins = {}
+    for arm in ("incumbent", "servingPlanner", "aetherstack"):
+        reference = f"data/evidence/configs/{arm}.json"
+        digest = _write(root, reference, {"arm": arm, "version": "synthetic-v1"})
+        config_pins[arm] = {"source_reference": reference, "source_sha256": digest}
+    prereg = {
+        "schema_version": 6,
+        "workload": "synthetic calibration cohort",
+        "acceptance_rule": "blinded rubric adjudication",
+        "deadline_rule": "not used for this calibration estimate",
+        "reversal_condition": "discard estimate if labels or sources drift",
+        "eligible_task_count": 4,
+        "minimum_reduction_pct": 0.0,
+        "minimum_acceptance_rate_pct": 0.0,
+        "minimum_deadline_rate_pct": 0.0,
+        "acceptance_noninferiority_margin_pct": 0.0,
+        "deadline_noninferiority_margin_pct": 0.0,
+        "verifier_quality_thresholds": None,
+        "bootstrap_seed": 290,
+        "planned_matched_block_count": 2,
+        "predicted_policy": "defer",
+        "prediction_rationale": "synthetic fixture only",
+        "initial_operator_choice": "defer",
+        "lab09_scenario_configuration": {
+            "interactive_batch_size": 64,
+            "large_model_single_sample_success_pct": 62,
+            "compact_model_single_sample_success_pct": 28,
+            "compact_attempt_cost_ratio": 0.035,
+            "test_time_samples": 8,
+            "verifier_noise_penalty_pct": 35,
+        },
+        "policy_configurations": config_pins,
+    }
+    prereg_ref = "data/evidence/preregistration.json"
+    prereg_sha = _write(root, prereg_ref, prereg)
+    rubric_ref = "data/evidence/acceptance-rubric.json"
+    rubric_sha = _write(root, rubric_ref, {"rubric": "synthetic blinded adjudication fixture"})
+    rates_ref = "data/evidence/cost-rate-card.json"
+    rates_sha = _write(root, rates_ref, {"rate_card": "synthetic metered attempt costs"})
+    manifest_ref = "data/evidence/calibration-cohort.json"
+    task_ids = ["task-0", "task-1", "task-2", "task-3"]
+    block_ids = ["block-a", "block-a", "block-b", "block-b"]
+    manifest = {
+        "schema": "aetherstack.lab09-calibration-cohort/1",
+        "calibration_cohort_id": "calibration-synthetic",
+        "confirmatory_cohort_id": "confirmatory-heldout",
+        "preregistration_sha256": prereg_sha,
+        "calibration_task_ids": task_ids,
+        "confirmatory_task_ids": ["heldout-1", "heldout-2"],
+        "calibration_block_ids": ["block-a", "block-b"],
+    }
+    manifest_sha = _write(root, manifest_ref, manifest)
+    tasks = []
+    source_refs = {}
+    large_successes = [True, True, True, False]
+    compact_successes = [True, False, True, False]
+    for index, (task_id, block_id) in enumerate(zip(task_ids, block_ids)):
+        task_ref = f"data/evidence/tasks/{task_id}.json"
+        task_sha = _write(root, task_ref, {"task_id": task_id, "content": f"synthetic-{task_id}"})
+        outcome_ref = "data/evidence/adjudications.json"
+        cost_ref = "data/evidence/attempt-costs.json"
+        outcome_rows = json.loads((root / outcome_ref).read_text())["outcomes"] if (root / outcome_ref).exists() else []
+        cost_rows = json.loads((root / cost_ref).read_text())["costs"] if (root / cost_ref).exists() else []
+        outcome_rows.append({
+            "task_id": task_id,
+            "reviewer_blinded_to_policy": True,
+            "rubric_sha256": rubric_sha,
+            "large_model_first_sample_acceptable": large_successes[index],
+            "compact_model_first_sample_acceptable": compact_successes[index],
+        })
+        cost_rows.append({
+            "task_id": task_id, "rate_card_sha256": rates_sha,
+            "cost_attribution_complete": True, "cost_basis": "metered",
+            "large_model_first_attempt_cost_usd": 4.0,
+            "compact_model_first_attempt_cost_usd": 2.0,
+        })
+        outcome_sha = _write(root, outcome_ref, {"outcomes": outcome_rows})
+        cost_sha = _write(root, cost_ref, {"costs": cost_rows})
+        tasks.append({
+            "task_id": task_id, "block_id": block_id,
+            "task_source_reference": task_ref, "task_source_sha256": task_sha,
+            "outcome_source_reference": outcome_ref, "outcome_source_sha256": outcome_sha,
+            "outcome_json_pointer": f"/outcomes/{index}",
+            "cost_source_reference": cost_ref, "cost_source_sha256": cost_sha,
+            "cost_json_pointer": f"/costs/{index}",
+        })
+        source_refs[task_id] = (outcome_ref, cost_ref)
+    outcome_sha = hashlib.sha256((root / "data/evidence/adjudications.json").read_bytes()).hexdigest()
+    cost_sha = hashlib.sha256((root / "data/evidence/attempt-costs.json").read_bytes()).hexdigest()
+    for task in tasks:
+        task["outcome_source_sha256"] = outcome_sha
+        task["cost_source_sha256"] = cost_sha
+    bundle = {
+        "schema": "aetherstack.lab09-calibration-input/1",
+        "calibration_cohort_id": "calibration-synthetic",
+        "confirmatory_cohort_id": "confirmatory-heldout",
+        "preregistration_sha256": prereg_sha,
+        "bootstrap_seed": 290,
+        "preregistration": {"source_reference": prereg_ref, "source_sha256": prereg_sha},
+        "acceptance_rubric": {"source_reference": rubric_ref, "source_sha256": rubric_sha},
+        "cost_rate_card": {"source_reference": rates_ref, "source_sha256": rates_sha},
+        "large_model_arm": "incumbent",
+        "large_model_configuration": config_pins["incumbent"],
+        "compact_model_arm": "aetherstack",
+        "compact_model_configuration": config_pins["aetherstack"],
+        "cohort_manifest": {"source_reference": manifest_ref, "source_sha256": manifest_sha},
+        "tasks": tasks,
+    }
+    return bundle, root, source_refs
+
+
+def test_lab09_calibration_estimates_use_matched_blocks_and_stay_unpromoted(tmp_path):
+    bundle, source_root, _ = _fixture(tmp_path)
+
+    artifact = calibration.calibrate(bundle, source_root)
+
+    assert artifact["estimates"]["large_model_single_sample_success_pct"]["estimate"] == 75
+    assert artifact["estimates"]["compact_model_single_sample_success_pct"]["estimate"] == 50
+    assert artifact["estimates"]["compact_attempt_cost_ratio"]["estimate"] == 0.5
+    assert artifact["independent_block_count"] == 2
+    assert artifact["policy_arm_bindings"]["large_model_arm"] == "incumbent"
+    assert artifact["policy_arm_bindings"]["compact_model_arm"] == "aetherstack"
+    assert artifact["limitations"]["promotion_eligible"] is False
+    assert artifact["limitations"]["source_rights_verified"] is False
+    assert artifact["limitations"]["held_out_execution_authorized"] is False
+    schema = json.loads((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text())
+    Draft202012Validator(schema).validate(artifact)
+    verification = verify_artifact(artifact, bundle, source_root)
+    assert verification["valid"] is True
+    tampered = json.loads(json.dumps(artifact))
+    tampered["estimates"]["compact_attempt_cost_ratio"]["estimate"] = 0.7
+    tampered["artifact_sha256"] = calibration._digest({key: value for key, value in tampered.items() if key != "artifact_sha256"})
+    with pytest.raises(ValueError, match="does not match recomputed"):
+        verify_artifact(tampered, bundle, source_root)
+
+
+def test_lab09_calibration_rejects_source_drift_overlap_and_wrong_policy_pin(tmp_path):
+    bundle, source_root, refs = _fixture(tmp_path)
+    outcome_ref, _ = refs["task-0"]
+    (source_root / outcome_ref).write_text("changed bytes", encoding="utf-8")
+    with pytest.raises(ValueError, match="do not match the pinned digest"):
+        calibration.calibrate(bundle, source_root)
+
+    bundle, source_root, _ = _fixture(tmp_path / "overlap")
+    manifest_path = source_root / bundle["cohort_manifest"]["source_reference"]
+    manifest = json.loads(manifest_path.read_text())
+    manifest["confirmatory_task_ids"] = ["task-0", "heldout-2"]
+    manifest_sha = _write(source_root, bundle["cohort_manifest"]["source_reference"], manifest)
+    bundle["cohort_manifest"]["source_sha256"] = manifest_sha
+    with pytest.raises(ValueError, match="disjoint"):
+        calibration.calibrate(bundle, source_root)
+
+    bundle, source_root, _ = _fixture(tmp_path / "policy")
+    bundle["compact_model_arm"] = "incumbent"
+    with pytest.raises(ValueError, match="distinct arms"):
+        calibration.calibrate(bundle, source_root)
+
+
+def test_lab09_calibration_review_is_source_bound_and_never_promotes(tmp_path):
+    bundle, source_root, _ = _fixture(tmp_path)
+    estimate = calibration.calibrate(bundle, source_root)
+    estimate_path = tmp_path / "estimate.json"
+    estimate_path.write_text(json.dumps(estimate, sort_keys=True) + "\n")
+    input_path = tmp_path / "input.json"
+    input_path.write_text(json.dumps(bundle, sort_keys=True) + "\n")
+    packet = create_packet(estimate_path, input_path, source_root, reviewer_id="reviewer-a", packet_id="packet-a")
+    packet_path = tmp_path / "packet.json"
+    packet_path.write_text(json.dumps(packet, sort_keys=True) + "\n")
+    assert check_packet(packet_path, estimate_path, input_path, source_root)["ready_for_operator_review"] is True
+
+    key = Ed25519PrivateKey.generate()
+    private = tmp_path / "reviewer-private.pem"
+    public = tmp_path / "reviewer-public.pem"
+    private.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    public.write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    os.chmod(private, 0o600); os.chmod(public, 0o600)
+    key_id = hashlib.sha256(key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    manifest = {"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"lab09-reviewer",
+      "issued_at":"2026-01-01T00:00:00Z","expires_at":"2098-01-01T00:00:00Z",
+      "keys":[{"key_id":key_id,"owner":"reviewer-a","allowed_artifacts":["lab09_calibration_review_attestation"],
+        "valid_from":"2020-01-01T00:00:00Z","valid_until":"2099-01-01T00:00:00Z","revoked":False}]}
+    trust = tmp_path / "trust.json"
+    trust.write_bytes(validate_and_canonicalize(json.dumps(manifest).encode()))
+    trust_pin = hashlib.sha256(trust.read_bytes()).hexdigest()
+    receipt = create_attestation(packet_path, estimate_path, input_path, source_root, reviewer_id="reviewer-a",
+      disposition="accepted", rationale="Synthetic fixture review only.", trust_manifest_sha256=trust_pin, receipt_id="receipt-a")
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(json.dumps(receipt, sort_keys=True) + "\n")
+    signature = sign_attestation(receipt_path, private)
+    signature_path = tmp_path / "signature.json"
+    signature_path.write_text(json.dumps(signature, sort_keys=True) + "\n")
+    report = verify_attestation(receipt_path, signature_path, public, trust, trust_pin, packet_path, estimate_path, input_path, source_root)
+    assert report["valid_receipt"] is True
+    assert report["reviewer_identity_authenticated"] is True
+    assert report["calibration_estimate_accepted"] is True
+    assert report["data_rights_verified"] is False
+    assert report["held_out_execution_authorized"] is False
+    assert report["promotion_eligible"] is False
+    assert report["production_access_granted"] is False
+    index = tmp_path / "governance-receipts.jsonl"
+    indexed = append_governance_receipt(index, report)
+    assert indexed["event"] == "lab09_calibration_review_attestation_imported"
+    assert indexed["authorization_changed"] is False
+    assert indexed["data_rights_verified"] is False
+    assert indexed["held_out_execution_authorized"] is False
+    proposal = create_proposal(estimate_path, input_path, source_root, receipt_path, signature_path, public, trust,
+        trust_pin, packet_path, proposal_id="proposal-a")
+    proposal_path = tmp_path / "proposal.json"
+    proposal_path.write_text(json.dumps(proposal,sort_keys=True)+"\n")
+    assert proposal["proposed_configuration"]["large_model_single_sample_success_pct"] == 75
+    assert proposal["proposed_configuration"]["compact_model_single_sample_success_pct"] == 50
+    assert proposal["proposed_configuration"]["compact_attempt_cost_ratio"] == 0.5
+    assert proposal["proposed_configuration"]["interactive_batch_size"] == 64
+    assert proposal["uncertainty"]["large_model_single_sample_success_pct"]["block_bootstrap_95"]
+    assert proposal["operator_status"] == "pending_explicit_operator_acceptance"
+    assert proposal["limitations"]["may_affect_recommendation"] is False
+    assert verify_proposal(proposal)["valid"] is True
+    modified = json.loads(json.dumps(proposal))
+    modified["proposed_configuration"]["interactive_batch_size"] = 65
+    with pytest.raises(ValueError):
+        verify_proposal(modified)
+
+    operator_key = Ed25519PrivateKey.generate()
+    operator_private = tmp_path / "operator-private.pem"
+    operator_public = tmp_path / "operator-public.pem"
+    operator_private.write_bytes(operator_key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    operator_public.write_bytes(operator_key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    os.chmod(operator_private, 0o600); os.chmod(operator_public, 0o600)
+    operator_key_id = hashlib.sha256(operator_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    operator_manifest = {"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"lab09-operator",
+      "issued_at":"2026-01-01T00:00:00Z","expires_at":"2098-01-01T00:00:00Z",
+      "keys":[{"key_id":operator_key_id,"owner":"operator-a","allowed_artifacts":["lab09_configuration_proposal_acceptance"],
+        "valid_from":"2020-01-01T00:00:00Z","valid_until":"2099-01-01T00:00:00Z","revoked":False}]}
+    operator_trust = tmp_path / "operator-trust.json"
+    operator_trust.write_bytes(validate_and_canonicalize(json.dumps(operator_manifest).encode()))
+    operator_trust_pin = hashlib.sha256(operator_trust.read_bytes()).hexdigest()
+    authority_key = Ed25519PrivateKey.generate()
+    authority_public = tmp_path / "identity-authority-public.pem"
+    authority_public.write_bytes(authority_key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    authority_id = hashlib.sha256(authority_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    authority_manifest = {"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"lab09-identity-authority",
+      "issued_at":"2026-01-01T00:00:00Z","expires_at":"2098-01-01T00:00:00Z",
+      "keys":[{"key_id":authority_id,"owner":"directory-authority",
+        "allowed_artifacts":["operator_key_identity_binding","operator_key_revocation_registry"],
+        "valid_from":"2020-01-01T00:00:00Z","valid_until":"2099-01-01T00:00:00Z","revoked":False}]}
+    authority_trust = tmp_path / "identity-authority-trust.json"
+    authority_trust.write_bytes(validate_and_canonicalize(json.dumps(authority_manifest).encode()))
+    authority_trust_pin = hashlib.sha256(authority_trust.read_bytes()).hexdigest()
+    now = datetime.now(timezone.utc)
+    tenant_namespace = hashlib.sha256(b"tenant-synthetic").hexdigest()
+    operator_der = operator_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    operator_binding_key_id = hashlib.sha256(operator_der).hexdigest()
+    registry = {"schema":"aetherstack.operator-key-revocation-registry/1","receipt_id":"lab09-revocations",
+      "identity_authority_id":"directory-authority","identity_source_issuer":"https://directory.example.test",
+      "identity_source_audience":"aetherstack-operator-governance","identity_source_policy_sha256":"a"*64,
+      "registry_sequence":1,"previous_registry_sha256":None,"generated_at":now.isoformat().replace("+00:00","Z"),
+      "valid_until":(now+timedelta(hours=12)).isoformat().replace("+00:00","Z"),
+      "entries":[{"subject_id":"operator-a","tenant_namespace":tenant_namespace,"role":"decision_owner",
+        "key_id":operator_binding_key_id,"status":"active"}],"trust_manifest_sha256":authority_trust_pin}
+    registry["receipt_sha256"] = canonical_digest(registry)
+    registry_message=f"aetherstack-external-governance-receipt-v1\0operator_key_revocation_registry\0{registry['receipt_sha256']}".encode()
+    registry_sig={"schema":"aetherstack.external-governance-receipt-signature/1","algorithm":"Ed25519",
+      "artifact_kind":"operator_key_revocation_registry","artifact_sha256":registry["receipt_sha256"],
+      "key_id":authority_id,"signature_base64":base64.b64encode(authority_key.sign(registry_message)).decode()}
+    registry_path=tmp_path/"lab09-revocations.json"; registry_path.write_text(json.dumps(registry,sort_keys=True)+"\n")
+    registry_signature_path=tmp_path/"lab09-revocations.sig.json"; registry_signature_path.write_text(json.dumps(registry_sig,sort_keys=True)+"\n")
+    binding={"schema":"aetherstack.operator-key-identity-binding/1","receipt_id":"operator-a-binding",
+      "identity_authority_id":"directory-authority","identity_source_issuer":"https://directory.example.test",
+      "identity_source_audience":"aetherstack-operator-governance","identity_source_policy_sha256":"a"*64,
+      "subject_id":"operator-a","tenant_namespace":tenant_namespace,"role":"decision_owner",
+      "key_id":operator_binding_key_id,"key_algorithm":"Ed25519",
+      "public_key_sha256":hashlib.sha256(operator_public.read_bytes()).hexdigest(),
+      "revocation_registry_sha256":registry["receipt_sha256"],"revocation_checked_at":now.isoformat().replace("+00:00","Z"),
+      "revocation_status":"active","issued_at":now.isoformat().replace("+00:00","Z"),
+      "valid_until":(now+timedelta(days=30)).isoformat().replace("+00:00","Z"),"trust_manifest_sha256":authority_trust_pin}
+    binding["receipt_sha256"] = canonical_digest(binding)
+    binding_message=f"aetherstack-external-governance-receipt-v1\0operator_key_identity_binding\0{binding['receipt_sha256']}".encode()
+    binding_sig={"schema":"aetherstack.external-governance-receipt-signature/1","algorithm":"Ed25519",
+      "artifact_kind":"operator_key_identity_binding","artifact_sha256":binding["receipt_sha256"],
+      "key_id":authority_id,"signature_base64":base64.b64encode(authority_key.sign(binding_message)).decode()}
+    binding_path=tmp_path/"operator-a-binding.json"; binding_path.write_text(json.dumps(binding,sort_keys=True)+"\n")
+    binding_signature_path=tmp_path/"operator-a-binding.sig.json"; binding_signature_path.write_text(json.dumps(binding_sig,sort_keys=True)+"\n")
+    acceptance = create_acceptance(proposal_path,estimate_path,input_path,source_root,receipt_path,signature_path,
+      public,trust,trust_pin,packet_path,operator_public,binding_path,binding_signature_path,authority_public,
+      authority_trust,authority_trust_pin,registry_path,registry_signature_path,
+      tenant_id="tenant-synthetic",operator_id="operator-a",
+      operator_role_claim="decision_owner",disposition="accepted",rationale="Synthetic proposal acceptance only.",
+      trust_manifest_sha256=operator_trust_pin,receipt_id="acceptance-a")
+    with pytest.raises(ValueError,match="lab09_operator_identity_binding_mismatch"):
+        create_acceptance(proposal_path,estimate_path,input_path,source_root,receipt_path,signature_path,
+          public,trust,trust_pin,packet_path,operator_public,binding_path,binding_signature_path,authority_public,
+          authority_trust,authority_trust_pin,registry_path,registry_signature_path,
+          tenant_id="tenant-other",operator_id="operator-a",operator_role_claim="decision_owner",
+          disposition="accepted",rationale="Mismatched tenant fixture.",trust_manifest_sha256=operator_trust_pin,
+          receipt_id="acceptance-wrong-tenant")
+    acceptance_path = tmp_path / "acceptance.json"
+    acceptance_path.write_text(json.dumps(acceptance,sort_keys=True)+"\n")
+    acceptance_signature = tmp_path / "acceptance-signature.json"
+    acceptance_signature.write_text(json.dumps(sign_acceptance(acceptance_path,operator_private),sort_keys=True)+"\n")
+    acceptance_report = verify_acceptance(acceptance_path,acceptance_signature,operator_public,operator_trust,operator_trust_pin,
+      proposal_path,estimate_path,input_path,source_root,receipt_path,signature_path,public,trust,trust_pin,packet_path,
+      binding_path,binding_signature_path,authority_public,authority_trust,authority_trust_pin,registry_path,registry_signature_path)
+    assert acceptance_report["valid_receipt"] is True
+    assert acceptance_report["operator_identity_authenticated"] is True
+    assert acceptance_report["operator_role_claim_authenticated"] is True
+    assert acceptance_report["operator_role_independently_authenticated"] is False
+    assert acceptance_report["tenant_scope_claim_authenticated"] is True
+    assert acceptance_report["identity_source_independently_verified"] is False
+    assert acceptance_report["recommendation_activation_eligible"] is False
+    assert acceptance_report["held_out_execution_authorized"] is False
+    indexed_acceptance = append_governance_receipt(index,acceptance_report)
+    assert indexed_acceptance["event"] == "lab09_configuration_proposal_acceptance_imported"
+    assert indexed_acceptance["authorization_changed"] is False
+
+    estimate_path.write_text("{}\n")
+    with pytest.raises(ValueError, match="packet_does_not_match|SHA-256 mismatch"):
+        verify_attestation(receipt_path, signature_path, public, trust, trust_pin, packet_path, estimate_path, input_path, source_root)

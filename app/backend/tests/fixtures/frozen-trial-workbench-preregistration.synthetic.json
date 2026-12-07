@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "workload": "two-task local evidence-link smoke",
+  "acceptance_rule": "recorded checks and review",
+  "deadline_rule": "fixed per-task deadline",
+  "reversal_condition": "retain incumbent if the paired interval includes zero",
+  "eligible_task_count": 2,
+  "minimum_reduction_pct": 0,
+  "minimum_acceptance_rate_pct": 50,
+  "minimum_deadline_rate_pct": 50,
+  "acceptance_noninferiority_margin_pct": 0,
+  "deadline_noninferiority_margin_pct": 0,
+  "bootstrap_seed": 290,
+  "predicted_policy": "aetherstack",
+  "prediction_rationale": "The synthetic matched fixture predicts lower point cost for AetherStack.",
+  "initial_operator_choice": "retain_incumbent",
+  "frozen_trial_protocol_sha256": null,
+  "planned_matched_block_count": 2
+}

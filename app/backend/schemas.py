@@ -1,5 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
+from .lab09_baseline import LAB09_BASELINE
 
 
 class Inputs(BaseModel):
@@ -56,8 +57,17 @@ class Lab08(Inputs):
     use_tar: bool = True
 
 
+class Lab09(Inputs):
+    interactive_batch_size: int = Field(LAB09_BASELINE.interactive_batch_size, ge=1, le=512, json_schema_extra={"step": 1})
+    large_model_single_sample_success_pct: float = Field(LAB09_BASELINE.large_model_single_sample_success_pct, ge=1, le=99, json_schema_extra={"step": 1})
+    compact_model_single_sample_success_pct: float = Field(LAB09_BASELINE.compact_model_single_sample_success_pct, ge=1, le=99, json_schema_extra={"step": 1})
+    compact_attempt_cost_ratio: float = Field(LAB09_BASELINE.compact_attempt_cost_ratio, ge=0.001, le=2, json_schema_extra={"step": 0.001})
+    test_time_samples: int = Field(LAB09_BASELINE.test_time_samples, ge=1, le=32, json_schema_extra={"step": 1})
+    verifier_noise_penalty_pct: float = Field(LAB09_BASELINE.verifier_noise_penalty_pct, ge=0, le=99, json_schema_extra={"step": 1})
+
+
 LABS = {f"lab0{i}": cls for i, cls in enumerate(
-    [Lab01, Lab02, Lab03, Lab04, Lab05, Lab06, Lab07, Lab08], start=1
+    [Lab01, Lab02, Lab03, Lab04, Lab05, Lab06, Lab07, Lab08, Lab09], start=1
 )}
 
 

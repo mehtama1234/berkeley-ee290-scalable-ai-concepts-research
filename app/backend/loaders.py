@@ -43,6 +43,11 @@ class Repository:
         ]
         self.labs = {lab["lab_id"][:5]: lab for lab in read_json(
             root / "data/exports/lab-verification-results.json")["labs"]}
+        for lab in self.labs.values():
+            evidence = lab.get("evidence", {})
+            for item in evidence.get("default_evidence", []):
+                if item.get("source") and item.get("sha256"):
+                    self.verify(item["source"], item["sha256"])
         self.packets = {}
         self.summaries = []
         self.documents = {}
@@ -60,6 +65,9 @@ class Repository:
             self.summaries.append(summary)
             self.packets[path.stem] = {**packet, **summary, "deep_survey": survey.name,
                                       "notebooklm": [doc.name for doc in kit]}
+        self.documents["LAB09-MATCHED-EVALUATION-PROTOCOL.md"] = (
+            root / "vision/LAB09-MATCHED-EVALUATION-PROTOCOL.md"
+        )
         folder = read_json(root / "data/state/gdrive_sync_state.json")["subfolder_id"]
         self.drive_url = "https://drive.google.com/drive/folders/" + folder
         contradictions = []

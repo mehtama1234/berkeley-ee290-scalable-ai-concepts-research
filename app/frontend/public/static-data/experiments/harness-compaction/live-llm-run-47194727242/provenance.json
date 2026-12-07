@@ -1,0 +1,21 @@
+{
+  "artifact_name": "harness-compaction-live-llm-47194727242",
+  "artifact_id": 15772554808,
+  "artifact_sha256": "e429339e880f31792c2dc463d0bd6d1e1736744360b0922167c10d456b1c24b7",
+  "download_archive_sha256": "e429339e880f31792c2dc463d0bd6d1e1736744360b0922167c10d456b1c24b7",
+  "repository": "mehtama1234/berkeley-ee290-scalable-ai-concepts-research",
+  "workflow_file": ".github/workflows/harness-live-llm.yml",
+  "workflow_run_id": 47194727242,
+  "workflow_run_url": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/actions/runs/47194727242",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d",
+  "run_conclusion": "success",
+  "started_at": "2026-12-03T20:19:40Z",
+  "completed_at": "2026-12-03T21:22:40Z",
+  "duration_s": 3780,
+  "ledger_sha256": "add46698db7df8b75c595962906728f66a829448b3ec6fcc201f99fabc4947e2",
+  "score_sha256": "a451954b8a2deae88e7320c1a7fa923a38503075a0ea47684519c93aa6e3a374",
+  "server_log_sha256": "a3d1a18125450f48fd1ecb70d5aca9c3b0d3a69a468b31f7d5c6df997832a2e7",
+  "scope_note": "Fresh live Qwen endpoint replication on the fixed Eval/0-Eval/31 held-out task cohort, disjoint from its Cal/0-Cal/7 calibration split. Task definitions match the earlier run; model calls and measured endpoint times are new. Effective seconds are within-run endpoint plus local subprocess/preflight accounting, not production dollars. No human review acceptance or matched serving-planner cost was measured."
+}

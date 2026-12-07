@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "eligible_task_count": 2,
+  "evidence_status": "synthetic",
+  "policies": {
+    "incumbent": {
+      "total_spend_usd": 10.0,
+      "submitted": 2,
+      "accepted": 2,
+      "on_time": 2,
+      "accepted_on_time": 2,
+      "human_interventions": 0
+    },
+    "servingPlanner": {
+      "total_spend_usd": 8.0,
+      "submitted": 2,
+      "accepted": 2,
+      "on_time": 2,
+      "accepted_on_time": 2,
+      "human_interventions": 0
+    },
+    "aetherstack": {
+      "total_spend_usd": 14.0,
+      "submitted": 2,
+      "accepted": 2,
+      "on_time": 2,
+      "accepted_on_time": 2,
+      "human_interventions": 0
+    }
+  },
+  "matched_blocks": [
+    {
+      "block_id": "synthetic-reversal-block-0",
+      "eligible_tasks": 1,
+      "source_reference": "app/backend/tests/fixtures/decision-outcome-block-metrics.synthetic.json",
+      "source_sha256": "6ce2af6d175ac6b3f534cfe721c3a75b5215ddaf9d0dbf0fb3e8687cf9fd67d7",
+      "source_json_pointer": "/blocks/0",
+      "policies": {
+        "incumbent": {
+          "total_spend_usd": 5.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "servingPlanner": {
+          "total_spend_usd": 4.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "aetherstack": {
+          "total_spend_usd": 7.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        }
+      }
+    },
+    {
+      "block_id": "synthetic-reversal-block-1",
+      "eligible_tasks": 1,
+      "source_reference": "app/backend/tests/fixtures/decision-outcome-block-metrics.synthetic.json",
+      "source_sha256": "6ce2af6d175ac6b3f534cfe721c3a75b5215ddaf9d0dbf0fb3e8687cf9fd67d7",
+      "source_json_pointer": "/blocks/1",
+      "policies": {
+        "incumbent": {
+          "total_spend_usd": 5.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "servingPlanner": {
+          "total_spend_usd": 4.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        },
+        "aetherstack": {
+          "total_spend_usd": 7.0,
+          "submitted": 1,
+          "accepted": 1,
+          "on_time": 1,
+          "accepted_on_time": 1,
+          "human_interventions": 0
+        }
+      }
+    }
+  ],
+  "task_records": [
+    {
+      "task_id": "browser-task-1",
+      "block_id": "synthetic-reversal-block-0",
+      "task_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+      "task_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+      "policies": {
+        "incumbent": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 5.0,
+              "cost_breakdown": {
+                "model_inference_usd": 5.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        },
+        "servingPlanner": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 4.0,
+              "cost_breakdown": {
+                "model_inference_usd": 4.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        },
+        "aetherstack": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 7.0,
+              "cost_breakdown": {
+                "model_inference_usd": 7.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "browser-task-2",
+      "block_id": "synthetic-reversal-block-1",
+      "task_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+      "task_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+      "policies": {
+        "incumbent": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 5.0,
+              "cost_breakdown": {
+                "model_inference_usd": 5.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        },
+        "servingPlanner": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 4.0,
+              "cost_breakdown": {
+                "model_inference_usd": 4.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        },
+        "aetherstack": {
+          "submitted": true,
+          "accepted": true,
+          "on_time": true,
+          "review_required": true,
+          "human_interventions": 0,
+          "attempts": [
+            {
+              "attempt_number": 1,
+              "spend_usd": 7.0,
+              "cost_breakdown": {
+                "model_inference_usd": 7.0,
+                "tool_execution_usd": 0.0,
+                "evaluation_usd": 0.0,
+                "human_review_usd": 0.0,
+                "infrastructure_usd": 0.0,
+                "other_usd": 0.0
+              },
+              "cost_source_reference": "app/backend/tests/fixtures/decision-outcome-attempt-cost-manifest.synthetic.json",
+              "cost_source_sha256": "d36bfd5baa414e3ff31a71e15265cfcaecd46004838e73f9f52956e3b8b251a9",
+              "automated_checks": "passed",
+              "human_review": "accepted",
+              "patch_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "patch_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db",
+              "review_reference": "app/backend/tests/fixtures/decision-record-evidence.txt",
+              "review_sha256": "752f56e013f977420986786cb869cd84b76e0952fb3abbeb4003b639cb5b94db"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
