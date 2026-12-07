@@ -194,6 +194,33 @@ try {
           await privateWorkspace.getByText("Local mode uses the shared", { exact: false }).waitFor();
           await privateWorkspace.getByText(/Retention is indefinite until a tenant member deletes a record/).waitFor();
           await privateWorkspace.getByRole("status").filter({ hasText: /Private records are scoped|No private evidence has been imported/ }).waitFor();
+          if (width === 1280 && colorScheme === "light") {
+            const bundleUpload = page.waitForResponse((response) =>
+              response.request().method() === "POST" && response.url().endsWith("/api/v1/private-evidence/bundles"),
+            );
+            await privateWorkspace.getByLabel("Import provider review package artifacts").setInputFiles([
+              { name: "provider-review.json", mimeType: "application/json", buffer: Buffer.from('{"synthetic":"review artifact"}') },
+              { name: "source-receipt.json", mimeType: "application/json", buffer: Buffer.from('{"synthetic":"receipt artifact"}') },
+            ]);
+            const uploadedBundleResponse = await bundleUpload;
+            assert.equal(uploadedBundleResponse.status(), 201);
+            const uploadedBundle = await uploadedBundleResponse.json();
+            assert.equal(uploadedBundle.status, "stored_unverified_bundle");
+            assert.equal(uploadedBundle.artifact_count, 2);
+            assert.equal(uploadedBundle.evidence_use_authorized, false);
+            assert.equal(uploadedBundle.production_access_granted, false);
+            const readbackResponse = await page.request.get(
+              origin + "/api/v1/private-evidence/bundles/" + uploadedBundle.bundle_sha256,
+            );
+            assert.equal(readbackResponse.status(), 200);
+            const storedBundle = await readbackResponse.json();
+            assert.equal(storedBundle.bundle_sha256, uploadedBundle.bundle_sha256);
+            assert.deepEqual(storedBundle.artifacts.map((artifact) => artifact.name), ["provider-review.json", "source-receipt.json"]);
+            await privateWorkspace.getByText(/Current tenant bundle SHA-256:/).waitFor();
+            await privateWorkspace.getByText("Reconcile stored package", { exact: true }).click();
+            const reconcile = privateWorkspace.getByRole("button", { name: "Reconcile package as authorized reviewer" });
+            assert.equal(await reconcile.isDisabled(), true, "reconciliation requires a tenant preregistration");
+          }
           const flywheelStatus = page.locator(
             'aside[aria-label="Persistent flywheel service status"]',
           );

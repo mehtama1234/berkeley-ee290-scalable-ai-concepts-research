@@ -23,6 +23,150 @@ type EvidenceComparison = {
   limitations: string[];
 };
 
+const MAX_BUNDLE_ARTIFACTS = 64;
+const MAX_BUNDLE_BYTES = 4 * 1024 * 1024;
+
+function toBase64(bytes: Uint8Array) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function sha256(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)))
+    .map((value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
+  busy: boolean;
+  setBusy: (value: boolean) => void;
+  setMessage: (value: string) => void;
+}) {
+  const [bundleDigest, setBundleDigest] = useState("");
+  const [preregistrationId, setPreregistrationId] = useState("");
+  const [reviewArtifact, setReviewArtifact] = useState("provider-review.json");
+  const [rightsManifestArtifact, setRightsManifestArtifact] = useState("");
+  const [rightsManifestDigest, setRightsManifestDigest] = useState("");
+  const [captureManifestArtifact, setCaptureManifestArtifact] = useState("");
+  const [captureManifestDigest, setCaptureManifestDigest] = useState("");
+  const [identityKeyArtifact, setIdentityKeyArtifact] = useState("");
+  const [identityManifestArtifact, setIdentityManifestArtifact] = useState("");
+  const [identityManifestDigest, setIdentityManifestDigest] = useState("");
+  const [revocationReceiptArtifact, setRevocationReceiptArtifact] = useState("");
+  const [revocationSignatureArtifact, setRevocationSignatureArtifact] = useState("");
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+
+  async function importBundle(files: FileList | null) {
+    if (!files?.length) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const selected = Array.from(files);
+      if (selected.length > MAX_BUNDLE_ARTIFACTS) throw Error(`Select at most ${MAX_BUNDLE_ARTIFACTS} artifact files.`);
+      const names = new Set<string>();
+      const artifacts = [];
+      let decodedBytes = 0;
+      for (const file of selected) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(file.name) || file.name === "." || file.name === "..") {
+          throw Error(`Artifact name “${file.name}” must use letters, numbers, dot, underscore, or hyphen.`);
+        }
+        if (names.has(file.name)) throw Error(`Duplicate artifact name: ${file.name}`);
+        names.add(file.name);
+        const bytes = await file.arrayBuffer();
+        if (!bytes.byteLength) throw Error(`${file.name} is empty and cannot be imported.`);
+        decodedBytes += bytes.byteLength;
+        if (decodedBytes > MAX_BUNDLE_BYTES) throw Error("Combined artifact bytes exceed the 4 MiB decoded limit.");
+        artifacts.push({ name: file.name, content_base64: toBase64(new Uint8Array(bytes)), sha256: await sha256(bytes) });
+      }
+      const body = new TextEncoder().encode(JSON.stringify({ schema: "aetherstack.private-evidence-bundle-upload/1", artifacts }));
+      if (body.byteLength > MAX_BUNDLE_BYTES) throw Error("Encoded bundle exceeds the backend 4 MiB upload limit. Select fewer or smaller files.");
+      const digest = await sha256(body.buffer as ArrayBuffer);
+      const response = await apiFetch(base + "api/v1/private-evidence/bundles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-AetherStack-Content-SHA256": digest },
+        body,
+      });
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => ({}))) as { detail?: string };
+        throw Error(detail.detail ?? `Bundle import rejected (${response.status})`);
+      }
+      const receipt = await response.json() as { bundle_sha256: string; artifact_count: number; decoded_size_bytes: number; status: string };
+      setBundleDigest(receipt.bundle_sha256);
+      setMessage(`Stored ${receipt.artifact_count} bundle artifacts (${receipt.decoded_size_bytes.toLocaleString()} decoded bytes) in this tenant. Bundle integrity is not evidence authorization.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Private evidence bundle import failed.");
+    } finally { setBusy(false); }
+  }
+
+  async function reconcileBundle() {
+    if (!bundleDigest || !preregistrationId.trim()) return;
+    setBusy(true);
+    setResult(null);
+    setMessage("Reconciling the tenant bundle against the current reviewer policy and preregistration…");
+    try {
+      const body: Record<string, string> = {
+        preregistration_id: preregistrationId.trim(),
+        review_artifact: reviewArtifact.trim() || "provider-review.json",
+      };
+      const optional: Array<[string, string]> = [
+        ["rights_trust_manifest_artifact", rightsManifestArtifact],
+        ["rights_trust_manifest_sha256", rightsManifestDigest],
+        ["capture_trust_manifest_artifact", captureManifestArtifact],
+        ["capture_trust_manifest_sha256", captureManifestDigest],
+        ["identity_authority_public_key_artifact", identityKeyArtifact],
+        ["identity_trust_manifest_artifact", identityManifestArtifact],
+        ["identity_trust_manifest_sha256", identityManifestDigest],
+        ["revocation_registry_receipt_artifact", revocationReceiptArtifact],
+        ["revocation_registry_signature_artifact", revocationSignatureArtifact],
+      ];
+      for (const [key, value] of optional) if (value.trim()) body[key] = value.trim();
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(bundleDigest)}/reconcile`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+      if (!response.ok && !(response.status === 422 && payload.outcome === "rejected")) {
+        throw Error(typeof payload.detail === "string" ? payload.detail : `Bundle reconciliation rejected (${response.status})`);
+      }
+      setResult(payload);
+      setMessage(response.ok ? "Provider-review reconciliation completed. It does not authorize evidence use or production access." : "Provider-review bundle was rejected and the attempt was recorded in the tenant audit trail.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Provider-review bundle reconciliation failed.");
+    } finally { setBusy(false); }
+  }
+
+  return <section aria-label="Provider review evidence bundle">
+    <h3>Provider-review package</h3>
+    <p>Upload the package’s individual artifact files. The API stores exact bytes under this tenant; reconciliation requires the <code>aetherstack:trial:provider-review-package-reviewer</code> OIDC role and a tenant preregistration. A stored or accepted package does not authorize evidence use or production access.</p>
+    <label>Import package artifact files
+      <input aria-label="Import provider review package artifacts" type="file" multiple disabled={busy || !isApiLive()} onChange={(event) => {
+        void importBundle(event.currentTarget.files);
+        event.currentTarget.value = "";
+      }} />
+    </label>
+    {bundleDigest && <p>Current tenant bundle SHA-256: <code>{bundleDigest}</code></p>}
+    <details>
+      <summary>Reconcile stored package</summary>
+      <p>Use the preregistration ID created by the coding-decision workflow. Optional trust and identity references must name exact files included in this bundle.</p>
+      <label>Preregistration ID<input aria-label="Provider review preregistration ID" value={preregistrationId} onChange={(event) => setPreregistrationId(event.currentTarget.value)} /></label>
+      <label>Review artifact name<input aria-label="Provider review artifact name" value={reviewArtifact} onChange={(event) => setReviewArtifact(event.currentTarget.value)} /></label>
+      <label>Rights trust manifest artifact<input aria-label="Rights trust manifest artifact" value={rightsManifestArtifact} onChange={(event) => setRightsManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Rights trust manifest SHA-256<input aria-label="Rights trust manifest SHA-256" value={rightsManifestDigest} onChange={(event) => setRightsManifestDigest(event.currentTarget.value)} /></label>
+      <label>Capture trust manifest artifact<input aria-label="Capture trust manifest artifact" value={captureManifestArtifact} onChange={(event) => setCaptureManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Capture trust manifest SHA-256<input aria-label="Capture trust manifest SHA-256" value={captureManifestDigest} onChange={(event) => setCaptureManifestDigest(event.currentTarget.value)} /></label>
+      <label>Identity authority public key artifact<input aria-label="Identity authority public key artifact" value={identityKeyArtifact} onChange={(event) => setIdentityKeyArtifact(event.currentTarget.value)} /></label>
+      <label>Identity trust manifest artifact<input aria-label="Identity trust manifest artifact" value={identityManifestArtifact} onChange={(event) => setIdentityManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Identity trust manifest SHA-256<input aria-label="Identity trust manifest SHA-256" value={identityManifestDigest} onChange={(event) => setIdentityManifestDigest(event.currentTarget.value)} /></label>
+      <label>Revocation registry receipt artifact<input aria-label="Revocation registry receipt artifact" value={revocationReceiptArtifact} onChange={(event) => setRevocationReceiptArtifact(event.currentTarget.value)} /></label>
+      <label>Revocation registry signature artifact<input aria-label="Revocation registry signature artifact" value={revocationSignatureArtifact} onChange={(event) => setRevocationSignatureArtifact(event.currentTarget.value)} /></label>
+      <button type="button" disabled={busy || !bundleDigest || !preregistrationId.trim() || !isApiLive()} onClick={() => void reconcileBundle()}>Reconcile package as authorized reviewer</button>
+    </details>
+    {result && <pre aria-label="Provider review reconciliation result">{JSON.stringify(result, null, 2)}</pre>}
+  </section>;
+}
+
 export function PrivateEvidenceWorkspace() {
   const [records, setRecords] = useState<EvidenceReceipt[]>([]);
   const [busy, setBusy] = useState(false);
@@ -167,6 +311,7 @@ export function PrivateEvidenceWorkspace() {
         Retention is indefinite until a tenant member deletes a record; no automatic expiry is configured. Deletion removes the evidence and receipt while retaining its content hash and deletion time in local tombstone and audit metadata.
       </p>
       <p>When the API reports a decision source path, you can attach that private record to a matched block. Decision saving re-hashes bytes only within the caller's own tenant directory.</p>
+      <ProviderReviewBundleWorkflow busy={busy} setBusy={setBusy} setMessage={setMessage} />
       <label>
         Import evidence JSON
         <input

@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — connect provider-review bundle reconciliation to the Workbench (2026-12-07)
+
+The tenant Private evidence workspace now accepts bounded provider-review packages as artifact files, hashes each artifact and the encoded upload, and stores the bundle through the existing tenant-scoped API. Operators can bind the stored bundle digest to a preregistration and supply optional trust, identity, and revocation artifact references for reconciliation. The page names the required `aetherstack:trial:provider-review-package-reviewer` OIDC role while leaving enforcement to the API. Successful reconciliation is labeled as report review only; it grants neither evidence-use permission nor production access. The browser smoke journey now imports a synthetic two-file bundle through the UI, reads it back from the API, and confirms reconciliation stays disabled without a preregistration.
+
+**Validation:** frontend TypeScript/Vite production build passes. The UI smoke run passes 40 live route/viewport/theme checks and 9 offline labs, including tenant bundle import/readback and the preregistration prerequisite. Bundle bytes and review fixtures in the browser smoke are synthetic. No production, data-rights, or held-out gate changed; `raw-material/` and `mml/` are untouched.
+
+**Next persistent slice:** make bundle import/readback and reviewer reconciliation discoverable as a tenant audit history, while preserving backend role checks and ensuring changed package policy or preregistration makes prior review visibly stale. Continue toward externally administered source pins and an actually permissioned held-out operator workload; synthetic provider receipts and local audit records do not satisfy those gates.
+
 ## Persistent North Star execution log — bind Lab 09 checkpoint review to deployment policy (2026-12-07)
 
 Added calibration input v9 and a signed deployment-policy artifact. It binds the exact calibration-input digest, current review checkpoint and registry head, and checkpoint signer trust-manifest digest. The deployment-policy signer must be authorized by its separately supplied trust manifest and must differ from the checkpoint owner. Calibration and estimate recomputation both require the policy artifact, signature, public key, trust manifest, and externally supplied exact digests. The output records the narrow signature and binding checks; trust-root origin, policy succession/rollback protection, source origin, workload permission, and production authorization remain false. No real deployment identity was used.
