@@ -17,11 +17,13 @@ from scripts.decision_review_registry_checkpoint import canonical_digest
 from scripts.source_evidence_contract import build_receipt
 from scripts.source_evidence_rights_decision import create_decision, sign_decision
 from scripts.lab09_split_custody import create_attestation as create_split_custody_attestation, sign_attestation as sign_split_custody_attestation
-from scripts.lab09_runtime_trust_pin import create_runtime_pin, verify_runtime_pin
+from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_pin,
+    create_custody_approval, sign_custody_approval)
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import os
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -335,6 +337,73 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     bundle_runtime_pin.unlink()
     assert verify_artifact(estimate,bundle,source_root,approval_trust_runtime_pin=runtime_pin_path,
         approval_trust_runtime_pin_sha256=runtime_pin_sha)["valid"] is True
+    bundle["schema"]="aetherstack.lab09-calibration-input/6"
+    external=tmp_path/"runtime-custody"; external.mkdir()
+    runtime_custody_key=Ed25519PrivateKey.generate()
+    runtime_custody_private=external/"custodian-private.pem"
+    runtime_custody_private.write_bytes(runtime_custody_key.private_bytes(serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    runtime_custody_public=runtime_custody_key.public_key().public_bytes(serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    runtime_custody_public_path=external/"custodian-public.pem"
+    runtime_custody_public_path.write_bytes(runtime_custody_public)
+    runtime_custody_key_id=hashlib.sha256(runtime_custody_key.public_key().public_bytes(
+        serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    runtime_custody_trust={"schema":"aetherstack.trial-readiness-trust-manifest/1",
+        "manifest_id":"synthetic-runtime-pin-custody","issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":runtime_custody_key_id,"owner":"synthetic runtime custodian",
+            "allowed_artifacts":["lab09_runtime_trust_pin_custody_approval"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    runtime_custody_trust_path=external/"custodian-trust.json"
+    runtime_custody_trust_raw=(json.dumps(runtime_custody_trust,sort_keys=True,separators=(",",":"))+"\n").encode()
+    runtime_custody_trust_path.write_bytes(runtime_custody_trust_raw)
+    runtime_custody_trust_sha=hashlib.sha256(runtime_custody_trust_raw).hexdigest()
+    runtime_custody_receipt=create_custody_approval(runtime_pin_path,approver_id="synthetic runtime custodian",
+        approval_reference="synthetic://runtime-pin-custody/1",trust_manifest_sha256=runtime_custody_trust_sha,now=now)
+    runtime_custody_receipt_path=external/"custodian-approval.json"
+    runtime_custody_receipt_path.write_text(json.dumps(runtime_custody_receipt,sort_keys=True,indent=2)+"\n")
+    runtime_custody_signature=sign_custody_approval(runtime_custody_receipt_path,runtime_custody_private)
+    runtime_custody_signature_path=external/"custodian-approval-signature.json"
+    runtime_custody_signature_path.write_text(json.dumps(runtime_custody_signature,sort_keys=True)+"\n")
+    mountinfo_path=external/"mountinfo"
+    mountinfo_path.write_text(f"1 0 0:1 / {runtime_pin_path.parent} ro - tmpfs tmpfs ro\n")
+    def readonly_statvfs(_path):
+        return SimpleNamespace(f_flag=os.ST_RDONLY)
+    v6_args={"approval_trust_runtime_pin":runtime_pin_path,
+        "approval_trust_runtime_pin_sha256":runtime_pin_sha,
+        "runtime_pin_custody_approval":runtime_custody_receipt_path,
+        "runtime_pin_custody_signature":runtime_custody_signature_path,
+        "runtime_pin_custody_public_key":runtime_custody_public_path,
+        "runtime_pin_custody_trust_manifest":runtime_custody_trust_path,
+        "runtime_pin_custody_trust_manifest_sha256":runtime_custody_trust_sha,
+        "runtime_pin_custody_approval_sha256":runtime_custody_receipt["receipt_sha256"],
+        "runtime_pin_mountinfo_path":mountinfo_path,"runtime_pin_statvfs_fn":readonly_statvfs}
+    estimate=calibration.calibrate(bundle,source_root,**v6_args)
+    provenance=estimate["trust_pin_provenance_evidence"]
+    assert provenance["runtime_pin_custodian_approval_verified"] is True
+    assert provenance["approval_trust_runtime_pin_read_only_mount_verified"] is True
+    assert provenance["approval_signer_trust_manifest_origin_independently_verified"] is False
+    assert provenance["runtime_pin_origin_independently_authenticated"] is False
+    assert provenance["runtime_pin_custody_trust_manifest_origin_independently_verified"] is False
+    assert estimate["limitations"]["held_out_execution_authorized"] is False
+    assert estimate["limitations"]["production_authorization"] is False
+    assert {pin["source_reference"] for pin in estimate["source_pins"]} >= {
+        "runtime://lab09/runtime-pin-custody-approval",
+        "runtime://lab09/runtime-pin-custody-signature",
+        "runtime://lab09/runtime-pin-custody-public-key",
+        "runtime://lab09/runtime-pin-custody-trust-manifest"}
+    assert verify_artifact(estimate,bundle,source_root,**v6_args)["valid"] is True
+    with pytest.raises(ValueError,match="scope_mismatch"):
+        calibration.calibrate(bundle,source_root,**{**v6_args,"runtime_pin_custody_approval_sha256":"0"*64})
+    with pytest.raises(ValueError,match="requires an externally supplied"):
+        calibration.calibrate(bundle,source_root,approval_trust_runtime_pin=runtime_pin_path,
+            approval_trust_runtime_pin_sha256=runtime_pin_sha)
+    mountinfo_path.write_text(f"1 0 0:1 / {runtime_pin_path.parent} rw - tmpfs tmpfs rw\n")
+    with pytest.raises(ValueError,match="governance_mount_is_writable"):
+        calibration.calibrate(bundle,source_root,**v6_args)
+    bundle["schema"]="aetherstack.lab09-calibration-input/5"
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)
     with pytest.raises(ValueError, match="do not match the pinned digest"):

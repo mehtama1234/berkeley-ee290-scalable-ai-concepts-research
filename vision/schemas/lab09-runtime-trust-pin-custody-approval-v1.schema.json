@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-trust-pin-custody-approval-v1.schema.json",
+  "title": "Lab 09 runtime trust pin custody approval v1",
+  "description": "A short-lived signed custodian approval bound to exact runtime pin bytes and the approval policy digest. It does not establish trust-root origin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "approver_id",
+    "runtime_pin_file_sha256",
+    "approval_policy_manifest_sha256",
+    "approval_reference",
+    "reviewed_at",
+    "expires_at",
+    "trust_manifest_sha256",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.lab09-runtime-trust-pin-custody-approval/1"
+    },
+    "approver_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "runtime_pin_file_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_policy_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trust_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

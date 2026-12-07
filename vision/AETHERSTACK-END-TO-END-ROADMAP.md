@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify runtime pin custody and mount (2026-12-07)
+
+Added calibration input v6. It requires the v5 externally pinned approval-policy runtime file, verifies a short-lived Ed25519 custodian approval tied to its exact bytes and policy digest under an independently supplied custodian trust-manifest digest, and checks both mountinfo and the kernel read-only flag for the pin's mounted filesystem. The receipt, signature, public key, and trust policy are hashed into the estimate's source pins and reverified with the estimate. Added CLI receipt creation/signing and operator instructions. This establishes only the supplied receipt, signer-policy match, and observed read-only mount; the trust-policy origin and runtime pin origin remain false, as do source-rights, split-custody, held-out, and production gates. Tests use temporary files and a read-only mount simulation.
+
+**Validation:** Lab 09 calibration adapter tests pass (4 tests) including v6 signed receipt verification, wrong/writable mount rejection, external-material requirements, recomputation, and false-gate assertions. Full focused checks, docs review, and remote merge are pending.
+
+**Next persistent slice:** bind the custodian trust policy and its pinned digest to independently reviewed deployment configuration and replay-resistant custody evidence; then connect its evidence into operator review while keeping all authorization gates false until actual owners verify the deployed controls.
+
 ## Persistent North Star execution log — bind the Lab 09 approval root to an external runtime pin (2026-12-07)
 
 Added input v5 and `scripts/lab09_runtime_trust_pin.py`. V5 requires a runtime pin file outside the source bundle and an exact file SHA-256 supplied separately by operator configuration; the pin must name the same predecessor policy that authorizes the rights and custody manifest rollover approvals. Calibration and estimate verification both require the external pin and include its digest in the recomputed source pins. This records an externally configured byte match only: runtime pin origin and read-only mount verification remain false, as do global rights, split custody, held-out, and production gates.
