@@ -177,6 +177,16 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
     assert error.value.status_code == 422
     assert "review_packets_do_not_match_authenticated_tenant_record" in error.value.detail
 
+    request.app.state.auth_config.mode = "oidc_api"
+    with pytest.raises(HTTPException) as denied:
+        backend_main.review_recommendation_feedback_package(request, "decision-synthetic", request_body)
+    assert denied.value.status_code == 403
+    request.state.identity.roles = frozenset({"aetherstack:trial:decision-owner"})
+    authorized = backend_main.review_recommendation_feedback_package(
+        request, "decision-synthetic", request_body,
+    )
+    assert json.loads(authorized.body)["status"] == "verified"
+
 
 def test_package_labels_synthetic_uncertainty_and_changed_packet_review_mechanics_only(tmp_path):
     inputs = _inputs(tmp_path)

@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — exercise package replay through the tenant browser (2026-12-07)
+
+Extended the private-evidence browser journey through the Decision Review package form using generated synthetic artifacts. The test selects all seven inputs, posts them to the authenticated tenant endpoint, checks the package digest and all authorization gates, and confirms the audit event list is unchanged and no temporary review directory remains. Added an OIDC role check that denies review without `aetherstack:trial:decision-owner` and permits the explicit role. The synthetic package fixture and caller-supplied reports remain mechanics evidence only.
+
+**Validation:** 18 focused recommendation-feedback tests pass, including OIDC role denial/acceptance and cross-tenant packet identity rejection. `npm run build` and full `npm run verify:e2e` pass: 40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC requests, plus the private-evidence and package replay journey. Rights, held-out, policy, and production gates remain false. `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** bind uploaded before/after review packets to the tenant's actual append-only audit history and the current decision snapshot, then build on that evidence boundary toward the held-out owner-reviewed workload.
+
 ## Persistent North Star execution log — review recommendation feedback packages in the tenant Workbench (2026-12-07)
 
 Connected the existing recommendation-feedback package verifier to the tenant Decision Review workflow. A decision owner can provide the package and six exact JSON source artifacts; the API rebuilds the package, requires the before/after review packets to match both the authenticated tenant and selected record, and returns a no-store, read-only report. Inputs are processed in a temporary directory and are not persisted. The Workbench states that caller-supplied preflight reports are replayed but their real-world claims are not independently authenticated. Rights, held-out execution, production, causal interpretation, independence, and policy authorization stay false. Updated the frontend system design with this contract.
