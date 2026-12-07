@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const origin = process.env.WORKBENCH_URL || "http://127.0.0.1:3000";
 const recordPath = fileURLToPath(new URL(
@@ -412,6 +414,93 @@ try {
   assert.equal(currentDecision.status(), 201, await currentDecision.text());
   assert.equal((await currentDecision.json()).details.recommendation_effect, "changed_recommendation");
   await decisionReview.getByRole("status").getByText(/Packet-linked decision recorded \(changed recommendation\)/).waitFor();
+
+  const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
+  const feedbackFixtureDir = await mkdtemp(join(tmpdir(), "aetherstack-feedback-e2e-"));
+  const feedbackFixtureScript = `
+import json, runpy, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+tenant_id, record_id = sys.argv[2], sys.argv[3]
+helpers = runpy.run_path("app/backend/tests/test_recommendation_feedback_package.py")
+paths = helpers["_inputs"](root)
+record = json.loads(paths[4].read_text(encoding="utf-8"))["record"]
+before = helpers["_packet"](record, [], tenant=tenant_id, record_id=record_id)
+details = {
+    "choice": "adopt_aetherstack",
+    "rationale": "Synthetic browser package review only.",
+    "reviewed_packet_basis_sha256": before["review_basis_sha256"],
+    "review_basis_feedback_cursor": 0,
+    "recommendation_effect": "changed_recommendation",
+    "authorization_role": "aetherstack:trial:decision-owner",
+}
+event = {
+    "audit_id": 7, "occurred_at": "2026-12-06T12:05:00Z", "actor_sub": "browser-synthetic-operator",
+    "tenant_id": tenant_id, "action": "decision_record.operator_decision", "record_id": record_id,
+    "previous_hash": "0" * 64, "details": details,
+}
+event["event_hash"] = helpers["_digest"](event, ascii_escape=True)
+after = helpers["_packet"](record, [event], tenant=tenant_id, record_id=record_id)
+paths[4].write_text(json.dumps(before), encoding="utf-8")
+paths[5].write_text(json.dumps(after), encoding="utf-8")
+package = helpers["build_package"](
+    trial_input_manifest_path=paths[0], source_preflight_path=paths[1], outcome_preflight_path=paths[2],
+    outcome_evidence_path=paths[3], review_packet_before_path=paths[4], review_packet_after_path=paths[5],
+)
+(root / "recommendation-feedback-package.json").write_text(json.dumps(package), encoding="utf-8")
+`;
+  try {
+    execFileSync("python3", ["-c", feedbackFixtureScript, feedbackFixtureDir, "local", decisionRecord.id], {
+      cwd: fileURLToPath(new URL("../../../", import.meta.url)), encoding: "utf-8",
+    });
+    const artifactPaths = [
+      join(feedbackFixtureDir, "recommendation-feedback-package.json"),
+      join(feedbackFixtureDir, "manifest.json"),
+      join(feedbackFixtureDir, "source-preflight.json"),
+      join(feedbackFixtureDir, "outcome-preflight.json"),
+      join(feedbackFixtureDir, "outcome.json"),
+      join(feedbackFixtureDir, "review-before.json"),
+      join(feedbackFixtureDir, "review-after.json"),
+    ];
+    const artifactLabels = [
+      "Recommendation feedback package", "Trial input manifest", "Trial input preflight report",
+      "Decision outcome preflight report", "Outcome evidence", "Review packet before operator feedback",
+      "Review packet after operator feedback",
+    ];
+    const beforePackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+    const tempArtifactsBefore = new Set((await readdir(tmpdir()))
+      .filter((name) => name.startsWith("aetherstack-feedback-review-")));
+    for (let index = 0; index < artifactLabels.length; index++) {
+      await packageReview.getByLabel(artifactLabels[index]).setInputFiles(artifactPaths[index]);
+    }
+    const packageReviewResponse = page.waitForResponse((response) =>
+      response.request().method() === "POST" && response.url().endsWith(
+        `/api/v1/decision-records/${decisionRecord.id}/recommendation-feedback-package/review`,
+      ),
+    );
+    await packageReview.getByRole("button", { name: "Review package" }).click();
+    const packageReviewHttp = await packageReviewResponse;
+    assert.equal(packageReviewHttp.status(), 200, await packageReviewHttp.text());
+    assert.match(packageReviewHttp.headers()["cache-control"], /(?:^|,\s*)no-store(?:,|$)/);
+    const packageReviewResult = await packageReviewHttp.json();
+    assert.equal(packageReviewResult.status, "verified");
+    assert.equal(packageReviewResult.record_id, decisionRecord.id);
+    assert.equal(packageReviewResult.tenant_scoped_review, true);
+    assert.equal(packageReviewResult.review_is_read_only, true);
+    assert.equal(packageReviewResult.input_artifacts_are_caller_supplied, true);
+    assert.equal(packageReviewResult.held_out_execution_authorized, false);
+    assert.equal(packageReviewResult.data_rights_verified, false);
+    assert.equal(packageReviewResult.production_access_granted, false);
+    await packageReview.getByText("Verified package replay").waitFor();
+    const afterPackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${decisionRecord.id}`)).json();
+    assert.equal(afterPackageReview.operator_feedback.length, beforePackageReview.operator_feedback.length);
+    assert.deepEqual(afterPackageReview.operator_feedback, beforePackageReview.operator_feedback);
+    const tempArtifactsAfter = new Set((await readdir(tmpdir()))
+      .filter((name) => name.startsWith("aetherstack-feedback-review-")));
+    assert.deepEqual([...tempArtifactsAfter].sort(), [...tempArtifactsBefore].sort());
+  } finally {
+    await rm(feedbackFixtureDir, { recursive: true, force: true });
+  }
 
   await page.goto(origin + "/");
   const downloadReady = page.waitForEvent("download");
