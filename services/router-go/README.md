@@ -31,18 +31,35 @@ go build -o aetherstack-router-go .
   --addr :8090 \
   --prefill-workers 4 \
   --decode-workers 4 \
-  --rdma-gbps 400
+  --rdma-gbps 400 \
+  --decode-urls http://127.0.0.1:8001,http://127.0.0.1:8002 \
+  --prefill-urls http://127.0.0.1:8003 \
+  --guardrails-url http://127.0.0.1:8400
 ```
 
 Or run directly without a separate build step:
 
 ```bash
-go run . --addr :8090 --prefill-workers 4 --decode-workers 4 --rdma-gbps 400
+go run . \
+  --addr :8090 \
+  --rdma-gbps 400 \
+  --decode-urls http://127.0.0.1:8001,http://127.0.0.1:8002 \
+  --guardrails-url http://127.0.0.1:8400
 ```
+
+### Proxy CLI Flags & Environment Variables
+
+| Flag | Environment Variable | Description |
+| --- | --- | --- |
+| `--decode-urls` | `AETHERSTACK_DECODE_URLS` | Comma-separated OpenAI-compatible decode worker base URLs (mapped by radix prefix affinity from `Router.Route()`). |
+| `--prefill-urls` | `AETHERSTACK_PREFILL_URLS` | Comma-separated OpenAI-compatible prefill worker base URLs for disaggregated prefill-decode routing. |
+| `--chat-upstreams` | `AETHERSTACK_CHAT_UPSTREAMS` | Legacy/alias comma-separated OpenAI-compatible worker base URLs (used when `--decode-urls` is empty). |
+| `--guardrails-url` | `AETHERSTACK_GUARDRAILS_URL` | Optional Plane 5 guardrails sidecar base URL; calls `POST <url>/v1/check` before proxying and returns HTTP `403` when `allowed == false`. |
+| `--guardrails-timeout` | — | Timeout for inline guardrails `/v1/check` calls (default `5s`). |
 
 ## HTTP Endpoints
 
-- `GET /healthz` — JSON health status (`go_version`, `gomaxprocs`, worker pool sizes, `rdma_gbps`).
+- `GET /healthz` — JSON health status (`go_version`, `gomaxprocs`, worker pool sizes, `rdma_gbps`, proxy worker counts).
 - `GET /metrics` — Standard Prometheus text format exposition:
   - `aetherstack_router_requests_total`
   - `aetherstack_router_prefix_hits_total`
@@ -51,6 +68,16 @@ go run . --addr :8090 --prefill-workers 4 --decode-workers 4 --rdma-gbps 400
   - `aetherstack_router_rlvr_leased_total`
   - `aetherstack_router_p99_overhead_us`
   - `aetherstack_router_cpu_goroutines`
+  - `aetherstack_router_interactive_queue_depth`
+  - `aetherstack_router_inflight_interactive`
+  - `aetherstack_router_proxy_requests_total`
+  - `aetherstack_router_guardrails_blocked_total`
+- `POST /v1/chat/completions` — Live OpenAI-compatible reverse proxy with prompt-token estimation, SHA-256 radix prefix affinity, Disaggregation Gate routing, live atomic in-flight interactive tracking (automatically preempting Plane 3 RLVR leases), and optional inline guardrails enforcement. Emits `X-AetherStack-Mode`, `X-AetherStack-Worker`, and `X-AetherStack-Prefix-Hit` response headers:
+  ```bash
+  curl -i -s -X POST http://localhost:8090/v1/chat/completions \
+    -H 'Content-Type: application/json' \
+    -d '{"model":"llama-3-70b","max_tokens":64,"messages":[{"role":"system","content":"You are a systems assistant."},{"role":"user","content":"Explain disaggregated serving."}]}'
+  ```
 - `POST /v1/route` — Disaggregation Gate + Radix Prefix Affinity routing:
   ```bash
   curl -s -X POST http://localhost:8090/v1/route \

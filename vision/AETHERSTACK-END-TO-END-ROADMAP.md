@@ -2848,3 +2848,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`) and `npm run verify:private-evidence` pass locally. Synthetic fixtures only; all data-rights, held-out execution, independent custody, and production authorization gates remain false. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** connect the Go serving router (`services/router-go/`) to a live OpenAI-compatible reverse-proxy data plane with live interactive preemption and inline guardrails enforcement, followed by a persistent Orchestrator HTTP service and production Kubernetes/WORM deployment manifests.
+
+## 2026-12-07 — Connect Go serving router to live OpenAI-compatible reverse-proxy data plane
+
+- Extended `services/router-go/` (`proxy.go`, `router.go`, `main.go`, `README.md`) with non-destructive OpenAI JSON payload inspection (`POST /v1/chat/completions`), hierarchical SHA-256 prefix hashing, radix prefix-affinity worker selection (`--decode-urls`, `--prefill-urls`), and response routing headers (`X-AetherStack-Mode`, `X-AetherStack-Worker`, `X-AetherStack-Prefix-Hit`, `X-AetherStack-Prefill-Worker`).
+- Added live atomic `inFlightInteractive` tracking across active proxied interactive calls so `RouteRLVR()` automatically preempts/defers RLVR off-peak leases while interactive traffic is in flight and resumes immediately upon completion.
+- Added optional inline Plane 5 guardrails enforcement (`--guardrails-url`, `--guardrails-timeout`, `AETHERSTACK_GUARDRAILS_TOKEN`) calling `POST /v1/check` prior to upstream dispatch and returning HTTP `403` with structured decision JSON on block. Exposed `aetherstack_router_inflight_interactive`, `aetherstack_router_proxy_requests_total`, and `aetherstack_router_guardrails_blocked_total` on `GET /metrics`.
+- Added 4 `httptest.NewServer` integration and `-race` tests in `services/router-go/proxy_test.go`.
+- **Validation:** `go test -v -race ./...`, `go vet ./...`, `go build .`, and `python3 scripts/e2e_flywheel_smoke.py` (all 3 phases: Healthy, Degraded & Under Attack, Reversible Recovery) pass locally. Tests use mock `httptest` upstreams and local synthetic smoke fixtures; real vLLM/SGLang GPU clusters, external OIDC, and production authorization gates remain externally unverified and `false`. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** expose the persistent Orchestrator HTTP control plane (`services/orchestrator/server.py`) and add declarative Kubernetes/WORM custody deployment manifests (`deploy/k8s/`, `deploy/README.md`).
