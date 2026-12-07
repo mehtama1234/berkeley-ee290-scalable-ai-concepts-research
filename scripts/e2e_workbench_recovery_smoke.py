@@ -219,13 +219,16 @@ def main() -> int:
             raise RuntimeError("the smoke bundle did not include all seeded local state")
 
         from app.backend import main
+        from app.backend.auth import Identity
         from types import SimpleNamespace
 
         main.DECISION_DB_PATH = destination / "decision.sqlite3"
         main.DECISION_SOURCE_ROOT = ROOT
         restored_gate_response = main.list_production_gates(SimpleNamespace(
-            state=SimpleNamespace(identity=SimpleNamespace(
-                tenant_id="smoke-tenant", roles=frozenset({"aetherstack:read"}),
+            state=SimpleNamespace(identity=Identity(
+                subject="smoke-operator", tenant_id="smoke-tenant", issuer="https://identity.example.test",
+                audience="aetherstack-workbench", token_lifetime_seconds=300,
+                roles=frozenset({"aetherstack:read"}),
             )),
             app=SimpleNamespace(state=SimpleNamespace(
                 auth_config=SimpleNamespace(mode="oidc_api"),
@@ -238,8 +241,10 @@ def main() -> int:
         ):
             raise RuntimeError("restored gate reviews changed runtime authorization or evidence verification")
         restored_trial_response = main.list_trial_reviews(SimpleNamespace(
-            state=SimpleNamespace(identity=SimpleNamespace(
-                tenant_id="smoke-tenant", roles=frozenset({"aetherstack:read"}),
+            state=SimpleNamespace(identity=Identity(
+                subject="smoke-operator", tenant_id="smoke-tenant", issuer="https://identity.example.test",
+                audience="aetherstack-workbench", token_lifetime_seconds=300,
+                roles=frozenset({"aetherstack:read"}),
             )),
             app=SimpleNamespace(state=SimpleNamespace(
                 auth_config=SimpleNamespace(mode="oidc_api"),
@@ -259,8 +264,10 @@ def main() -> int:
 
         decision_records.datetime = AfterReviewExpiry
         expired_gate_response = main.list_production_gates(SimpleNamespace(
-            state=SimpleNamespace(identity=SimpleNamespace(
-                tenant_id="smoke-tenant", roles=frozenset({"aetherstack:read"}),
+            state=SimpleNamespace(identity=Identity(
+                subject="smoke-operator", tenant_id="smoke-tenant", issuer="https://identity.example.test",
+                audience="aetherstack-workbench", token_lifetime_seconds=300,
+                roles=frozenset({"aetherstack:read"}),
             )),
             app=SimpleNamespace(state=SimpleNamespace(
                 auth_config=SimpleNamespace(mode="oidc_api"),
