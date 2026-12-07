@@ -399,3 +399,177 @@ def test_team_mode_does_not_enqueue_redacted_prompt_or_verifier(tmp_path: Path, 
     trace = json.loads(persisted)
     assert trace["prompt_redacted"] is True
     assert trace["verifier_check_redacted"] is True
+
+
+def test_http_cycle_endpoint_triggers_closed_loop_and_updates_health_status_metrics(tmp_path: Path) -> None:
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class StubUpstream(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path == "/metrics":
+                body = b"# TYPE stub_up gauge\nstub_up 1\n"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
+            self.end_headers()
+
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length) if length > 0 else b""
+            if self.path == "/api/v1/control-plane/ingest/prometheus":
+                body = json.dumps({
+                    "overall_health": "healthy",
+                    "deploy_allowed": True,
+                    "alerts": [],
+                }).encode()
+            elif self.path == "/v1/rlvr/lease":
+                body = json.dumps({
+                    "admitted": True,
+                    "preempted": False,
+                    "reason": "off_peak_lease_granted",
+                }).encode()
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, _format: str, *_args) -> None:
+            return
+
+    upstream = ThreadingHTTPServer(("127.0.0.1", 0), StubUpstream)
+    upstream_thread = threading.Thread(target=upstream.serve_forever, daemon=True)
+    upstream_thread.start()
+    upstream_base = f"http://127.0.0.1:{upstream.server_address[1]}"
+
+    orchestrator = FlywheelOrchestrator(
+        router_url=upstream_base,
+        guardrails_url=upstream_base,
+        control_plane_url=upstream_base,
+        curriculum_queue_path=tmp_path / "queue.jsonl",
+    )
+    service = FlywheelService(orchestrator, run_cycles=False)
+    server = create_server("127.0.0.1", 0, service)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    try:
+        status, _, body = _request(base + "/healthz")
+        health = json.loads(body)
+        assert status == 200 and health["status"] == "ok" and health["cycles_completed"] == 0
+
+        # Empty-body POST triggers default cycle (interactive_queue_depth=0 -> lease granted)
+        status, _, body = _request(base + "/v1/flywheel/cycle", "POST")
+        cycle1 = json.loads(body)
+        assert status == 200
+        assert cycle1["cycle"] == 1
+        assert cycle1["control_plane_health"] == "healthy"
+        assert cycle1["deploy_allowed"] is True
+        assert cycle1["rlvr_lease"]["admitted"] is True
+
+        # Non-zero interactive queue defers RLVR lease
+        status, _, body = _request(
+            base + "/v1/flywheel/cycle",
+            "POST",
+            {"interactive_queue_depth": 3, "rlvr_batch_size": 4},
+        )
+        cycle2 = json.loads(body)
+        assert status == 200
+        assert cycle2["cycle"] == 2
+        assert cycle2["rlvr_lease"]["admitted"] is False
+        assert cycle2["rlvr_lease"]["preempted"] is True
+
+        # Invalid JSON and invalid parameters are rejected with 400
+        bad_json_req = urllib.request.Request(
+            base + "/v1/flywheel/cycle",
+            data=b"{not-json",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(bad_json_req, timeout=2)
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 400
+        else:
+            raise AssertionError("invalid JSON must be rejected with 400")
+
+        status, _, body = _request(
+            base + "/v1/flywheel/cycle",
+            "POST",
+            {"interactive_queue_depth": -1},
+        )
+        assert status == 400 and json.loads(body)["error"] == "invalid_cycle_request"
+
+        # Verify healthz, status, and Prometheus /metrics reflect both cycles
+        status, _, body = _request(base + "/healthz")
+        assert status == 200 and json.loads(body)["cycles_completed"] == 2
+
+        status, _, body = _request(base + "/v1/flywheel/status")
+        st = json.loads(body)
+        assert status == 200
+        assert st["cycles_completed"] == 2
+        assert st["rlvr_leases_granted"] == 1
+        assert st["rlvr_leases_deferred"] == 1
+        assert st["curriculum_queue_depth"] == 0
+
+        status, _, body = _request(base + "/metrics")
+        metrics_text = body.decode("utf-8")
+        assert status == 200
+        assert "aetherstack_flywheel_cycles_total 2" in metrics_text
+        assert "aetherstack_flywheel_rlvr_leases_granted_total 1" in metrics_text
+        assert "aetherstack_flywheel_rlvr_leases_deferred_total 1" in metrics_text
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+        upstream.shutdown()
+        upstream.server_close()
+        upstream_thread.join(timeout=2)
+
+
+def test_http_cycle_endpoint_enforces_caller_scope_and_reports_upstream_errors(tmp_path: Path) -> None:
+    workbench_token = "w" * 48
+    guardrails_token = "g" * 48
+    orchestrator = FlywheelOrchestrator(
+        router_url="http://127.0.0.1:1",
+        guardrails_url="http://127.0.0.1:1",
+        control_plane_url="http://127.0.0.1:1",
+        curriculum_queue_path=tmp_path / "queue.jsonl",
+    )
+    service = FlywheelService(
+        orchestrator,
+        run_cycles=False,
+        service_tokens={"workbench": workbench_token, "guardrails": guardrails_token},
+    )
+    server = create_server("127.0.0.1", 0, service)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        assert _request(base + "/v1/flywheel/cycle", "POST")[0] == 401
+        assert _request(
+            base + "/v1/flywheel/cycle",
+            "POST",
+            headers={"X-AetherStack-Service-Token": guardrails_token},
+        )[0] == 403
+        status, _, body = _request(
+            base + "/v1/flywheel/cycle",
+            "POST",
+            headers={"X-AetherStack-Service-Token": workbench_token},
+        )
+        assert status == 502 and json.loads(body)["error"] == "cycle_upstream_failed"
+        # Healthz stays responsive after upstream cycle error
+        assert _request(base + "/healthz")[0] == 200
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
