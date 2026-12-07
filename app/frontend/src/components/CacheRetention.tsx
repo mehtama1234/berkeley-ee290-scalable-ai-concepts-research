@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
 import { FiveDayValidation } from "./FiveDayValidation";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const directory = base + "static-data/experiments/cache-retention/";
 const format = (value: number, digits = 0) =>
@@ -306,6 +307,7 @@ export function CacheRetention() {
   return (
     <section id="cache-retention">
       <h2>Cache retention on a held-out coding trace</h2>
+      <RepositoryEvidenceNotice />
       {data ? (
         <ReplayResults data={data} />
       ) : (

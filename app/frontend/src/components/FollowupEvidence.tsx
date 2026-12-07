@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
 import { HeldoutRepair } from "./HeldoutRepair";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const folder = base + "static-data/experiments/";
 type Calibration = {
@@ -43,6 +44,7 @@ export function FollowupEvidence() {
   if (!data) return <p role="status">{failed ? "Follow-up measurements could not be loaded." : "Loading follow-up measurements…"}</p>;
   const [cal, queue, revision, adapter] = data;
   return <section aria-label="Follow-up experiments">
+    <RepositoryEvidenceNotice />
     <h3>Can the repair agent produce a qualifying cohort?</h3>
     <p>Qwen2.5-Coder-7B repaired {cal.first_pass} of {cal.tasks.length} HumanEvalPack programs on its first attempt.
     Retries recovered {cal.final_pass - cal.first_pass} additional programs. {cal.controls_pass

@@ -52,6 +52,7 @@ Eight MML cards retain the visible `draft_awaiting_meaning_review · claims_allo
 - Route-level API failures are contained by `WorkbenchErrorBoundary`, which reports the current error and retries the route subtree without losing the navigation shell or requiring a full reload.
 - The frontend displays backend-authored statuses. It does not replace server authorization, independently verify source bytes, authenticate trust-root origin, prove anti-rollback, or authorize a workload.
 - Local/static data is for exploration. It must not be presented as a tenant decision or a measured operator result.
+- Fixed experiment panels identify repository-hosted results at the point of display; those artifacts record prior runs and are not live runs or tenant workloads. The fleet panel separately identifies its live API report versus its potentially stale static snapshot.
 
 ## 4. Source tree
 

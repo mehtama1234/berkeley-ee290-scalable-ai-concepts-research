@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const folder = base + "static-data/experiments/contended-repair/";
 const names: Record<string, string> = {
@@ -29,6 +30,7 @@ export function HeldoutRepair() {
   }, []);
   return <section aria-label="Held-out contended repairs">
     <h3>Which policy delivered accepted patches by deadline?</h3>
+    <RepositoryEvidenceNotice />
     {!score ? <p role="status">{failed ? "Held-out measurements could not be loaded." : "Loading held-out measurements…"}</p> : <>
       <p>Forty-eight fresh public repairs arrived in twelve matched batches. Four tasks shared two CPU slots per batch.
       Each policy used the same allocator, repair agent, tests, and 180-second deadline. Every failed test and retry

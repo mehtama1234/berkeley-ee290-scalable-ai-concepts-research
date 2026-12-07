@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "../api/client";
+import { RepositoryEvidenceNotice } from "./shared";
 
 const folder = base + "static-data/experiments/rlvr-scheduler/";
 
@@ -84,6 +85,7 @@ export function RlvrScheduler() {
   return (
     <section aria-label="Plane 3 async RLVR scheduler benchmark">
       <h3>Which RLVR rollout scheduler maximizes effective GRPO updates per GPU-hour?</h3>
+      <RepositoryEvidenceNotice />
       {!score ? (
         <p role="status">
           {failed

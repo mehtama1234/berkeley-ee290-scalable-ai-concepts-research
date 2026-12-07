@@ -321,6 +321,7 @@ try {
           const harness = page.locator(
             'section[aria-label="Context compaction and step-verification harness trial"]',
           );
+          assert.equal(await harness.getByRole("note").count(), 1);
           const evidenceComparison = harness.getByRole("table", {
             name: "Deterministic and live Qwen harness results",
           });
@@ -346,6 +347,7 @@ try {
             .getByText(/No arm cleared all registered gates/)
             .waitFor();
           const trial = page.locator("#public-patch-trial");
+          assert.equal(await trial.getByRole("note").count(), 3);
           await trial.getByRole("table", {name: "Measured public task costs"}).waitFor();
           await trial.getByRole("table", {name: "Work-conserving queue measurements"}).waitFor();
           await trial.getByRole("table", {name: "Held-out repair policy costs"}).waitFor();
@@ -358,6 +360,7 @@ try {
           await trial.getByText(/Call 1: slot/).first().waitFor();
           await trial.getByText("Inspect patches and server counters").click();
           const replay = page.locator("#cache-retention");
+          assert.equal(await replay.getByRole("note").count(), 2);
           const week = replay.getByTestId("five-day-validation");
           await week
             .getByRole("table", { name: "Five-day policy win counts" })

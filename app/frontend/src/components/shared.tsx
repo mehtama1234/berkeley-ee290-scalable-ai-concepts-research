@@ -30,6 +30,15 @@ export function useResult<T>(
 }
 export { LimitBadge } from "./LimitBadge";
 
+/** Marks fixed repository experiment outputs so they cannot read as live tenant telemetry. */
+export function RepositoryEvidenceNotice() {
+  return (
+    <p className="integrity" role="note">
+      <strong>Repository experiment artifact.</strong> This fixed recorded result is loaded from a repository file, not a live run or tenant workload. See the source and protocol links below.
+    </p>
+  );
+}
+
 /** Contains failures from route-level API reads and gives operators a retry path. */
 export class WorkbenchErrorBoundary extends Component<
   { children: ReactNode },
