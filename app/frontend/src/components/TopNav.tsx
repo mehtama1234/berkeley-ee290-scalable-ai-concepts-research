@@ -1,6 +1,7 @@
 import { href } from "../api/client";
 const routes = [
   ["/", "Coding-agent decisions"],
+  ["/decisions", "Decision review"],
   ["/papers", "Papers & findings"],
   ["/lab", "Tradeoff lab"],
   ["/planes", "Product planes"],

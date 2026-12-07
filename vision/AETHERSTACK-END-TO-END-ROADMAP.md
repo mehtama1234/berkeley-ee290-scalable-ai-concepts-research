@@ -1,10 +1,18 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — give tenant decision review a dedicated Workbench page (2026-12-07)
+
+Added a first-class Decision review route to the Workbench. It loads the authenticated tenant's saved decision records and selected record from the backend, shows workload/evidence classification, current prediction and source-integrity checks, operator feedback history, and downloads the existing review packet. The page preserves the API's tenant scope and makes no recommendation, authorization, or production-gate changes. The saved-record selector is constrained to the viewport on mobile.
+
+**Validation:** TypeScript and Vite production build pass. The UI browser sweep passes 40 live route/viewport/theme checks and 9 offline labs with zero browser errors or overflow; it loads a saved record and downloads its tenant review packet. `git diff --check` passes. No rights, held-out, or production gates changed; `raw-material/` and `mml/` are untouched.
+
+**Next persistent slice:** bind the Lab 09 runtime-review checkpoint digest and signer policy to independently reviewed deployment configuration and a replay-resistant succession source, then display that narrow status in the Workbench without allowing it to grant workload permission or production authorization.
+
 ## Persistent North Star execution log — checkpoint Lab 09 trust-review succession (2026-12-07)
 
 Added calibration input v8 with a per-input hash-linked registry for signed runtime-pin review receipts. A separately authorized checkpoint signer covers the exact registry bytes, entry count, and review head; calibration requires the caller-pinned checkpoint digest, verifies its signature and reviewer-policy digest, checks that the submitted v7 review is the current registry head, and confirms the registry and checkpoint mounts report read-only. The estimate records registry/checkpoint digests, sequence, owner, and mount results. A caller-supplied checkpoint digest is only an external byte pin: checkpoint origin and rollback protection remain false, as do trust-root origin and all authorization gates.
 
-**Validation:** the Lab 09 adapter test exercises two review registrations, current-head checkpoint verification, stale predecessor rejection, mismatched checkpoint pin rejection, estimate recomputation, and false-gate assertions. Focused tests and the remote workflow are pending. Fixtures use synthetic keys and read-only mount simulations; `raw-material/` and `mml/` are unchanged.
+**Validation:** the Lab 09 adapter test exercises two review registrations, current-head checkpoint verification, stale predecessor rejection, mismatched checkpoint pin rejection, estimate recomputation, and false-gate assertions. The targeted adapter tests passed and both required Workbench workflow runs passed in PR #10, merged as `7ce3a3f`. Fixtures use synthetic keys and read-only mount simulations; `raw-material/` and `mml/` are unchanged.
 
 **Next persistent slice:** bind the checkpoint digest and signer policy to independently reviewed deployment configuration and a replay-resistant succession source; then expose the checkpointed review status in the Workbench while keeping workload permission and production authorization separate.
 

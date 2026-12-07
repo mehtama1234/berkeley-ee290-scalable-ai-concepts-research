@@ -156,6 +156,7 @@ try {
       const readinessSummary = `Registration incomplete · ${readinessReport.completed_field_count}/${readinessReport.required_field_count} fields filled`;
       const readinessMissingSummary = `Inspect ${readinessReport.missing_or_placeholder_fields.length} blank or placeholder fields`;
       for (const path of [
+        "/decisions",
         "/",
         "/papers",
         "/lab",
@@ -164,6 +165,23 @@ try {
       ]) {
         await page.goto(origin + path);
         await page.locator("h1").waitFor();
+        if (path === "/decisions") {
+          await page.getByRole("heading", { name: "Decision review" }).waitFor();
+          await page.getByRole("status").getByText(/recent records are scoped to the authenticated tenant/).waitFor();
+          if (await page.getByText("No saved tenant decisions are available.", { exact: true }).count()) {
+            await page.getByText("No saved tenant decisions are available.", { exact: true }).waitFor();
+          } else {
+            const savedDecision = page.getByRole("combobox", { name: "Saved tenant decision" });
+            await savedDecision.waitFor();
+            await page.getByRole("heading", { name: "Recommendation check" }).waitFor();
+            await page.getByRole("heading", { name: "Operator feedback" }).waitFor();
+            const packetDownload = page.waitForEvent("download");
+            await page.getByRole("button", { name: "Download review packet" }).click();
+            const packet = await packetDownload;
+            assert.match(packet.suggestedFilename(), /^aetherstack-decision-review-.+\.json$/);
+          }
+          await page.getByRole("link", { name: "Decision review" }).waitFor();
+        }
         if (path === "/") {
           const privateWorkspace = page.locator('section[aria-labelledby="private-evidence-title"]');
           await privateWorkspace.getByText("Local mode uses the shared", { exact: false }).waitFor();

@@ -323,6 +323,11 @@ td code {
   display: block;
   margin: 15px 0;
 }
+.parameter select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
 .parameter output {
   float: right;
 }
