@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — lock Data Steward origin writes (2026-12-07)
+
+Added in-flight guards to Data Steward source-origin attestation and revocation forms. The single attestation action and each source-digest-specific revocation action disable and show progress during the protected request; duplicate submissions are also ignored synchronously. Added the origin mapping and exact-source revocation to the authenticated OIDC browser journey using explicitly synthetic fixture data with source-byte verification false.
+
+**Validation:** TypeScript/Vite production build, mock OIDC flow, and full browser suite pass. The OIDC suite confirms both pending states and reports 65 protected requests authenticated; the full suite passes 40 live route/viewport/theme checks, 9 offline labs, and the private-evidence/tenant journey. `git diff --check` passes; `raw-material/` and `mml/` remain untouched. Fixture responses do not verify real source bytes or rights.
+
+**Next persistent slice:** audit readiness review permission-denied and stale-handoff recovery messages against API 403/409 responses, then continue through the remaining tenant private-evidence mutation and recovery flows. Keep all authorization gates closed absent accountable owner evidence.
+
 ## Persistent North Star execution log — lock readiness citations and coordinator acknowledgements (2026-12-07)
 
 Added per-action pending locks to the tenant readiness evidence-reference and coordinator handoff acknowledgement forms. A repeated submit is ignored synchronously, and the action button disables and shows progress while the append is pending. The citation lock is scoped to its field/owner pair, so unrelated owner workflows stay usable. The private-evidence workspace already disables its mutation controls under its shared busy state.

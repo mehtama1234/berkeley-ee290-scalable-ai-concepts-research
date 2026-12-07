@@ -333,6 +333,24 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
 function EvidenceOriginRegister() {
   const [report, setReport] = useState<EvidenceOriginMappingReport>();
   const [message, setMessage] = useState("Loading tenant evidence-origin mappings…");
+  const pendingLocks = useRef(new Set<string>());
+  const [pendingActions, setPendingActions] = useState<Record<string, boolean>>({});
+
+  function beginPending(key: string) {
+    if (pendingLocks.current.has(key)) return false;
+    pendingLocks.current.add(key);
+    setPendingActions((current) => ({ ...current, [key]: true }));
+    return true;
+  }
+
+  function finishPending(key: string) {
+    pendingLocks.current.delete(key);
+    setPendingActions((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
   useEffect(() => {
     let active = true;
     readEvidenceOriginMappings().then(value => {
@@ -354,34 +372,40 @@ function EvidenceOriginRegister() {
 
   async function attest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const pendingKey = "origin-attestation";
+    if (!beginPending(pendingKey)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const expiry = String(values.get("expires_at") ?? "");
-    const body = {
-      status: "attested",
-      source_reference: String(values.get("source_reference") ?? "").trim(),
-      source_sha256: String(values.get("source_sha256") ?? "").trim(),
-      evidence_origin: String(values.get("evidence_origin") ?? "operator_supplied"),
-      rights_scope: String(values.get("rights_scope") ?? "restricted"),
-      review_scope: String(values.get("review_scope") ?? "").trim(),
-      protocol_sha256: String(values.get("protocol_sha256") ?? "").trim(),
-      rationale: String(values.get("rationale") ?? "").trim(),
-      expires_at: expiry ? new Date(expiry).toISOString() : "",
-      approval_reference: String(values.get("approval_reference") ?? "").trim(),
-      approval_sha256: String(values.get("approval_sha256") ?? "").trim(),
-    };
     setMessage("Recording source-byte-bound Data Steward mapping…");
     try {
+      const body = {
+        status: "attested",
+        source_reference: String(values.get("source_reference") ?? "").trim(),
+        source_sha256: String(values.get("source_sha256") ?? "").trim(),
+        evidence_origin: String(values.get("evidence_origin") ?? "operator_supplied"),
+        rights_scope: String(values.get("rights_scope") ?? "restricted"),
+        review_scope: String(values.get("review_scope") ?? "").trim(),
+        protocol_sha256: String(values.get("protocol_sha256") ?? "").trim(),
+        rationale: String(values.get("rationale") ?? "").trim(),
+        expires_at: expiry ? new Date(expiry).toISOString() : "",
+        approval_reference: String(values.get("approval_reference") ?? "").trim(),
+        approval_sha256: String(values.get("approval_sha256") ?? "").trim(),
+      };
       await recordEvidenceOriginMapping(body);
       form.reset();
       await refresh("Origin and rights-scope statement appended. Rights verification and execution authorization remain false.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to record evidence-origin mapping.");
+    } finally {
+      finishPending(pendingKey);
     }
   }
 
   async function revoke(mapping: EvidenceOriginMapping, event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const pendingKey = `origin-revocation:${mapping.source_sha256}`;
+    if (!beginPending(pendingKey)) return;
     const rationale = String(new FormData(event.currentTarget).get("rationale") ?? "").trim();
     setMessage("Appending revocation for the exact source mapping…");
     try {
@@ -397,6 +421,8 @@ function EvidenceOriginRegister() {
       await refresh("Revocation appended. Existing audit history remains intact; all authorization gates remain false.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to revoke evidence-origin mapping.");
+    } finally {
+      finishPending(pendingKey);
     }
   }
 
@@ -413,7 +439,7 @@ function EvidenceOriginRegister() {
         <p>Approval source: <code>{mapping.approval_reference || "none"}</code> · rights verified: no</p>
         {report.can_record && mapping.recorded_status === "attested" && <form onSubmit={event => void revoke(mapping, event)}>
           <label>Revocation rationale<textarea name="rationale" required minLength={1} maxLength={4000} /></label>
-          <button type="submit">Revoke this source mapping</button>
+          <button type="submit" disabled={Boolean(pendingActions[`origin-revocation:${mapping.source_sha256}`])}>{pendingActions[`origin-revocation:${mapping.source_sha256}`] ? "Recording revocation…" : "Revoke this source mapping"}</button>
         </form>}
       </article>)}
       {report.can_record && <form onSubmit={event => void attest(event)}>
@@ -428,7 +454,7 @@ function EvidenceOriginRegister() {
         <label>Approval evidence reference<input name="approval_reference" required maxLength={2000} /></label>
         <label>Approval evidence SHA-256<input name="approval_sha256" required pattern="[0-9a-f]{64}" /></label>
         <label>Rationale<textarea name="rationale" required maxLength={4000} /></label>
-        <button type="submit">Append origin and rights mapping</button>
+        <button type="submit" disabled={Boolean(pendingActions["origin-attestation"])}>{pendingActions["origin-attestation"] ? "Recording origin mapping…" : "Append origin and rights mapping"}</button>
       </form>}
       <p>{report.note} Data rights verified: no. Held-out execution authorized: no. Production access granted: no.</p>
     </>}
