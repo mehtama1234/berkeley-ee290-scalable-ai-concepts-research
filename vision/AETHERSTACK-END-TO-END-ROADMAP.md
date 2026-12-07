@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — load frontend data per route (2026-12-07)
+
+Changed the Workbench bootstrap from one shared research-catalog request bundle to route-specific dependencies. Decision Review now renders without waiting for research health, papers, labs, or MML endpoints; the landing page, papers atlas, labs, plane details, and learning studio each request the data their route uses. This keeps tenant operator work available when an unrelated research endpoint is down and avoids unnecessary catalog requests. Offline mode remains explicitly marked as a static snapshot; live API failures remain visible as errors.
+
+**Validation:** TypeScript/Vite production build passes; the full browser suite passes (40 live route/viewport/theme checks, 9 offline labs, 61 protected OIDC calls, and the private-evidence/tenant review journey). The health-endpoint outage check confirms `/decisions` renders without requesting the research health endpoint. The offline-host suite also confirms the static-snapshot notice remains visible on secondary routes. `git diff --check` passes, and `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** extend outage isolation checks to the other route-specific data dependencies, then audit each operator panel’s empty, error, and permission-disabled states against its backend contract. Keep data-rights, held-out, and production gates false without accountable evidence.
+
 ## Persistent North Star execution log — surface deployment pin provenance in tenant review (2026-12-07)
 
 Extended the tenant package-review API and Decision Review UI with the four deployment-pin provenance artifacts already understood by the package verifier: owner receipt, signature, public key, and trust manifest. The API requires all four together, keeps their bytes in temporary review storage, and forwards paths to the verifier. The UI explains that successful verification depends on a matching runtime workload identity and does not establish trust-manifest origin or grant data, held-out, or production authorization. The authenticated landing and research landing pages already exist, but broad frontend completion and live backend integration remain in progress.

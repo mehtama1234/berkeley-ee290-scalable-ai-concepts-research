@@ -888,6 +888,16 @@ try {
         );
         visits++;
       }
+      const isolatedDecisionPage = await ctx.newPage();
+      let unrelatedHealthRequested = false;
+      await isolatedDecisionPage.route("**/api/v1/health", (route) => {
+        unrelatedHealthRequested = true;
+        return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "unrelated catalog unavailable" }) });
+      });
+      await isolatedDecisionPage.goto(origin + "/decisions");
+      await isolatedDecisionPage.getByRole("heading", { name: "Decision review" }).waitFor();
+      assert.equal(unrelatedHealthRequested, false, "tenant decision review must not depend on the research health endpoint");
+      await isolatedDecisionPage.close();
       await ctx.close();
     }
   const completedReadinessPage = await browser.newPage();
