@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch, base, isApiLive } from "../api/client";
 
 type EvidenceReceipt = {
@@ -23,8 +23,24 @@ type EvidenceComparison = {
   limitations: string[];
 };
 
+type WorkspaceAction =
+  | "import_bundle"
+  | "reconcile_bundle"
+  | "verify_retention"
+  | "import_file"
+  | "compare"
+  | "download"
+  | "delete";
+
 const MAX_BUNDLE_ARTIFACTS = 64;
 const MAX_BUNDLE_BYTES = 4 * 1024 * 1024;
+const SHA256_RE = /^[0-9a-fA-F]{64}$/;
+
+function normalizeSha256(value: string): string | null {
+  const trimmed = value.trim();
+  return SHA256_RE.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
 type ReconciliationHistory = {
   tenant_id: string;
   bundle_sha256: string;
@@ -94,9 +110,11 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRetention }: {
+function ProviderReviewBundleWorkflow({ busy, activeAction, beginAction, endAction, setMessage, canVerifyRetention }: {
   busy: boolean;
-  setBusy: (value: boolean) => void;
+  activeAction: WorkspaceAction | null;
+  beginAction: (action: WorkspaceAction) => boolean;
+  endAction: () => void;
   setMessage: (value: string) => void;
   canVerifyRetention: boolean;
 }) {
@@ -116,6 +134,9 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
   const [history, setHistory] = useState<ReconciliationHistory | null>(null);
   const [historyPages, setHistoryPages] = useState<ReconciliationHistory[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyAction, setHistoryAction] = useState<"load" | "older" | null>(null);
+  const historyPendingRef = useRef(false);
+  const historySequenceRef = useRef(0);
   const [providerBundleDigest, setProviderBundleDigest] = useState("");
   const [retentionReceiptArtifact, setRetentionReceiptArtifact] = useState("retention-receipt.json");
   const [retentionSignatureArtifact, setRetentionSignatureArtifact] = useState("retention-signature.json");
@@ -127,27 +148,35 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
   const [lastSeenArtifact, setLastSeenArtifact] = useState("");
   const [retentionResult, setRetentionResult] = useState<Record<string, unknown> | null>(null);
 
-  async function loadHistory(digest: string, beforeAuditId?: number, append = false) {
-    if (!/^[0-9a-f]{64}$/.test(digest)) {
+  async function loadHistory(digest: string, beforeAuditId?: number, append = false, allowSupersede = false) {
+    if (!allowSupersede && historyPendingRef.current) return;
+    const normalizedDigest = normalizeSha256(digest);
+    if (!normalizedDigest) {
+      historySequenceRef.current += 1;
       setHistory(null);
-      setMessage("Enter a lowercase 64-character SHA-256 bundle digest to inspect reconciliation history.");
+      setHistoryPages([]);
+      setMessage("Enter a 64-character hexadecimal SHA-256 bundle digest to inspect reconciliation history.");
       return;
     }
+    const sequence = ++historySequenceRef.current;
+    historyPendingRef.current = true;
     setHistoryBusy(true);
+    setHistoryAction(append ? "older" : "load");
     try {
       const query = new URLSearchParams({ limit: "25" });
       if (beforeAuditId !== undefined) query.set("before_audit_id", String(beforeAuditId));
-      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(digest)}/reconciliations?${query}`);
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(normalizedDigest)}/reconciliations?${query}`);
       if (!response.ok) {
         const detail = (await response.json().catch(() => ({}))) as { detail?: string };
         throw Error(detail.detail ?? `Reconciliation history unavailable (${response.status})`);
       }
       const value = await response.json() as ReconciliationHistory;
+      if (sequence !== historySequenceRef.current) return;
       setHistoryPages((current) => (
-        !append || current[0]?.bundle_sha256 !== digest ? [value] : [...current, value]
+        !append || current[0]?.bundle_sha256 !== normalizedDigest ? [value] : [...current, value]
       ));
       setHistory((current) => {
-        if (!append || current?.bundle_sha256 !== digest) return value;
+        if (!append || current?.bundle_sha256 !== normalizedDigest) return value;
         const attempts = [...current.attempts, ...value.attempts];
         return { ...value, attempts, attempt_count_returned: attempts.length };
       });
@@ -155,9 +184,19 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
         ? `${value.attempts.length} tenant reconciliation attempts loaded. Current-basis and stale status are calculated against the latest policy and preregistration.`
         : "No provider-review reconciliation attempts have been recorded for this tenant bundle.");
     } catch (error) {
-      setHistory(null);
+      if (sequence !== historySequenceRef.current) return;
+      if (!append) {
+        setHistory(null);
+        setHistoryPages([]);
+      }
       setMessage(error instanceof Error ? error.message : "Reconciliation history could not be loaded.");
-    } finally { setHistoryBusy(false); }
+    } finally {
+      if (sequence === historySequenceRef.current) {
+        historyPendingRef.current = false;
+        setHistoryBusy(false);
+        setHistoryAction(null);
+      }
+    }
   }
 
   async function downloadHistory() {
@@ -183,7 +222,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
 
   async function importBundle(files: FileList | null) {
     if (!files?.length) return;
-    setBusy(true);
+    if (!beginAction("import_bundle")) return;
     setResult(null);
     try {
       const selected = Array.from(files);
@@ -218,35 +257,57 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
       const receipt = await response.json() as { bundle_sha256: string; artifact_count: number; decoded_size_bytes: number; status: string };
       setBundleDigest(receipt.bundle_sha256);
       setMessage(`Stored ${receipt.artifact_count} bundle artifacts (${receipt.decoded_size_bytes.toLocaleString()} decoded bytes) in this tenant. Bundle integrity is not evidence authorization.`);
-      await loadHistory(receipt.bundle_sha256);
+      await loadHistory(receipt.bundle_sha256, undefined, false, true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private evidence bundle import failed.");
-    } finally { setBusy(false); }
+    } finally { endAction(); }
   }
 
   async function reconcileBundle() {
-    if (!bundleDigest || !preregistrationId.trim()) return;
-    setBusy(true);
+    const normalizedBundleDigest = normalizeSha256(bundleDigest);
+    const trimmedPreregistrationId = preregistrationId.trim();
+    if (!normalizedBundleDigest) {
+      setMessage("Enter a 64-character hexadecimal SHA-256 bundle digest before reconciling.");
+      return;
+    }
+    if (!trimmedPreregistrationId) {
+      setMessage("Enter a non-empty preregistration ID before reconciling.");
+      return;
+    }
+    const optionalDigests: Array<[string, string]> = [
+      ["rights_trust_manifest_sha256", rightsManifestDigest],
+      ["capture_trust_manifest_sha256", captureManifestDigest],
+      ["identity_trust_manifest_sha256", identityManifestDigest],
+    ];
+    const normalizedOptionalDigests: Record<string, string> = {};
+    for (const [key, rawValue] of optionalDigests) {
+      if (!rawValue.trim()) continue;
+      const normalized = normalizeSha256(rawValue);
+      if (!normalized) {
+        setMessage("Optional trust manifest SHA-256 fields must be 64-character hexadecimal digests.");
+        return;
+      }
+      normalizedOptionalDigests[key] = normalized;
+    }
+    if (!beginAction("reconcile_bundle")) return;
     setResult(null);
     setMessage("Reconciling the tenant bundle against the current reviewer policy and preregistration…");
     try {
       const body: Record<string, string> = {
-        preregistration_id: preregistrationId.trim(),
+        preregistration_id: trimmedPreregistrationId,
         review_artifact: reviewArtifact.trim() || "provider-review.json",
+        ...normalizedOptionalDigests,
       };
-      const optional: Array<[string, string]> = [
+      const optionalArtifacts: Array<[string, string]> = [
         ["rights_trust_manifest_artifact", rightsManifestArtifact],
-        ["rights_trust_manifest_sha256", rightsManifestDigest],
         ["capture_trust_manifest_artifact", captureManifestArtifact],
-        ["capture_trust_manifest_sha256", captureManifestDigest],
         ["identity_authority_public_key_artifact", identityKeyArtifact],
         ["identity_trust_manifest_artifact", identityManifestArtifact],
-        ["identity_trust_manifest_sha256", identityManifestDigest],
         ["revocation_registry_receipt_artifact", revocationReceiptArtifact],
         ["revocation_registry_signature_artifact", revocationSignatureArtifact],
       ];
-      for (const [key, value] of optional) if (value.trim()) body[key] = value.trim();
-      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(bundleDigest)}/reconcile`, {
+      for (const [key, value] of optionalArtifacts) if (value.trim()) body[key] = value.trim();
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(normalizedBundleDigest)}/reconcile`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
@@ -255,31 +316,46 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
       }
       setResult(payload);
       setMessage(response.ok ? "Provider-review reconciliation completed. It does not authorize evidence use or production access." : "Provider-review bundle was rejected and the attempt was recorded in the tenant audit trail.");
-      await loadHistory(bundleDigest);
+      await loadHistory(normalizedBundleDigest, undefined, false, true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Provider-review bundle reconciliation failed.");
-    } finally { setBusy(false); }
+    } finally { endAction(); }
   }
 
   async function verifyRetentionReceipt() {
-    if (!bundleDigest || !/^[0-9a-f]{64}$/.test(providerBundleDigest) ||
-        !/^[0-9a-f]{64}$/.test(retentionPublicKeySha256) || !retentionServiceId.trim()) return;
-    setBusy(true);
+    const normalizedBundleDigest = normalizeSha256(bundleDigest);
+    const normalizedProviderDigest = normalizeSha256(providerBundleDigest);
+    const normalizedKeySha256 = normalizeSha256(retentionPublicKeySha256);
+    const trimmedReceipt = retentionReceiptArtifact.trim();
+    const trimmedSignature = retentionSignatureArtifact.trim();
+    const trimmedCheckpoint = retentionCheckpointArtifact.trim();
+    const trimmedExport = retentionExportArtifact.trim();
+    const trimmedPublicKey = retentionPublicKeyArtifact.trim();
+    const trimmedServiceId = retentionServiceId.trim();
+    if (!normalizedBundleDigest || !normalizedProviderDigest || !normalizedKeySha256) {
+      setMessage("Bundle, provider-review bundle, and service public-key SHA-256 values must be 64-character hexadecimal digests.");
+      return;
+    }
+    if (!trimmedReceipt || !trimmedSignature || !trimmedCheckpoint || !trimmedExport || !trimmedPublicKey || !trimmedServiceId) {
+      setMessage("Provide non-empty artifact names and expected service identifier before verifying a retention receipt.");
+      return;
+    }
+    if (!beginAction("verify_retention")) return;
     setRetentionResult(null);
     setMessage("Verifying the tenant-held retention receipt and its exact checkpoint/export bindings…");
     try {
       const body: Record<string, string> = {
-        receipt_artifact: retentionReceiptArtifact.trim(),
-        signature_artifact: retentionSignatureArtifact.trim(),
-        checkpoint_artifact: retentionCheckpointArtifact.trim(),
-        export_artifact: retentionExportArtifact.trim(),
-        service_public_key_artifact: retentionPublicKeyArtifact.trim(),
-        service_public_key_sha256: retentionPublicKeySha256.trim(),
-        expected_service_id: retentionServiceId.trim(),
-        provider_bundle_sha256: providerBundleDigest,
+        receipt_artifact: trimmedReceipt,
+        signature_artifact: trimmedSignature,
+        checkpoint_artifact: trimmedCheckpoint,
+        export_artifact: trimmedExport,
+        service_public_key_artifact: trimmedPublicKey,
+        service_public_key_sha256: normalizedKeySha256,
+        expected_service_id: trimmedServiceId,
+        provider_bundle_sha256: normalizedProviderDigest,
       };
       if (lastSeenArtifact.trim()) body.last_seen_pin_artifact = lastSeenArtifact.trim();
-      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(bundleDigest)}/retention/verify`, {
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(normalizedBundleDigest)}/retention/verify`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
@@ -288,8 +364,21 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
       setMessage("Receipt mechanics verified under the supplied key and tenant scope. This does not authenticate the service or establish external durability, latest-head status, or rollback protection.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Retention receipt verification failed.");
-    } finally { setBusy(false); }
+    } finally { endAction(); }
   }
+
+  const normalizedBundleDigest = normalizeSha256(bundleDigest);
+  const retentionInputsValid = Boolean(
+    normalizedBundleDigest &&
+    normalizeSha256(providerBundleDigest) &&
+    normalizeSha256(retentionPublicKeySha256) &&
+    retentionServiceId.trim() &&
+    retentionReceiptArtifact.trim() &&
+    retentionSignatureArtifact.trim() &&
+    retentionCheckpointArtifact.trim() &&
+    retentionExportArtifact.trim() &&
+    retentionPublicKeyArtifact.trim(),
+  );
 
   return <section className="provider-review-bundle" aria-label="Provider review evidence bundle">
     <h3>Provider-review package</h3>
@@ -302,12 +391,22 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
     </label>
     {bundleDigest && <p>Current tenant bundle SHA-256: <code>{bundleDigest}</code></p>}
     <label>Bundle SHA-256 for reconciliation history
-      <input aria-label="Provider review bundle SHA-256" value={bundleDigest} onChange={(event) => setBundleDigest(event.currentTarget.value)} />
+      <input aria-label="Provider review bundle SHA-256" value={bundleDigest} disabled={busy} onChange={(event) => {
+        historySequenceRef.current += 1;
+        historyPendingRef.current = false;
+        setHistoryBusy(false);
+        setHistoryAction(null);
+        setBundleDigest(event.currentTarget.value);
+        setHistory(null);
+        setHistoryPages([]);
+      }} />
     </label>
-    <button type="button" disabled={historyBusy || !isApiLive()} onClick={() => void loadHistory(bundleDigest)}>Load reconciliation history</button>
+    <button type="button" disabled={historyBusy || busy || !isApiLive()} onClick={() => void loadHistory(bundleDigest)}>
+      {historyAction === "load" ? "Loading history…" : "Load reconciliation history"}
+    </button>
     {history && <section aria-label="Provider review reconciliation history">
       <h4>Tenant audit history</h4>
-      <button type="button" disabled={historyBusy} onClick={() => void downloadHistory()}>Download current history page</button>
+      <button type="button" disabled={historyBusy || busy} onClick={() => void downloadHistory()}>Download current history page</button>
       <p>Audit-chain integrity: <strong>{history.audit_chain_integrity}</strong>. Latest policy: sequence {history.current_policy_sequence ?? "not configured"} · <code>{history.current_policy_sha256 || "not pinned"}</code>.</p>
       {history.attempts.length ? <ol>{history.attempts.map((attempt) => <li key={attempt.audit_id}>
         <strong>{attempt.outcome}</strong> · {attempt.status === "current" ? "matches current review basis" : "stale or superseded"} · {new Date(attempt.occurred_at).toLocaleString()} · reviewer <code>{attempt.actor_sub}</code>
@@ -315,41 +414,47 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
         <p>{attempt.reason_code ? `Reason: ${attempt.reason_code}.` : `Report SHA-256: ${attempt.report_sha256 || "not recorded"}.`} Attempt SHA-256: <code>{attempt.attempt_sha256}</code>.</p>
       </li>)}</ol> : <p>No provider-review reconciliation attempts have been recorded for this tenant bundle.</p>}
       {history.history_truncated && <p>Showing the most recent {history.attempt_count_returned} of {history.attempt_count_total} attempts.</p>}
-      {history.has_older_attempts && history.next_before_audit_id !== null && <button type="button" disabled={historyBusy} onClick={() => void loadHistory(bundleDigest, history.next_before_audit_id!, true)}>Load older attempts</button>}
+      {history.has_older_attempts && history.next_before_audit_id !== null && <button type="button" disabled={historyBusy || busy || !isApiLive()} onClick={() => void loadHistory(bundleDigest, history.next_before_audit_id!, true)}>
+        {historyAction === "older" ? "Loading older attempts…" : "Load older attempts"}
+      </button>}
       <p>Evidence use authorized: no. Held-out execution authorized: no. Production access granted: no.</p>
     </section>}
     <details>
       <summary>Reconcile stored package</summary>
       <p>Use the preregistration ID created by the coding-decision workflow. Optional trust and identity references must name exact files included in this bundle.</p>
-      <label>Preregistration ID<input aria-label="Provider review preregistration ID" value={preregistrationId} onChange={(event) => setPreregistrationId(event.currentTarget.value)} /></label>
-      <label>Review artifact name<input aria-label="Provider review artifact name" value={reviewArtifact} onChange={(event) => setReviewArtifact(event.currentTarget.value)} /></label>
-      <label>Rights trust manifest artifact<input aria-label="Rights trust manifest artifact" value={rightsManifestArtifact} onChange={(event) => setRightsManifestArtifact(event.currentTarget.value)} /></label>
-      <label>Rights trust manifest SHA-256<input aria-label="Rights trust manifest SHA-256" value={rightsManifestDigest} onChange={(event) => setRightsManifestDigest(event.currentTarget.value)} /></label>
-      <label>Capture trust manifest artifact<input aria-label="Capture trust manifest artifact" value={captureManifestArtifact} onChange={(event) => setCaptureManifestArtifact(event.currentTarget.value)} /></label>
-      <label>Capture trust manifest SHA-256<input aria-label="Capture trust manifest SHA-256" value={captureManifestDigest} onChange={(event) => setCaptureManifestDigest(event.currentTarget.value)} /></label>
-      <label>Identity authority public key artifact<input aria-label="Identity authority public key artifact" value={identityKeyArtifact} onChange={(event) => setIdentityKeyArtifact(event.currentTarget.value)} /></label>
-      <label>Identity trust manifest artifact<input aria-label="Identity trust manifest artifact" value={identityManifestArtifact} onChange={(event) => setIdentityManifestArtifact(event.currentTarget.value)} /></label>
-      <label>Identity trust manifest SHA-256<input aria-label="Identity trust manifest SHA-256" value={identityManifestDigest} onChange={(event) => setIdentityManifestDigest(event.currentTarget.value)} /></label>
-      <label>Revocation registry receipt artifact<input aria-label="Revocation registry receipt artifact" value={revocationReceiptArtifact} onChange={(event) => setRevocationReceiptArtifact(event.currentTarget.value)} /></label>
-      <label>Revocation registry signature artifact<input aria-label="Revocation registry signature artifact" value={revocationSignatureArtifact} onChange={(event) => setRevocationSignatureArtifact(event.currentTarget.value)} /></label>
-      <button type="button" disabled={busy || !bundleDigest || !preregistrationId.trim() || !isApiLive()} onClick={() => void reconcileBundle()}>Reconcile package as authorized reviewer</button>
+      <label>Preregistration ID<input aria-label="Provider review preregistration ID" value={preregistrationId} disabled={busy} onChange={(event) => setPreregistrationId(event.currentTarget.value)} /></label>
+      <label>Review artifact name<input aria-label="Provider review artifact name" value={reviewArtifact} disabled={busy} onChange={(event) => setReviewArtifact(event.currentTarget.value)} /></label>
+      <label>Rights trust manifest artifact<input aria-label="Rights trust manifest artifact" value={rightsManifestArtifact} disabled={busy} onChange={(event) => setRightsManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Rights trust manifest SHA-256<input aria-label="Rights trust manifest SHA-256" value={rightsManifestDigest} disabled={busy} onChange={(event) => setRightsManifestDigest(event.currentTarget.value)} /></label>
+      <label>Capture trust manifest artifact<input aria-label="Capture trust manifest artifact" value={captureManifestArtifact} disabled={busy} onChange={(event) => setCaptureManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Capture trust manifest SHA-256<input aria-label="Capture trust manifest SHA-256" value={captureManifestDigest} disabled={busy} onChange={(event) => setCaptureManifestDigest(event.currentTarget.value)} /></label>
+      <label>Identity authority public key artifact<input aria-label="Identity authority public key artifact" value={identityKeyArtifact} disabled={busy} onChange={(event) => setIdentityKeyArtifact(event.currentTarget.value)} /></label>
+      <label>Identity trust manifest artifact<input aria-label="Identity trust manifest artifact" value={identityManifestArtifact} disabled={busy} onChange={(event) => setIdentityManifestArtifact(event.currentTarget.value)} /></label>
+      <label>Identity trust manifest SHA-256<input aria-label="Identity trust manifest SHA-256" value={identityManifestDigest} disabled={busy} onChange={(event) => setIdentityManifestDigest(event.currentTarget.value)} /></label>
+      <label>Revocation registry receipt artifact<input aria-label="Revocation registry receipt artifact" value={revocationReceiptArtifact} disabled={busy} onChange={(event) => setRevocationReceiptArtifact(event.currentTarget.value)} /></label>
+      <label>Revocation registry signature artifact<input aria-label="Revocation registry signature artifact" value={revocationSignatureArtifact} disabled={busy} onChange={(event) => setRevocationSignatureArtifact(event.currentTarget.value)} /></label>
+      <button type="button" disabled={busy || !normalizedBundleDigest || !preregistrationId.trim() || !isApiLive()} onClick={() => void reconcileBundle()}>
+        {activeAction === "reconcile_bundle" ? "Reconciling package…" : "Reconcile package as authorized reviewer"}
+      </button>
     </details>
     {result && <pre aria-label="Provider review reconciliation result">{JSON.stringify(result, null, 2)}</pre>}
     <details>
       <summary>Verify retained history checkpoint</summary>
       <p>This review reads the exact artifacts from this tenant’s stored evidence bundle and writes a hash-only access event to the tenant audit chain. It makes no network call. Obtain the service identifier, service public-key digest, and any last-seen head from separately controlled configuration. A signature check under a supplied key does not authenticate the service or prove independent retention.</p>
-      <label>Provider-review bundle SHA-256 in the signed history<input aria-label="Retention provider-review bundle SHA-256" value={providerBundleDigest} onChange={(event) => setProviderBundleDigest(event.currentTarget.value)} /></label>
-      <label>Retention receipt artifact<input aria-label="Retention receipt artifact" value={retentionReceiptArtifact} onChange={(event) => setRetentionReceiptArtifact(event.currentTarget.value)} /></label>
-      <label>Retention signature artifact<input aria-label="Retention signature artifact" value={retentionSignatureArtifact} onChange={(event) => setRetentionSignatureArtifact(event.currentTarget.value)} /></label>
-      <label>Signed checkpoint artifact<input aria-label="Retention checkpoint artifact" value={retentionCheckpointArtifact} onChange={(event) => setRetentionCheckpointArtifact(event.currentTarget.value)} /></label>
-      <label>Complete history export artifact<input aria-label="Retention history export artifact" value={retentionExportArtifact} onChange={(event) => setRetentionExportArtifact(event.currentTarget.value)} /></label>
-      <label>Service public-key artifact<input aria-label="Retention service public-key artifact" value={retentionPublicKeyArtifact} onChange={(event) => setRetentionPublicKeyArtifact(event.currentTarget.value)} /></label>
-      <label>Expected service public-key file SHA-256<input aria-label="Retention expected service public-key SHA-256" value={retentionPublicKeySha256} onChange={(event) => setRetentionPublicKeySha256(event.currentTarget.value)} /></label>
-      <label>Expected service identifier<input aria-label="Retention expected service identifier" value={retentionServiceId} onChange={(event) => setRetentionServiceId(event.currentTarget.value)} /></label>
-      <label>Optional last-seen head pin artifact<input aria-label="Retention last-seen pin artifact" value={lastSeenArtifact} onChange={(event) => setLastSeenArtifact(event.currentTarget.value)} /></label>
+      <label>Provider-review bundle SHA-256 in the signed history<input aria-label="Retention provider-review bundle SHA-256" value={providerBundleDigest} disabled={busy} onChange={(event) => setProviderBundleDigest(event.currentTarget.value)} /></label>
+      <label>Retention receipt artifact<input aria-label="Retention receipt artifact" value={retentionReceiptArtifact} disabled={busy} onChange={(event) => setRetentionReceiptArtifact(event.currentTarget.value)} /></label>
+      <label>Retention signature artifact<input aria-label="Retention signature artifact" value={retentionSignatureArtifact} disabled={busy} onChange={(event) => setRetentionSignatureArtifact(event.currentTarget.value)} /></label>
+      <label>Signed checkpoint artifact<input aria-label="Retention checkpoint artifact" value={retentionCheckpointArtifact} disabled={busy} onChange={(event) => setRetentionCheckpointArtifact(event.currentTarget.value)} /></label>
+      <label>Complete history export artifact<input aria-label="Retention history export artifact" value={retentionExportArtifact} disabled={busy} onChange={(event) => setRetentionExportArtifact(event.currentTarget.value)} /></label>
+      <label>Service public-key artifact<input aria-label="Retention service public-key artifact" value={retentionPublicKeyArtifact} disabled={busy} onChange={(event) => setRetentionPublicKeyArtifact(event.currentTarget.value)} /></label>
+      <label>Expected service public-key file SHA-256<input aria-label="Retention expected service public-key SHA-256" value={retentionPublicKeySha256} disabled={busy} onChange={(event) => setRetentionPublicKeySha256(event.currentTarget.value)} /></label>
+      <label>Expected service identifier<input aria-label="Retention expected service identifier" value={retentionServiceId} disabled={busy} onChange={(event) => setRetentionServiceId(event.currentTarget.value)} /></label>
+      <label>Optional last-seen head pin artifact<input aria-label="Retention last-seen pin artifact" value={lastSeenArtifact} disabled={busy} onChange={(event) => setLastSeenArtifact(event.currentTarget.value)} /></label>
       <p>A last-seen pin must bind this tenant and provider bundle, the expected service ID and key ID, generation, checkpoint sequence, and checkpoint digest. A pin stored in this same artifact bundle is only a local comparison and does not establish rollback protection.</p>
       {!canVerifyRetention && <p>This action requires the <code>aetherstack:trial:provider-review-package-reviewer</code> OIDC role.</p>}
-      <button type="button" disabled={busy || !canVerifyRetention || !isApiLive() || !bundleDigest || !/^[0-9a-f]{64}$/.test(providerBundleDigest) || !/^[0-9a-f]{64}$/.test(retentionPublicKeySha256) || !retentionServiceId.trim()} onClick={() => void verifyRetentionReceipt()}>Verify tenant retention receipt</button>
+      <button type="button" disabled={busy || !canVerifyRetention || !isApiLive() || !retentionInputsValid} onClick={() => void verifyRetentionReceipt()}>
+        {activeAction === "verify_retention" ? "Verifying retention receipt…" : "Verify tenant retention receipt"}
+      </button>
       {retentionResult && <pre aria-label="Provider review retention verification result">{JSON.stringify(retentionResult, null, 2)}</pre>}
       <p>Service identity authenticated: no. External durability verified: no. Independent latest-head assurance: no. Rollback protection: no. Evidence use, held-out execution, and production access: not authorized.</p>
     </details>
@@ -358,12 +463,30 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRete
 
 export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVerifyRetention?: boolean }) {
   const [records, setRecords] = useState<EvidenceReceipt[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [activeAction, setActiveAction] = useState<WorkspaceAction | null>(null);
+  const [pendingDeleteSha, setPendingDeleteSha] = useState<string | null>(null);
   const [message, setMessage] = useState("Loading tenant evidence…");
   const [compareLeft, setCompareLeft] = useState("");
   const [compareRight, setCompareRight] = useState("");
   const [comparison, setComparison] = useState<EvidenceComparison | null>(null);
+  const pendingActionRef = useRef(false);
+  const refreshSequenceRef = useRef(0);
+  const busy = activeAction !== null;
+
+  const beginAction = useCallback((action: WorkspaceAction) => {
+    if (pendingActionRef.current) return false;
+    pendingActionRef.current = true;
+    setActiveAction(action);
+    return true;
+  }, []);
+
+  const endAction = useCallback(() => {
+    pendingActionRef.current = false;
+    setActiveAction(null);
+  }, []);
+
   const refresh = useCallback(async () => {
+    const sequence = ++refreshSequenceRef.current;
     if (!isApiLive()) {
       setMessage("Private evidence is unavailable from a static snapshot; connect to the live API.");
       return;
@@ -372,6 +495,7 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
       const response = await apiFetch(base + "api/v1/private-evidence");
       if (!response.ok) throw Error(`Request rejected (${response.status})`);
       const body = (await response.json()) as { records: EvidenceReceipt[] };
+      if (sequence !== refreshSequenceRef.current) return;
       setRecords(body.records);
       setCompareLeft((current) => body.records.some((record) => record.record_sha256 === current)
         ? current : body.records[0]?.record_sha256 ?? "");
@@ -379,14 +503,18 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
         ? current : body.records[1]?.record_sha256 ?? "");
       setMessage(body.records.length ? "Private records are scoped to your verified tenant." : "No private evidence has been imported for this tenant.");
     } catch (error) {
+      if (sequence !== refreshSequenceRef.current) return;
       setMessage(error instanceof Error ? error.message : "Private evidence is unavailable.");
     }
   }, []);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+    return () => { refreshSequenceRef.current += 1; };
+  }, [refresh]);
 
   async function compareRecords() {
     if (!compareLeft || !compareRight || compareLeft === compareRight) return;
-    setBusy(true);
+    if (!beginAction("compare")) return;
     setComparison(null);
     setMessage("Rechecking sources and comparing this tenant's evidence records…");
     try {
@@ -405,13 +533,13 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Evidence comparison failed.");
     } finally {
-      setBusy(false);
+      endAction();
     }
   }
 
   async function importFile(file?: File) {
     if (!file) return;
-    setBusy(true);
+    if (!beginAction("import_file")) return;
     setMessage("Validating and importing exact file bytes…");
     try {
       const bytes = await file.arrayBuffer();
@@ -434,11 +562,12 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private evidence import failed.");
     } finally {
-      setBusy(false);
+      endAction();
     }
   }
 
   async function downloadRecord(record: EvidenceReceipt) {
+    if (!beginAction("download")) return;
     try {
       const response = await apiFetch(base + "api/v1/private-evidence/" + record.record_sha256);
       if (!response.ok) throw Error(`Download rejected (${response.status})`);
@@ -452,12 +581,16 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
       setMessage("Exact evidence bytes exported from this tenant workspace.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private evidence export failed.");
+    } finally {
+      endAction();
     }
   }
 
   async function deleteRecord(record: EvidenceReceipt) {
+    if (pendingActionRef.current) return;
     if (!window.confirm(`Delete ${record.record_id} from this tenant workspace? The hash-only local audit and tombstone metadata will remain.`)) return;
-    setBusy(true);
+    if (!beginAction("delete")) return;
+    setPendingDeleteSha(record.record_sha256);
     try {
       const response = await apiFetch(base + "api/v1/private-evidence/" + record.record_sha256, { method: "DELETE" });
       if (!response.ok) throw Error(`Delete rejected (${response.status})`);
@@ -467,7 +600,8 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Private evidence deletion failed.");
     } finally {
-      setBusy(false);
+      setPendingDeleteSha(null);
+      endAction();
     }
   }
 
@@ -500,7 +634,14 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
         Retention is indefinite until a tenant member deletes a record; no automatic expiry is configured. Deletion removes the evidence and receipt while retaining its content hash and deletion time in local tombstone and audit metadata.
       </p>
       <p>When the API reports a decision source path, you can attach that private record to a matched block. Decision saving re-hashes bytes only within the caller's own tenant directory.</p>
-      <ProviderReviewBundleWorkflow busy={busy} setBusy={setBusy} setMessage={setMessage} canVerifyRetention={canVerifyRetention} />
+      <ProviderReviewBundleWorkflow
+        busy={busy}
+        activeAction={activeAction}
+        beginAction={beginAction}
+        endAction={endAction}
+        setMessage={setMessage}
+        canVerifyRetention={canVerifyRetention}
+      />
       <label>
         Import evidence JSON
         <input
@@ -527,10 +668,10 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
                 <td>{record.review.review_status}</td>
                 <td>{record.review.claims_allowed ? "allowed" : "not allowed"}</td>
                 <td><code>{record.record_sha256}</code></td>
-                <td>{record.decision_source_reference ? <><code>{record.decision_source_reference}</code><br /><button disabled={busy} onClick={() => void copyDecisionSource(record)}>Copy source reference JSON</button></> : "Validated reference unavailable"}</td>
+                <td>{record.decision_source_reference ? <><code>{record.decision_source_reference}</code><br /><button type="button" disabled={busy} onClick={() => void copyDecisionSource(record)}>Copy source reference JSON</button></> : "Validated reference unavailable"}</td>
                 <td>
-                  <button disabled={busy} onClick={() => void downloadRecord(record)}>Download JSON</button>{" "}
-                  <button disabled={busy} onClick={() => void deleteRecord(record)}>Delete record</button>
+                  <button type="button" disabled={busy} onClick={() => void downloadRecord(record)}>Download JSON</button>{" "}
+                  <button type="button" disabled={busy} onClick={() => void deleteRecord(record)}>{pendingDeleteSha === record.record_sha256 ? "Deleting…" : "Delete record"}</button>
                 </td>
               </tr>
             ))}</tbody>
@@ -540,17 +681,17 @@ export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVe
       {records.length >= 2 && <section aria-label="Compare tenant evidence">
         <h3>Compare evidence in this tenant</h3>
         <label>Left record
-          <select aria-label="Left evidence record" value={compareLeft} disabled={busy} onChange={(event) => setCompareLeft(event.currentTarget.value)}>
+          <select aria-label="Left evidence record" value={compareLeft} disabled={busy} onChange={(event) => { setCompareLeft(event.currentTarget.value); setComparison(null); }}>
             {records.map((record) => <option key={record.record_sha256} value={record.record_sha256}>{record.record_id}</option>)}
           </select>
         </label>{" "}
         <label>Right record
-          <select aria-label="Right evidence record" value={compareRight} disabled={busy} onChange={(event) => setCompareRight(event.currentTarget.value)}>
+          <select aria-label="Right evidence record" value={compareRight} disabled={busy} onChange={(event) => { setCompareRight(event.currentTarget.value); setComparison(null); }}>
             {records.map((record) => <option key={record.record_sha256} value={record.record_sha256}>{record.record_id}</option>)}
           </select>
         </label>{" "}
-        <button disabled={busy || !compareLeft || !compareRight || compareLeft === compareRight} onClick={() => void compareRecords()}>
-          Compare selected evidence
+        <button type="button" disabled={busy || !compareLeft || !compareRight || compareLeft === compareRight} onClick={() => void compareRecords()}>
+          {activeAction === "compare" ? "Comparing evidence…" : "Compare selected evidence"}
         </button>
         {comparison && <div aria-label="Tenant evidence comparison result">
           <p>

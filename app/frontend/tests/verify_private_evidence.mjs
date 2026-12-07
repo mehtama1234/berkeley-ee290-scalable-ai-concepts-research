@@ -577,7 +577,145 @@ package = helpers["build_package"](
     await rm(feedbackFixtureDir, { recursive: true, force: true });
   }
 
+  // Hardening checks for DecisionReviewPage: whitespace rejection, SHA-256 normalization, and synchronous pending-write locks.
+  const outcomeSection = decisionReview.getByRole("region", { name: "Decision outcome follow-up" });
+  const preflightBtn = outcomeSection.getByRole("button", { name: "Preflight outcome (no audit write)" });
+  const appendOutcomeBtn = outcomeSection.getByRole("button", { name: "Append outcome follow-up" });
+  await outcomeSection.getByLabel("Outcome summary").fill("   \t  ");
+  assert.equal(await preflightBtn.isDisabled(), true);
+  assert.equal(await appendOutcomeBtn.isDisabled(), true);
+  await outcomeSection.getByLabel("Outcome summary").fill("  Hardening check for normalized SHA-256 and pending-write locks.  ");
+  await outcomeSection.getByLabel("Outcome evidence reference").fill(`  ${outcomeEvidenceReference}  `);
+  await outcomeSection.getByLabel("Outcome evidence SHA-256 (optional)").fill(`  ${outcomeEvidenceDigest.toUpperCase()}  `);
+  const preflightUrl = origin + `/api/v1/decision-records/${packageDecision.id}/outcomes/preflight`;
+  let preflightRequests = 0;
+  let preflightBody = null;
+  let releasePreflight;
+  const preflightGate = new Promise((resolve) => { releasePreflight = resolve; });
+  await page.route(preflightUrl, async (route) => {
+    preflightRequests += 1;
+    preflightBody = route.request().postDataJSON();
+    await preflightGate;
+    await route.continue();
+  });
+  await preflightBtn.evaluate((button) => { button.click(); button.click(); });
+  await outcomeSection.getByRole("button", { name: "Checking outcome…" }).waitFor();
+  assert.equal(await appendOutcomeBtn.isDisabled(), true);
+  assert.equal(await selectedReviewRecord.isDisabled(), true);
+  assert.equal(preflightRequests, 1);
+  assert.equal(preflightBody.summary, "Hardening check for normalized SHA-256 and pending-write locks.");
+  assert.equal(preflightBody.evidence_reference, outcomeEvidenceReference);
+  assert.equal(preflightBody.evidence_sha256, outcomeEvidenceDigest);
+  releasePreflight();
+  await outcomeSection.getByRole("status").filter({ hasText: /Read-only outcome preflight:/ }).waitFor();
+  await page.unroute(preflightUrl);
+
+  const appendOutcomeUrl = origin + `/api/v1/decision-records/${packageDecision.id}/outcomes`;
+  let appendOutcomeRequests = 0;
+  let appendOutcomeBody = null;
+  let releaseAppendOutcome;
+  const appendOutcomeGate = new Promise((resolve) => { releaseAppendOutcome = resolve; });
+  await page.route(appendOutcomeUrl, async (route) => {
+    appendOutcomeRequests += 1;
+    appendOutcomeBody = route.request().postDataJSON();
+    await appendOutcomeGate;
+    await route.continue();
+  });
+  await appendOutcomeBtn.evaluate((button) => { button.click(); button.click(); });
+  await outcomeSection.getByRole("button", { name: "Appending outcome…" }).waitFor();
+  assert.equal(await preflightBtn.isDisabled(), true);
+  assert.equal(await selectedReviewRecord.isDisabled(), true);
+  assert.equal(appendOutcomeRequests, 1);
+  assert.equal(appendOutcomeBody.evidence_sha256, outcomeEvidenceDigest);
+  releaseAppendOutcome();
+  await decisionReview.getByRole("status").filter({ hasText: /Outcome follow-up appended/ }).waitFor();
+  await page.unroute(appendOutcomeUrl);
+
+  await packetDecision.getByRole("button", { name: "Load current review basis" }).click();
+  await packetDecision.getByText(/Review basis SHA-256 [0-9a-f]{64} · feedback cursor \d+/).waitFor();
+  const appendDecisionBtn = packetDecision.getByRole("button", { name: "Append packet-linked operator decision" });
+  await packetDecision.getByLabel("Decision rationale").fill("   \n  ");
+  assert.equal(await appendDecisionBtn.isDisabled(), true);
+  await packetDecision.getByLabel("Decision rationale").fill("Hardening check verifies synchronous pending-write lock on operator decisions.");
+  const operatorDecisionUrl = origin + `/api/v1/decision-records/${packageDecision.id}/operator-decision`;
+  let operatorDecisionRequests = 0;
+  let releaseOperatorDecision;
+  const operatorDecisionGate = new Promise((resolve) => { releaseOperatorDecision = resolve; });
+  await page.route(operatorDecisionUrl, async (route) => {
+    operatorDecisionRequests += 1;
+    await operatorDecisionGate;
+    await route.continue();
+  });
+  await appendDecisionBtn.evaluate((button) => { button.click(); button.click(); });
+  await packetDecision.getByRole("button", { name: "Recording decision…" }).waitFor();
+  assert.equal(operatorDecisionRequests, 1);
+  releaseOperatorDecision();
+  await decisionReview.getByRole("status").filter({ hasText: /Packet-linked decision recorded/ }).waitFor();
+  await page.unroute(operatorDecisionUrl);
+
   await page.goto(origin + "/");
+  await workspace.getByRole("status").filter({ hasText: /Private records are scoped/ }).waitFor();
+
+  // Hardening checks for PrivateEvidenceWorkspace: synchronous lock on compare and SHA-256 validation/normalization.
+  const compareBtn = workspace.getByRole("button", { name: "Compare selected evidence" });
+  const compareUrl = origin + "/api/v1/private-evidence/compare";
+  let compareRequests = 0;
+  let releaseCompare;
+  const compareGate = new Promise((resolve) => { releaseCompare = resolve; });
+  await page.route(compareUrl, async (route) => {
+    compareRequests += 1;
+    await compareGate;
+    await route.continue();
+  });
+  await compareBtn.evaluate((button) => { button.click(); button.click(); });
+  await workspace.getByRole("button", { name: "Comparing evidence…" }).waitFor();
+  assert.equal(compareRequests, 1);
+  releaseCompare();
+  await workspace.getByLabel("Tenant evidence comparison result").waitFor();
+  await page.unroute(compareUrl);
+
+  const bundleSection = workspace.getByRole("region", { name: "Provider review evidence bundle" });
+  await bundleSection.getByText("Reconcile stored package", { exact: true }).click();
+  await bundleSection.getByLabel("Provider review bundle SHA-256").fill("not-a-valid-sha256");
+  await bundleSection.getByLabel("Provider review preregistration ID").fill("prereg-test-1");
+  assert.equal(await bundleSection.getByRole("button", { name: "Reconcile package as authorized reviewer" }).isDisabled(), true);
+  await bundleSection.getByRole("button", { name: "Load reconciliation history" }).click();
+  await workspace.getByRole("status").filter({ hasText: /Enter a 64-character hexadecimal SHA-256 bundle digest/ }).waitFor();
+  const uppercaseDigest = "A".repeat(64);
+  const lowercaseDigest = "a".repeat(64);
+  await bundleSection.getByLabel("Provider review bundle SHA-256").fill(`  ${uppercaseDigest}  `);
+  assert.equal(await bundleSection.getByRole("button", { name: "Reconcile package as authorized reviewer" }).isDisabled(), false);
+  let requestedHistoryUrl = "";
+  const historyRoutePattern = `${origin}/api/v1/private-evidence/bundles/${lowercaseDigest}/reconciliations*`;
+  await page.route(historyRoutePattern, async (route) => {
+    requestedHistoryUrl = route.request().url();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tenant_id: "local",
+        bundle_sha256: lowercaseDigest,
+        audit_chain_integrity: "verified",
+        current_policy_sequence: null,
+        current_policy_sha256: null,
+        attempts: [],
+        attempt_count_total: 0,
+        attempt_count_returned: 0,
+        history_truncated: false,
+        before_audit_id: null,
+        next_before_audit_id: null,
+        has_older_attempts: false,
+        evidence_use_authorized: false,
+        held_out_execution_authorized: false,
+        production_access_granted: false,
+      }),
+    });
+  });
+  await bundleSection.getByRole("button", { name: "Load reconciliation history" }).click();
+  await workspace.getByRole("status").filter({ hasText: /No provider-review reconciliation attempts/ }).waitFor();
+  assert.ok(requestedHistoryUrl.includes(`/api/v1/private-evidence/bundles/${lowercaseDigest}/reconciliations`));
+  await page.unroute(historyRoutePattern);
+
   const downloadReady = page.waitForEvent("download");
   await row.getByRole("button", { name: "Download JSON" }).click();
   const download = await downloadReady;

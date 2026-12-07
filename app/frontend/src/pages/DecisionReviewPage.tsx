@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   appendDecisionFeedback,
   exportDecisionReviewPacket,
@@ -14,6 +14,8 @@ import {
   type SavedDecisionRecord,
 } from "../api/client";
 import { Title } from "../components/shared";
+
+const SHA256_RE = /^[0-9a-fA-F]{64}$/;
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -45,11 +47,14 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   const [outcomeEvidenceReference, setOutcomeEvidenceReference] = useState("");
   const [outcomeEvidenceSha256, setOutcomeEvidenceSha256] = useState("");
   const [outcomePreflight, setOutcomePreflight] = useState<{ status: string; source_bytes_verified: boolean; metrics_reconciliation?: string } | null>(null);
-  const [outcomeBusy, setOutcomeBusy] = useState(false);
+  const [outcomeAction, setOutcomeAction] = useState<"preflight" | "append" | null>(null);
   const [feedbackPackageInputs, setFeedbackPackageInputs] = useState<Partial<RecommendationFeedbackPackageInputs>>({});
   const [feedbackPackageBusy, setFeedbackPackageBusy] = useState(false);
   const [feedbackPackageReview, setFeedbackPackageReview] = useState<RecommendationFeedbackPackageReview | null>(null);
   const [feedbackPackageTrustStatus, setFeedbackPackageTrustStatus] = useState<FeedbackPackageTrustReadout>({ state: "loading" });
+  const pendingLocksRef = useRef(new Set<string>());
+  const selectionSequenceRef = useRef(0);
+  const outcomeBusy = outcomeAction !== null;
 
   useEffect(() => {
     let active = true;
@@ -80,7 +85,11 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   }, []);
 
   useEffect(() => {
-    if (!selectedId) { setRecord(null); return; }
+    const selectionSeq = ++selectionSequenceRef.current;
+    if (!selectedId) {
+      setRecord(null);
+      return () => { selectionSequenceRef.current += 1; };
+    }
     let active = true;
     setRecord(null);
     setReviewBasis(null);
@@ -95,21 +104,30 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     setFeedbackPackageInputs({});
     setFeedbackPackageReview(null);
     readDecisionRecord(selectedId).then((result) => {
-      if (!active) return;
+      if (!active || selectionSeq !== selectionSequenceRef.current) return;
       setRecord(result ?? null);
       if (!result) setMessage("The selected tenant record is unavailable from the Workbench API.");
     }).catch((error) => {
-      if (active) setMessage(error instanceof Error ? error.message : "Unable to load the selected record.");
+      if (active && selectionSeq === selectionSequenceRef.current) {
+        setMessage(error instanceof Error ? error.message : "Unable to load the selected record.");
+      }
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      selectionSequenceRef.current += 1;
+    };
   }, [selectedId]);
 
   async function loadCurrentReviewBasis() {
-    if (!record) return;
+    if (!record || pendingLocksRef.current.has("basis") || pendingLocksRef.current.has("operator_decision")) return;
+    const selectionSeq = selectionSequenceRef.current;
+    const targetRecordId = record.id;
+    pendingLocksRef.current.add("basis");
     setLoadingBasis(true);
     try {
-      const blob = await exportDecisionReviewPacket(record.id);
+      const blob = await exportDecisionReviewPacket(targetRecordId);
       const packet = JSON.parse(await blob.text()) as { review_basis_sha256?: unknown; review_basis_feedback_cursor?: unknown };
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (typeof packet.review_basis_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(packet.review_basis_sha256) ||
           !Number.isInteger(packet.review_basis_feedback_cursor) || Number(packet.review_basis_feedback_cursor) < 0) {
         throw Error("The Workbench returned an invalid decision-review basis.");
@@ -117,13 +135,25 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
       setReviewBasis({ sha256: packet.review_basis_sha256, feedbackCursor: Number(packet.review_basis_feedback_cursor) });
       setMessage("Current review basis loaded. A later record change will make it stale.");
     } catch (error) {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setReviewBasis(null);
       setMessage(error instanceof Error ? error.message : "Unable to load the current review basis.");
-    } finally { setLoadingBasis(false); }
+    } finally {
+      pendingLocksRef.current.delete("basis");
+      setLoadingBasis(false);
+    }
   }
 
   async function recordOperatorDecision() {
-    if (!record || !reviewBasis || !reviewRationale.trim() || !trialActionPermissions.can_record_operator_decision) return;
+    if (!record || !reviewBasis || !trialActionPermissions.can_record_operator_decision) return;
+    const rationale = reviewRationale.trim();
+    if (!rationale) {
+      setMessage("Provide a non-empty decision rationale before recording.");
+      return;
+    }
+    if (pendingLocksRef.current.has("operator_decision") || pendingLocksRef.current.has("basis")) return;
+    const selectionSeq = selectionSequenceRef.current;
+    const targetRecordId = record.id;
     const predicted = record.prediction_assessment?.predicted_policy;
     const selectedPolicy = {
       adopt_aetherstack: "aetherstack",
@@ -134,48 +164,70 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     const effect = reviewChoice === "defer" ? "deferred" : !predicted
       ? "no_registered_recommendation"
       : selectedPolicy === predicted ? "retained_recommendation" : "changed_recommendation";
+    pendingLocksRef.current.add("operator_decision");
     setRecordingDecision(true);
     try {
-      const event = await appendDecisionFeedback(record.id, "operator-decision", {
+      const event = await appendDecisionFeedback(targetRecordId, "operator-decision", {
         choice: reviewChoice,
-        rationale: reviewRationale.trim(),
+        rationale,
         reviewed_packet_basis_sha256: reviewBasis.sha256,
         review_basis_feedback_cursor: reviewBasis.feedbackCursor,
         recommendation_effect: effect,
       });
       if (!event) throw Error("Decision record is not available through the authenticated Workbench API.");
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setReviewBasis(null);
       setReviewRationale("");
-      const refreshed = await readDecisionRecord(record.id);
+      const refreshed = await readDecisionRecord(targetRecordId);
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (refreshed) setRecord(refreshed);
       const next = await listDecisionRecords();
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (next) setRecords(next.records);
       setMessage(`Packet-linked decision recorded (${effect.replaceAll("_", " ")}). This audit entry does not authorize policy or change a saved recommendation.`);
     } catch (error) {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setReviewBasis(null);
       setMessage(error instanceof Error ? error.message : "Unable to record the packet-linked decision.");
-    } finally { setRecordingDecision(false); }
+    } finally {
+      pendingLocksRef.current.delete("operator_decision");
+      setRecordingDecision(false);
+    }
   }
 
   function outcomeBody() {
+    const summary = outcomeSummary.trim();
+    if (!summary) throw Error("Provide a non-empty outcome summary.");
     const reference = outcomeEvidenceReference.trim();
     const digest = outcomeEvidenceSha256.trim();
     if (Boolean(reference) !== Boolean(digest)) throw Error("Provide both outcome evidence fields or leave both empty.");
-    if (digest && !/^[0-9a-fA-F]{64}$/.test(digest)) throw Error("Outcome evidence SHA-256 must contain 64 hexadecimal characters.");
+    if (digest && !SHA256_RE.test(digest)) throw Error("Outcome evidence SHA-256 must contain 64 hexadecimal characters.");
     return {
       status: outcomeStatus,
       result: outcomeResult,
-      summary: outcomeSummary.trim(),
-      ...(reference && digest ? { evidence_reference: reference, evidence_sha256: digest } : {}),
+      summary,
+      ...(reference && digest ? { evidence_reference: reference, evidence_sha256: digest.toLowerCase() } : {}),
     };
   }
 
   async function preflightOutcome() {
-    if (!record || !outcomeSummary.trim() || !trialActionPermissions.can_report_outcomes) return;
-    setOutcomeBusy(true);
+    if (!record || !trialActionPermissions.can_report_outcomes || pendingLocksRef.current.has("outcome")) return;
+    let body: ReturnType<typeof outcomeBody>;
+    try {
+      body = outcomeBody();
+    } catch (error) {
+      setOutcomePreflight(null);
+      setMessage(error instanceof Error ? error.message : "Outcome preflight failed.");
+      return;
+    }
+    const selectionSeq = selectionSequenceRef.current;
+    const targetRecordId = record.id;
+    pendingLocksRef.current.add("outcome");
+    setOutcomeAction("preflight");
     setOutcomePreflight(null);
     try {
-      const result = await preflightDecisionOutcome(record.id, outcomeBody());
+      const result = await preflightDecisionOutcome(targetRecordId, body);
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (!result || result.record_written !== false) throw Error("The outcome preflight did not return a read-only result.");
       const verification = result.details.evidence_verification;
       setOutcomePreflight(verification ? {
@@ -185,19 +237,37 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
       } : { status: "no_evidence_reference", source_bytes_verified: false });
       setMessage("Read-only outcome preflight completed. No outcome or audit event was written.");
     } catch (error) {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setMessage(error instanceof Error ? error.message : "Outcome preflight failed.");
-    } finally { setOutcomeBusy(false); }
+    } finally {
+      pendingLocksRef.current.delete("outcome");
+      setOutcomeAction(null);
+    }
   }
 
   async function appendOutcome() {
-    if (!record || !outcomeSummary.trim() || !trialActionPermissions.can_report_outcomes) return;
-    setOutcomeBusy(true);
+    if (!record || !trialActionPermissions.can_report_outcomes || pendingLocksRef.current.has("outcome")) return;
+    let body: ReturnType<typeof outcomeBody>;
     try {
-      const event = await appendDecisionFeedback(record.id, "outcomes", outcomeBody());
+      body = outcomeBody();
+    } catch (error) {
+      setOutcomePreflight(null);
+      setMessage(error instanceof Error ? error.message : "Unable to append the outcome follow-up.");
+      return;
+    }
+    const selectionSeq = selectionSequenceRef.current;
+    const targetRecordId = record.id;
+    pendingLocksRef.current.add("outcome");
+    setOutcomeAction("append");
+    try {
+      const event = await appendDecisionFeedback(targetRecordId, "outcomes", body);
       if (!event) throw Error("Decision record is not available through the authenticated Workbench API.");
-      const refreshed = await readDecisionRecord(record.id);
+      if (selectionSeq !== selectionSequenceRef.current) return;
+      const refreshed = await readDecisionRecord(targetRecordId);
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (refreshed) setRecord(refreshed);
       const next = await listDecisionRecords();
+      if (selectionSeq !== selectionSequenceRef.current) return;
       if (next) setRecords(next.records);
       setOutcomePreflight(null);
       setOutcomeSummary("");
@@ -205,26 +275,35 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
       setOutcomeEvidenceSha256("");
       setMessage("Outcome follow-up appended to the tenant audit trail. Reported results do not themselves authorize policy or production use.");
     } catch (error) {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setOutcomePreflight(null);
       setMessage(error instanceof Error ? error.message : "Unable to append the outcome follow-up.");
-    } finally { setOutcomeBusy(false); }
+    } finally {
+      pendingLocksRef.current.delete("outcome");
+      setOutcomeAction(null);
+    }
   }
 
   async function downloadPacket() {
-    if (!record) return;
+    if (!record || pendingLocksRef.current.has("export")) return;
+    const targetRecordId = record.id;
+    pendingLocksRef.current.add("export");
     setExporting(true);
     try {
-      const blob = await exportDecisionReviewPacket(record.id);
+      const blob = await exportDecisionReviewPacket(targetRecordId);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `aetherstack-decision-review-${record.id}.json`;
+      link.download = `aetherstack-decision-review-${targetRecordId}.json`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Tenant review packet downloaded.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Review packet export failed.");
-    } finally { setExporting(false); }
+    } finally {
+      pendingLocksRef.current.delete("export");
+      setExporting(false);
+    }
   }
 
   const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string; optional?: boolean; text?: boolean; provenance?: boolean }> = [
@@ -252,6 +331,8 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   ];
 
   async function loadFeedbackArtifact(key: keyof RecommendationFeedbackPackageInputs, file?: File) {
+    if (pendingLocksRef.current.has("feedback_package")) return;
+    const selectionSeq = selectionSequenceRef.current;
     setFeedbackPackageReview(null);
     if (!file) {
       setFeedbackPackageInputs((current) => { const next = { ...current }; delete next[key]; return next; });
@@ -263,34 +344,51 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     }
     try {
       const content = await file.text();
+      if (selectionSeq !== selectionSequenceRef.current) return;
       const field = feedbackArtifactFields.find((item) => item.key === key);
-      if (!field?.text) JSON.parse(content);
+      if (field?.text) {
+        if (!content.trim()) {
+          setMessage(`${file.name} is empty and was not loaded.`);
+          return;
+        }
+      } else {
+        JSON.parse(content);
+      }
       setFeedbackPackageInputs((current) => ({ ...current, [key]: content }));
       setMessage(`${file.name} loaded for exact-byte package replay.`);
     } catch {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setMessage(`${file.name} is not valid JSON and was not loaded.`);
     }
   }
 
   async function verifyFeedbackPackage() {
-    if (!record || !trialActionPermissions.can_record_operator_decision) return;
+    if (!record || !trialActionPermissions.can_record_operator_decision || pendingLocksRef.current.has("feedback_package")) return;
     const inputs = feedbackPackageInputs as RecommendationFeedbackPackageInputs;
-    if (feedbackArtifactFields.some(({ key, optional }) => !optional && typeof inputs[key] !== "string")) {
+    if (feedbackArtifactFields.some(({ key, optional }) => !optional && (typeof inputs[key] !== "string" || !inputs[key].trim()))) {
       setMessage("Load all seven JSON artifacts before reviewing the feedback package.");
       return;
     }
+    const selectionSeq = selectionSequenceRef.current;
+    const targetRecordId = record.id;
+    pendingLocksRef.current.add("feedback_package");
     setFeedbackPackageBusy(true);
     setFeedbackPackageReview(null);
     try {
-      const report = await reviewRecommendationFeedbackPackage(record.id, inputs);
-      if (!report || report.record_id !== record.id || report.review_is_read_only !== true) {
+      const report = await reviewRecommendationFeedbackPackage(targetRecordId, inputs);
+      if (selectionSeq !== selectionSequenceRef.current) return;
+      if (!report || report.record_id !== targetRecordId || report.review_is_read_only !== true) {
         throw Error("The API did not return a tenant-scoped read-only package review.");
       }
       setFeedbackPackageReview(report);
       setMessage(`Package rebuilt for this tenant record. Signed preflight reports: ${report.preflight_report_signatures_verified ? "verified against configured trust" : "not supplied"}. Deployment pin provenance: ${report.deployment_pin_provenance_verified ? "verified against runtime identity" : "not verified"}. Authorization gates remain closed.`);
     } catch (error) {
+      if (selectionSeq !== selectionSequenceRef.current) return;
       setMessage(error instanceof Error ? error.message : "Recommendation feedback package review failed.");
-    } finally { setFeedbackPackageBusy(false); }
+    } finally {
+      pendingLocksRef.current.delete("feedback_package");
+      setFeedbackPackageBusy(false);
+    }
   }
 
   const assessment = record?.prediction_assessment;
@@ -302,7 +400,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
       <p role="status">{message}</p>
       {records.length > 0 && <label className="parameter">
         Saved tenant decision
-        <select aria-label="Saved tenant decision" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
+        <select aria-label="Saved tenant decision" value={selectedId} disabled={recordingDecision || outcomeBusy || loadingBasis || feedbackPackageBusy} onChange={(event) => setSelectedId(event.target.value)}>
         {records.map((item) => <option key={item.id} value={item.id}>
             {item.workload || item.id} · {formatDate(item.created_at)}
           </option>)}
@@ -331,12 +429,12 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           {Object.keys(item.details).length > 0 && <pre>{JSON.stringify(item.details, null, 2)}</pre>}
           {item.current_evidence_verification && <p>Evidence check: {item.current_evidence_verification.status || "unavailable"}; source bytes verified: {String(item.current_evidence_verification.source_bytes_verified ?? false)}.</p>}
         </li>)}</ol> : <p>No operator feedback has been recorded for this decision.</p>}
-        <button onClick={() => void downloadPacket()} disabled={exporting}>{exporting ? "Preparing packet…" : "Download review packet"}</button>
+        <button type="button" onClick={() => void downloadPacket()} disabled={exporting}>{exporting ? "Preparing packet…" : "Download review packet"}</button>
         <section aria-label="Recommendation feedback package review">
           <h3>Verify recommendation feedback package</h3>
           <p>Replay the package from its exact source artifacts. Review packets must match this authenticated tenant and selected decision. Signed preflight proofs are checked against the server's configured trust pin; they do not grant rights or authorize held-out work.</p>
           {feedbackArtifactFields.filter(({ optional }) => !optional).map(({ key, label }) => <label className="parameter" key={key}>{label}
-            <input aria-label={label} type="file" accept="application/json,.json" onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+            <input aria-label={label} type="file" accept="application/json,.json" disabled={feedbackPackageBusy} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
             <span>{feedbackPackageInputs[key] ? "Loaded" : "Required JSON artifact"}</span>
           </label>)}
           <details>
@@ -354,7 +452,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
               Server runtime trust pin: not configured. Signed preflight reports cannot be verified on this instance.
             </p>}
             {feedbackArtifactFields.filter(({ optional, provenance }) => optional && !provenance).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
-              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} disabled={feedbackPackageBusy} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
               <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional proof file"}</span>
             </label>)}
           </details>
@@ -362,7 +460,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
             <summary>Optional deployment pin provenance (provide all four files together)</summary>
             <p>The server verifies the deployment owner signature only when its runtime workload identity matches the supplied receipt and pin. This proof does not independently authenticate trust-manifest origin, grant data rights, or authorize held-out or production use.</p>
             {feedbackArtifactFields.filter(({ provenance }) => provenance).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
-              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} disabled={feedbackPackageBusy} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
               <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional provenance file"}</span>
             </label>)}
           </details>
@@ -385,7 +483,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           {reviewBasis && <>
             <p>Review basis SHA-256 <code>{reviewBasis.sha256}</code> · feedback cursor {reviewBasis.feedbackCursor}.</p>
             <label className="parameter">Operator choice
-              <select aria-label="Operator choice" value={reviewChoice} onChange={(event) => setReviewChoice(event.target.value as ReviewChoice)}>
+              <select aria-label="Operator choice" value={reviewChoice} disabled={recordingDecision} onChange={(event) => setReviewChoice(event.target.value as ReviewChoice)}>
                 <option value="retain_incumbent">Retain incumbent</option>
                 <option value="adopt_serving_planner">Adopt serving planner</option>
                 <option value="adopt_aetherstack">Adopt AetherStack</option>
@@ -393,9 +491,9 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
               </select>
             </label>
             <label className="parameter">Decision rationale
-              <textarea aria-label="Decision rationale" value={reviewRationale} onChange={(event) => setReviewRationale(event.target.value)} maxLength={4000} />
+              <textarea aria-label="Decision rationale" value={reviewRationale} disabled={recordingDecision} onChange={(event) => setReviewRationale(event.target.value)} maxLength={4000} />
             </label>
-            <button type="button" onClick={() => void recordOperatorDecision()} disabled={!trialActionPermissions.can_record_operator_decision || !reviewRationale.trim() || recordingDecision}>
+            <button type="button" onClick={() => void recordOperatorDecision()} disabled={!trialActionPermissions.can_record_operator_decision || !reviewRationale.trim() || recordingDecision || loadingBasis}>
               {recordingDecision ? "Recording decision…" : "Append packet-linked operator decision"}
             </button>
             {!trialActionPermissions.can_record_operator_decision && <p>Recording requires <code>aetherstack:trial:decision-owner</code>.</p>}
@@ -406,7 +504,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           <h3>Record a later outcome</h3>
           <p>Outcome reporting is append-only. A source digest checks byte identity only; it does not establish that source claims are true.</p>
           <label className="parameter">Implementation status
-            <select aria-label="Implementation status" value={outcomeStatus} onChange={(event) => { setOutcomeStatus(event.target.value as OutcomeStatus); setOutcomePreflight(null); }}>
+            <select aria-label="Implementation status" value={outcomeStatus} disabled={outcomeBusy} onChange={(event) => { setOutcomeStatus(event.target.value as OutcomeStatus); setOutcomePreflight(null); }}>
               <option value="implemented">Implemented</option>
               <option value="not_implemented">Not implemented</option>
               <option value="rolled_back">Rolled back</option>
@@ -414,7 +512,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
             </select>
           </label>
           <label className="parameter">Observed outcome
-            <select aria-label="Observed outcome" value={outcomeResult} onChange={(event) => { setOutcomeResult(event.target.value as OutcomeResult); setOutcomePreflight(null); }}>
+            <select aria-label="Observed outcome" value={outcomeResult} disabled={outcomeBusy} onChange={(event) => { setOutcomeResult(event.target.value as OutcomeResult); setOutcomePreflight(null); }}>
               <option value="confirmed">Prediction confirmed</option>
               <option value="reversed">Prediction reversed</option>
               <option value="inconclusive">Inconclusive</option>
@@ -422,20 +520,20 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
             </select>
           </label>
           <label className="parameter">Outcome summary
-            <textarea aria-label="Outcome summary" value={outcomeSummary} maxLength={4000} onChange={(event) => { setOutcomeSummary(event.target.value); setOutcomePreflight(null); }} />
+            <textarea aria-label="Outcome summary" value={outcomeSummary} disabled={outcomeBusy} maxLength={4000} onChange={(event) => { setOutcomeSummary(event.target.value); setOutcomePreflight(null); }} />
           </label>
           <label className="parameter">Outcome evidence reference (optional)
-            <input aria-label="Outcome evidence reference" value={outcomeEvidenceReference} maxLength={2000} onChange={(event) => { setOutcomeEvidenceReference(event.target.value); setOutcomePreflight(null); }} />
+            <input aria-label="Outcome evidence reference" value={outcomeEvidenceReference} disabled={outcomeBusy} maxLength={2000} onChange={(event) => { setOutcomeEvidenceReference(event.target.value); setOutcomePreflight(null); }} />
           </label>
           <label className="parameter">Outcome evidence SHA-256 (optional)
-            <input aria-label="Outcome evidence SHA-256 (optional)" value={outcomeEvidenceSha256} maxLength={64} pattern="[0-9a-fA-F]{64}" onChange={(event) => { setOutcomeEvidenceSha256(event.target.value); setOutcomePreflight(null); }} />
+            <input aria-label="Outcome evidence SHA-256 (optional)" value={outcomeEvidenceSha256} disabled={outcomeBusy} maxLength={128} pattern="[0-9a-fA-F]{64}" onChange={(event) => { setOutcomeEvidenceSha256(event.target.value); setOutcomePreflight(null); }} />
           </label>
           <p>Provide both evidence fields together. Only allowlisted local evidence is re-hashed; remote references are never fetched.</p>
           <button type="button" onClick={() => void preflightOutcome()} disabled={!trialActionPermissions.can_report_outcomes || !outcomeSummary.trim() || outcomeBusy}>
-            {outcomeBusy ? "Checking outcome…" : "Preflight outcome (no audit write)"}
+            {outcomeAction === "preflight" ? "Checking outcome…" : "Preflight outcome (no audit write)"}
           </button>
           <button type="button" onClick={() => void appendOutcome()} disabled={!trialActionPermissions.can_report_outcomes || !outcomeSummary.trim() || outcomeBusy}>
-            Append outcome follow-up
+            {outcomeAction === "append" ? "Appending outcome…" : "Append outcome follow-up"}
           </button>
           {!trialActionPermissions.can_report_outcomes && <p>Reporting requires <code>aetherstack:trial:outcome-reviewer</code>.</p>}
           {outcomePreflight && <p role="status">Read-only outcome preflight: {outcomePreflight.status}; source bytes verified: {outcomePreflight.source_bytes_verified ? "yes" : "no"}; metrics match source: {outcomePreflight.metrics_reconciliation || "not checked"}. No audit event was written.</p>}
