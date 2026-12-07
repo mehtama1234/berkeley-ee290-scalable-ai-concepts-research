@@ -422,6 +422,12 @@ try {
 
   const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
   await packageReview.getByText("Optional signed preflight verification (provide all ten files together)", { exact: true }).waitFor();
+  await packageReview.getByText("Optional deployment pin provenance (provide all four files together)", { exact: true }).waitFor();
+  await packageReview.getByText("Optional deployment pin provenance (provide all four files together)", { exact: true }).click();
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance receipt").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance owner signature").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance owner public key").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance trust manifest").count(), 1);
   assert.equal(await packageReview.getByLabel("Trial input preflight signer public key").count(), 1);
   const trustStatusResponse = await page.request.get(
     origin + "/api/v1/decision-records/recommendation-feedback-package/trust-status",
@@ -554,10 +560,13 @@ package = helpers["build_package"](
     assert.equal(packageReviewResult.status, "verified");
     assert.equal(packageReviewResult.record_id, packageDecision.id);
     assert.equal(packageReviewResult.after_packet_matches_current_audit_snapshot, true);
+    assert.equal(packageReviewResult.deployment_pin_provenance_verified, false);
+    assert.equal(packageReviewResult.deployment_trust_manifest_origin_independently_verified, false);
     assert.equal(packageReviewResult.held_out_execution_authorized, false);
     assert.equal(packageReviewResult.data_rights_verified, false);
     assert.equal(packageReviewResult.production_access_granted, false);
     await packageReview.getByText("Verified package replay").waitFor();
+    await packageReview.getByText(/Deployment pin provenance verified: false/).waitFor();
     const afterPackageReview = await (await page.request.get(origin + `/api/v1/decision-records/${packageDecision.id}`)).json();
     assert.equal(afterPackageReview.operator_feedback.length, beforePackageReview.operator_feedback.length);
     assert.deepEqual(afterPackageReview.operator_feedback, beforePackageReview.operator_feedback);

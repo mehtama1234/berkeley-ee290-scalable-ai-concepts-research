@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — surface deployment pin provenance in tenant review (2026-12-07)
+
+Extended the tenant package-review API and Decision Review UI with the four deployment-pin provenance artifacts already understood by the package verifier: owner receipt, signature, public key, and trust manifest. The API requires all four together, keeps their bytes in temporary review storage, and forwards paths to the verifier. The UI explains that successful verification depends on a matching runtime workload identity and does not establish trust-manifest origin or grant data, held-out, or production authorization. The authenticated landing and research landing pages already exist, but broad frontend completion and live backend integration remain in progress.
+
+**Validation:** 19 focused feedback-package backend tests pass, including partial-set rejection and temporary-path forwarding; the TypeScript/Vite production build passes; and the full browser harness passes (40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC calls, plus the private-evidence and tenant review journey). `git diff --check` passes, and `raw-material/` and `mml/` are unchanged. Runtime deployment identity and externally reviewed provenance are not configured in this environment, so only synthetic route forwarding is demonstrated. Independent-origin, data-rights, held-out, and production gates remain false.
+
+**Next persistent slice:** run the checks, fix any issues, then continue auditing operator pages for complete backend wiring and empty/error/permission states. A held-out permissioned operator workload and accountable owner gate decisions remain the evidence needed for the long-term north star.
+
 ## Persistent North Star execution log — distinguish unavailable trust status from absent configuration (2026-12-07)
 
 Changed the tenant package-review status readout to represent loading, unavailable, and returned server states separately. If the status endpoint is missing (404), the network is down, or the server rejects the request, the Workbench now says it could not determine pin configuration or signed-report verification readiness. It no longer turns an API failure into “not configured.” This is a display correction only; it does not change verification behavior or authorization. All independent-origin, data-rights, held-out, and production gates remain false.

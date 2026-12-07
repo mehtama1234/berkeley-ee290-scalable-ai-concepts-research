@@ -300,6 +300,10 @@ export type RecommendationFeedbackPackageInputs = {
   source_preflight_signer_public_key_json?: string;
   outcome_preflight_signature_json?: string;
   outcome_preflight_signer_public_key_json?: string;
+  deployment_pin_provenance_receipt_json?: string;
+  deployment_pin_provenance_signature_json?: string;
+  deployment_pin_provenance_public_key_json?: string;
+  deployment_pin_provenance_trust_manifest_json?: string;
 };
 export type RecommendationFeedbackPackageReview = {
   status: "verified";
@@ -320,6 +324,8 @@ export type RecommendationFeedbackPackageReview = {
   preflight_report_signatures_verified: boolean;
   preflight_trust_manifest_pin_approval_verified: boolean;
   pin_approval_trust_root_origin_independently_verified: false;
+  deployment_pin_provenance_verified: boolean;
+  deployment_trust_manifest_origin_independently_verified: false;
 };
 export type RecommendationFeedbackPackageTrustStatus = {
   status: "not_configured" | "blocked" | "verified_read_only_runtime_pin";
