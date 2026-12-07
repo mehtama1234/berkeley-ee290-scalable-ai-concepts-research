@@ -2549,3 +2549,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Validation: synthetic estimate → calibration review → proposal → identity-bound operator acceptance → hash-chained audit index passed, along with operator-key identity-binding regression tests (5 tests); schema, compilation, CLI parse, and diff checks passed. `raw-material/` and `mml/` remain untouched.
 
 **Next slice:** connect calibration evidence to signed source-rights decisions and independent calibration/confirmatory custody evidence, then require those references plus a current independent tenant-role authorization before a new preregistration can be generated. Keep recommendation activation and held-out execution gated until operators independently review those artifacts.
+
+## 2026-12-07 — Pin deployment-policy succession and surface Lab 09 review status
+
+- Added signed deployment-policy v2 with a sequence number and predecessor-policy digest. Calibration and estimate verification accept matching caller-supplied expected values; sequence 1 has no predecessor. This detects mismatch with the configured succession pin, but does not authenticate where that pin came from or prevent rollback if an operator restores stale configuration.
+- Added an authenticated, review-only Workbench status panel backed by `GET /api/v1/lab09/runtime-pin-review-status`. It requires an exact external estimate-file SHA-256, validates the estimate schema and its artifact digest, and displays the checkpoint/deployment-policy summary without recomputing source evidence or granting authority.
+- The panel explicitly keeps trust-root origin, independent rollback protection, held-out execution, and production authorization false. `raw-material/` and `mml/` remain untouched.
+- Validation: backend API defaults/rejection and synthetic signed-policy/report status tests passed (28 backend tests); the frontend TypeScript/Vite build passed; the UI smoke passed with 40 live route/viewport/theme checks and 9 offline lab checks.
+
+**Next slice:** replace the caller-supplied succession values with an independently administered monotonic policy source and recovery-durable append-only successor record, then connect its signed freshness evidence to estimate verification and the Workbench. Keep rollback, held-out, and production gates false until that source and its recovery behavior are independently evidenced.

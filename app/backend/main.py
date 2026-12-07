@@ -55,6 +55,7 @@ from .federated_report import build_federated_report
 from scripts.diagnose_federated_exports import diagnose_federated_exports
 from .flywheel import calculate
 from .loaders import ROOT, Repository
+from .lab09_runtime_pin_review_status import load_status as load_lab09_runtime_pin_review_status
 from .schemas import LABS, FlywheelInputs, SimulationRequest, SimulationResponse
 from .simulators import simulate
 from scripts.check_matched_trial_readiness import DEFAULT_PROTOCOL, FIELD_GUIDANCE, inspect_protocol
@@ -1981,6 +1982,14 @@ def packet(request: Request, slug: str):
 def labs(request: Request):
     return {key: {"report": request.app.state.repo.labs[key], "fields": cls.model_json_schema()["properties"]}
             for key, cls in LABS.items()}
+
+
+@app.get(API + "/lab09/runtime-pin-review-status")
+def lab09_runtime_pin_review_status():
+    """Return byte-pinned Lab 09 provenance for display; this route grants no authority."""
+    return load_lab09_runtime_pin_review_status(
+        os.getenv("AETHERSTACK_LAB09_ESTIMATE_PATH"),
+        os.getenv("AETHERSTACK_LAB09_ESTIMATE_SHA256"))
 
 
 @app.post(API + "/labs/{lab_id}/simulate", response_model=SimulationResponse)

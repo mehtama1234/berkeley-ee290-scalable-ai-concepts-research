@@ -22,6 +22,7 @@ from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_
 from scripts import lab09_runtime_pin_origin_review as pin_origin_review
 from scripts import lab09_runtime_pin_origin_review_registry as pin_review_registry
 from scripts import lab09_runtime_pin_review_deployment_policy as pin_deployment_policy
+from app.backend.lab09_runtime_pin_review_status import load_status as load_lab09_pin_status
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -656,6 +657,40 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     assert estimate_v9["limitations"]["held_out_execution_authorized"] is False
     assert estimate_v9["limitations"]["production_authorization"] is False
     assert verify_artifact(estimate_v9,bundle_v9,source_root,**v9_args)["valid"] is True
+    estimate_report_path=external/"estimate-v9-report.json"
+    estimate_report_raw=(json.dumps(estimate_v9,sort_keys=True,separators=(",",":"))+"\n").encode()
+    estimate_report_path.write_bytes(estimate_report_raw)
+    review_status=load_lab09_pin_status(str(estimate_report_path),hashlib.sha256(estimate_report_raw).hexdigest())
+    assert review_status["status"] == "externally_pinned_report"
+    assert review_status["deployment_policy_signature_verified"] is True
+    assert review_status["rollback_protection_independently_verified"] is False
+    assert review_status["held_out_execution_authorized"] is False
+    succession_policy=pin_deployment_policy.create_policy(
+        policy_id="synthetic-deployment-acceptance-v2-sequence-1",
+        deployment_owner_id="synthetic deployment owner",calibration_input_sha256=input_v9_sha,
+        checkpoint=checkpoint_v9,trust_manifest_sha256=deployment_trust_sha,
+        valid_for_seconds=1800,sequence=1,previous_policy_sha256=None,now=now)
+    succession_path=external/"runtime-pin-origin-deployment-policy-v2.json"
+    succession_path.write_text(json.dumps(succession_policy,sort_keys=True,indent=2)+"\n")
+    succession_signature=pin_deployment_policy.sign_policy(
+        policy_path=succession_path,private_key_path=deployment_private)
+    succession_signature_path=external/"runtime-pin-origin-deployment-policy-v2.signature.json"
+    succession_signature_path.write_text(json.dumps(succession_signature,sort_keys=True)+"\n")
+    succession_verified=pin_deployment_policy.verify_policy(
+        policy_path=succession_path,signature_path=succession_signature_path,
+        public_key_path=deployment_public_path,trust_manifest_path=deployment_trust_path,
+        trust_manifest_sha256=deployment_trust_sha,expected_policy_sha256=succession_policy["policy_sha256"],
+        expected_calibration_input_sha256=input_v9_sha,checkpoint=checkpoint_report_v9,
+        expected_sequence=1,expected_previous_policy_sha256=None,now=now)
+    assert succession_verified["succession_pin_matched"] is True
+    assert succession_verified["policy_sequence"] == 1
+    with pytest.raises(ValueError,match="succession_pin_mismatch"):
+        pin_deployment_policy.verify_policy(
+            policy_path=succession_path,signature_path=succession_signature_path,
+            public_key_path=deployment_public_path,trust_manifest_path=deployment_trust_path,
+            trust_manifest_sha256=deployment_trust_sha,expected_policy_sha256=succession_policy["policy_sha256"],
+            expected_calibration_input_sha256=input_v9_sha,checkpoint=checkpoint_report_v9,
+            expected_sequence=2,expected_previous_policy_sha256="0"*64,now=now)
     with pytest.raises(ValueError,match="deployment_policy_external_digest_mismatch"):
         calibration.calibrate(bundle_v9,source_root,**{**v9_args,
             "runtime_pin_origin_review_deployment_policy_sha256":"0"*64})

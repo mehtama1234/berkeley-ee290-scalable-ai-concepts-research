@@ -1,7 +1,7 @@
 import { TradeoffChart } from "../components/TradeoffChart";
 import { BreakpointBanner } from "../components/BreakpointBanner";
 import { useState } from "react";
-import { defaults, simulate, href, doc } from "../api/client";
+import { defaults, simulate, href, doc, readLab09RuntimePinReviewStatus } from "../api/client";
 import type { Params, Lab, Vision } from "../api/types";
 import {
   Title,
@@ -123,6 +123,27 @@ function Experiment({
     </>
   );
 }
+
+function Lab09TrustPinStatus() {
+  const status = useResult(() => readLab09RuntimePinReviewStatus(), []);
+  return <section aria-label="Lab 09 runtime pin review status">
+    <h2>Runtime trust review · operator status</h2>
+    {!status ? <p role="status">Live backend trust status is unavailable in offline mode.</p> :
+      status.status === "unconfigured" ? <p role="status">No externally pinned calibration estimate is configured for this Workbench.</p> :
+      status.status !== "externally_pinned_report" ? <p role="status">The configured calibration estimate cannot be verified ({status.status.replaceAll("_", " ")}).</p> : <>
+        <p role="status">Backend confirmed the configured report bytes and its internal artifact digest. This page does not recompute the calibration inputs.</p>
+        <dl>
+          <div><dt>Estimate SHA-256</dt><dd><code>{status.estimate_sha256}</code></dd></div>
+          <div><dt>Deployment owner</dt><dd>{status.deployment_owner_id || "not recorded"}</dd></div>
+          <div><dt>Deployment policy</dt><dd>{status.deployment_policy_signature_verified ? "signature verified" : "not verified"} · <code>{status.deployment_policy_sha256 || "not recorded"}</code></dd></div>
+          <div><dt>Current checkpoint head</dt><dd>{status.checkpoint_current_registry_head_matched ? "matched" : "not matched"}</dd></div>
+          <div><dt>Policy succession</dt><dd>{status.deployment_policy_succession_pin_matched ? `sequence ${status.deployment_policy_sequence} matched` : "not pinned"} · previous <code>{status.deployment_policy_previous_sha256 || "none"}</code></dd></div>
+        </dl>
+        <p>This is a report-integrity summary. It does not authenticate trust-root origin or grant workload, held-out, or production access.</p>
+      </>}
+    <p>Trust-root origin: no · Rollback protection: {status?.rollback_protection_independently_verified ? "verified" : "not verified"} · Held-out: no · Production: no</p>
+  </section>;
+}
 export function TradeoffLabPage({
   labs,
   vision,
@@ -150,6 +171,7 @@ export function TradeoffLabPage({
         ))}
       </div>
       <Experiment key={id} id={id} lab={labs[id]} theme={theme} />
+      {id === "lab09" && <Lab09TrustPinStatus />}
     </>
   );
 }
