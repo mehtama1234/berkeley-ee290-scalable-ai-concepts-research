@@ -137,7 +137,7 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
     } finally { setBusy(false); }
   }
 
-  return <section aria-label="Provider review evidence bundle">
+  return <section className="provider-review-bundle" aria-label="Provider review evidence bundle">
     <h3>Provider-review package</h3>
     <p>Upload the package’s individual artifact files. The API stores exact bytes under this tenant; reconciliation requires the <code>aetherstack:trial:provider-review-package-reviewer</code> OIDC role and a tenant preregistration. A stored or accepted package does not authorize evidence use or production access.</p>
     <label>Import package artifact files
