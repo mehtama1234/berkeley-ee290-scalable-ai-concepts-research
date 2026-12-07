@@ -1,0 +1,319 @@
+{
+  "content_sha256": "94702efdb028523bf253dafe6f4be3772cbe82be1ee22822650bc3ac1d74b69c",
+  "generated_at": "2026-12-05T17:09:16.687766+00:00",
+  "input_manifest": {
+    "builder_sources": [
+      {
+        "path": "scripts/build_federated_evidence_report.py",
+        "sha256": "35eb9ac1f2a08e1c2294ec1a062e042a62372eabf74cfa8a5b1c19a31fa1853a"
+      },
+      {
+        "path": "app/backend/export_static.py",
+        "sha256": "f0e27d65dbf144c3db92a936e45ede336d8122ccfd3555fc7a72b7e1494d5630"
+      },
+      {
+        "path": "app/backend/federated_report.py",
+        "sha256": "b007e329a5af52bc1f8dfd71869a844dfe2c14067b0bce9b750cf33b0c5a06a8"
+      },
+      {
+        "path": "app/backend/evidence_record_store.py",
+        "sha256": "243ed89572b4de13905a785ab2ef09c663d1dc912b0a58be21943158e4e6a71f"
+      }
+    ],
+    "import_receipts": [
+      {
+        "path": "data/evidence/federated-imports/fb/sha256-fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a.provenance.json",
+        "sha256": "37d5a5f994c2c909444cef10fc4b28f5e9a1a62a233b805e350250fbf023299d"
+      },
+      {
+        "path": "data/evidence/federated-imports/3c/sha256-3c6878fad613fc6e69b0cab9d1f4834583721fff1ba0f00d7508f31137c6bee9.provenance.json",
+        "sha256": "0e32da308aefaeea90ac01faa9095c9b0d9fab92bc607f86b3e8dccaf8526457"
+      },
+      {
+        "path": "data/evidence/federated-imports/6a/sha256-6a19e1185be54fdc8e087ee8e6686d3a8d5ec56b2e766a0235ddb4a62c37132e.provenance.json",
+        "sha256": "384b96a1d0bea7650448ff6be9d72a82658bdf1333626b8f4526c4a7a26266e2"
+      },
+      {
+        "path": "data/evidence/federated-imports/ef/sha256-ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44.provenance.json",
+        "sha256": "39fe57703d337a36239eb5b7ff323ecfcbc0e8cebab3e18be925f364e480a26a"
+      }
+    ],
+    "records": [
+      {
+        "path": "data/exports/federated-evidence/berkeley-moe-latent-kv-mml.json",
+        "sha256": "fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a"
+      },
+      {
+        "path": "data/exports/federated-evidence/google-deepmind-roofline-mml.json",
+        "sha256": "3c6878fad613fc6e69b0cab9d1f4834583721fff1ba0f00d7508f31137c6bee9"
+      },
+      {
+        "path": "data/exports/federated-evidence/mlsys-moe-serving-tax-mml.json",
+        "sha256": "6a19e1185be54fdc8e087ee8e6686d3a8d5ec56b2e766a0235ddb4a62c37132e"
+      },
+      {
+        "path": "data/exports/federated-evidence/signaldesk-inference-aware-test-time-scaling.json",
+        "sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44"
+      }
+    ],
+    "schema": {
+      "path": "vision/schemas/evidence-record-v1.schema.json",
+      "sha256": "039ef6920f3a08f4491ff061d9e8d761e879b476ae1cd318000da215c4fa9f44"
+    }
+  },
+  "limitations": [
+    "A validated schema and verified source hash do not establish that a claim is true or independently reviewed.",
+    "This report is local and read-only; it does not publish records or authorize production rollout."
+  ],
+  "pairwise_comparisons": [
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity"
+    },
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression"
+    },
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "evaluation.workload",
+        "evaluation.population",
+        "evaluation.acceptance_rule",
+        "evaluation.deadline",
+        "evaluation.cost_attribution",
+        "uncertainty.method",
+        "decision.rule",
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001"
+    },
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression"
+    },
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "evaluation.workload",
+        "evaluation.population",
+        "evaluation.acceptance_rule",
+        "evaluation.deadline",
+        "evaluation.cost_attribution",
+        "uncertainty.method",
+        "decision.rule",
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001"
+    },
+    {
+      "dimensions_compatible": false,
+      "eligibility_blockers": [
+        "evidence dimensions differ; see mismatches",
+        "both records must be human accepted with claims_allowed true",
+        "both records must be classified as measured for a decision recommendation"
+      ],
+      "eligible_for_decision_review": false,
+      "left_record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression",
+      "limitations": [
+        "Compatibility checks do not validate claim truth or authorize production rollout.",
+        "Decision review eligibility also requires both records to be accepted and claims_allowed."
+      ],
+      "mismatches": [
+        "evaluation.workload",
+        "evaluation.population",
+        "evaluation.acceptance_rule",
+        "evaluation.deadline",
+        "evaluation.cost_attribution",
+        "uncertainty.method",
+        "decision.rule",
+        "claim.metrics (no evaluable metrics)"
+      ],
+      "right_record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001"
+    }
+  ],
+  "records": [
+    {
+      "evidence_class": "proposed",
+      "file": "data/exports/federated-evidence/berkeley-moe-latent-kv-mml.json",
+      "import_receipt_sha256": "37d5a5f994c2c909444cef10fc4b28f5e9a1a62a233b805e350250fbf023299d",
+      "import_source_check": {
+        "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+        "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
+        "status": "verified"
+      },
+      "import_status": "validated",
+      "record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+      "record_sha256": "fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a",
+      "review": {
+        "claims_allowed": false,
+        "review_status": "draft_awaiting_meaning_review"
+      },
+      "schema_version": "aetherstack.evidence/1.0",
+      "source_check": {
+        "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+        "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
+        "status": "verified"
+      },
+      "source_sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
+      "status": "validated"
+    },
+    {
+      "evidence_class": "proposed",
+      "file": "data/exports/federated-evidence/google-deepmind-roofline-mml.json",
+      "import_receipt_sha256": "0e32da308aefaeea90ac01faa9095c9b0d9fab92bc607f86b3e8dccaf8526457",
+      "import_source_check": {
+        "reference": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research/blob/647f932663b203e5e10ba96d16b43176d30c6512/research/deep-surveys/roofline-arithmetic-intensity.md",
+        "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+        "status": "verified",
+        "verification_path": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob"
+      },
+      "import_status": "validated",
+      "record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity",
+      "record_sha256": "3c6878fad613fc6e69b0cab9d1f4834583721fff1ba0f00d7508f31137c6bee9",
+      "review": {
+        "claims_allowed": false,
+        "review_status": "draft_awaiting_meaning_review"
+      },
+      "schema_version": "aetherstack.evidence/1.0",
+      "source_check": {
+        "reference": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research/blob/647f932663b203e5e10ba96d16b43176d30c6512/research/deep-surveys/roofline-arithmetic-intensity.md",
+        "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+        "status": "verified",
+        "verification_path": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob"
+      },
+      "source_sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+      "status": "validated"
+    },
+    {
+      "evidence_class": "proposed",
+      "file": "data/exports/federated-evidence/mlsys-moe-serving-tax-mml.json",
+      "import_receipt_sha256": "384b96a1d0bea7650448ff6be9d72a82658bdf1333626b8f4526c4a7a26266e2",
+      "import_source_check": {
+        "reference": "https://github.com/mehtama1234/mlsys-2026-systems-concepts-research/blob/c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0/research/deep-surveys/moe-serving-tax-and-kv-compression.md",
+        "sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f",
+        "status": "verified",
+        "verification_path": "data/evidence/imported-github/eb/sha256-eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f.blob"
+      },
+      "import_status": "validated",
+      "record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression",
+      "record_sha256": "6a19e1185be54fdc8e087ee8e6686d3a8d5ec56b2e766a0235ddb4a62c37132e",
+      "review": {
+        "claims_allowed": false,
+        "review_status": "draft_awaiting_meaning_review"
+      },
+      "schema_version": "aetherstack.evidence/1.0",
+      "source_check": {
+        "reference": "https://github.com/mehtama1234/mlsys-2026-systems-concepts-research/blob/c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0/research/deep-surveys/moe-serving-tax-and-kv-compression.md",
+        "sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f",
+        "status": "verified",
+        "verification_path": "data/evidence/imported-github/eb/sha256-eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f.blob"
+      },
+      "source_sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f",
+      "status": "validated"
+    },
+    {
+      "evidence_class": "proposed",
+      "file": "data/exports/federated-evidence/signaldesk-inference-aware-test-time-scaling.json",
+      "import_receipt_sha256": "39fe57703d337a36239eb5b7ff323ecfcbc0e8cebab3e18be925f364e480a26a",
+      "import_source_check": {
+        "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+        "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+        "status": "verified"
+      },
+      "import_status": "validated",
+      "record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001",
+      "record_sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44",
+      "review": {
+        "claims_allowed": false,
+        "review_status": "draft_awaiting_meaning_review"
+      },
+      "schema_version": "aetherstack.evidence/1.0",
+      "source_check": {
+        "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+        "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+        "status": "verified"
+      },
+      "source_sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+      "status": "validated"
+    }
+  ],
+  "scan_root": "data/exports/federated-evidence",
+  "schema": "aetherstack.federated-validation-report/1",
+  "summary": {
+    "claims_allowed_true_count": 0,
+    "comparison_count": 6,
+    "decision_review_eligible_count": 0,
+    "draft_count": 4,
+    "imported_count": 4,
+    "invalid_count": 0,
+    "non_comparable_count": 6,
+    "record_count": 4,
+    "source_verified_count": 4,
+    "validated_count": 4
+  }
+}

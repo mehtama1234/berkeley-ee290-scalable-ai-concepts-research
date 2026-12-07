@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-provider-adapter-acceptance-v1.schema.json",
+  "title": "External audit provider adapter acceptance checklist v1",
+  "description": "Operator-reviewed evidence required before a provider-specific read-only adapter can be considered. Passing this shape check does not enable or authorize an adapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "provider_id", "intake_sha256", "api_contract", "transport", "receipt_validation", "operations", "retry", "failure_behavior", "test_evidence", "owners"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-provider-adapter-acceptance/1"},
+    "status": {"enum": ["draft", "operator_reviewed"]},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "intake_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "api_contract": {"type": "object", "additionalProperties": false, "required": ["api_version", "documentation_url", "documentation_sha256", "captured_at"], "properties": {
+      "api_version": {"type": "string", "minLength": 1, "maxLength": 100},
+      "documentation_url": {"type": "string", "format": "uri", "minLength": 12, "maxLength": 2000},
+      "documentation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "captured_at": {"type": "string", "format": "date-time"}}},
+    "transport": {"type": "object", "additionalProperties": false, "required": ["tls_minimum", "certificate_validation", "identity_mode", "identity_reference", "audience", "read_role_reference"], "properties": {
+      "tls_minimum": {"enum": ["TLSv1.2", "TLSv1.3"]}, "certificate_validation": {"const": true},
+      "identity_mode": {"enum": ["workload_identity", "mtls"]},
+      "identity_reference": {"type": "string", "minLength": 8, "maxLength": 1000},
+      "audience": {"type": "string", "minLength": 1, "maxLength": 500},
+      "read_role_reference": {"type": "string", "minLength": 1, "maxLength": 1000}}},
+    "receipt_validation": {"type": "object", "additionalProperties": false, "required": ["native_format_reference", "native_signature_algorithm", "trust_source_reference", "rotation_and_revocation_reference", "native_signature_verified", "field_mapping_reference"], "properties": {
+      "native_format_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "native_signature_algorithm": {"enum": ["Ed25519", "ECDSA_P256_SHA256", "RSA_PSS_SHA256"]},
+      "trust_source_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "rotation_and_revocation_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "native_signature_verified": {"const": true},
+      "field_mapping_reference": {"type": "string", "minLength": 1, "maxLength": 1000}}},
+    "operations": {"type": "object", "additionalProperties": false, "required": ["receipt_lookup_method", "object_readback_method", "write_operations_absent"], "properties": {
+      "receipt_lookup_method": {"const": "GET"}, "object_readback_method": {"const": "GET"}, "write_operations_absent": {"const": true}}},
+    "retry": {"type": "object", "additionalProperties": false, "required": ["max_attempts", "per_attempt_timeout_seconds", "backoff_reference", "honor_retry_after", "get_operations_idempotent"], "properties": {
+      "max_attempts": {"type": "integer", "minimum": 1, "maximum": 5},
+      "per_attempt_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120},
+      "backoff_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "honor_retry_after": {"const": true}, "get_operations_idempotent": {"const": true}}},
+    "failure_behavior": {"type": "object", "additionalProperties": false,
+      "required": ["unauthorized", "forbidden", "not_found", "rate_limited", "server_error", "timeout", "expired_receipt", "identity_mismatch", "digest_mismatch"],
+      "properties": {
+        "unauthorized": {"const": "fail_closed"}, "forbidden": {"const": "fail_closed"},
+        "not_found": {"const": "fail_closed"}, "rate_limited": {"const": "fail_closed"},
+        "server_error": {"const": "fail_closed"}, "timeout": {"const": "fail_closed"},
+        "expired_receipt": {"const": "fail_closed"}, "identity_mismatch": {"const": "fail_closed"},
+        "digest_mismatch": {"const": "fail_closed"}}},
+    "test_evidence": {"type": "object", "additionalProperties": false, "required": ["fixture_suite_reference", "live_identity_test_reference", "provider_failure_test_reference", "read_only_audit_reference"], "properties": {
+      "fixture_suite_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "live_identity_test_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "provider_failure_test_reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "read_only_audit_reference": {"type": "string", "minLength": 1, "maxLength": 1000}}},
+    "owners": {"type": "object", "additionalProperties": false, "required": ["service_owner", "security_reviewer", "identity_reviewer", "audit_custodian", "decision_reference"], "properties": {
+      "service_owner": {"type": "string", "minLength": 1, "maxLength": 200},
+      "security_reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+      "identity_reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+      "audit_custodian": {"type": "string", "minLength": 1, "maxLength": 200},
+      "decision_reference": {"type": "string", "minLength": 1, "maxLength": 1000}}}
+  }
+}

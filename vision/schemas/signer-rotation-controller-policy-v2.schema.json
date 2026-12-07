@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-controller-policy-v2.schema.json",
+  "title": "Signer rotation controller policy v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policy_id", "version", "issued_at", "expires_at", "max_candidate_age_seconds", "intent_ttl_seconds", "accepted_exception_policy", "allowed_exception_gate_ids", "candidate_evaluator_public_key_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-controller-policy/2"},
+    "policy_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "version": {"type": "integer", "minimum": 1},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "max_candidate_age_seconds": {"type": "integer", "minimum": 1, "maximum": 86400},
+    "intent_ttl_seconds": {"type": "integer", "minimum": 1, "maximum": 900},
+    "accepted_exception_policy": {"enum": ["deny", "allow_if_listed"]},
+    "allowed_exception_gate_ids": {"type": "array", "uniqueItems": true, "items": {"enum": ["identity", "tenant_isolation", "audit_retention", "deployment", "recovery"]}},
+    "candidate_evaluator_public_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of exact PEM bytes for the separately pinned Ed25519 candidate evaluator key"}
+  }
+}

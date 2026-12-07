@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-handoff-acknowledgement-v1.schema.json",
+  "title": "AetherStack trial readiness handoff acknowledgement v1",
+  "description": "An append-only Trial Coordinator review statement bound to one current tenant handoff digest. It does not approve rights or execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_sha256", "handoff_sha256", "disposition", "rationale"],
+  "properties": {
+    "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "disposition": {"const": "reviewed"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+  }
+}

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -29,10 +31,20 @@ const (
 
 // Config configures the Router pools and RDMA defaults.
 type Config struct {
-	PrefillWorkers int
-	DecodeWorkers  int
-	RDMAGbps       float64
-	MaxPrefixNodes int
+	PrefillWorkers          int
+	DecodeWorkers           int
+	RDMAGbps                float64
+	MaxPrefixNodes          int
+	ChatUpstreams           []string
+	TenantChatUpstreams     map[string][]string
+	TenantWorkerCredentials map[string]string
+	ChatMaxInFlight         int
+	ChatMaxQueued           int
+	ChatQueueTimeout        time.Duration
+	ServiceToken            string
+	ChatServiceToken        string
+	TenantAssertionSecret   string
+	TeamMode                bool
 }
 
 // Worker represents a prefill or decode inference worker slot.
@@ -188,11 +200,16 @@ type RLVRLeaseDecision struct {
 
 // Router is a native, non-GIL disaggregated prefill-decode and prefix-aware request router.
 type Router struct {
-	prefillWorkers []*Worker
-	decodeWorkers  []*Worker
-	decodeByID     map[string]*Worker
-	defaultRDMA    float64
-	prefixTable    *PrefixAffinityTable
+	prefillWorkers    []*Worker
+	decodeWorkers     []*Worker
+	decodeByID        map[string]*Worker
+	defaultRDMA       float64
+	prefixTable       *PrefixAffinityTable
+	chatProxy         *ChatCompletionProxy
+	serviceToken      string
+	chatServiceToken  string
+	teamMode          bool
+	assertionVerifier *TenantAssertionVerifier
 
 	prefillCursor atomic.Uint64
 	decodeCursor  atomic.Uint64
@@ -244,12 +261,31 @@ func NewRouter(cfg Config) *Router {
 		decodeByID[w.ID] = w
 	}
 
+	chatProxy, proxyErr := NewChatCompletionProxy(cfg.ChatUpstreams, cfg.ChatMaxInFlight, cfg.ChatMaxQueued, cfg.ChatQueueTimeout)
+	if proxyErr != nil {
+		chatProxy, _ = NewChatCompletionProxy(nil, cfg.ChatMaxInFlight, cfg.ChatMaxQueued, cfg.ChatQueueTimeout)
+		chatProxy.configError = proxyErr
+	}
+	if cfg.TeamMode {
+		chatProxy.teamMode = true
+		if len(cfg.ChatUpstreams) != 0 {
+			chatProxy.configError = fmt.Errorf("shared chat worker pool is forbidden in team mode")
+		}
+		if err := chatProxy.ConfigureTenantPools(cfg.TenantChatUpstreams, cfg.TenantWorkerCredentials); err != nil {
+			chatProxy.configError = err
+		}
+	}
 	return &Router{
-		prefillWorkers: prefill,
-		decodeWorkers:  decode,
-		decodeByID:     decodeByID,
-		defaultRDMA:    cfg.RDMAGbps,
-		prefixTable:    NewPrefixAffinityTable(cfg.MaxPrefixNodes),
+		prefillWorkers:    prefill,
+		decodeWorkers:     decode,
+		decodeByID:        decodeByID,
+		defaultRDMA:       cfg.RDMAGbps,
+		prefixTable:       NewPrefixAffinityTable(cfg.MaxPrefixNodes),
+		chatProxy:         chatProxy,
+		serviceToken:      cfg.ServiceToken,
+		chatServiceToken:  cfg.ChatServiceToken,
+		teamMode:          cfg.TeamMode,
+		assertionVerifier: newTenantAssertionVerifier(cfg.TenantAssertionSecret, "aetherstack-router"),
 	}
 }
 
@@ -573,6 +609,10 @@ func (r *Router) MetricsText() string {
 	fmt.Fprintf(&b, "# HELP aetherstack_router_cpu_goroutines Current number of active Go runtime goroutines.\n")
 	fmt.Fprintf(&b, "# TYPE aetherstack_router_cpu_goroutines gauge\n")
 	fmt.Fprintf(&b, "aetherstack_router_cpu_goroutines %d\n", runtime.NumGoroutine())
+	fmt.Fprintf(&b, "# HELP aetherstack_router_interactive_queue_depth Current interactive requests (running or waiting) that preempt RLVR leases.\n")
+	fmt.Fprintf(&b, "# TYPE aetherstack_router_interactive_queue_depth gauge\n")
+	fmt.Fprintf(&b, "aetherstack_router_interactive_queue_depth %d\n", r.interactiveQueueDepth.Load())
+	b.WriteString(r.chatProxy.metrics())
 
 	return b.String()
 }
@@ -584,18 +624,53 @@ func (r *Router) Handler() http.Handler {
 	mux.HandleFunc("GET /metrics", r.handleMetrics)
 	mux.HandleFunc("POST /v1/route", r.handleRoute)
 	mux.HandleFunc("POST /v1/rlvr/lease", r.handleRLVRLease)
-	return mux
+	mux.HandleFunc("POST /v1/chat/completions", r.handleChatCompletions)
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if strings.HasPrefix(req.URL.Path, "/v1/") {
+			expectedToken := r.serviceToken
+			if req.URL.Path == "/v1/chat/completions" && r.teamMode {
+				expectedToken = r.chatServiceToken
+			}
+			if r.teamMode && expectedToken == "" {
+				writeChatError(w, http.StatusServiceUnavailable, "service_auth_unconfigured", "team router credentials are not configured")
+				return
+			}
+			if expectedToken != "" {
+				supplied := req.Header.Get("X-AetherStack-Service-Token")
+				if len(supplied) != len(expectedToken) || subtle.ConstantTimeCompare([]byte(supplied), []byte(expectedToken)) != 1 {
+					writeChatError(w, http.StatusUnauthorized, "service_auth_required", "valid service authentication is required")
+					return
+				}
+			}
+			if req.URL.Path == "/v1/chat/completions" && r.teamMode {
+				namespace, err := r.assertionVerifier.VerifyClaims(req.Header.Get("X-AetherStack-Tenant-Assertion"))
+				if err != nil {
+					writeChatError(w, http.StatusUnauthorized, "tenant_assertion_required_or_invalid", "a valid router-audience tenant assertion is required")
+					return
+				}
+				req = req.WithContext(context.WithValue(req.Context(), tenantNamespaceContextKey{}, namespace))
+			}
+		}
+		mux.ServeHTTP(w, req)
+	})
+}
+
+func (r *Router) handleChatCompletions(w http.ResponseWriter, req *http.Request) {
+	r.chatProxy.ServeHTTP(r, w, req)
 }
 
 func (r *Router) handleHealthz(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
-		"status":          "ok",
-		"go_version":      runtime.Version(),
-		"gomaxprocs":      runtime.GOMAXPROCS(0),
-		"prefill_workers": len(r.prefillWorkers),
-		"decode_workers":  len(r.decodeWorkers),
-		"rdma_gbps":       r.defaultRDMA,
+		"status":                "ok",
+		"go_version":            runtime.Version(),
+		"gomaxprocs":            runtime.GOMAXPROCS(0),
+		"prefill_workers":       len(r.prefillWorkers),
+		"decode_workers":        len(r.decodeWorkers),
+		"rdma_gbps":             r.defaultRDMA,
+		"chat_proxy_configured": r.chatProxy.configuredWorkers() > 0,
+		"chat_proxy_workers":    r.chatProxy.configuredWorkers(),
+		"chat_healthy_workers":  r.chatProxy.healthyWorkers(),
 	})
 }
 

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-pin-rotation-evidence-bundle-v1.schema.json",
+  "title": "AetherStack reviewer-policy rotation evidence bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "bundle_id", "created_at", "previous_registry_sha256", "source_references", "artifacts", "authorization_changed", "production_access_granted", "bundle_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-pin-rotation-evidence-bundle/1"},
+    "bundle_id": {"type": "string", "minLength": 1, "maxLength": 255},
+    "created_at": {"type": "string", "format": "date-time"},
+    "previous_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_references": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 2048}},
+    "artifacts": {"type": "array", "minItems": 10, "maxItems": 10,
+      "items": {"type": "object", "additionalProperties": false,
+        "required": ["role", "path", "sha256", "size_bytes"],
+        "properties": {
+          "role": {"enum": ["authorization", "authorization_signature", "proposed_review", "proposed_review_signature", "previous_reviewer_public_key", "previous_policy", "next_reviewer_public_key", "next_policy", "inventory", "inspection_manifest"]},
+          "path": {"type": "string", "pattern": "^[a-z_]+\\.artifact$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size_bytes": {"type": "integer", "minimum": 0, "maximum": 16777216}
+        }}},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

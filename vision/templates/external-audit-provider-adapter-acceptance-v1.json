@@ -1,0 +1,64 @@
+{
+  "schema": "aetherstack.external-audit-provider-adapter-acceptance/1",
+  "status": "draft",
+  "provider_id": "UNSELECTED",
+  "intake_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "api_contract": {
+    "api_version": "UNSET",
+    "documentation_url": "https://provider.example",
+    "documentation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "captured_at": "2000-01-01T00:00:00Z"
+  },
+  "transport": {
+    "tls_minimum": "TLSv1.2",
+    "certificate_validation": false,
+    "identity_mode": "workload_identity",
+    "identity_reference": "UNSET",
+    "audience": "UNSET",
+    "read_role_reference": "UNSET"
+  },
+  "receipt_validation": {
+    "native_format_reference": "UNSET",
+    "native_signature_algorithm": "Ed25519",
+    "trust_source_reference": "UNSET",
+    "rotation_and_revocation_reference": "UNSET",
+    "native_signature_verified": false,
+    "field_mapping_reference": "UNSET"
+  },
+  "operations": {
+    "receipt_lookup_method": "GET",
+    "object_readback_method": "GET",
+    "write_operations_absent": true
+  },
+  "retry": {
+    "max_attempts": 3,
+    "per_attempt_timeout_seconds": 30,
+    "backoff_reference": "UNSET",
+    "honor_retry_after": true,
+    "get_operations_idempotent": true
+  },
+  "failure_behavior": {
+    "unauthorized": "fail_closed",
+    "forbidden": "fail_closed",
+    "not_found": "fail_closed",
+    "rate_limited": "fail_closed",
+    "server_error": "fail_closed",
+    "timeout": "fail_closed",
+    "expired_receipt": "fail_closed",
+    "identity_mismatch": "fail_closed",
+    "digest_mismatch": "fail_closed"
+  },
+  "test_evidence": {
+    "fixture_suite_reference": "UNSET",
+    "live_identity_test_reference": "UNSET",
+    "provider_failure_test_reference": "UNSET",
+    "read_only_audit_reference": "UNSET"
+  },
+  "owners": {
+    "service_owner": "UNSET",
+    "security_reviewer": "UNSET",
+    "identity_reviewer": "UNSET",
+    "audit_custodian": "UNSET",
+    "decision_reference": "UNSET"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/preflight-pin-deployment-provenance-v1.schema.json",
+  "title": "Preflight trust-root pin deployment provenance v1",
+  "description": "A deployment-owner signed statement binding the mounted trust pin to a workload and deployment revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "attestation_id", "pin_file_sha256", "mountpoint", "workload_identity", "deployment_revision", "deployment_system", "issued_at", "expires_at"],
+  "properties": {
+    "schema": {"const": "aetherstack.preflight-pin-deployment-provenance/1"},
+    "attestation_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "pin_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "mountpoint": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "workload_identity": {"type": "string", "minLength": 1, "maxLength": 500},
+    "deployment_revision": {"type": "string", "minLength": 1, "maxLength": 200},
+    "deployment_system": {"type": "string", "minLength": 1, "maxLength": 200},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"}
+  }
+}

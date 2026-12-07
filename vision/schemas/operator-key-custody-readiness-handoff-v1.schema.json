@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-key-custody-readiness-handoff-v1.schema.json",
+  "title": "AetherStack operator key-custody and rotation readiness handoff v1",
+  "description": "Evidence inventory and role-specific handoff for signer custody, policy rotation, and recovery recipients. Digest checks do not authenticate claims or authorize production use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "handoff_id", "created_at", "controls", "production_key_custody_ready", "production_access_granted", "authorization_changed"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-key-custody-readiness-handoff/1"},
+    "handoff_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "created_at": {"type": "string", "format": "date-time"},
+    "controls": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/control"}},
+    "production_key_custody_ready": {"const": false},
+    "production_access_granted": {"const": false},
+    "authorization_changed": {"const": false}
+  },
+  "$defs": {
+    "control": {
+      "type": "object", "additionalProperties": false,
+      "required": ["control_id", "responsible_role", "required_evidence", "evidence_status", "evidence_reference", "evidence_sha256"],
+      "properties": {
+        "control_id": {"enum": ["current_signer_provenance", "current_policy_pin_provenance", "successor_signer_provenance", "rotation_approval_and_pin", "revocation_and_validity_review", "recovery_recipient_coverage"]},
+        "responsible_role": {"enum": ["Organization Key Custodian", "Trust Policy Approver", "Independent Pin Witness", "Audit Recovery Custodian"]},
+        "required_evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "evidence_status": {"enum": ["missing", "provided"]},
+        "evidence_reference": {"type": ["string", "null"], "maxLength": 500},
+        "evidence_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.example/schemas/verifier-audit-sampling-plan-v1.schema.json",
+  "title": "Verifier audit sampling plan v1",
+  "description": "Source-pinned declaration of the supported verifier audit sampling and descriptive interval method.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sampling_design",
+    "sampling_unit",
+    "sampling_strata",
+    "selection_method",
+    "interval_method"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "sampling_design": {
+      "enum": ["weighted_block_cluster", "within_block_stratified_srs"]
+    },
+    "sampling_unit": { "const": "attempt" },
+    "sampling_strata": {
+      "const": ["verifier_pass", "verifier_fail"]
+    },
+    "selection_method": {
+      "enum": [
+        "known_inclusion_probability_sample",
+        "simple_random_without_replacement_within_policy_block_stratum"
+      ]
+    },
+    "interval_method": {
+      "enum": [
+        "independent_block_percentile_bootstrap_95",
+        "block_then_within_block_stratum_resampling_percentile_95"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "sampling_design": { "const": "weighted_block_cluster" },
+        "selection_method": { "const": "known_inclusion_probability_sample" },
+        "interval_method": { "const": "independent_block_percentile_bootstrap_95" }
+      }
+    },
+    {
+      "properties": {
+        "sampling_design": { "const": "within_block_stratified_srs" },
+        "selection_method": { "const": "simple_random_without_replacement_within_policy_block_stratum" },
+        "interval_method": { "const": "block_then_within_block_stratum_resampling_percentile_95" }
+      }
+    }
+  ]
+}

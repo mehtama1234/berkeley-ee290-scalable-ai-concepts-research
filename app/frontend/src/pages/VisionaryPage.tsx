@@ -1,5 +1,11 @@
 import { FlywheelDiagram } from "../components/FlywheelDiagram";
 import { CodingDecision } from "../components/CodingDecision";
+import { FederatedEvidenceReport } from "../components/FederatedEvidenceReport";
+import { TrialReadiness } from "../components/TrialReadiness";
+import { ProductionGatePanel } from "../components/ProductionGatePanel";
+import { RestoreAcceptancePanel } from "../components/RestoreAcceptancePanel";
+import { SignerRotationLifecyclePanel } from "../components/SignerRotationLifecyclePanel";
+import { PrivateEvidenceWorkspace } from "../components/PrivateEvidenceWorkspace";
 import { CacheRetention } from "../components/CacheRetention";
 import { PublicPatchTrial } from "../components/PublicPatchTrial";
 import { HarnessCompaction } from "../components/HarnessCompaction";
@@ -9,6 +15,7 @@ import { FleetIntelligencePanel } from "../components/FleetIntelligencePanel";
 import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
+import type { TrialActionPermissions } from "../api/client";
 import { pretty, Title, useResult } from "../components/shared";
 
 const toggles = {
@@ -21,10 +28,14 @@ export function VisionaryPage({
   vision,
   health,
   findings,
+  draftScope,
+  trialActionPermissions,
 }: {
   vision: Vision;
   health: Health;
   findings: Findings;
+  draftScope: string;
+  trialActionPermissions: TrialActionPermissions;
 }) {
   const [params, setParams] = useState<Params>({
     seq_len: 16384,
@@ -55,7 +66,13 @@ export function VisionaryPage({
       <HarnessCompaction />
       <RlvrScheduler />
       <CacheRetention />
-      <CodingDecision />
+      <CodingDecision draftScope={draftScope} trialActionPermissions={trialActionPermissions} />
+      <FederatedEvidenceReport />
+      <TrialReadiness />
+      <ProductionGatePanel />
+      <RestoreAcceptancePanel />
+      <SignerRotationLifecyclePanel />
+      <PrivateEvidenceWorkspace />
       <section>
         <h2>Where existing tools help</h2>
         <p>

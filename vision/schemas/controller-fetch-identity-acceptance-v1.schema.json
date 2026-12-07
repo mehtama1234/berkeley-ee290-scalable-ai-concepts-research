@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/controller-fetch-identity-acceptance-v1.schema.json",
+  "title": "Controller fetch identity acceptance v1",
+  "description": "Signed, expiring identity-owner review of the controller's read-only Workbench OIDC identity and revocation procedure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "environment_id", "reviewer_id", "reviewer_role", "issuer", "jwks_url", "audience", "service_subject", "tenant_namespace", "roles", "max_token_lifetime_seconds", "revocation_runbook_version", "revocation_runbook_sha256", "reviewed_at", "expires_at", "rationale", "trust_manifest_sha256", "supersedes_receipt_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.controller-fetch-identity-acceptance/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "environment_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewer_role": {"const": "platform_identity_owner"},
+    "issuer": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 500},
+    "jwks_url": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 1000},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 500},
+    "service_subject": {"type": "string", "minLength": 1, "maxLength": 255},
+    "tenant_namespace": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "roles": {"const": ["aetherstack:read"]},
+    "max_token_lifetime_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+    "revocation_runbook_version": {"type": "string", "minLength": 1, "maxLength": 100},
+    "revocation_runbook_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

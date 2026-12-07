@@ -1,0 +1,20 @@
+{
+  "schema": "aetherstack.trial-input-role-map/1",
+  "trial_id": "REPLACE_WITH_APPROVED_TRIAL_ID",
+  "artifacts": [
+    { "role": "frozen_trial_protocol", "reference": "pins/protocol.md" },
+    { "role": "frozen_workbench_preregistration", "reference": "pins/workbench-preregistration.json" },
+    { "role": "workload_definition", "reference": "pins/workload-definition.json" },
+    { "role": "eligible_task_manifest", "reference": "pins/eligible-tasks.json" },
+    { "role": "held_out_split_manifest", "reference": "pins/held-out-split.json" },
+    { "role": "incumbent_policy", "reference": "pins/incumbent-policy.json" },
+    { "role": "serving_planner_policy", "reference": "pins/serving-planner-policy.json" },
+    { "role": "aetherstack_policy", "reference": "pins/aetherstack-policy.json" },
+    { "role": "acceptance_rubric", "reference": "pins/acceptance-rubric.json" },
+    { "role": "deadline_policy", "reference": "pins/deadline-policy.json" },
+    { "role": "safety_resource_policy", "reference": "pins/safety-resource-policy.json" },
+    { "role": "cost_rate_card", "reference": "pins/cost-rate-card.json" },
+    { "role": "environment_snapshot", "reference": "pins/environment-snapshot.json" },
+    { "role": "model_toolchain_manifest", "reference": "pins/model-toolchain-manifest.json" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-checkpoint-acceptance-receipt-v1.schema.json",
+  "title": "AetherStack external checkpoint acceptance receipt v1",
+  "description": "Custodian-signed claim that exact checkpoint bytes were accepted into an external audit store.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "custodian_id", "accepted_at", "acceptance_reference", "checkpoint_sha256", "checkpoint_signature_sha256", "registry_sha256", "entry_count", "accepted", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-checkpoint-acceptance-receipt/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "accepted_at": {"type": "string", "format": "date-time"},
+    "acceptance_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_signature_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry_count": {"type": "integer", "minimum": 0},
+    "accepted": {"const": true},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

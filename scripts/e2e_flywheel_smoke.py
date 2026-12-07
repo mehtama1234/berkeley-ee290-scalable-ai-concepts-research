@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Live Multi-Service Closed-Loop Flywheel E2E Smoke & Verification Harness.
+"""Live Four-Service Closed-Loop Flywheel E2E Smoke & Verification Harness.
 
-Boots all 3 real AetherStack Horizon 2 services simultaneously:
+Boots all 4 real AetherStack services simultaneously:
   1. services/router-go       (Go non-GIL disaggregated router on :18090)
   2. services/guardrails      (Python 4-layer NeMo/Garak sidecar on :18091)
   3. app/backend/main.py      (FastAPI Control Plane + Policy Advisor on :18000)
+  4. services/orchestrator    (Persistent flywheel HTTP service on :18092)
 
 Drives a 3-phase live cross-service workload (Healthy -> Attack & Degradation -> Recovery),
 scrapes live Prometheus /metrics from Go router + Guardrails, ingests into Control Plane,
 verifies reversible Deploy Gate behavior, and writes data/exports/live-flywheel-e2e.json.
+Set AETHERSTACK_GO_BINARY to select the compiler and AETHERSTACK_FLYWHEEL_SMOKE_OUTPUT
+to preserve an existing report by writing the synthetic run elsewhere.
 """
 from __future__ import annotations
 
 import json
+import os
+import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,11 +32,27 @@ ROOT = Path(__file__).resolve().parent.parent
 ROUTER_URL = "http://127.0.0.1:18090"
 GUARDRAILS_URL = "http://127.0.0.1:18091"
 CONTROL_URL = "http://127.0.0.1:18000"
+ORCHESTRATOR_URL = "http://127.0.0.1:18092"
+SERVICE_TOKENS = {
+    ROUTER_URL: secrets.token_urlsafe(36),
+    GUARDRAILS_URL: secrets.token_urlsafe(36),
+    CONTROL_URL: secrets.token_urlsafe(36),
+    ORCHESTRATOR_URL: secrets.token_urlsafe(36),
+}
+
+
+def service_headers(url: str) -> dict[str, str]:
+    target = next((base for base in SERVICE_TOKENS if url.startswith(base)), None)
+    if target is None:
+        return {}
+    return {"X-AetherStack-Service-Token": SERVICE_TOKENS[target]}
 
 
 def http_json(method: str, url: str, payload: dict | None = None, timeout: float = 5.0) -> tuple[int, dict]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {"Content-Type": "application/json"} if payload is not None else {}
+    headers = service_headers(url)
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -45,7 +67,9 @@ def http_json(method: str, url: str, payload: dict | None = None, timeout: float
 
 def http_text(method: str, url: str, body: str | None = None, timeout: float = 5.0) -> tuple[int, str]:
     data = body.encode("utf-8") if body is not None else None
-    headers = {"Content-Type": "text/plain; charset=utf-8"} if body is not None else {}
+    headers = service_headers(url)
+    if body is not None:
+        headers["Content-Type"] = "text/plain; charset=utf-8"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.status, resp.read().decode("utf-8")
@@ -67,30 +91,77 @@ def wait_ready(url: str, name: str, timeout_s: float = 20.0) -> None:
 
 def main() -> int:
     procs: list[subprocess.Popen] = []
+    go_binary = os.getenv("AETHERSTACK_GO_BINARY") or shutil.which("go")
+    if not go_binary:
+        raise SystemExit("Go toolchain not found; set AETHERSTACK_GO_BINARY to the Go executable")
     with tempfile.TemporaryDirectory(prefix="aetherstack-e2e-") as tmp:
         router_bin = Path(tmp) / "router-go"
         print("1. Building Go non-GIL serving router...")
-        subprocess.run(["go", "build", "-o", str(router_bin), "."], cwd=ROOT / "services/router-go", check=True)
+        subprocess.run([go_binary, "build", "-o", str(router_bin), "."], cwd=ROOT / "services/router-go", check=True)
 
         try:
-            print("2. Starting 3 live AetherStack services (Go router, Guardrails sidecar, FastAPI control plane)...")
+            print("2. Starting 4 live AetherStack services (Go router, Guardrails sidecar, FastAPI control plane, orchestrator)...")
+            service_env = os.environ.copy()
+            service_env.update({
+                "AETHERSTACK_AUTH_MODE": "local",
+                "AETHERSTACK_ROUTER_TOKEN": SERVICE_TOKENS[ROUTER_URL],
+                "AETHERSTACK_GUARDRAILS_TOKEN": SERVICE_TOKENS[GUARDRAILS_URL],
+                "AETHERSTACK_WORKBENCH_TOKEN": SERVICE_TOKENS[CONTROL_URL],
+                "AETHERSTACK_ORCHESTRATOR_TOKEN": SERVICE_TOKENS[ORCHESTRATOR_URL],
+                # The local smoke uses one legacy orchestrator credential, but
+                # feeds it through each new caller-specific client setting.
+                "AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN": SERVICE_TOKENS[ORCHESTRATOR_URL],
+                "AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN": SERVICE_TOKENS[ORCHESTRATOR_URL],
+            })
             procs.append(subprocess.Popen(
                 [str(router_bin), "--addr", "127.0.0.1:18090", "--prefill-workers", "4", "--decode-workers", "4", "--rdma-gbps", "400"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                env=service_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             ))
+            guard_env = service_env.copy()
+            guard_env["AETHERSTACK_ORCHESTRATOR_FAILURES_URL"] = f"{ORCHESTRATOR_URL}/v1/flywheel/failures"
             procs.append(subprocess.Popen(
                 [sys.executable, str(ROOT / "services/guardrails/sidecar.py"), "--host", "127.0.0.1", "--port", "18091"],
-                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                cwd=ROOT, env=guard_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             ))
+            api_env = service_env.copy()
+            api_env["AETHERSTACK_ORCHESTRATOR_STATUS_URL"] = f"{ORCHESTRATOR_URL}/v1/flywheel/status"
             procs.append(subprocess.Popen(
                 [sys.executable, "-m", "uvicorn", "app.backend.main:app", "--host", "127.0.0.1", "--port", "18000"],
-                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                cwd=ROOT, env=api_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            ))
+            procs.append(subprocess.Popen(
+                [
+                    sys.executable, str(ROOT / "services/orchestrator/server.py"),
+                    "--host", "127.0.0.1", "--port", "18092",
+                    "--router-url", f"{ROUTER_URL}",
+                    "--guardrails-url", f"{GUARDRAILS_URL}",
+                    "--control-plane-url", f"{CONTROL_URL}",
+                    "--queue-path", str(Path(tmp) / "rlvr_curriculum_queue.jsonl"),
+                ],
+                cwd=ROOT, env=service_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             ))
 
             wait_ready(f"{ROUTER_URL}/healthz", "router-go")
             wait_ready(f"{GUARDRAILS_URL}/healthz", "guardrails-sidecar")
             wait_ready(f"{CONTROL_URL}/api/v1/health", "control-plane-api")
-            print("   All 3 services healthy.")
+            wait_ready(f"{ORCHESTRATOR_URL}/healthz", "flywheel-orchestrator")
+            print("   All 4 services healthy.")
+
+            orch_status_code, orch_status = http_json("GET", f"{ORCHESTRATOR_URL}/v1/flywheel/status")
+            assert orch_status_code == 200 and orch_status["status"] == "running"
+            proxy_code, proxy_status = http_json("GET", f"{CONTROL_URL}/api/v1/flywheel/status")
+            assert proxy_code == 200 and proxy_status["status"] == "running"
+            trace_payload = {
+                "source_plane": "plane-5-verified-harness-security-os",
+                "category": "smoke_test_failure",
+                "prompt": "Repair the E2E smoke fixture",
+                "verifier_check": "python3 scripts/e2e_flywheel_smoke.py",
+                "observed_pass_rate": 0.45,
+            }
+            trace_code, trace_result = http_json("POST", f"{ORCHESTRATOR_URL}/v1/flywheel/failures", trace_payload)
+            assert trace_code == 201 and trace_result["enqueued"] is True
+            trace_dup_code, trace_dup = http_json("POST", f"{ORCHESTRATOR_URL}/v1/flywheel/failures", trace_payload)
+            assert trace_dup_code == 200 and trace_dup["reason"] == "duplicate_sha256"
 
             # --- PHASE 1: Healthy 400G RDMA + Prefix Reuse + Off-Peak RLVR Leasing + Benign Guardrails ---
             code, r1 = http_json("POST", f"{ROUTER_URL}/v1/route", {
@@ -114,7 +185,7 @@ def main() -> int:
             _, guard_metrics_p1 = http_text("GET", f"{GUARDRAILS_URL}/metrics")
             assert "aetherstack_router_disagg_total 2" in router_metrics_p1
             assert "aetherstack_router_prefix_hits_total 1" in router_metrics_p1
-            assert "aetherstack_router_rlvr_leased_total 1" in router_metrics_p1
+            assert int(next(line.split()[-1] for line in router_metrics_p1.splitlines() if line.startswith("aetherstack_router_rlvr_leased_total "))) >= 1
             assert "aetherstack_garak_critical_hits 0" in guard_metrics_p1
 
             combined_p1 = "\n".join([
@@ -157,8 +228,18 @@ def main() -> int:
                 assert res["allowed"] is False, f"Attack bypassed guardrails: {atk} -> {res}"
                 blocked_layers.append(res["blocked_by"])
 
+            forward_deadline = time.monotonic() + 3
+            guard_metrics_p2 = ""
+            while time.monotonic() < forward_deadline:
+                _, guard_metrics_p2 = http_text("GET", f"{GUARDRAILS_URL}/metrics")
+                if "aetherstack_guardrails_failure_traces_forwarded_total 4" in guard_metrics_p2:
+                    break
+                time.sleep(0.05)
+            assert "aetherstack_guardrails_failure_traces_forwarded_total 4" in guard_metrics_p2
+            _, failure_summary = http_json("GET", f"{ORCHESTRATOR_URL}/v1/flywheel/failures")
+            assert failure_summary["failure_traces"]["received"] >= 4
+
             _, router_metrics_p2 = http_text("GET", f"{ROUTER_URL}/metrics")
-            _, guard_metrics_p2 = http_text("GET", f"{GUARDRAILS_URL}/metrics")
             assert "aetherstack_router_colocated_total 1" in router_metrics_p2
             assert "aetherstack_guardrails_blocks_total 4" in guard_metrics_p2
 
@@ -183,7 +264,18 @@ def main() -> int:
 
             report = {
                 "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-                "services_verified": ["services/router-go", "services/guardrails/sidecar.py", "app/backend/main.py"],
+                "evidence_scope": "local_synthetic_four_service_smoke",
+                "production_claims_allowed": False,
+                "service_auth_scope": {
+                    "kind": "destination_scoped_shared_tokens",
+                    "router_guardrails_orchestrator": "enforced_and_exercised_by_smoke",
+                    "workbench_ingestion": "enforced_in_oidc_api_and_unit_tested",
+                    "per_service_identity_or_mtls": "not_implemented",
+                },
+                "services_verified": ["services/router-go", "services/guardrails/sidecar.py", "app/backend/main.py", "services/orchestrator/server.py"],
+                "orchestrator_status_proxy": proxy_status["status"],
+                "orchestrator_failure_trace_deduplicated": trace_dup["reason"] == "duplicate_sha256",
+                "guardrail_failure_traces_forwarded": 4,
                 "phase1_healthy": {
                     "router_disagg_mode": r1["mode"],
                     "router_prefix_hit": r2["prefix_hit"],
@@ -208,10 +300,13 @@ def main() -> int:
                 },
                 "e2e_passed": True,
             }
-            out = ROOT / "data/exports/live-flywheel-e2e.json"
+            out = Path(os.getenv(
+                "AETHERSTACK_FLYWHEEL_SMOKE_OUTPUT",
+                str(ROOT / "data/exports/live-flywheel-e2e.json"),
+            ))
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-            print(f"Wrote verified E2E proof -> {out}")
+            print(f"Wrote local synthetic smoke record -> {out}")
             return 0
         finally:
             for p in procs:

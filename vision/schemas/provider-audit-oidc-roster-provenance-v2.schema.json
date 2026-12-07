@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-oidc-roster-provenance-v2.schema.json",
+  "title": "OIDC reviewer roster provenance receipt v2 with custody handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "roster_sha256", "roster_id", "issuer", "audience", "custodian_id", "custody_key_id", "issued_at", "previous_provenance_sha256", "previous_custody_key_id", "provenance_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-oidc-roster-provenance/2"},
+    "roster_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "roster_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "issuer": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 300},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custody_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "previous_provenance_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "previous_custody_key_id": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "provenance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

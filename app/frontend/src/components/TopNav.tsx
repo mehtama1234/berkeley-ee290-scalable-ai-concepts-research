@@ -10,10 +10,12 @@ export function TopNav({
   path,
   dark,
   setDark,
+  onSignOut,
 }: {
   path: string;
   dark: boolean;
   setDark: (dark: boolean) => void;
+  onSignOut?: () => void;
 }) {
   return (
     <header className="top">
@@ -38,6 +40,7 @@ export function TopNav({
       <button aria-label="Toggle color theme" onClick={() => setDark(!dark)}>
         {dark ? "Light" : "Dark"}
       </button>
+      {onSignOut && <button onClick={onSignOut}>Sign out</button>}
     </header>
   );
 }

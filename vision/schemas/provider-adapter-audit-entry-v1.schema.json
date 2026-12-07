@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-adapter-audit-entry-v1.schema.json",
+  "title": "Provider adapter local audit event v1",
+  "description": "Hash-chained local metadata record. It is not an external or administrator-resistant audit receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "sequence", "event_id", "recorded_at", "actor_id_claim", "configuration_id_claim", "action", "outcome", "provider_id_claim", "acceptance_sha256", "intake_sha256", "adapter_version_claim", "previous_entry_sha256", "entry_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-adapter-audit-entry/1"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_id": {"type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$"},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "actor_id_claim": {"type": "string", "minLength": 1, "maxLength": 200},
+    "configuration_id_claim": {"type": "string", "minLength": 1, "maxLength": 200},
+    "action": {"enum": ["registration", "observation_started", "observation_complete", "observation_failed"]},
+    "outcome": {"enum": ["accepted", "rejected", "started", "complete", "failed"]},
+    "provider_id_claim": {"type": ["string", "null"], "maxLength": 200},
+    "acceptance_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "intake_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "adapter_version_claim": {"type": ["string", "null"], "maxLength": 200},
+    "source_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_entry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

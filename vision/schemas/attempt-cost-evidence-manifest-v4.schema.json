@@ -1,0 +1,211 @@
+{
+  "$defs": {
+    "AttemptCostBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluation_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "human_review_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "infrastructure_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "model_inference_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "other_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "tool_execution_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "model_inference_usd",
+        "tool_execution_usd",
+        "evaluation_usd",
+        "human_review_usd",
+        "infrastructure_usd",
+        "other_usd"
+      ],
+      "type": "object"
+    },
+    "AttemptCostEvidenceEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_number": {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "component_evidence": {
+          "items": {
+            "$ref": "#/$defs/ComponentEvidence"
+          },
+          "maxItems": 1000,
+          "minItems": 6,
+          "type": "array"
+        },
+        "cost_breakdown": {
+          "$ref": "#/$defs/AttemptCostBreakdown"
+        },
+        "policy": {
+          "enum": [
+            "incumbent",
+            "servingPlanner",
+            "aetherstack"
+          ],
+          "type": "string"
+        },
+        "spend_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "task_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "policy",
+        "attempt_number",
+        "spend_usd",
+        "cost_breakdown",
+        "component_evidence"
+      ],
+      "type": "object"
+    },
+    "ComponentEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "allocation_basis": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "amount_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "component": {
+          "enum": [
+            "model_inference_usd",
+            "tool_execution_usd",
+            "evaluation_usd",
+            "human_review_usd",
+            "infrastructure_usd",
+            "other_usd"
+          ],
+          "type": "string"
+        },
+        "quantity": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rate_card_json_pointer": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^/",
+          "type": "string"
+        },
+        "rate_card_source_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "rate_card_source_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "type": "string"
+        },
+        "resource": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_json_pointer": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^/",
+          "type": "string"
+        },
+        "source_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit_rate_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "component",
+        "amount_usd",
+        "source_reference",
+        "source_sha256",
+        "allocation_basis",
+        "source_json_pointer",
+        "resource",
+        "unit",
+        "quantity",
+        "unit_rate_usd",
+        "rate_card_source_reference",
+        "rate_card_source_sha256",
+        "rate_card_json_pointer"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://aetherstack.local/schemas/attempt-cost-evidence-manifest-v4.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/AttemptCostEvidenceEntry"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 4,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "entries"
+  ],
+  "title": "AetherStack Attempt Cost Evidence Manifest v4",
+  "type": "object"
+}

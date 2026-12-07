@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "eligible_task_count": 2,
+  "policies": {
+    "incumbent": {
+      "total_spend_usd": 12,
+      "submitted": 2,
+      "accepted": 1,
+      "on_time": 1,
+      "accepted_on_time": 1,
+      "human_interventions": 0
+    },
+    "servingPlanner": {
+      "total_spend_usd": 10,
+      "submitted": 2,
+      "accepted": 1,
+      "on_time": 1,
+      "accepted_on_time": 1,
+      "human_interventions": 0
+    },
+    "aetherstack": {
+      "total_spend_usd": 8,
+      "submitted": 2,
+      "accepted": 1,
+      "on_time": 1,
+      "accepted_on_time": 1,
+      "human_interventions": 0
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/restore-acceptance-packet-v1.schema.json",
+  "title": "AetherStack Restore Acceptance Packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "packet_type", "generated_at", "restore_id", "tenant_id",
+    "events", "stages", "owner_checklist_complete", "authorization", "recovery_semantics",
+    "audit_integrity_at_export", "verification_limits", "packet_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "packet_type": { "const": "aetherstack.restore_acceptance" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "restore_id": { "type": "string", "format": "uuid" },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "events": { "type": "array", "items": { "type": "object" } },
+    "stages": {
+      "type": "object",
+      "required": [
+        "archive_custody", "audit_checkpoint_custody", "tenant_identity_mapping",
+        "isolated_service_restore", "data_rights_separation", "decision_owner_acceptance"
+      ],
+      "additionalProperties": { "type": "object" }
+    },
+    "owner_checklist_complete": { "type": "boolean" },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["production_access_granted", "held_out_execution_authorized"],
+      "properties": {
+        "production_access_granted": { "const": false },
+        "held_out_execution_authorized": { "const": false }
+      }
+    },
+    "recovery_semantics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["checklist_completion_is_live_cutover_approval", "acceptance_events_performed_restore", "live_cutover_authorized"],
+      "properties": {
+        "checklist_completion_is_live_cutover_approval": {"const": false},
+        "acceptance_events_performed_restore": {"const": false},
+        "live_cutover_authorized": {"const": false}
+      }
+    },
+    "audit_integrity_at_export": {
+      "type": "object", "additionalProperties": false,
+      "required": ["verified", "global_event_count", "global_terminal_event_hash"],
+      "properties": {
+        "verified": { "const": true },
+        "global_event_count": { "type": "integer", "minimum": 0 },
+        "global_terminal_event_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "verification_limits": { "type": "string", "minLength": 1 },
+    "packet_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

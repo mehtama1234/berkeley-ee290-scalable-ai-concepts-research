@@ -1,0 +1,9 @@
+{
+  "drill_id": "REPLACE-WITH-UNIQUE-DRILL-ID",
+  "primary_custodian_id": "REPLACE-WITH-PRIMARY-CUSTODIAN",
+  "witness_custodian_id": "REPLACE-WITH-DISTINCT-WITNESS",
+  "source_backup_id": "REPLACE-WITH-RESTORED-BACKUP-IDENTIFIER",
+  "source_failure_domain": "REPLACE-WITH-SEPARATE-FAILURE-DOMAIN",
+  "evidence": [],
+  "discrepancies": []
+}

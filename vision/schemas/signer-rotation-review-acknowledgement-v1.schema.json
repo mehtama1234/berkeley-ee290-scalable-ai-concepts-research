@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-review-acknowledgement-v1.schema.json",
+  "title": "Signer rotation lifecycle review acknowledgement v1",
+  "description": "Detached, signed human review statement bound to one exact lifecycle snapshot and reviewer trust-manifest pin. It never activates policy.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "approver_id", "reviewed_at", "disposition", "rationale", "snapshot_sha256", "previous_snapshot_sha256", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-review-acknowledgement/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approver_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "decision": {"enum": ["accept", "revoke"]},
+    "disposition": {"enum": ["reviewed", "changes_requested", "accepted_for_follow_up"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_snapshot_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {"if": {"required": ["sequence"], "properties": {"sequence": {"const": 1}}}, "then": {"required": ["expires_at", "decision", "supersedes_receipt_sha256"], "properties": {"supersedes_receipt_sha256": {"type": "null"}}}},
+    {"if": {"required": ["sequence"], "properties": {"sequence": {"minimum": 2}}}, "then": {"required": ["expires_at", "decision", "supersedes_receipt_sha256"], "properties": {"supersedes_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+  ]
+}

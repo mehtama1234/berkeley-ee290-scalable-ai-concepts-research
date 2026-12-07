@@ -1,0 +1,11 @@
+{
+  "commit": "c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0",
+  "imported_at": "2026-12-03T23:49:20.131959+00:00",
+  "local_reference": "data/evidence/imported-github/eb/sha256-eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f.blob",
+  "repository": "mehtama1234/mlsys-2026-systems-concepts-research",
+  "schema": "aetherstack.github-evidence-import/1",
+  "sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f",
+  "source_path": "research/deep-surveys/moe-serving-tax-and-kv-compression.md",
+  "source_uri": "https://github.com/mehtama1234/mlsys-2026-systems-concepts-research/blob/c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0/research/deep-surveys/moe-serving-tax-and-kv-compression.md",
+  "status": "content_hash_verified"
+}

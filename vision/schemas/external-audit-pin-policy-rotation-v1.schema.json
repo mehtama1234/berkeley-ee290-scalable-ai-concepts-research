@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/external-audit-pin-policy-rotation-v1.schema.json",
+  "title": "AetherStack reviewer-policy rotation authorization v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "authorization_id", "authorizer_id", "previous_policy_sha256", "next_policy_sha256", "previous_reviewer_key_id", "next_reviewer_key_id", "previous_review_sha256", "next_review_sha256", "inventory_sha256", "inspection_manifest_sha256", "review_sequence", "issued_at", "expires_at", "authorization_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.external-audit-pin-policy-rotation/1"},
+    "authorization_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "authorizer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "previous_policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "next_policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_reviewer_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "next_reviewer_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_review_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "next_review_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "inspection_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "review_sequence": {"type": "integer", "minimum": 2},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "authorization_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

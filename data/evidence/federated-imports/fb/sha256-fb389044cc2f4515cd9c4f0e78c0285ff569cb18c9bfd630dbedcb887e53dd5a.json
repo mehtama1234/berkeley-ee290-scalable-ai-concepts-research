@@ -1,0 +1,55 @@
+{
+  "boundaries": [
+    "Adapter input packet SHA-256: dfdf6009b59828a6cd245f32db533b025fceac0c80d07f11bd46e758d10e6edc",
+    "The MML packet's review state and claims permission are copied without promotion."
+  ],
+  "claim": {
+    "metrics": [],
+    "statement": "Draft concept: Why can a model with ten times fewer active weights still run out of memory?. Why can activating only a tiny slice of a model still hit a hard memory wall on long tasks?"
+  },
+  "classification": {
+    "evidence_class": "proposed",
+    "scope_note": "Conceptual MML synthesis. This adapter does not promote its explanation into a measured workload result; human meaning review remains authoritative."
+  },
+  "decision": {
+    "outcome": "not_applicable",
+    "reversal_condition": "Not applicable; the packet makes no operational recommendation.",
+    "rule": "Not applicable: no policy decision is made by this conceptual packet."
+  },
+  "evaluation": {
+    "acceptance_rule": "Not applicable to this conceptual teaching packet.",
+    "cost_attribution": "Not reported; the packet is not a cost measurement.",
+    "deadline": {
+      "unit": "not_applicable",
+      "value": null
+    },
+    "population": {
+      "description": "No evaluation population recorded.",
+      "qualified": null,
+      "submitted": 0
+    },
+    "workload": "Not applicable: conceptual MML packet; no matched policy trial is represented."
+  },
+  "origin": {
+    "path": "mml/moe-latent-kv-and-sparse-long-context.json",
+    "repository": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research",
+    "revision": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d"
+  },
+  "record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema_version": "aetherstack.evidence/1.0",
+  "source": {
+    "inspection_scope": "complete_source_read",
+    "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
+    "uri": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md"
+  },
+  "uncertainty": {
+    "confidence_level": null,
+    "interval": null,
+    "method": "not_estimated_for_conceptual_packet",
+    "summary": "High throughput on 256K-context hybrid or MLA models does not prove identical exact-copy recall on arbitrary needle retrieval compared to uncompressed full attention across all tasks."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-input-manifest-v1.schema.json",
+  "title": "AetherStack source-pinned trial input manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "trial_id",
+    "protocol_sha256",
+    "workbench_preregistration_sha256",
+    "artifacts"
+  ],
+  "properties": {
+    "schema": { "const": "aetherstack.trial-input-manifest/1" },
+    "trial_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "protocol_sha256": { "$ref": "#/$defs/sha256" },
+    "workbench_preregistration_sha256": { "$ref": "#/$defs/sha256" },
+    "artifacts": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/artifact" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "reference", "sha256"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

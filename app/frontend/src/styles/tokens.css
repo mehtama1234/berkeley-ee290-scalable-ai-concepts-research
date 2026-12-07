@@ -264,6 +264,10 @@ details {
 summary {
   font-weight: 600;
 }
+.cost-evidence-checks li,
+.matched-block-checks li {
+  overflow-wrap: anywhere;
+}
 dd {
   margin: 0 0 12px;
 }
@@ -383,6 +387,17 @@ th {
 table {
   border-collapse: collapse;
 }
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.table-wrap table {
+  min-width: 760px;
+  width: 100%;
+}
+.muted {
+  color: var(--ink-muted);
+}
 @media (max-width: 750px) {
   .top {
     flex-wrap: wrap;
@@ -457,4 +472,34 @@ table {
 .replay-assumption select {
   display: block;
   max-width: 100%;
+}
+.restore-id-form,
+.restore-stages article form {
+  display: grid;
+  gap: 10px;
+}
+.restore-id-form input,
+.restore-stages input,
+.restore-stages select,
+.restore-stages textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 7px;
+}
+.restore-stages textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+.restore-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 12px;
+}
+.restore-stages article {
+  min-width: 0;
 }

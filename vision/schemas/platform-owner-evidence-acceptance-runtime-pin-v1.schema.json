@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/platform-owner-evidence-acceptance-runtime-pin-v1.schema.json",
+  "title": "Platform owner evidence acceptance registry runtime pin",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "environment_id", "registry_sha256", "checkpoint_sha256", "checkpoint_sequence", "review_sequence", "review_receipt_sha256", "packet_sha256", "review_decision", "pinned_at", "expires_at", "pinned_by", "approval_reference"],
+  "properties": {
+    "schema": {"const": "aetherstack.platform-owner-evidence-acceptance-runtime-pin/1"},
+    "environment_id": {"type": "string", "minLength": 1},
+    "registry_sha256": {"$ref": "#/$defs/sha256"},
+    "checkpoint_sha256": {"$ref": "#/$defs/sha256"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "review_sequence": {"type": "integer", "minimum": 1},
+    "review_receipt_sha256": {"$ref": "#/$defs/sha256"},
+    "packet_sha256": {"$ref": "#/$defs/sha256"},
+    "review_decision": {"enum": ["accept", "revoke"]},
+    "pinned_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "pinned_by": {"type": "string", "minLength": 1},
+    "approval_reference": {"type": "string", "minLength": 1}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

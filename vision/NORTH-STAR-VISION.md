@@ -81,3 +81,22 @@ flowchart LR
 ```
 
 The research deliverable is a public record of predictions made before measurement, outcomes observed afterward, and conditions under which an apparently convincing recommendation reversed.
+
+## End-state: a decision-quality loop
+
+AetherStack is successful when an operator can bring a concrete coding-agent deployment decision to the workbench and leave with a reproducible, reviewable choice. The packet names the eligible workload, incumbent and serving-planner policies, acceptance checks, deadline, resource limits, cost attribution, predicted winner, uncertainty, and the preregistered condition that would reverse the decision. Each claim links to its source ledger or stays explicitly modeled or proposed.
+
+The loop connects six steps without collapsing research evidence into deployment authority:
+
+1. **Register the decision.** The decision owner and data steward approve the task population, data rights, acceptance and deadline rules, cost boundary, and candidate policies before outcomes are examined.
+2. **Prepare comparable evidence.** AetherStack verifies source hashes and run provenance, reconciles eligible-task denominators, and marks incompatible populations or metrics as non-comparable.
+3. **Predict before testing.** The system records the expected winner, uncertainty, adoption threshold, quality and deadline floors, and reversal condition before the held-out run.
+4. **Measure delivered work.** A permissioned trial records every task, attempt, human intervention, acceptance result, deadline result, and attributable cost for the incumbent, serving planner, and AetherStack policy.
+5. **Make a bounded recommendation.** The workbench reports whether the preregistered gate cleared. A human operator decides whether to act; recommendation output does not deploy or change policy by itself.
+6. **Learn or stop.** Replication on a different workload tests transfer. If the result is inconclusive, fails the gate, or does not change an operator decision, AetherStack reports the limit and keeps the workbench in research use.
+
+Team use requires a second, independent completion gate: provider-backed user identity; distinct, least-privilege service identities with encrypted transport; tenant boundaries for private tasks, decision records, queues, traces, caches, and evidence visibility; and audit retention protected from application and database administrators. Public source material remains shared and immutable. Private data stays within its tenant boundary and follows explicit retention and deletion rules. Loopback networking, a shared service token, a hash-linked local audit file, or a record identifier alone does not satisfy this gate.
+
+**Product success is not a benchmark win.** It requires a preregistered, held-out, permissioned operator comparison where acceptable patches meet the team's deadline and quality floors, attributable cost and uncertainty clear the decision rule against both the incumbent and serving planner, and the result changes a real decision. Report the reversal condition and seek replication before generalizing. Until then, label results by evidence class, make no production rollout claim, and preserve the option to stop.
+
+The current implementation and the concrete gates still open toward this end-state are tracked in [`AETHERSTACK-END-TO-END-ROADMAP.md`](AETHERSTACK-END-TO-END-ROADMAP.md).

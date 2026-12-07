@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-key-identity-binding-v1.schema.json",
+  "title": "Operator key identity binding v1",
+  "description": "Identity-authority-signed binding claim for one operator subject and exact public key. Signature authentication does not independently verify the identity source or its revocation registry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "identity_authority_id", "identity_source_issuer", "identity_source_audience", "identity_source_policy_sha256", "subject_id", "tenant_namespace", "role", "key_id", "key_algorithm", "public_key_sha256", "revocation_registry_sha256", "revocation_checked_at", "revocation_status", "issued_at", "valid_until", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-key-identity-binding/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "identity_authority_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "identity_source_issuer": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 500},
+    "identity_source_audience": {"type": "string", "minLength": 1, "maxLength": 500},
+    "identity_source_policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "subject_id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "tenant_namespace": {"type": "string", "minLength": 1, "maxLength": 200},
+    "role": {"enum": ["rights_pin_checkpoint_pointer_witness", "independent_pin_witness", "trust_policy_approver", "operator_floor_provider_reviewer", "source_evidence_retriever", "decision_owner", "trial_owner", "data_steward"]},
+    "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "key_algorithm": {"enum": ["Ed25519", "X25519"]},
+    "public_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "revocation_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "revocation_checked_at": {"type": "string", "format": "date-time"},
+    "revocation_status": {"const": "active"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

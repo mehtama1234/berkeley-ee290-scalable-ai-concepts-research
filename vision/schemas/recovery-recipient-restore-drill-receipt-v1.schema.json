@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/recovery-recipient-restore-drill-receipt-v1.schema.json",
+  "title": "Recovery recipient restore drill receipt v1",
+  "description": "Signed, scoped statement that a recipient key was used in a recovery drill for exact encrypted package bytes. Authentication proves who made the statement, not that the drill occurred as claimed.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "custodian_id", "custodian_role", "performed_at", "package_sha256", "recipient_key_id", "checkpoint_sha256", "registry_sha256", "restore_result", "drill_reference", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.recovery-recipient-restore-drill-receipt/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custodian_role": {"const": "Audit Recovery Custodian"},
+    "performed_at": {"type": "string", "format": "date-time"},
+    "package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "recipient_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "restore_result": {"const": "restored_and_verified"},
+    "drill_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

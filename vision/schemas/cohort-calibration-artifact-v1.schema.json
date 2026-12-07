@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/cohort-calibration-artifact-v1.schema.json",
+  "title": "AetherStack Cohort Calibration Artifact v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "generated_at", "tenant_id", "cohort_definition", "estimate", "interval_method", "limitations", "authorization", "groups", "artifact_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "artifact_type": {"const": "aetherstack.cohort_calibration"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "cohort_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_must_be_currently_prediction_check_eligible", "frozen_protocol_integrity", "protocol_digest_must_match_preregistration", "outcome_unit", "binary_results", "outcome_source_bytes_must_be_currently_verified", "evidence_status_and_outcome_class_must_be_measured", "evidence_origin_must_be_operator_supplied", "execution_chain_must_be_currently_verified", "source_origin_mapping_must_be_currently_attested", "outcome_classes_remain_separate"],
+      "properties": {
+        "record_must_be_currently_prediction_check_eligible": {"const": true},
+        "frozen_protocol_integrity": {"const": "verified"},
+        "protocol_digest_must_match_preregistration": {"const": true},
+        "outcome_unit": {"const": "one latest outcome per saved decision record"},
+        "binary_results": {"const": ["confirmed", "reversed"]},
+        "outcome_source_bytes_must_be_currently_verified": {"const": true},
+        "evidence_status_and_outcome_class_must_be_measured": {"const": true},
+        "evidence_origin_must_be_operator_supplied": {"const": true},
+        "execution_chain_must_be_currently_verified": {"const": true},
+        "source_origin_mapping_must_be_currently_attested": {"const": true},
+        "outcome_classes_remain_separate": {"const": true}
+      }
+    },
+    "estimate": {"const": "confirmed_count / eligible_binary_outcome_count"},
+    "interval_method": {"const": "two_sided_95_percent_wilson_score"},
+    "limitations": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_independence_verified", "causal_interpretation", "evidence_origin_verified", "data_rights_verified", "issuer_authenticated_by_digest", "policy_authorization"],
+      "properties": {
+        "record_independence_verified": {"const": false}, "causal_interpretation": {"const": false},
+        "evidence_origin_verified": {"const": false}, "data_rights_verified": {"const": false},
+        "issuer_authenticated_by_digest": {"const": false}, "policy_authorization": {"const": false}
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["production_access_granted", "data_rights_verified", "held_out_execution_authorized", "execution_eligible"],
+      "properties": {
+        "production_access_granted": {"const": false}, "data_rights_verified": {"const": false},
+        "held_out_execution_authorized": {"const": false}, "execution_eligible": {"const": false}
+      }
+    },
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "contributor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision_record_id", "preregistration_id", "frozen_trial_protocol_sha256", "frozen_trial_workbench_preregistration_sha256", "latest_outcome_audit_id", "outcome_source_class", "outcome_source_reference", "outcome_source_sha256", "result", "workload", "evidence_status", "evidence_origin", "execution_evidence_verified", "source_origin_mapping"],
+      "properties": {
+        "decision_record_id": {"type": "string", "minLength": 1}, "preregistration_id": {"type": "string", "minLength": 1},
+        "frozen_trial_protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "frozen_trial_workbench_preregistration_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "latest_outcome_audit_id": {"type": "integer", "minimum": 1},
+        "outcome_source_class": {"enum": ["synthetic", "modeled", "measured", "unclassified"]},
+        "outcome_source_reference": {"type": "string", "minLength": 1},
+        "outcome_source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "result": {"enum": ["confirmed", "reversed"]}, "workload": {"type": "string"},
+        "evidence_status": {"enum": ["measured", "modeled"]},
+        "evidence_origin": {"enum": ["unclassified", "synthetic", "public", "operator_supplied"]},
+        "execution_evidence_verified": {"const": true},
+        "source_origin_mapping": {"$ref": "#/$defs/sourceOriginMapping"}
+      }
+    },
+    "sourceOriginMapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_reference", "source_sha256", "status", "recorded_status", "evidence_origin", "rights_scope", "review_scope", "protocol_sha256", "expires_at", "approval_reference", "approval_sha256", "actor_sub", "occurred_at", "authorization_role", "source_bytes_verified", "frozen_protocol_integrity", "mapping_claim_attested", "data_rights_verified"],
+      "properties": {
+        "source_reference": {"type": "string", "minLength": 1}, "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "status": {"enum": ["unmapped", "attested", "revoked", "expired", "source_changed_or_unavailable", "protocol_invalid", "approval_changed_or_unavailable"]},
+        "recorded_status": {"type": ["string", "null"], "enum": ["attested", "revoked", null]},
+        "evidence_origin": {"type": ["string", "null"], "enum": ["synthetic", "public", "operator_supplied", null]},
+        "rights_scope": {"type": ["string", "null"], "enum": ["permitted_within_scope", "restricted", "not_permitted", null]},
+        "review_scope": {"type": ["string", "null"]}, "protocol_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "expires_at": {"type": ["string", "null"], "format": "date-time"}, "approval_reference": {"type": ["string", "null"]},
+        "approval_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "actor_sub": {"type": ["string", "null"]}, "occurred_at": {"type": ["string", "null"], "format": "date-time"},
+        "authorization_role": {"type": ["string", "null"]}, "source_bytes_verified": {"type": "boolean"},
+        "frozen_protocol_integrity": {"type": ["string", "null"]}, "mapping_claim_attested": {"type": "boolean"},
+        "data_rights_verified": {"const": false}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload", "evidence_status", "evidence_origin", "evidence_origin_verified", "outcome_source_class", "frozen_trial_eligible_record_count", "latest_record_count", "frozen_eligible_record_count", "eligible_binary_outcome_count", "confirmed_count", "reversed_count", "excluded_frozen_ineligible_count", "excluded_unverified_source_count", "excluded_nonbinary_result_count", "confirmed_rate", "wilson_95", "source_origin_mapping_status_counts", "contributing_records", "contributing_records_sha256"],
+      "properties": {
+        "workload": {"type": "string"}, "evidence_status": {"enum": ["measured", "modeled"]},
+        "evidence_origin": {"enum": ["unclassified", "synthetic", "public", "operator_supplied"]},
+        "evidence_origin_verified": {"const": false},
+        "outcome_source_class": {"enum": ["synthetic", "modeled", "measured", "unclassified", "unreconciled_source"]},
+        "frozen_trial_eligible_record_count": {"type": "integer", "minimum": 0},
+        "latest_record_count": {"type": "integer", "minimum": 0},
+        "frozen_eligible_record_count": {"type": "integer", "minimum": 0},
+        "eligible_binary_outcome_count": {"type": "integer", "minimum": 0},
+        "confirmed_count": {"type": "integer", "minimum": 0}, "reversed_count": {"type": "integer", "minimum": 0},
+        "excluded_frozen_ineligible_count": {"type": "integer", "minimum": 0},
+        "excluded_unverified_source_count": {"type": "integer", "minimum": 0},
+        "excluded_nonbinary_result_count": {"type": "integer", "minimum": 0},
+        "confirmed_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "source_origin_mapping_status_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+        "wilson_95": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["lower", "upper"], "properties": {"lower": {"type": "number", "minimum": 0, "maximum": 1}, "upper": {"type": "number", "minimum": 0, "maximum": 1}}}]},
+        "contributing_records": {"type": "array", "items": {"$ref": "#/$defs/contributor"}},
+        "contributing_records_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

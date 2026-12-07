@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/source-evidence-rights-pin-latest-head-v1.schema.json",
+  "title": "Source evidence rights-pin latest checkpoint head v1",
+  "description": "Expiring custodian claim binding a tenant rights pin to one exact detached audit checkpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "custodian_id", "tenant_id", "observed_at", "valid_until", "checkpoint_file_sha256", "checkpointed_audit_event_count", "tenant_pin_sequence", "tenant_pin_action", "tenant_pin_manifest_sha256", "trust_manifest_sha256", "latest_checkpoint_claim", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.source-evidence-rights-pin-latest-head/1"},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "checkpoint_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpointed_audit_event_count": {"type": "integer", "minimum": 0},
+    "tenant_pin_sequence": {"type": "integer", "minimum": 1},
+    "tenant_pin_action": {"enum": ["approve", "revoke"]},
+    "tenant_pin_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "latest_checkpoint_claim": {"const": true},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

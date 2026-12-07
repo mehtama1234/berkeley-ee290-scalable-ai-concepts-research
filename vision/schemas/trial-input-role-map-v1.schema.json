@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-input-role-map-v1.schema.json",
+  "title": "AetherStack explicit trial input role map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "trial_id", "artifacts"],
+  "properties": {
+    "schema": { "const": "aetherstack.trial-input-role-map/1" },
+    "trial_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "artifacts": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "reference"],
+        "properties": {
+          "role": {
+            "enum": [
+              "frozen_trial_protocol",
+              "frozen_workbench_preregistration",
+              "workload_definition",
+              "eligible_task_manifest",
+              "held_out_split_manifest",
+              "incumbent_policy",
+              "serving_planner_policy",
+              "aetherstack_policy",
+              "acceptance_rubric",
+              "deadline_policy",
+              "safety_resource_policy",
+              "cost_rate_card",
+              "environment_snapshot",
+              "model_toolchain_manifest",
+              "executor_key_rotation_approval"
+            ]
+          },
+          "reference": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        }
+      }
+    }
+  }
+}

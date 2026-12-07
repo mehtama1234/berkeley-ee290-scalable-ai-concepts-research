@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-preflight-trust-root-pin-v1.schema.json",
+  "title": "Operator-mounted preflight trust-root pin v1",
+  "description": "Deployment-provisioned current trust-manifest pin. Its origin is not authenticated by this file alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "purpose", "trust_manifest_id", "trust_manifest_sha256", "approved_by", "approved_at", "expires_at", "approval_reference"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-preflight-trust-root-pin/1"},
+    "purpose": {"const": "preflight_report_signature_approval_trust_root"},
+    "trust_manifest_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "approved_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approved_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "approval_reference": {"type": "string", "minLength": 1, "maxLength": 500}
+  }
+}

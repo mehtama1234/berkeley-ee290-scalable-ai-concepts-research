@@ -30,3 +30,5 @@ Exposes:
 ```bash
 python3 -m services.guardrails.sidecar --host 127.0.0.1 --port 8400
 ```
+
+Set `AETHERSTACK_GUARDRAILS_TOKEN` to require `X-AetherStack-Service-Token` on `POST /v1/check`. Set `AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN` so blocked traces authenticate as the guardrails caller when forwarded to the orchestrator. OIDC API mode requires both values at startup. `/healthz` and `/metrics` remain available without a token. The guardrails-to-orchestrator credential is distinct from the Workbench credential, but these static bearer secrets do not encrypt transport and are not a replacement for workload identity or mTLS.

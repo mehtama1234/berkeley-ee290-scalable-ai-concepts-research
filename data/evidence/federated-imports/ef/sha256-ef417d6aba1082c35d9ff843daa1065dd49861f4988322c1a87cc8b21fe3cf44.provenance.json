@@ -1,0 +1,18 @@
+{
+  "imported_at": "2026-12-03T23:38:13.402058+00:00",
+  "record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001",
+  "record_reference": "data/evidence/federated-imports/ef/sha256-ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44.json",
+  "record_sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema": "aetherstack.evidence-record-import/1",
+  "schema_version": "aetherstack.evidence/1.0",
+  "source_check": {
+    "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+    "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+    "status": "verified"
+  },
+  "status": "validated"
+}

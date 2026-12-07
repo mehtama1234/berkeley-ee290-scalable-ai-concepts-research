@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "execution_mode": "live_llm_endpoint",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "python_version": "3.12.3",
+  "max_attempts": 4,
+  "deadline_s": 60.0,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 290,
+  "advance_threshold_fraction": -0.15,
+  "cost_model": {
+    "type": "live_http_inference_plus_real_subprocess",
+    "llm_api_url": "http://127.0.0.1:8391/v1/chat/completions",
+    "llm_model": "qwen2.5-coder-7b-instruct"
+  },
+  "what_is_measured": [
+    "Real isolated Python subprocess unit-test execution (python3 -I -B -) with measured wall_s and child cpu_s for all controls and attempts.",
+    "Real Python AST syntax, function-name/arity, static undefined-name, and no-op diff pre-flight verification with measured wall_s and exact catch counts.",
+    "Actual constructed prompt strings and deterministic token counts across all 4 arms and every retry turn.",
+    "Complete accounting of all failed attempts, pre-flight rejections, and deadline misses with paired block-bootstrap 95% CI."
+  ],
+  "what_requires_live_llm_endpoint": [
+    "Real neural model patch-generation trajectories and stochastic sensitivity to compacted vs. verbatim prompts.",
+    "Actual GPU/CPU LLM server KV-cache prefix reuse and end-to-end HTTP inference latency under production concurrency.",
+    "Human code-review acceptance beyond automated unit tests and production GPU dollar cost per accepted patch."
+  ],
+  "controls_failed": [],
+  "calibration_totals": {
+    "raw_append": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 8,
+      "qualified": 8,
+      "total_attempts": 8,
+      "failed_attempts": 0,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 900,
+      "completion_tokens": 309,
+      "inference_s": 79.865079,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.148506,
+      "test_cpu_s": 0.146523,
+      "effective_cost_s": 80.013586,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 10.001698
+    },
+    "window_last1": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 8,
+      "qualified": 8,
+      "total_attempts": 8,
+      "failed_attempts": 0,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 900,
+      "completion_tokens": 309,
+      "inference_s": 78.14713,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.148764,
+      "test_cpu_s": 0.146681,
+      "effective_cost_s": 78.295893,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 9.786987
+    },
+    "structured_compact": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 8,
+      "qualified": 8,
+      "total_attempts": 8,
+      "failed_attempts": 0,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 900,
+      "completion_tokens": 309,
+      "inference_s": 78.069338,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.148489,
+      "test_cpu_s": 0.146342,
+      "effective_cost_s": 78.217827,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 9.777228
+    },
+    "compact_plus_preflight": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 8,
+      "qualified": 8,
+      "total_attempts": 8,
+      "failed_attempts": 0,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 900,
+      "completion_tokens": 309,
+      "inference_s": 79.097329,
+      "preflight_wall_s": 0.00177,
+      "test_wall_s": 0.150808,
+      "test_cpu_s": 0.148789,
+      "effective_cost_s": 79.249905,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 9.906238
+    }
+  },
+  "totals": {
+    "raw_append": {
+      "submitted": 32,
+      "accepted": 26,
+      "on_time": 28,
+      "qualified": 26,
+      "total_attempts": 51,
+      "failed_attempts": 25,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 15330,
+      "completion_tokens": 3281,
+      "inference_s": 895.753046,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 1.228127,
+      "test_cpu_s": 1.11564,
+      "effective_cost_s": 896.981169,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 34.499276
+    },
+    "window_last1": {
+      "submitted": 32,
+      "accepted": 26,
+      "on_time": 28,
+      "qualified": 26,
+      "total_attempts": 51,
+      "failed_attempts": 25,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 11317,
+      "completion_tokens": 3297,
+      "inference_s": 897.037293,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 1.130359,
+      "test_cpu_s": 1.116251,
+      "effective_cost_s": 898.167657,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 34.54491
+    },
+    "structured_compact": {
+      "submitted": 32,
+      "accepted": 27,
+      "on_time": 29,
+      "qualified": 26,
+      "total_attempts": 50,
+      "failed_attempts": 23,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 9729,
+      "completion_tokens": 3162,
+      "inference_s": 821.243224,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.995721,
+      "test_cpu_s": 0.98105,
+      "effective_cost_s": 822.238945,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 31.624575
+    },
+    "compact_plus_preflight": {
+      "submitted": 32,
+      "accepted": 27,
+      "on_time": 29,
+      "qualified": 26,
+      "total_attempts": 50,
+      "failed_attempts": 23,
+      "preflight_catches": 2,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 9764,
+      "completion_tokens": 3162,
+      "inference_s": 814.172518,
+      "preflight_wall_s": 0.014368,
+      "test_wall_s": 0.893206,
+      "test_cpu_s": 0.880336,
+      "effective_cost_s": 815.080086,
+      "preflight_catch_rate": 0.087,
+      "effective_cost_s_per_qualified": 31.349234
+    }
+  },
+  "comparisons_vs_raw_append": {
+    "window_last1": {
+      "fraction_difference": 0.001323,
+      "interval": [
+        -0.009751,
+        0.01093
+      ],
+      "qualified_delta": 0,
+      "qualified_delta_interval": [
+        0,
+        0
+      ],
+      "undefined": 0,
+      "clear": false
+    },
+    "structured_compact": {
+      "fraction_difference": -0.083326,
+      "interval": [
+        -0.137027,
+        -0.031086
+      ],
+      "qualified_delta": 0,
+      "qualified_delta_interval": [
+        0,
+        0
+      ],
+      "undefined": 0,
+      "clear": false
+    },
+    "compact_plus_preflight": {
+      "fraction_difference": -0.091307,
+      "interval": [
+        -0.148382,
+        -0.037704
+      ],
+      "qualified_delta": 0,
+      "qualified_delta_interval": [
+        0,
+        0
+      ],
+      "undefined": 0,
+      "clear": false
+    }
+  },
+  "preflight_vs_structured_compact": {
+    "fraction_difference": -0.008707,
+    "interval": [
+      -0.016962,
+      -0.000621
+    ],
+    "qualified_delta": 0,
+    "qualified_delta_interval": [
+      0,
+      0
+    ],
+    "undefined": 0,
+    "clear": false
+  },
+  "advance": [],
+  "decision_verdict": "Retain raw_append pending stronger evidence (no candidate cleared all pre-registered advancement gates)."
+}

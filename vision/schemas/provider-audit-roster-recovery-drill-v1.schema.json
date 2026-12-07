@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-roster-recovery-drill-v1.schema.json",
+  "title": "Provider audit roster custody recovery drill record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "drill_id", "performed_at", "primary_custodian_id", "witness_custodian_id", "source_backup_id", "source_failure_domain", "custody_package_sha256", "restored_package_sha256", "expected_roster_sha256", "restored_roster_sha256", "package_verification_passed", "offline_reconciliation_passed", "evidence", "discrepancies", "result", "production_access_granted", "drill_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-roster-recovery-drill/1"},
+    "drill_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "performed_at": {"type": "string", "format": "date-time"},
+    "primary_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "witness_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "source_backup_id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "source_failure_domain": {"type": "string", "minLength": 1, "maxLength": 300},
+    "custody_package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "restored_package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "expected_roster_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "restored_roster_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "package_verification_passed": {"type": "boolean"},
+    "offline_reconciliation_passed": {"type": "boolean"},
+    "evidence": {"type": "array", "minItems": 2, "items": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "sha256"], "properties": {"evidence_id": {"type": "string", "minLength": 1, "maxLength": 300}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}},
+    "discrepancies": {"type": "array", "items": {"type": "string", "maxLength": 2000}},
+    "result": {"enum": ["passed", "failed"]},
+    "production_access_granted": {"const": false},
+    "drill_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "boundaries": [
+    "MML packet SHA-256: 1c37ead0a21d11913d2bbb964bec7a6c1d19f85fe698b6cdcbb41a4c1604a15f.",
+    "The cited source bytes and both imported inputs are SHA-256 verified; the adapter does not independently re-evaluate the source claim.",
+    "MML review_status and claims_allowed are copied without promotion."
+  ],
+  "claim": {
+    "metrics": [],
+    "statement": "Draft concept: Why can a faster chip run a model no faster than an older one?. Why can a chip with twice the math speed finish a small job in the exact same time as an older chip?"
+  },
+  "classification": {
+    "evidence_class": "proposed",
+    "scope_note": "Conceptual MML synthesis. The producer's MML review gate remains authoritative; this adapter does not turn the explanation into a measured workload result."
+  },
+  "decision": {
+    "outcome": "not_applicable",
+    "reversal_condition": "Not applicable; the packet makes no operational recommendation.",
+    "rule": "Not applicable: no policy decision is made by this conceptual packet."
+  },
+  "evaluation": {
+    "acceptance_rule": "Not applicable to this conceptual teaching packet.",
+    "cost_attribution": "Not reported; the packet is not a cost measurement.",
+    "deadline": {
+      "unit": "not_applicable",
+      "value": null
+    },
+    "population": {
+      "description": "No evaluation population recorded.",
+      "qualified": null,
+      "submitted": 0
+    },
+    "workload": "Not applicable: conceptual MML packet; no matched policy trial is represented."
+  },
+  "origin": {
+    "path": "mml/roofline-arithmetic-intensity.json",
+    "repository": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research",
+    "revision": "647f932663b203e5e10ba96d16b43176d30c6512"
+  },
+  "record_id": "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema_version": "aetherstack.evidence/1.0",
+  "source": {
+    "inspection_scope": "complete_source_read",
+    "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+    "uri": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research/blob/647f932663b203e5e10ba96d16b43176d30c6512/research/deep-surveys/roofline-arithmetic-intensity.md"
+  },
+  "uncertainty": {
+    "confidence_level": null,
+    "interval": null,
+    "method": "not_estimated_for_conceptual_packet",
+    "summary": "Roofline bounds establish an upper speed limit and do not guarantee that a given compiler or kernel achieves 100% overlap."
+  }
+}

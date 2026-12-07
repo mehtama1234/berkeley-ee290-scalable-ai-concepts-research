@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T05:46:41+00:00",
+  "generated_at": "2026-12-07T05:31:42+00:00",
   "lab_count": 9,
   "labs": [
     {
@@ -140,14 +140,179 @@
       "metrics": {
         "h100_bf16_critical_batch": 295.2,
         "w4a16_critical_batch": 73.8,
-        "bf16_util_at_B64_pct": 21.7,
-        "w4a16_util_at_B64_pct": 86.7,
-        "large_70b_1shot_success_pct": 62.0,
-        "small_7b_w4a16_pass_at_8_pct": 92.8,
-        "cost_per_success_70b_vs_7b_t2_x": 12.9,
-        "noisy_verifier_success_pct": 60.3
+        "bf16_util_at_interactive_batch_pct": 21.7,
+        "w4a16_util_at_interactive_batch_pct": 86.7,
+        "large_model_single_sample_success_pct": 62.0,
+        "compact_model_pass_at_k_pct": 92.8,
+        "cost_per_success_large_vs_compact_x": 12.9,
+        "verifier_noise_adjusted_pass_proxy_pct": 60.3
       },
-      "takeaway": "Weight-only W4A16 cuts interactive critical batch 4x (295.2 -> 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Pairing a compact overtrained 7B W4A16 model with k=8 verified test-time samples beats a 1-shot 70B BF16 model in accuracy (92.8% vs 62.0%) while cutting cost per accepted solution by 12.90x — provided a deterministic verifier exists."
+      "takeaway": "Weight-only W4A16 cuts interactive critical batch 4x (295.2 -> 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Under the stated independent-sample and relative-cost assumptions, k=8 compact samples yield 92.8% pass probability versus 62.0% for one large-model sample. The modeled cost ratio is 12.90x; these assumptions require workload-specific validation.",
+      "evidence": {
+        "status": "partially_source_pinned_assumptions_unverified",
+        "production_claims_allowed": false,
+        "default_evidence": [
+          {
+            "parameter": "H100 SXM memory bandwidth",
+            "default_value": "3.35 TB/s",
+            "numeric_value": 3.35,
+            "field_name": null,
+            "status": "source_pinned_vendor_spec",
+            "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html",
+            "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a",
+            "scope": "Vendor-listed SKU specification; does not imply realized workload bandwidth."
+          },
+          {
+            "parameter": "H100 dense BF16 throughput",
+            "default_value": "989 TFLOP/s",
+            "numeric_value": 989,
+            "field_name": null,
+            "status": "source_pinned_derivation",
+            "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html",
+            "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a",
+            "scope": "Derived by halving the vendor-listed sparsity-enabled peak and truncating down to a whole TFLOP/s; theoretical ceiling, not measured throughput."
+          },
+          {
+            "parameter": "W4A16 weight-byte reduction",
+            "default_value": "4x",
+            "numeric_value": 4,
+            "field_name": null,
+            "status": "source_pinned_mechanism_only",
+            "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob",
+            "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+            "scope": "Roofline/precision mechanism context; excludes packing, metadata, kernels, and measured speed."
+          },
+          {
+            "parameter": "Interactive batch size",
+            "default_value": "64",
+            "numeric_value": 64,
+            "field_name": "interactive_batch_size",
+            "status": "illustrative_assumption_no_numeric_source",
+            "source": null,
+            "sha256": null,
+            "scope": "Scenario setting only; selected to illustrate the modeled roofline crossover."
+          },
+          {
+            "parameter": "Large-model single-sample success probability",
+            "default_value": "62%",
+            "numeric_value": 62,
+            "field_name": "large_model_single_sample_success_pct",
+            "status": "illustrative_assumption_no_numeric_source",
+            "source": null,
+            "sha256": null,
+            "scope": "Scenario probability only; requires matched permissioned calibration data."
+          },
+          {
+            "parameter": "Compact-model single-sample success probability",
+            "default_value": "28%",
+            "numeric_value": 28,
+            "field_name": "compact_model_single_sample_success_pct",
+            "status": "illustrative_assumption_no_numeric_source",
+            "source": null,
+            "sha256": null,
+            "scope": "Scenario probability only; requires matched permissioned calibration data."
+          },
+          {
+            "parameter": "Compact attempt cost ratio",
+            "default_value": "0.035 normalized units",
+            "numeric_value": 0.035,
+            "field_name": "compact_attempt_cost_ratio",
+            "status": "illustrative_assumption_no_numeric_source",
+            "source": null,
+            "sha256": null,
+            "scope": "Scenario cost only; requires attributable cost measurements on comparable workload and hardware."
+          },
+          {
+            "parameter": "Test-time sample count",
+            "default_value": "8",
+            "numeric_value": 8,
+            "field_name": "test_time_samples",
+            "status": "source_pinned_method_value_unvalidated",
+            "source": "data/evidence/federated-imports/ef/sha256-ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44.json",
+            "sha256": "ef417d6aba1082c35d9ff843daa1065dd49861f4988322c1a87cc8b21fe3cf44",
+            "scope": "Pinned source motivates test-time scaling as a research direction; it does not prescribe k=8 or validate the independence model."
+          },
+          {
+            "parameter": "Verifier-noise penalty",
+            "default_value": "35%",
+            "numeric_value": 35,
+            "field_name": "verifier_noise_penalty_pct",
+            "status": "illustrative_assumption_no_numeric_source",
+            "source": null,
+            "sha256": null,
+            "scope": "Proxy-only penalty; explicitly not an observed verifier error rate."
+          }
+        ],
+        "source_pins": [
+          {
+            "claim_scope": "NVIDIA lists the H100 SXM variant at 3.35 TB/s and BF16 Tensor Core 1,979 TFLOP/s with sparsity. The model derives dense BF16 as 1,979/2=989.5 TFLOP/s and truncates down to 989; 3.35 TB/s is direct. This is a ceiling calculation, not measured utilization.",
+            "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html",
+            "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a"
+          },
+          {
+            "claim_scope": "Roofline and weight-only precision mechanics only; does not substantiate the H100 peak inputs or measured utilization.",
+            "source": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob",
+            "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b"
+          },
+          {
+            "claim_scope": "T2 scaling is a research direction; it does not validate these success probabilities, independence, verifier quality, or cost ratio.",
+            "source": "paper:chinchilla-sardana-t2-scaling",
+            "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"
+          }
+        ],
+        "checked_sources": [
+          {
+            "status": "excluded_sku_scope_mismatch",
+            "title": "NVIDIA H100 NVL GPU Datasheet, PB-11773-001_v01",
+            "source": "data/evidence/vendor-sources/nvidia-h100-nvl-pb-11773-001-v01.pdf",
+            "sha256": "08fdff16f08b72010c206dd9c1aa6291620e108d11cbfea84080ff8be728b6ef",
+            "upstream": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf",
+            "sku": "P1010 SKU 210 (H100 NVL)",
+            "reported_memory_bandwidth_gb_s": 3938,
+            "scope_note": "Official source for H100 NVL only. It reports 3,938 GB/s and does not substantiate the scenario's 3.35 TB/s bandwidth or 989 TFLOP/s compute input for another H100 SKU. It is retained as an explicit mismatch, not used as the scenario baseline."
+          },
+          {
+            "status": "sku_and_precision_scope_verified_with_dense_rate_derived",
+            "title": "NVIDIA H100 GPU product comparison page (captured 2026-12-07)",
+            "source": "data/evidence/vendor-sources/nvidia-h100-product-page-2026-12-07.html",
+            "sha256": "870abc510ec3f22a9d4a02ba8798b90f867ebfe7af2fc6394a31259637e3fe6a",
+            "upstream": "https://www.nvidia.com/en-us/data-center/h100/",
+            "sku": "H100 SXM",
+            "reported_memory_bandwidth_gb_s": 3350,
+            "reported_bf16_tensor_core_tflop_s_with_sparsity": 1979,
+            "dense_bf16_tflop_s_derivation": "1,979 / 2 = 989.5 TFLOP/s; scenario truncates down to 989 TFLOP/s.",
+            "scope_note": "The page comparison table separately labels H100 SXM and H100 NVL; the H100 SXM row reports 3.35 TB/s and 1,979 BF16 Tensor Core TFLOP/s with sparsity. The dense-rate conversion is an explicit derivation from NVIDIA's sparsity note, not a direct vendor table entry."
+          }
+        ],
+        "unverified_assumptions": [
+          {
+            "parameter": "large and compact single-sample success",
+            "values": "62%; 28%",
+            "required_evidence": "Matched, permissioned held-out workload with uncertainty intervals."
+          },
+          {
+            "parameter": "compact attempt cost ratio",
+            "values": "0.035 relative to normalized large-model attempt",
+            "required_evidence": "Attributable serving-cost ledger on comparable hardware and workload."
+          },
+          {
+            "parameter": "verifier noise penalty",
+            "values": "35%",
+            "required_evidence": "Measured false-accept behavior against independent human or trusted-oracle labels."
+          }
+        ]
+      },
+      "evaluation_contract": {
+        "status": "design_only_not_preregistered",
+        "protocol_reference": "vision/LAB09-MATCHED-EVALUATION-PROTOCOL.md",
+        "shared_protocol_reference": "vision/MATCHED-OPERATOR-TRIAL-PROTOCOL.md",
+        "calibration_scope": "Estimate first-candidate success, fixed-k human-acceptable pass probability, and verifier confusion on a cohort disjoint from holdout. Fixed-k generation after an early pass is calibration-only and its cost is not the sequential-policy cost.",
+        "confirmatory_primary_outcome": "Human-accepted on-time patches per eligible held-out task, paired with complete attributable cost per accepted-on-time patch.",
+        "uncertainty_method": "95% Wilson intervals for absolute task rates; paired block bootstrap intervals for comparative quality and cost, resampling preregistered independent blocks rather than attempts.",
+        "data_rights_verified": false,
+        "held_out_execution_authorized": false,
+        "production_claims_allowed": false
+      }
     }
   ]
 }

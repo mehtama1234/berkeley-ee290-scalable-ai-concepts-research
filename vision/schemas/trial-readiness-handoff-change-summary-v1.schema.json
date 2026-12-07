@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-handoff-change-summary-v1.schema.json",
+  "title": "AetherStack trial readiness handoff change summary v1",
+  "description": "Tenant-scoped summary of differences between the latest coordinator-acknowledged readiness snapshot and current readiness metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "acknowledgement", "current_protocol_sha256", "current_handoff_sha256", "change_count", "changes", "data_rights_verified", "held_out_execution_authorized"],
+  "properties": {
+    "status": {"enum": ["no_acknowledgement", "current", "changed_since_review"]},
+    "acknowledgement": {
+      "type": ["object", "null"],
+      "required": ["audit_id", "actor_sub", "occurred_at", "protocol_sha256", "handoff_sha256", "is_current"],
+      "properties": {
+        "audit_id": {"type": "integer", "minimum": 1},
+        "actor_sub": {"type": "string"},
+        "occurred_at": {"type": "string"},
+        "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "is_current": {"type": "boolean"}
+      }
+    },
+    "current_protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "current_handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "change_count": {"type": "integer", "minimum": 0},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category"],
+        "properties": {
+          "category": {"type": "string"},
+          "field_name": {"type": "string"},
+          "owner": {"type": "string"}
+        }
+      }
+    },
+    "data_rights_verified": {"const": false},
+    "held_out_execution_authorized": {"const": false}
+  }
+}

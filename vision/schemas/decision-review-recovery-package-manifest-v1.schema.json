@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-recovery-package-manifest-v1.schema.json",
+  "title": "AetherStack decision review recovery package manifest v1",
+  "description": "Inventory of exact recovery files; individual signatures and trust pins still require verification.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "checkpoint_sha256", "registry_sha256", "checkpoint_trust_manifest_sha256", "custodian_trust_manifest_sha256", "files", "package_manifest_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-recovery-package-manifest/1"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "custodian_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "files": {
+      "type": "array", "minItems": 9, "maxItems": 11,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["role", "path", "sha256", "size_bytes"],
+        "properties": {
+          "role": {"enum": ["registry_snapshot", "checkpoint", "checkpoint_signature", "checkpoint_public_key", "checkpoint_trust_manifest", "retention_receipt", "retention_signature", "custodian_public_key", "custodian_trust_manifest", "acceptance_receipt", "acceptance_signature"]},
+          "path": {"type": "string", "minLength": 1, "maxLength": 500},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size_bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "package_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

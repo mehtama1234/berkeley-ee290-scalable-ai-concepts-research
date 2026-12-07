@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/source-evidence-rights-pin-runtime-pin-approval-v1.schema.json",
+  "title": "Source evidence rights-pin runtime pin approval v1",
+  "description": "Expiring custodian approval of the exact read-only runtime pin for a tenant rights-pin checkpoint head.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "approver_id", "tenant_id", "runtime_pin_file_sha256", "head_receipt_sha256", "approval_reference", "reviewed_at", "expires_at", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.source-evidence-rights-pin-runtime-pin-approval/1"},
+    "approver_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "runtime_pin_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "head_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "approval_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

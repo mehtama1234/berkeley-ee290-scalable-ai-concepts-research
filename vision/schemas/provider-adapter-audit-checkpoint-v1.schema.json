@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-adapter-audit-checkpoint-v1.schema.json",
+  "title": "Provider adapter audit log checkpoint v1",
+  "description": "Ed25519-signed checkpoint over one verified prefix of the local provider adapter audit chain.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "checkpoint_id", "custodian_id", "created_at", "event_log_sha256", "event_log_size_bytes", "event_count", "last_event_sha256", "checkpoint_sha256", "signature"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-adapter-audit-checkpoint/1"},
+    "checkpoint_id": {"type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$"},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "created_at": {"type": "string", "format": "date-time"},
+    "event_log_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event_log_size_bytes": {"type": "integer", "minimum": 0},
+    "event_count": {"type": "integer", "minimum": 0},
+    "last_event_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {"type": "object", "additionalProperties": false, "required": ["schema", "algorithm", "key_id", "signature_base64"], "properties": {
+      "schema": {"const": "aetherstack.provider-adapter-audit-checkpoint-signature/1"},
+      "algorithm": {"const": "Ed25519"},
+      "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "signature_base64": {"type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$"}}}
+  }
+}

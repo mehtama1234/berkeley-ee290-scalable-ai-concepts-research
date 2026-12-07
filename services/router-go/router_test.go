@@ -69,6 +69,44 @@ func TestPrefixAffinityLongestMatch(t *testing.T) {
 	}
 }
 
+func TestServiceTokenProtectsRouterAPIButNotHealthOrMetrics(t *testing.T) {
+	r := NewRouter(Config{PrefillWorkers: 1, DecodeWorkers: 1, ServiceToken: strings.Repeat("s", 48)})
+	srv := httptest.NewServer(r.Handler())
+	defer srv.Close()
+
+	for _, path := range []string{"/v1/route", "/v1/rlvr/lease"} {
+		request, _ := http.NewRequest(http.MethodPost, srv.URL+path, strings.NewReader(`{}`))
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if response.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("%s without a service token returned %d", path, response.StatusCode)
+		}
+	}
+	for _, path := range []string{"/healthz", "/metrics"} {
+		response, err := http.Get(srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if response.StatusCode != http.StatusOK {
+			t.Fatalf("public probe %s returned %d", path, response.StatusCode)
+		}
+	}
+	request, _ := http.NewRequest(http.MethodPost, srv.URL+"/v1/rlvr/lease", strings.NewReader(`{}`))
+	request.Header.Set("X-AetherStack-Service-Token", strings.Repeat("s", 48))
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("authorized route returned %d", response.StatusCode)
+	}
+}
+
 func TestDisaggregationGateAndAutoCollapse(t *testing.T) {
 	r := NewRouter(Config{PrefillWorkers: 4, DecodeWorkers: 4, RDMAGbps: 400})
 
@@ -373,23 +411,23 @@ func TestConcurrentThroughputMeasurement(t *testing.T) {
 
 	if os.Getenv("WRITE_BENCH_RESULTS") == "1" {
 		result := map[string]any{
-			"benchmark":                  "concurrent_route_20k",
-			"timestamp_utc":              time.Now().UTC().Format(time.RFC3339),
-			"go_version":                 runtime.Version(),
-			"cpu_cores":                  cores,
-			"goroutines_spawned":         concurrency,
-			"active_goroutines_at_end":   runtime.NumGoroutine(),
-			"total_requests":             totalRequests,
-			"elapsed_ms":                 math.Round(elapsedAll.Seconds()*1e6) / 1e3,
-			"throughput_req_per_sec":     math.Round(rps*100) / 100,
-			"p50_overhead_us":            math.Round(p50Us*1000) / 1000,
-			"p99_overhead_us":            math.Round(p99Us*1000) / 1000,
-			"prefix_hits":                r.prefixHitsTotal.Load(),
-			"prefix_hit_rate":            math.Round(prefixHitRate*10000) / 10000,
-			"disaggregated_routes":       r.disaggTotal.Load(),
-			"colocated_routes":           r.colocatedTotal.Load(),
+			"benchmark":                    "concurrent_route_20k",
+			"timestamp_utc":                time.Now().UTC().Format(time.RFC3339),
+			"go_version":                   runtime.Version(),
+			"cpu_cores":                    cores,
+			"goroutines_spawned":           concurrency,
+			"active_goroutines_at_end":     runtime.NumGoroutine(),
+			"total_requests":               totalRequests,
+			"elapsed_ms":                   math.Round(elapsedAll.Seconds()*1e6) / 1e3,
+			"throughput_req_per_sec":       math.Round(rps*100) / 100,
+			"p50_overhead_us":              math.Round(p50Us*1000) / 1000,
+			"p99_overhead_us":              math.Round(p99Us*1000) / 1000,
+			"prefix_hits":                  r.prefixHitsTotal.Load(),
+			"prefix_hit_rate":              math.Round(prefixHitRate*10000) / 10000,
+			"disaggregated_routes":         r.disaggTotal.Load(),
+			"colocated_routes":             r.colocatedTotal.Load(),
 			"gil_baseline_sglang21061_rps": 150.0,
-			"speedup_vs_gil_baseline_x":  math.Round((rps/150.0)*100) / 100,
+			"speedup_vs_gil_baseline_x":    math.Round((rps/150.0)*100) / 100,
 		}
 		data, err := json.MarshalIndent(result, "", "  ")
 		if err != nil {

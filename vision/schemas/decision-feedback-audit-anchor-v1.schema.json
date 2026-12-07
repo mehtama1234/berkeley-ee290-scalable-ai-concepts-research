@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/decision-feedback-audit-anchor-v1.schema.json",
+  "title": "AetherStack detached tenant feedback audit anchor v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "custodian_id", "sequence", "created_at", "previous_anchor_sha256", "proof_sha256", "tenant_id", "report_sha256", "audit_event_id", "audit_event_hash", "audit_chain_head_id", "audit_chain_head_hash", "anchor_sha256", "signature"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-feedback-audit-anchor/1"},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sequence": {"type": "integer", "minimum": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "previous_anchor_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "key_transition_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "proof_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "audit_event_id": {"type": "integer", "minimum": 1},
+    "audit_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "audit_chain_head_id": {"type": "integer", "minimum": 1},
+    "audit_chain_head_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "anchor_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "key_id", "signature_base64"],
+      "properties": {
+        "algorithm": {"const": "Ed25519"},
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "signature_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$"}
+      }
+    }
+  }
+}

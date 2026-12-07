@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-lifecycle-snapshot-v1.schema.json",
+  "title": "AetherStack signer rotation lifecycle snapshot v1",
+  "description": "Immutable-by-publication digest-pinned snapshot and optional comparison to one previous reviewed snapshot. A digest does not authenticate the publisher.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "captured_at", "lifecycle_review", "previous_snapshot_sha256", "comparison", "snapshot_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-lifecycle-snapshot/1"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "lifecycle_review": {"type": "object"},
+    "previous_snapshot_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "comparison": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/comparison"}]},
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "comparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["previous_snapshot_sha256", "added_generations", "removed_generations", "generation_order_changed", "added_keys", "removed_keys", "changed_keys", "added_executor_rotation_approvals", "removed_executor_rotation_approvals", "executor_rotation_order_changed", "lineage_findings_changed", "human_review_required", "policy_activation_changed"],
+      "properties": {
+        "previous_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "added_generations": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "removed_generations": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "generation_order_changed": {"type": "boolean"},
+        "added_keys": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "removed_keys": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "changed_keys": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["key_id", "changed_fields"], "properties": {"key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "changed_fields": {"type": "array", "items": {"type": "string"}}}}},
+        "added_executor_rotation_approvals": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "removed_executor_rotation_approvals": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "executor_rotation_order_changed": {"type": "boolean"},
+        "lineage_findings_changed": {"type": "boolean"},
+        "human_review_required": {"const": true},
+        "policy_activation_changed": {"const": false}
+      }
+    }
+  }
+}

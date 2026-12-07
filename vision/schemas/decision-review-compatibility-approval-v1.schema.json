@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-compatibility-approval-v1.schema.json",
+  "title": "AetherStack second-person compatibility approval v1",
+  "description": "A distinct second-person review of a cross-version comparable disposition, bound to one comparison digest.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "comparison_sha256", "primary_reviewer_id", "second_reviewer_id", "left_implementation_sha256", "right_implementation_sha256", "source_change_evidence", "compatibility_approved", "rationale", "authorization_changed", "data_rights_verified", "held_out_execution_authorized", "production_access_granted", "approval_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-compatibility-approval/1"},
+    "comparison_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "primary_reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "second_reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "left_implementation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "right_implementation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_change_evidence": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "left_sha256", "right_sha256", "changed"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1, "maxLength": 300},
+          "left_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "right_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "changed": {"type": "boolean"}
+        }
+      }
+    },
+    "compatibility_approved": {"const": true},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "authorization_changed": {"const": false}, "data_rights_verified": {"const": false},
+    "held_out_execution_authorized": {"const": false}, "production_access_granted": {"const": false},
+    "approval_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

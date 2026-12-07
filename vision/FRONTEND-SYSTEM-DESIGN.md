@@ -1,5 +1,7 @@
 # Frontend Space & UX System Design — AetherStack Visionary Workbench
 
+> **Lab inventory:** The interactive Lab view covers nine API schemas. Lab 09 is a cross-plane Horizon 3 scenario and displays its assumptions and evidence limitations directly in the view; it does not claim measured evaluation results.
+
 > **Design Philosophy:** An editorial-meets-systems-engineering workspace—zero hype, zero cluttered marketing cards, zero external CDN dependencies. Every visualization is driven directly by verified data from `papers/catalog.json`, `vision/planes.json`, `mml/*.json`, and `/api/v1/labs/*/simulate`.
 
 ---

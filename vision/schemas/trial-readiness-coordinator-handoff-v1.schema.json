@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-coordinator-handoff-v1.schema.json",
+  "title": "AetherStack trial readiness coordinator handoff v1",
+  "description": "Tenant-scoped snapshot of current protocol readiness actions and citation metadata. It contains no evidence bytes and grants no permissions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "protocol", "protocol_sha256", "registration_status", "completed_field_count",
+    "required_field_count", "missing_or_placeholder_fields", "coverage_summary", "open_actions",
+    "authorization", "evidence_boundary", "handoff_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "aetherstack.trial-readiness-coordinator-handoff/1"},
+    "protocol": {"type": "string"},
+    "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registration_status": {"enum": ["incomplete", "fields_complete_review_required"]},
+    "completed_field_count": {"type": "integer", "minimum": 0},
+    "required_field_count": {"type": "integer", "minimum": 0},
+    "missing_or_placeholder_fields": {"type": "array", "items": {"type": "string"}},
+    "coverage_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open_owner_actions", "actions_with_references", "actions_without_references", "latest_byte_pins_verified", "latest_byte_pins_unverified", "historical_references"],
+      "properties": {
+        "open_owner_actions": {"type": "integer", "minimum": 0},
+        "actions_with_references": {"type": "integer", "minimum": 0},
+        "actions_without_references": {"type": "integer", "minimum": 0},
+        "latest_byte_pins_verified": {"type": "integer", "minimum": 0},
+        "latest_byte_pins_unverified": {"type": "integer", "minimum": 0},
+        "historical_references": {"type": "integer", "minimum": 0}
+      }
+    },
+    "open_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field_name", "owners"],
+        "properties": {
+          "field_name": {"type": "string"},
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["owner", "required_oidc_role", "guidance", "citation_count", "latest_source_check_status", "latest_source_bytes_verified", "references"],
+              "properties": {
+                "owner": {"type": "string"},
+                "required_oidc_role": {"type": "string"},
+                "guidance": {"type": "string"},
+                "citation_count": {"type": "integer", "minimum": 0},
+                "latest_source_check_status": {"type": "string"},
+                "latest_source_bytes_verified": {"type": "boolean"},
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["audit_id", "recorded_at", "actor_sub", "authorization_role", "reference", "claimed_sha256", "rationale", "current_source_check_status", "current_source_bytes_verified"],
+                    "properties": {
+                      "audit_id": {"type": "integer", "minimum": 1},
+                      "recorded_at": {"type": "string"},
+                      "actor_sub": {"type": "string"},
+                      "authorization_role": {"type": "string"},
+                      "reference": {"type": "string"},
+                      "claimed_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                      "rationale": {"type": "string"},
+                      "current_source_check_status": {"type": "string"},
+                      "current_source_bytes_verified": {"type": "boolean"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_rights_verified", "held_out_execution_authorized", "production_access_granted"],
+      "properties": {
+        "data_rights_verified": {"const": false},
+        "held_out_execution_authorized": {"const": false},
+        "production_access_granted": {"const": false}
+      }
+    },
+    "evidence_boundary": {"type": "string"},
+    "handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

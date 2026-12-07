@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-review-evidence-manifest-pin-v1.schema.json",
+  "title": "Provider review evidence manifest pin v1",
+  "description": "A trusted signer pins one exact evidence manifest to one provider-review receipt and tenant. It does not authorize evidence use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "pin_id", "review_receipt_sha256", "evidence_manifest_sha256", "tenant_id", "pinned_by", "pinned_at", "valid_until", "trust_manifest_sha256", "pin_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-review-evidence-manifest-pin/1"},
+    "pin_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "review_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "pinned_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "pinned_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pin_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

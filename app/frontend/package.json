@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "verify:ui": "node tests/verify_ui.mjs"
+    "verify:ui": "python3 ../../scripts/e2e_workbench_browser_smoke.py --ui-only",
+    "verify:e2e": "python3 ../../scripts/e2e_workbench_browser_smoke.py",
+    "verify:oidc": "node tests/verify_oidc.mjs",
+    "verify:private-evidence": "node tests/verify_private_evidence.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

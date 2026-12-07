@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:moe-serving-tax-and-kv-compression",
+  "kind": "domain_synthesis",
+  "domain_id": "mlsys-2026-systems-concepts-research",
+  "title": "Why can a model that uses fewer math steps per word still run two to three times slower?",
+  "question_and_purpose": "Why do specialist-routing models run two to three times slower than equal-math dense models, and how do replication, overlap, and compact memory notes close that gap?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "specialist",
+    "crowd",
+    "shuffle",
+    "notes",
+    "trim"
+  ],
+  "layer_1_plain_answer": "Sending each word to only a few specialist tables cuts math steps, yet it creates a heavy traffic jam. Popular specialists get a huge crowd while quiet ones sit empty, and every step must shuffle data across chips. At the same time, long thinking chains pile up memory notes that clog reading bandwidth unless you trim or shrink them smartly. This flips when you copy hot specialists, overlap the shuffle with math, and protect only the most sensitive memory channels.",
+  "why_ladder": {
+    "what_changed": "Demystifying the MoE Serving Tax quantifies the 2-3x slowdown vs FLOP-equivalent dense models; CRAFT adds cost-aware hot-expert replication; TokenWeave enables low-batch compute-communication overlap; Kitty (dynamic 2-bit/4-bit channels), SkipKV, and BLASST compress or skip KV memory.",
+    "why_it_helps": "Replicating hot experts removes routing skew stalls, fine-grained overlap hides NVLink all-reduce latency inside token math, and channel-sensitive KV compression or block skipping slashes HBM bytes read per reasoning token.",
+    "why_that_matters": "Directly eliminates communication stalls, fragmented small-GEMM underutilization, and linear KV-cache bandwidth growth that make sparse MoE and reasoning serving 2-3x slower than nominal FLOPs predict.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A clinic hires 64 doctors so each patient only sees 2, yet 40% of patients line up at one cardiologist while hallways jam with people walking between wings.",
+    "disproof_test": "If token routing across experts were perfectly uniform, inter-GPU all-to-all communication took zero time, and KV-cache reads never saturated HBM bandwidth, MoE models would match FLOP-equivalent dense latency without CRAFT, TokenWeave, or Kitty."
+  },
+  "familiar_situation": {
+    "example": "A call center routes questions to specialized agents, but one billing desk gets flooded while other desks sit idle, and transferring callers wastes half the call.",
+    "what_analogy_does_not_preserve": "Call center transfers do not shrink matrix-multiply efficiency; on a GPU, splitting a batch across 64 experts turns one large Tensor-Core-friendly matrix multiply into dozens of tiny, low-utilization kernels."
+  },
+  "concepts": [
+    {
+      "word": "specialist",
+      "meaning": "An individual expert sub-network inside a Mixture-of-Experts layer."
+    },
+    {
+      "word": "crowd",
+      "meaning": "Skewed token traffic piling onto a few popular experts at once."
+    },
+    {
+      "word": "shuffle",
+      "meaning": "All-to-all or tensor-parallel data exchange moving tokens across GPUs."
+    },
+    {
+      "word": "notes",
+      "meaning": "The growing KV cache stored across long chain-of-thought reasoning steps."
+    },
+    {
+      "word": "trim",
+      "meaning": "Skipping low-value attention blocks or shrinking insensitive KV channels to 2 bits."
+    }
+  ],
+  "relationships": [
+    "Skewed routing concentrates tokens on hot specialists, forcing every GPU to wait on the slowest straggler.",
+    "Uncompressed reasoning notes grow linearly with chain length until memory reading dwarfs math time."
+  ],
+  "mechanism": [
+    "Profile routing skew, small-GEMM fragmentation, and all-to-all tax (Demystifying MoE Serving Tax).",
+    "Replicate only hot experts whose speedup exceeds memory cost (CRAFT) and overlap token math with communication (TokenWeave).",
+    "Keep sensitive Key channels at 4-bit and bulk channels at 2-bit (Kitty), skip redundant CoT KV writes (SkipKV), and threshold low-weight attention blocks (BLASST)."
+  ],
+  "boundary": "At very small batch sizes, MoE still loads large expert weights for few tokens, and uniform 2-bit KV compression without dynamic channel protection collapses long-context reasoning accuracy.",
+  "precise_terms": [
+    {
+      "term": "MoE Serving Tax (2-3x)",
+      "plain_anchor": "extra latency from hot-specialist crowds, tiny matrix splits, and cross-chip shuffles"
+    },
+    {
+      "term": "Cost-Aware Expert Replication (CRAFT)",
+      "plain_anchor": "copying only the busiest specialists onto extra chips when the speedup beats memory cost"
+    },
+    {
+      "term": "Fine-Grained Overlap (TokenWeave)",
+      "plain_anchor": "hiding cross-chip data shuffles inside small token math steps"
+    },
+    {
+      "term": "Dynamic Channel-Wise Precision Boost (Kitty)",
+      "plain_anchor": "shrinking most memory notes to 2 bits while keeping sensitive channels at 4 bits"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/moe-serving-tax-and-kv-compression.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/moe-serving-tax-and-kv-compression.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic.",
+    "source_sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f"
+  },
+  "challenge": "Objection: Why not just shrink the entire KV cache to 2 bits uniformly instead of Kitty's mixed 2-bit/4-bit channels? Check: Kitty shows uniform 2-bit KV degrades long-context reasoning accuracy sharply because a small subset of sensitive Key channels carry critical attention structure.",
+  "transfer": {
+    "scenario": "A university splits its library into 32 specialized reading rooms so students only visit 2 rooms per essay. However, 60% of essays need the History room, and students must haul a growing stack of photocopies between buildings.",
+    "question": "Which two bottlenecks explain why essays take longer than in one central library, and what targeted fixes solve them without duplicating all 32 rooms?"
+  },
+  "rubric": {
+    "strong": "Identifies skewed History-room congestion (hot expert) and growing photocopy hauling (KV movement); proposes duplicating only the History shelf (CRAFT) and summarizing/compressing notes while keeping key citations intact (Kitty/SkipKV).",
+    "partial": "Notices the History room line without addressing the growing photocopy transport cost.",
+    "misconception": "Recommends opening 64 more rooms to lower per-room reading work."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

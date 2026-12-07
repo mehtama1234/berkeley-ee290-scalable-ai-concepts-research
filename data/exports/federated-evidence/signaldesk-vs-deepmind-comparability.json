@@ -1,0 +1,40 @@
+{
+  "dimensions_compatible": false,
+  "eligibility_blockers": [
+    "evidence dimensions differ; see mismatches",
+    "both records must be human accepted with claims_allowed true",
+    "both records must be classified as measured for a decision recommendation"
+  ],
+  "eligible_for_decision_review": false,
+  "limitations": [
+    "Compatibility checks do not validate claim truth or authorize production rollout.",
+    "Decision review eligibility also requires both records to be accepted and claims_allowed."
+  ],
+  "mismatches": [
+    "evaluation.workload",
+    "evaluation.population",
+    "evaluation.acceptance_rule",
+    "evaluation.deadline",
+    "evaluation.cost_attribution",
+    "uncertainty.method",
+    "decision.rule",
+    "claim.metrics (no evaluable metrics)"
+  ],
+  "record_ids": [
+    "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001",
+    "google-deepmind-scaling-book-concepts-research:mml:roofline-arithmetic-intensity"
+  ],
+  "source_checks": [
+    {
+      "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+      "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+      "status": "verified"
+    },
+    {
+      "reference": "https://github.com/mehtama1234/google-deepmind-scaling-book-concepts-research/blob/647f932663b203e5e10ba96d16b43176d30c6512/research/deep-surveys/roofline-arithmetic-intensity.md",
+      "sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b",
+      "status": "verified",
+      "verification_path": "data/evidence/imported-github/b6/sha256-b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b.blob"
+    }
+  ]
+}
