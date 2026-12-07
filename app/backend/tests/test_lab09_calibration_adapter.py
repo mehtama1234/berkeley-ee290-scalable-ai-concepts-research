@@ -17,6 +17,7 @@ from scripts.decision_review_registry_checkpoint import canonical_digest
 from scripts.source_evidence_contract import build_receipt
 from scripts.source_evidence_rights_decision import create_decision, sign_decision
 from scripts.lab09_split_custody import create_attestation as create_split_custody_attestation, sign_attestation as sign_split_custody_attestation
+from scripts.lab09_runtime_trust_pin import create_runtime_pin, verify_runtime_pin
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -307,6 +308,33 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     assert estimate["trust_pin_provenance_evidence"]["split_custody_manifest_approval_verified"] is True
     assert estimate["trust_pin_provenance_evidence"]["approval_signer_trust_manifest_origin_independently_verified"] is False
     assert verify_artifact(estimate,bundle,source_root)["valid"] is True
+    runtime_pin=create_runtime_pin(approval_policy_manifest_sha256=approval_base_sha,
+        pinned_by="synthetic runtime operator",approval_reference="synthetic://runtime-pin/1",now=now)
+    runtime_pin_path=tmp_path/"runtime-pins"/"lab09-approval-trust-pin.json"
+    runtime_pin_path.parent.mkdir(parents=True)
+    runtime_pin_raw=(json.dumps(runtime_pin,sort_keys=True,indent=2)+"\n").encode()
+    runtime_pin_path.write_bytes(runtime_pin_raw)
+    runtime_pin_sha=hashlib.sha256(runtime_pin_raw).hexdigest()
+    with pytest.raises(ValueError,match="file_digest_mismatch"):
+        verify_runtime_pin(runtime_pin_path,"0"*64,approval_base_sha,now=now)
+    with pytest.raises(ValueError,match="does_not_match_approval_policy"):
+        verify_runtime_pin(runtime_pin_path,runtime_pin_sha,"f"*64,now=now)
+    bundle["schema"]="aetherstack.lab09-calibration-input/5"
+    estimate=calibration.calibrate(bundle,source_root,approval_trust_runtime_pin=runtime_pin_path,
+        approval_trust_runtime_pin_sha256=runtime_pin_sha)
+    provenance=estimate["trust_pin_provenance_evidence"]
+    assert provenance["approval_signer_trust_manifest_runtime_pin_matched"] is True
+    assert provenance["approval_signer_trust_manifest_origin_independently_verified"] is False
+    assert provenance["approval_trust_runtime_pin_read_only_mount_verified"] is False
+    with pytest.raises(ValueError,match="requires an externally supplied"):
+        calibration.calibrate(bundle,source_root)
+    bundle_runtime_pin=source_root/"runtime-pin.json"; bundle_runtime_pin.write_bytes(runtime_pin_raw)
+    with pytest.raises(ValueError,match="must be outside the source bundle"):
+        calibration.calibrate(bundle,source_root,approval_trust_runtime_pin=bundle_runtime_pin,
+            approval_trust_runtime_pin_sha256=runtime_pin_sha)
+    bundle_runtime_pin.unlink()
+    assert verify_artifact(estimate,bundle,source_root,approval_trust_runtime_pin=runtime_pin_path,
+        approval_trust_runtime_pin_sha256=runtime_pin_sha)["valid"] is True
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)
     with pytest.raises(ValueError, match="do not match the pinned digest"):

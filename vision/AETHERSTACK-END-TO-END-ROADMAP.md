@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind the Lab 09 approval root to an external runtime pin (2026-12-07)
+
+Added input v5 and `scripts/lab09_runtime_trust_pin.py`. V5 requires a runtime pin file outside the source bundle and an exact file SHA-256 supplied separately by operator configuration; the pin must name the same predecessor policy that authorizes the rights and custody manifest rollover approvals. Calibration and estimate verification both require the external pin and include its digest in the recomputed source pins. This records an externally configured byte match only: runtime pin origin and read-only mount verification remain false, as do global rights, split custody, held-out, and production gates.
+
+**Validation:** six focused Lab 09 and source-rights tests pass, including v5 runtime-pin matching, missing external pin rejection, full signed evidence recomputation, and source drift rejection. Python compilation, v5/runtime/output schema parsing, and `git diff --check` pass. Synthetic runtime pin only; `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** bind the external runtime pin file to a protected read-only mount and a current custodian approval receipt under a separately configured trust root; retain the false origin and authorization gates until deployment owners verify those controls.
+
 ## Persistent North Star execution log — verify Lab 09 trust-manifest pin approvals (2026-12-07)
 
 Added calibration input v4, which requires separate signed trust-manifest pin-approval receipts and exact rollover packets for the source-rights and split-custody signer policies. Both approvals are checked against the exact proposed manifest bytes and a supplied predecessor policy that must authorize the approval signer. The estimate records these narrow approval checks while explicitly leaving the predecessor policy origin, global source rights, split custody, held-out execution, and production authorization unverified.

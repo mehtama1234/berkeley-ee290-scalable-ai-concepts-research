@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-approval-trust-runtime-pin-v1.schema.json",
+  "title": "Lab 09 approval trust runtime pin v1",
+  "description": "An operator-maintained digest pin for the trust policy that authorizes Lab 09 manifest pin approvals. It does not authenticate its own runtime origin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "approval_policy_manifest_sha256", "pinned_at", "expires_at", "pinned_by", "approval_reference"],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-approval-trust-runtime-pin/1"},
+    "approval_policy_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pinned_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "pinned_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approval_reference": {"type": "string", "minLength": 1, "maxLength": 500}
+  }
+}

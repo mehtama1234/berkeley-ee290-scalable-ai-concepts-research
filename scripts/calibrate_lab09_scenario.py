@@ -25,6 +25,7 @@ from services.common.strict_json import decode_unique_json
 from scripts.source_evidence_contract import verify_receipt
 from scripts.lab09_split_custody import verify_attestation as verify_split_custody_attestation
 from scripts.verify_external_governance_receipt import verify_receipt as verify_external_governance_receipt
+from scripts.lab09_runtime_trust_pin import verify_runtime_pin as verify_lab09_runtime_trust_pin
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 BOOTSTRAP_RESAMPLES = 10_000
@@ -60,9 +61,10 @@ def _percentile(values: list[float], probability: float) -> float:
     return ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower)
 
 
-def calibrate(bundle: object, source_root: Path) -> dict:
+def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: Path | None = None,
+        approval_trust_runtime_pin_sha256: str | None = None) -> dict:
     bundle_schema = bundle.get("schema") if isinstance(bundle, dict) else None
-    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4"}:
+    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4", "aetherstack.lab09-calibration-input/5"}:
         raise ValueError("unsupported Lab 09 calibration input schema")
     schema_version = f"v{bundle_schema.rsplit('/', 1)[1]}"
     schema = decode_unique_json((ROOT / f"vision/schemas/lab09-calibration-input-{schema_version}.schema.json").read_text(encoding="utf-8"))
@@ -143,7 +145,7 @@ def calibrate(bundle: object, source_root: Path) -> dict:
     trust_pin_provenance = {"source_rights_manifest_approval_verified": False,
         "split_custody_manifest_approval_verified": False,
         "approval_signer_trust_manifest_origin_independently_verified": False}
-    if schema_version == "v4":
+    if schema_version in {"v4", "v5"}:
         approval_pin = bundle["trust_pin_approval_trust_manifest"]
         approval_raw = _read_pinned(source_root, approval_pin["source_reference"], approval_pin["source_sha256"])
         approval_sha = hashlib.sha256(approval_raw).hexdigest()
@@ -174,6 +176,16 @@ def calibrate(bundle: object, source_root: Path) -> dict:
         for key, pin in (("trust_pin_approval_trust_manifest", approval_pin), ("trust_pin_approval_public_key", public_pin)):
             source_pins.add((pin["source_reference"], pin["source_sha256"]))
         trust_pin_provenance["approval_signer_trust_manifest_origin_independently_verified"] = False
+    if schema_version == "v5":
+        if approval_trust_runtime_pin is None or approval_trust_runtime_pin_sha256 is None:
+            raise ValueError("v5 calibration requires an externally supplied approval trust runtime pin and its exact file digest")
+        if Path(approval_trust_runtime_pin).resolve().is_relative_to(source_root):
+            raise ValueError("approval trust runtime pin must be outside the source bundle")
+        runtime_pin_report = verify_lab09_runtime_trust_pin(approval_trust_runtime_pin,
+            approval_trust_runtime_pin_sha256, bundle["trust_pin_approval_trust_manifest_sha256"])
+        source_pins.add(("runtime://lab09/approval-trust-policy", runtime_pin_report["runtime_pin_file_sha256"]))
+        trust_pin_provenance["approval_signer_trust_manifest_runtime_pin_matched"] = True
+        trust_pin_provenance["approval_trust_runtime_pin_read_only_mount_verified"] = False
     if not isinstance(manifest, dict):
         raise ValueError("cohort manifest must be a JSON object")
     if (manifest.get("schema") != "aetherstack.lab09-calibration-cohort/1"
@@ -295,7 +307,7 @@ def calibrate(bundle: object, source_root: Path) -> dict:
     }
     if schema_version in {"v3", "v4"}:
         artifact["split_custody_evidence"] = split_custody_evidence
-    if schema_version == "v4":
+    if schema_version in {"v4", "v5"}:
         artifact["trust_pin_provenance_evidence"] = trust_pin_provenance
     artifact["artifact_sha256"] = _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"})
     output_schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text(encoding="utf-8"))
@@ -309,13 +321,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="source-pinned Lab 09 calibration bundle JSON")
     parser.add_argument("--source-root", type=Path, required=True, help="root for pinned cohort evidence files")
+    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file outside the source bundle (required for input v5)")
+    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the exact runtime pin file (required for input v5)")
     args = parser.parse_args(argv)
     try:
         input_digest, _, raw = hash_file_no_follow(args.input, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
         if raw is None:
             raise ValueError("calibration input could not be read")
         bundle = decode_unique_json(raw.decode("utf-8"))
-        artifact = calibrate(bundle, args.source_root)
+        artifact = calibrate(bundle, args.source_root,
+            approval_trust_runtime_pin=args.approval_trust_runtime_pin,
+            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"valid": False, "input_sha256": locals().get("input_digest"), "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2

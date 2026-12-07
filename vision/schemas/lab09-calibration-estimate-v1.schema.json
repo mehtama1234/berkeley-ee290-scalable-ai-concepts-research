@@ -269,6 +269,12 @@
         },
         "approval_signer_trust_manifest_origin_independently_verified": {
           "const": false
+        },
+        "approval_signer_trust_manifest_runtime_pin_matched": {
+          "type": "boolean"
+        },
+        "approval_trust_runtime_pin_read_only_mount_verified": {
+          "const": false
         }
       }
     }
