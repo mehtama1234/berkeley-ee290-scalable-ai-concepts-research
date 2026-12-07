@@ -1,5 +1,5 @@
 import { TopNav } from "./components/TopNav";
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 
 import { base, isApiLive, read, readAuthSession, type TrialActionPermissions } from "./api/client";
 import type {
@@ -12,14 +12,15 @@ import type {
 } from "./api/types";
 import { useResult, WorkbenchErrorBoundary } from "./components/shared";
 import { bearerToken, initializeOidc, signIn, signOut } from "./api/oidc";
-import { VisionaryPage } from "./pages/VisionaryPage";
-import { PapersAtlasPage } from "./pages/PapersAtlasPage";
-import { TradeoffLabPage } from "./pages/TradeoffLabPage";
-import { PlaneDetailPage } from "./pages/PlaneDetailPage";
-import { LearnStudioPage } from "./pages/LearnStudioPage";
-import { DecisionReviewPage } from "./pages/DecisionReviewPage";
 import { WelcomePage } from "./pages/WelcomePage";
+import { DecisionReviewPage } from "./pages/DecisionReviewPage";
 import "./styles/tokens.css";
+
+const VisionaryPage = lazy(() => import("./pages/VisionaryPage").then((m) => ({ default: m.VisionaryPage })));
+const PapersAtlasPage = lazy(() => import("./pages/PapersAtlasPage").then((m) => ({ default: m.PapersAtlasPage })));
+const TradeoffLabPage = lazy(() => import("./pages/TradeoffLabPage").then((m) => ({ default: m.TradeoffLabPage })));
+const PlaneDetailPage = lazy(() => import("./pages/PlaneDetailPage").then((m) => ({ default: m.PlaneDetailPage })));
+const LearnStudioPage = lazy(() => import("./pages/LearnStudioPage").then((m) => ({ default: m.LearnStudioPage })));
 type WorkbenchRouteData =
   | { route: "home"; health: Health; vision: Vision; findings: Findings }
   | { route: "papers"; vision: Vision; findings: Findings; papers: Paper[] }
@@ -146,18 +147,20 @@ function WorkbenchContent({ draftScope, trialActionPermissions, onSignOut }: { d
       <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
       <main>
         {data.route !== "home" && <OfflineSnapshotNotice />}
-        {data.route === "home" && <>
-          <div className="integrity">
-            {!isApiLive() && <strong>Offline static snapshot · </strong>}
-            <span className={data.health.sha256_integrity_ok ? "ok" : "bad"}></span>
-            SHA-256 {data.health.sha256_integrity_ok ? "verified" : "integrity failure"} · {data.health.papers_count} papers · {data.health.labs_count} labs · Draft MML
-          </div>
-          <VisionaryPage {...{ vision: data.vision, health: data.health, findings: data.findings, draftScope, trialActionPermissions }} />
-        </>}
-        {data.route === "papers" && <PapersAtlasPage {...{ vision: data.vision, papers: data.papers, findings: data.findings }} />}
-        {data.route === "lab" && <TradeoffLabPage {...{ labs: data.labs, vision: data.vision }} initial={query.get("id")} />}
-        {data.route === "planes" && <PlaneDetailPage {...{ vision: data.vision, papers: data.papers, labs: data.labs, findings: data.findings }} id={path.split("/")[2]} />}
-        {data.route === "learn" && <LearnStudioPage packets={data.mml.packets} drive={data.mml.drive_url} initial={query.get("theme")} />}
+        <Suspense fallback={<p>Loading view…</p>}>
+          {data.route === "home" && <>
+            <div className="integrity">
+              {!isApiLive() && <strong>Offline static snapshot · </strong>}
+              <span className={data.health.sha256_integrity_ok ? "ok" : "bad"}></span>
+              SHA-256 {data.health.sha256_integrity_ok ? "verified" : "integrity failure"} · {data.health.papers_count} papers · {data.health.labs_count} labs · Draft MML
+            </div>
+            <VisionaryPage {...{ vision: data.vision, health: data.health, findings: data.findings, draftScope, trialActionPermissions }} />
+          </>}
+          {data.route === "papers" && <PapersAtlasPage {...{ vision: data.vision, papers: data.papers, findings: data.findings }} />}
+          {data.route === "lab" && <TradeoffLabPage {...{ labs: data.labs, vision: data.vision }} initial={query.get("id")} />}
+          {data.route === "planes" && <PlaneDetailPage {...{ vision: data.vision, papers: data.papers, labs: data.labs, findings: data.findings }} id={path.split("/")[2]} />}
+          {data.route === "learn" && <LearnStudioPage packets={data.mml.packets} drive={data.mml.drive_url} initial={query.get("theme")} />}
+        </Suspense>
       </main>
     </>
   );
