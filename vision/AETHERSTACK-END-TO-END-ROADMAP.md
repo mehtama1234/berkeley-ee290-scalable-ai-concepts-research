@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — lock readiness citations and coordinator acknowledgements (2026-12-07)
+
+Added per-action pending locks to the tenant readiness evidence-reference and coordinator handoff acknowledgement forms. A repeated submit is ignored synchronously, and the action button disables and shows progress while the append is pending. The citation lock is scoped to its field/owner pair, so unrelated owner workflows stay usable. The private-evidence workspace already disables its mutation controls under its shared busy state.
+
+**Validation:** TypeScript/Vite production build, authenticated OIDC journey, and full browser suite pass. Mock writes are delayed so the OIDC flow confirms citation and coordinator buttons lock during the protected request; the full run passes 40 live route/viewport/theme checks, 9 offline labs, 61 protected requests, and the private-evidence/tenant journey. `git diff --check` passes; `raw-material/` and `mml/` are untouched.
+
+**Next persistent slice:** add the same protection to Data Steward origin mapping and revocation forms, then cover permission-disabled and server-error recovery across the remaining readiness workflows. Keep authorization gates false absent accountable evidence.
+
 ## Persistent North Star execution log — prevent duplicate operator review appends (2026-12-07)
 
 Added per-review in-flight locks to the production-gate and trial-rights/custody review forms. While an append request is pending, the button disables and shows progress; a synchronous ref lock also ignores a repeated submit before React rerenders. This avoids duplicate append-only audit events from double clicks while keeping server authorization authoritative.
