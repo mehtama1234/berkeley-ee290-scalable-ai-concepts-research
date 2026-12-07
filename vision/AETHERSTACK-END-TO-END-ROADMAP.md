@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind Lab 09 checkpoint review to deployment policy (2026-12-07)
+
+Added calibration input v9 and a signed deployment-policy artifact. It binds the exact calibration-input digest, current review checkpoint and registry head, and checkpoint signer trust-manifest digest. The deployment-policy signer must be authorized by its separately supplied trust manifest and must differ from the checkpoint owner. Calibration and estimate recomputation both require the policy artifact, signature, public key, trust manifest, and externally supplied exact digests. The output records the narrow signature and binding checks; trust-root origin, policy succession/rollback protection, source origin, workload permission, and production authorization remain false. No real deployment identity was used.
+
+**Validation:** the focused Lab 09 adapter suite passes all 4 tests, including v9 signed policy binding, same-owner rejection, wrong policy digest rejection, and recomputing verification. Python compilation, input/output/signature/trust-policy schema validation, and `git diff --check` pass. The keys and config use synthetic fixtures; `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** anchor deployment-policy succession in an independently administered, monotonic source and surface the v9 checkpoint/policy check in the Workbench as review-only state. Continue to mark rollback protection false until that external source is present and tested.
+
 ## Persistent North Star execution log — give tenant decision review a dedicated Workbench page (2026-12-07)
 
 Added a first-class Decision review route to the Workbench. It loads the authenticated tenant's saved decision records and selected record from the backend, shows workload/evidence classification, current prediction and source-integrity checks, operator feedback history, and downloads the existing review packet. The page preserves the API's tenant scope and makes no recommendation, authorization, or production-gate changes. The saved-record selector is constrained to the viewport on mobile.
