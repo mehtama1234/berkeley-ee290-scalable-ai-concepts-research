@@ -287,7 +287,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
         throw Error("The API did not return a tenant-scoped read-only package review.");
       }
       setFeedbackPackageReview(report);
-      setMessage(`Package rebuilt for this tenant record. Signed preflight reports: ${report.preflight_report_signatures_verified ? "verified against configured trust" : "not supplied"}. Authorization gates remain closed.`);
+      setMessage(`Package rebuilt for this tenant record. Signed preflight reports: ${report.preflight_report_signatures_verified ? "verified against configured trust" : "not supplied"}. Deployment pin provenance: ${report.deployment_pin_provenance_verified ? "verified against runtime identity" : "not verified"}. Authorization gates remain closed.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Recommendation feedback package review failed.");
     } finally { setFeedbackPackageBusy(false); }
@@ -372,7 +372,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
           {!trialActionPermissions.can_record_operator_decision && <p>Package review requires <code>aetherstack:trial:decision-owner</code>.</p>}
           {feedbackPackageReview && <div role="status">
             <p><strong>Verified package replay</strong> · SHA-256 <code>{feedbackPackageReview.package_sha256}</code></p>
-            <p>Source linkages replayed: yes. Caller-supplied artifacts: yes. Signed preflight reports verified: {String(feedbackPackageReview.preflight_report_signatures_verified)}. Read-only tenant review: yes.</p>
+            <p>Source linkages replayed: yes. Caller-supplied artifacts: yes. Signed preflight reports verified: {String(feedbackPackageReview.preflight_report_signatures_verified)}. Deployment pin provenance verified: {String(feedbackPackageReview.deployment_pin_provenance_verified)}. Read-only tenant review: yes.</p>
             <p>Data rights, held-out authorization, production access, causal interpretation, record independence, and policy authorization remain false. Recommendation changes are not deployment approval.</p>
           </div>}
         </section>

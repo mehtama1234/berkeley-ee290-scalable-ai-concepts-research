@@ -251,7 +251,7 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
                 "status": "verified", "package_sha256": "d" * 64, "source_linkages_replayed": True,
                 "data_rights_verified": False, "held_out_execution_authorized": False,
                 "production_access_granted": False, "preflight_report_signatures_verified": False,
-                "verified_deployment_pin_provenance": True,
+                "deployment_pin_provenance_verified": True,
                 "deployment_trust_manifest_origin_independently_verified": False,
             }
         deployment_patch.setattr(verifier_module, "verify_package", verify_with_deployment_provenance)
@@ -259,7 +259,7 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
             request, "decision-synthetic", deployment_body,
         )
     deployment_report = json.loads(deployment_response.body)
-    assert deployment_report["verified_deployment_pin_provenance"] is True
+    assert deployment_report["deployment_pin_provenance_verified"] is True
     assert deployment_report["deployment_trust_manifest_origin_independently_verified"] is False
 
     request.app.state.auth_config.mode = "oidc_api"

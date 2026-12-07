@@ -324,6 +324,8 @@ export type RecommendationFeedbackPackageReview = {
   preflight_report_signatures_verified: boolean;
   preflight_trust_manifest_pin_approval_verified: boolean;
   pin_approval_trust_root_origin_independently_verified: false;
+  deployment_pin_provenance_verified: boolean;
+  deployment_trust_manifest_origin_independently_verified: false;
 };
 export type RecommendationFeedbackPackageTrustStatus = {
   status: "not_configured" | "blocked" | "verified_read_only_runtime_pin";
