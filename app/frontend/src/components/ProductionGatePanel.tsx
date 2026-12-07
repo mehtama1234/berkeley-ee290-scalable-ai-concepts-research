@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readProductionGates, recordProductionGateAttestation } from "../api/client";
 import type { ProductionGate } from "../api/client";
 import { attestationExpiryError } from "../utils/attestationExpiry";
@@ -7,6 +7,8 @@ export function ProductionGatePanel() {
   const [gates, setGates] = useState<ProductionGate[]>();
   const [message, setMessage] = useState("Loading tenant-scoped review entries…");
   const [reviewStatuses, setReviewStatuses] = useState<Record<string, "satisfied" | "accepted_exception" | "open">>({});
+  const pendingGateIds = useRef(new Set<string>());
+  const [pendingGates, setPendingGates] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -25,6 +27,7 @@ export function ProductionGatePanel() {
 
   async function submit(gate: ProductionGate, event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pendingGateIds.current.has(gate.id)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const status = String(values.get("status")) as "satisfied" | "accepted_exception" | "open";
@@ -46,6 +49,8 @@ export function ProductionGatePanel() {
       setMessage(expiryError);
       return;
     }
+    pendingGateIds.current.add(gate.id);
+    setPendingGates((current) => ({ ...current, [gate.id]: true }));
     setMessage(`Recording ${gate.title} review…`);
     try {
       const updated = await recordProductionGateAttestation(gate.id, {
@@ -61,6 +66,13 @@ export function ProductionGatePanel() {
       setMessage(`${gate.title} review was appended to the tenant audit history.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to record gate review.");
+    } finally {
+      pendingGateIds.current.delete(gate.id);
+      setPendingGates((current) => {
+        const next = { ...current };
+        delete next[gate.id];
+        return next;
+      });
     }
   }
 
@@ -93,7 +105,7 @@ export function ProductionGatePanel() {
             <label>Review expiry (ISO 8601 with timezone)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
             <label>Evidence reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
             <label>Evidence SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
-            <button type="submit">Append operator review</button>
+            <button type="submit" disabled={Boolean(pendingGates[gate.id])}>{pendingGates[gate.id] ? "Recording review…" : "Append operator review"}</button>
           </form>}
         </article>;
       })}

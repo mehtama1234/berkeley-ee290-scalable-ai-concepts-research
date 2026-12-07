@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchTrialReadinessHandoff, fetchTrialReadinessHandoffChangePacket, readEvidenceOriginMappings, readTrialReadiness, readTrialReadinessEvidenceReferences, readTrialReadinessHandoff, readTrialReadinessHandoffAcknowledgements, readTrialReadinessHandoffChangeSummary, readTrialReviews, recordEvidenceOriginMapping, recordTrialReadinessEvidenceReference, recordTrialReadinessHandoffAcknowledgement, recordTrialReviewAttestation, type EvidenceOriginMapping, type EvidenceOriginMappingReport, type TrialReadinessEvidenceReferenceReport, type TrialReadinessHandoffAcknowledgementReport, type TrialReadinessHandoffChangeSummary, type TrialReview, type TrialReviewReport } from "../api/client";
 import type { TrialReadinessReport } from "../api/types";
 import { useResult } from "./shared";
@@ -412,6 +412,8 @@ function TrialReviewRegister() {
   const [report, setReport] = useState<TrialReviewReport>();
   const [message, setMessage] = useState("Loading trial rights and custody review entries…");
   const [statuses, setStatuses] = useState<Record<string, "satisfied" | "accepted_exception" | "open">>({});
+  const pendingReviewIds = useRef(new Set<string>());
+  const [pendingReviews, setPendingReviews] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let active = true;
     readTrialReviews().then((value) => {
@@ -427,6 +429,7 @@ function TrialReviewRegister() {
 
   async function submit(review: TrialReview, event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pendingReviewIds.current.has(review.id)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const status = String(values.get("status")) as "satisfied" | "accepted_exception" | "open";
@@ -449,6 +452,8 @@ function TrialReviewRegister() {
       setMessage(expiryError);
       return;
     }
+    pendingReviewIds.current.add(review.id);
+    setPendingReviews((current) => ({ ...current, [review.id]: true }));
     setMessage(`Recording ${review.title} review…`);
     try {
       await recordTrialReviewAttestation(review.id, {
@@ -464,6 +469,13 @@ function TrialReviewRegister() {
       setMessage(`${review.title} review was appended. Readiness and held-out authorization remain separate.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to record trial review.");
+    } finally {
+      pendingReviewIds.current.delete(review.id);
+      setPendingReviews((current) => {
+        const next = { ...current };
+        delete next[review.id];
+        return next;
+      });
     }
   }
 
@@ -499,7 +511,7 @@ function TrialReviewRegister() {
           <label>Review expiry (ISO 8601 with timezone)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
           <label>Approval reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
           <label>Approval SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
-          <button type="submit">Append trial review</button>
+          <button type="submit" disabled={Boolean(pendingReviews[review.id])}>{pendingReviews[review.id] ? "Recording trial review…" : "Append trial review"}</button>
         </form>}
       </article>;
       })}
