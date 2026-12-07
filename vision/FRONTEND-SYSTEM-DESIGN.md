@@ -23,6 +23,8 @@ The overview explains the primary decision: which coding-agent policy delivers a
 
 The overview then exposes operator tools for capacity tradeoffs, trial readiness, evidence, production gates, recovery, and signer rotation. These sections remain separate from the research landing hero so operators can navigate directly while the broader workbench remains available below it.
 
+The private-evidence workspace also imports bounded provider-review packages as individual artifact files, displays the resulting tenant bundle digest, and submits reconciliation against an existing tenant preregistration. The reviewer role is enforced by the API. A successful package reconciliation remains a review result: it grants neither evidence-use permission nor production access.
+
 ### Tenant decision review (`/decisions`)
 
 The page loads recent records from tenant-scoped backend APIs, shows evidence origin/status, prediction assessment blockers, and operator feedback, and exports a review packet. A decision owner can load the current packet review-basis digest and feedback cursor, then append a choice bound to that basis. If the packet is stale, the backend rejects the write and the operator must load the new basis. Outcome reviewers can run a read-only outcome preflight before appending an implementation/outcome summary and optional local evidence digest pair. Preflight writes no audit event; submitted outcomes are append-only, tenant-scoped, and role-gated. These audit entries do not themselves change a saved recommendation or authorize execution. Frontend visibility does not grant backend permission.

@@ -405,6 +405,23 @@ table {
   min-width: 760px;
   width: 100%;
 }
+.provider-review-bundle label {
+  display: block;
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.provider-review-bundle input[type="file"] {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+.provider-review-bundle input:not([type="file"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
 .muted {
   color: var(--ink-muted);
 }
