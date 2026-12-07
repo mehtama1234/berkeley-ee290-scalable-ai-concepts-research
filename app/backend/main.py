@@ -182,6 +182,16 @@ class RecommendationFeedbackPackageReviewRequest(BaseModel):
     outcome_evidence_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
     review_packet_before_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
     review_packet_after_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    preflight_trust_manifest_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    preflight_pin_approval_receipt_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    preflight_pin_approval_signature_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    preflight_pin_approval_public_key_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    preflight_pin_approval_trust_manifest_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    preflight_trust_manifest_rollover_packet_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    source_preflight_signature_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    source_preflight_signer_public_key_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    outcome_preflight_signature_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
+    outcome_preflight_signer_public_key_json: str | None = Field(default=None, max_length=8 * 1024 * 1024)
 
 
 DECISION_DB_PATH = Path(os.getenv(
@@ -909,9 +919,28 @@ def review_recommendation_feedback_package(
         "review-packet-before": body.review_packet_before_json,
         "review-packet-after": body.review_packet_after_json,
     }
+    signed_preflight_artifacts = {
+        "preflight_trust_manifest_json": ("preflight-trust-manifest", "preflight_trust_manifest_path"),
+        "preflight_pin_approval_receipt_json": ("preflight-pin-approval-receipt", "preflight_pin_approval_receipt_path"),
+        "preflight_pin_approval_signature_json": ("preflight-pin-approval-signature", "preflight_pin_approval_signature_path"),
+        "preflight_pin_approval_public_key_json": ("preflight-pin-approval-public-key", "preflight_pin_approval_public_key_path"),
+        "preflight_pin_approval_trust_manifest_json": ("preflight-pin-approval-trust-manifest", "preflight_pin_approval_trust_manifest_path"),
+        "preflight_trust_manifest_rollover_packet_json": ("preflight-trust-manifest-rollover-packet", "preflight_trust_manifest_rollover_packet_path"),
+        "source_preflight_signature_json": ("source-preflight-signature", "source_preflight_signature_path"),
+        "source_preflight_signer_public_key_json": ("source-preflight-signer-public-key", "source_preflight_signer_public_key_path"),
+        "outcome_preflight_signature_json": ("outcome-preflight-signature", "outcome_preflight_signature_path"),
+        "outcome_preflight_signer_public_key_json": ("outcome-preflight-signer-public-key", "outcome_preflight_signer_public_key_path"),
+    }
+    signed_preflight_values = {
+        attribute: getattr(body, attribute) for attribute in signed_preflight_artifacts
+    }
     try:
+        supplied_signed_preflight_count = sum(value is not None for value in signed_preflight_values.values())
+        if supplied_signed_preflight_count not in (0, len(signed_preflight_values)):
+            raise ValueError("preflight_signature_inputs_must_be_supplied_together")
         with tempfile.TemporaryDirectory(prefix="aetherstack-feedback-review-") as temp_dir:
             paths = {}
+            verification_inputs = {}
             for name, content in artifacts.items():
                 raw = content.encode("utf-8")
                 if len(raw) > 32 * 1024 * 1024:
@@ -919,6 +948,16 @@ def review_recommendation_feedback_package(
                 path = Path(temp_dir) / f"{name}.json"
                 path.write_bytes(raw)
                 paths[name] = path
+            for attribute, (name, argument) in signed_preflight_artifacts.items():
+                content = signed_preflight_values[attribute]
+                if content is None:
+                    continue
+                raw = content.encode("utf-8")
+                if len(raw) > 32 * 1024 * 1024:
+                    raise ValueError("package_artifact_exceeds_size_limit")
+                path = Path(temp_dir) / f"{name}.json"
+                path.write_bytes(raw)
+                verification_inputs[argument] = path
             before = decode_unique_json(body.review_packet_before_json)
             after = decode_unique_json(body.review_packet_after_json)
             if (not isinstance(before, dict) or not isinstance(after, dict)
@@ -940,6 +979,7 @@ def review_recommendation_feedback_package(
                 outcome_evidence_path=paths["outcome-evidence"],
                 review_packet_before_path=paths["review-packet-before"],
                 review_packet_after_path=paths["review-packet-after"],
+                **verification_inputs,
             )
     except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, JsonSchemaValidationError) as exc:
         raise HTTPException(422, f"Recommendation feedback package review failed: {str(exc)}") from None

@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — connect signed preflight verification to tenant review (2026-12-07)
+
+The tenant package-review API and Workbench now accept the package builder's ten-file preflight signature and trust-chain set. The API requires the complete set or none, writes it only into the review's temporary directory, and forwards its paths to the existing verifier. The Workbench exposes the proof set in an optional advanced section and distinguishes verified signed reports from unsigned mechanics replay. The verifier still requires the server's runtime-pinned trust-root digest; caller-uploaded trust material alone cannot establish its own trust. No runtime pin or production authorization was added in this slice, and all rights/held-out/production gates remain false.
+
+**Validation:** 18 package tests pass, including all-or-none enforcement and route forwarding of all ten proof files. Frontend production build and full isolated browser harness pass (40 live route/viewport/theme checks, 9 offline labs, 67 protected OIDC requests, and tenant decision/package journeys). The API route forwarding test uses a verifier stub; cryptographic signatures are covered in the existing verifier suite but no deployment runtime pin was exercised. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** establish an owner-reviewed, independently pinned runtime trust root and separate source/outcome reviewer identities, then exercise the measured package path against those configured pins. Keep rights, held-out, and production authorization false until their own accountable evidence is reviewed.
+
 ## Persistent North Star execution log — replay a current exported packet pair end to end (2026-12-07)
 
 Extended the browser journey to create a separate two-block decision explicitly classified `synthetic`, export its actual tenant packets before and after a changed operator choice, build the feedback package from those exact packet bytes, and receive a successful read-only review against the live audit snapshot. Decision creation now permits `evidence_status: synthetic` only when `evidence_origin: synthetic`, and the Workbench exposes that status as “Synthetic mechanics only.” Mechanics-only packages can retain the local `local_synthetic` attribution; measured packages still require `aetherstack:trial:decision-owner`. The package schema encodes that distinction. The prior one-block decision remains as a separate incomplete-sample workflow. All rights, held-out, and production gates remain false.

@@ -421,6 +421,8 @@ try {
   await decisionReview.getByRole("status").getByText(/Packet-linked decision recorded \(changed recommendation\)/).waitFor();
 
   const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
+  await packageReview.getByText("Optional signed preflight verification (provide all ten files together)", { exact: true }).waitFor();
+  assert.equal(await packageReview.getByLabel("Trial input preflight signer public key").count(), 1);
   const feedbackFixtureDir = await mkdtemp(join(tmpdir(), "aetherstack-feedback-e2e-"));
   const packageBlockMetrics = JSON.parse(packageMetricsBytes.toString("utf-8"));
   const packageDecisionPayload = structuredClone(decisionCreatePayload);

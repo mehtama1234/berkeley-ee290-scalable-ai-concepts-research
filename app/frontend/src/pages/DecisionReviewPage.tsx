@@ -208,7 +208,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     } finally { setExporting(false); }
   }
 
-  const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string }> = [
+  const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string; optional?: boolean; text?: boolean }> = [
     { key: "package_json", label: "Recommendation feedback package" },
     { key: "trial_input_manifest_json", label: "Trial input manifest" },
     { key: "source_preflight_json", label: "Trial input preflight report" },
@@ -216,6 +216,16 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     { key: "outcome_evidence_json", label: "Outcome evidence" },
     { key: "review_packet_before_json", label: "Review packet before operator feedback" },
     { key: "review_packet_after_json", label: "Review packet after operator feedback" },
+    { key: "preflight_trust_manifest_json", label: "Preflight signer trust manifest", optional: true },
+    { key: "preflight_pin_approval_receipt_json", label: "Pinned trust approval receipt", optional: true },
+    { key: "preflight_pin_approval_signature_json", label: "Pinned trust approval signature", optional: true },
+    { key: "preflight_pin_approval_public_key_json", label: "Pinned trust approver public key", optional: true, text: true },
+    { key: "preflight_pin_approval_trust_manifest_json", label: "Pinned trust approver trust manifest", optional: true },
+    { key: "preflight_trust_manifest_rollover_packet_json", label: "Trust manifest rollover packet", optional: true },
+    { key: "source_preflight_signature_json", label: "Trial input preflight signature", optional: true },
+    { key: "source_preflight_signer_public_key_json", label: "Trial input preflight signer public key", optional: true, text: true },
+    { key: "outcome_preflight_signature_json", label: "Outcome preflight signature", optional: true },
+    { key: "outcome_preflight_signer_public_key_json", label: "Outcome preflight signer public key", optional: true, text: true },
   ];
 
   async function loadFeedbackArtifact(key: keyof RecommendationFeedbackPackageInputs, file?: File) {
@@ -230,7 +240,8 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     }
     try {
       const content = await file.text();
-      JSON.parse(content);
+      const field = feedbackArtifactFields.find((item) => item.key === key);
+      if (!field?.text) JSON.parse(content);
       setFeedbackPackageInputs((current) => ({ ...current, [key]: content }));
       setMessage(`${file.name} loaded for exact-byte package replay.`);
     } catch {
@@ -241,7 +252,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   async function verifyFeedbackPackage() {
     if (!record || !trialActionPermissions.can_record_operator_decision) return;
     const inputs = feedbackPackageInputs as RecommendationFeedbackPackageInputs;
-    if (feedbackArtifactFields.some(({ key }) => typeof inputs[key] !== "string")) {
+    if (feedbackArtifactFields.some(({ key, optional }) => !optional && typeof inputs[key] !== "string")) {
       setMessage("Load all seven JSON artifacts before reviewing the feedback package.");
       return;
     }
@@ -253,7 +264,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
         throw Error("The API did not return a tenant-scoped read-only package review.");
       }
       setFeedbackPackageReview(report);
-      setMessage("Package rebuilt and matched its source artifacts for this tenant record. Authorization gates remain closed.");
+      setMessage(`Package rebuilt for this tenant record. Signed preflight reports: ${report.preflight_report_signatures_verified ? "verified against configured trust" : "not supplied"}. Authorization gates remain closed.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Recommendation feedback package review failed.");
     } finally { setFeedbackPackageBusy(false); }
@@ -300,18 +311,26 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
         <button onClick={() => void downloadPacket()} disabled={exporting}>{exporting ? "Preparing packet…" : "Download review packet"}</button>
         <section aria-label="Recommendation feedback package review">
           <h3>Verify recommendation feedback package</h3>
-          <p>Replay the package from its exact JSON inputs. Review packets must match this authenticated tenant and selected decision. This read-only check does not authenticate caller-supplied preflight claims or authorize held-out work.</p>
-          {feedbackArtifactFields.map(({ key, label }) => <label className="parameter" key={key}>{label}
+          <p>Replay the package from its exact source artifacts. Review packets must match this authenticated tenant and selected decision. Signed preflight proofs are checked against the server's configured trust pin; they do not grant rights or authorize held-out work.</p>
+          {feedbackArtifactFields.filter(({ optional }) => !optional).map(({ key, label }) => <label className="parameter" key={key}>{label}
             <input aria-label={label} type="file" accept="application/json,.json" onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
             <span>{feedbackPackageInputs[key] ? "Loaded" : "Required JSON artifact"}</span>
           </label>)}
+          <details>
+            <summary>Optional signed preflight verification (provide all ten files together)</summary>
+            <p>These proofs authenticate the two preflight reports only when their trust chain matches the server's runtime pinned digest. The application does not accept a trust root supplied by these files alone.</p>
+            {feedbackArtifactFields.filter(({ optional }) => optional).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
+              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+              <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional proof file"}</span>
+            </label>)}
+          </details>
           <button type="button" onClick={() => void verifyFeedbackPackage()} disabled={!trialActionPermissions.can_record_operator_decision || feedbackPackageBusy}>
             {feedbackPackageBusy ? "Rebuilding and checking…" : "Review package"}
           </button>
           {!trialActionPermissions.can_record_operator_decision && <p>Package review requires <code>aetherstack:trial:decision-owner</code>.</p>}
           {feedbackPackageReview && <div role="status">
             <p><strong>Verified package replay</strong> · SHA-256 <code>{feedbackPackageReview.package_sha256}</code></p>
-            <p>Source linkages replayed: yes. Caller-supplied artifacts: yes. Read-only tenant review: yes.</p>
+            <p>Source linkages replayed: yes. Caller-supplied artifacts: yes. Signed preflight reports verified: {String(feedbackPackageReview.preflight_report_signatures_verified)}. Read-only tenant review: yes.</p>
             <p>Data rights, held-out authorization, production access, causal interpretation, record independence, and policy authorization remain false. Recommendation changes are not deployment approval.</p>
           </div>}
         </section>
