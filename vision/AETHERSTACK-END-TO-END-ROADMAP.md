@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — review recommendation feedback packages in the tenant Workbench (2026-12-07)
+
+Connected the existing recommendation-feedback package verifier to the tenant Decision Review workflow. A decision owner can provide the package and six exact JSON source artifacts; the API rebuilds the package, requires the before/after review packets to match both the authenticated tenant and selected record, and returns a no-store, read-only report. Inputs are processed in a temporary directory and are not persisted. The Workbench states that caller-supplied preflight reports are replayed but their real-world claims are not independently authenticated. Rights, held-out execution, production, causal interpretation, independence, and policy authorization stay false. Updated the frontend system design with this contract.
+
+**Validation:** 42 backend API and recommendation-feedback package tests pass, including the tenant Workbench route's successful replay and cross-tenant packet rejection. Frontend TypeScript/Vite production build and full browser suite pass: 40 live route/viewport/theme checks, 9 offline labs, 67 OIDC-protected requests, and the private-evidence/decision/outcome/export/deletion flow. `git diff --check` passes. The package review inputs are exercised by the backend route test; the UI sweep confirms the review controls render on saved tenant records. `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** add this package replay to the authenticated browser journey with generated synthetic source artifacts, verify the role boundary and no-persistence behavior end to end, and continue toward an owner-reviewed held-out workload without opening rights or production gates.
+
 ## Persistent North Star execution log — reject stale tenant review bases (2026-12-07)
 
 Extended the private-evidence browser journey through the separate tenant Decision Review page. It loads a packet basis, appends a concurrent synthetic outcome to stale that basis, verifies the operator choice receives HTTP 409 with no decision audit event, reloads the current basis, and records a changed-recommendation choice successfully. The effect remains an attributed review event; it does not alter the saved forecast or authorize execution. The workflow uses synthetic evidence only, so data rights, held-out, evidence-use, deployment, and production gates remain false.

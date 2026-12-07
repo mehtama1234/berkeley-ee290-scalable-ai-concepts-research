@@ -29,6 +29,8 @@ The private-evidence workspace also imports bounded provider-review packages as 
 
 The page loads recent records from tenant-scoped backend APIs, shows evidence origin/status, prediction assessment blockers, and operator feedback, and exports a review packet. A decision owner can load the current packet review-basis digest and feedback cursor, then append a choice bound to that basis. If the packet is stale, the backend rejects the write and the operator must load the new basis. Outcome reviewers can run a read-only outcome preflight before appending an implementation/outcome summary and optional local evidence digest pair. Preflight writes no audit event; submitted outcomes are append-only, tenant-scoped, and role-gated. These audit entries do not themselves change a saved recommendation or authorize execution. Frontend visibility does not grant backend permission.
 
+The same page can replay a recommendation-feedback package from its seven exact JSON inputs. It checks that both review packets match the authenticated tenant and selected decision, then rebuilds and compares the package through the existing verifier. This review requires the decision-owner role, does not persist the uploaded artifacts or a review report, and marks all rights, held-out, production, causal, independence, and policy authorization claims false. It replays caller-supplied preflight files; it does not independently authenticate their real-world claims.
+
 ### Research and evidence atlas (`/papers`)
 
 Search and filter papers by theme, research lens, fundamental limit, and product plane. Cards and comparison views expose results, source provenance, and what the evidence does not establish.

@@ -172,6 +172,18 @@ class ProviderReviewRetentionVerifyRequest(BaseModel):
     last_seen_pin_artifact: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
+class RecommendationFeedbackPackageReviewRequest(BaseModel):
+    """Exact JSON artifact bytes needed to replay a feedback-package build."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    package_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    trial_input_manifest_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    source_preflight_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    outcome_preflight_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    outcome_evidence_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    review_packet_before_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+    review_packet_after_json: str = Field(min_length=2, max_length=8 * 1024 * 1024)
+
+
 DECISION_DB_PATH = Path(os.getenv(
     "AETHERSTACK_DECISION_DB_PATH", str(ROOT / "data/state/aetherstack_decisions.sqlite3")
 ))
@@ -865,6 +877,68 @@ def decision_feedback_report(request: Request):
     ).feedback_report(
         tenant_id=request.state.identity.tenant_id, actor_sub=request.state.identity.subject
     )
+
+
+@app.post(API + "/decision-records/{record_id}/recommendation-feedback-package/review")
+def review_recommendation_feedback_package(
+    request: Request, record_id: str, body: RecommendationFeedbackPackageReviewRequest,
+):
+    """Replay a tenant decision's package linkage from exact caller-supplied JSON bytes."""
+    _require_trial_role(request, "aetherstack:trial:decision-owner")
+    identity = request.state.identity
+    store = DecisionRecordStore(
+        DECISION_DB_PATH, DECISION_SOURCE_ROOT, private_evidence_root=PRIVATE_EVIDENCE_ROOT,
+        trial_registrations_root=TRIAL_REGISTRATIONS_ROOT,
+    )
+    if store.get(record_id, tenant_id=identity.tenant_id, actor_sub=identity.subject) is None:
+        raise HTTPException(404, "Decision record not found")
+
+    from jsonschema import ValidationError as JsonSchemaValidationError
+    from scripts.verify_recommendation_feedback_package import verify_package
+    artifacts = {
+        "package": body.package_json,
+        "trial-input-manifest": body.trial_input_manifest_json,
+        "trial-input-preflight": body.source_preflight_json,
+        "decision-outcome-preflight": body.outcome_preflight_json,
+        "outcome-evidence": body.outcome_evidence_json,
+        "review-packet-before": body.review_packet_before_json,
+        "review-packet-after": body.review_packet_after_json,
+    }
+    try:
+        with tempfile.TemporaryDirectory(prefix="aetherstack-feedback-review-") as temp_dir:
+            paths = {}
+            for name, content in artifacts.items():
+                raw = content.encode("utf-8")
+                if len(raw) > 32 * 1024 * 1024:
+                    raise ValueError("package_artifact_exceeds_size_limit")
+                path = Path(temp_dir) / f"{name}.json"
+                path.write_bytes(raw)
+                paths[name] = path
+            before = decode_unique_json(body.review_packet_before_json)
+            after = decode_unique_json(body.review_packet_after_json)
+            if (not isinstance(before, dict) or not isinstance(after, dict)
+                    or before.get("tenant_id") != identity.tenant_id
+                    or after.get("tenant_id") != identity.tenant_id
+                    or before.get("record_id") != record_id or after.get("record_id") != record_id):
+                raise ValueError("review_packets_do_not_match_authenticated_tenant_record")
+            report = verify_package(
+                package_path=paths["package"],
+                trial_input_manifest_path=paths["trial-input-manifest"],
+                source_preflight_path=paths["trial-input-preflight"],
+                outcome_preflight_path=paths["decision-outcome-preflight"],
+                outcome_evidence_path=paths["outcome-evidence"],
+                review_packet_before_path=paths["review-packet-before"],
+                review_packet_after_path=paths["review-packet-after"],
+            )
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, JsonSchemaValidationError) as exc:
+        raise HTTPException(422, f"Recommendation feedback package review failed: {str(exc)}") from None
+    return JSONResponse(content={
+        **report,
+        "record_id": record_id,
+        "tenant_scoped_review": True,
+        "review_is_read_only": True,
+        "input_artifacts_are_caller_supplied": True,
+    }, headers={"Cache-Control": "no-store"})
 
 
 @app.get(API + "/decision-records/feedback-report/export")

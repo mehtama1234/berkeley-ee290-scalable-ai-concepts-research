@@ -6,8 +6,10 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -21,6 +23,7 @@ from scripts.preflight_report_signatures import sign_report
 from scripts.build_recommendation_feedback_package import PIN_APPROVAL_TRUST_SHA_ENV
 from scripts.runtime_workload_identity import RuntimeWorkloadIdentity
 from scripts.verify_preflight_pin_deployment_provenance import ARTIFACT_KIND as DEPLOYMENT_ARTIFACT_KIND, DOMAIN as DEPLOYMENT_DOMAIN
+from app.backend import main as backend_main
 
 
 def _digest(value, *, ascii_escape=False):
@@ -119,6 +122,60 @@ def _inputs(tmp_path):
     before_path = _write(tmp_path / "review-before.json", before)
     after_path = _write(tmp_path / "review-after.json", after)
     return manifest_path, source_path, outcome_path, evidence_path, before_path, after_path
+
+
+def test_tenant_workbench_replays_package_without_opening_authorization_gates(tmp_path, monkeypatch):
+    inputs = _inputs(tmp_path)
+    package = build_package(
+        trial_input_manifest_path=inputs[0], source_preflight_path=inputs[1],
+        outcome_preflight_path=inputs[2], outcome_evidence_path=inputs[3],
+        review_packet_before_path=inputs[4], review_packet_after_path=inputs[5],
+    )
+    package_path = _write(tmp_path / "package.json", package)
+    names = ["package", "trial_input_manifest", "source_preflight", "outcome_preflight",
+             "outcome_evidence", "review_packet_before", "review_packet_after"]
+    paths = [package_path, *inputs]
+    request_body = backend_main.RecommendationFeedbackPackageReviewRequest(**{
+        f"{name}_json": path.read_text(encoding="utf-8") for name, path in zip(names, paths)
+    })
+
+    class Store:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def get(self, record_id, *, tenant_id, actor_sub):
+            return {"id": record_id} if (record_id == "decision-synthetic"
+                                          and tenant_id == "tenant-synthetic") else None
+
+    monkeypatch.setattr(backend_main, "DecisionRecordStore", Store)
+    request = SimpleNamespace(
+        app=SimpleNamespace(state=SimpleNamespace(auth_config=SimpleNamespace(mode="local"))),
+        state=SimpleNamespace(identity=SimpleNamespace(
+            tenant_id="tenant-synthetic", subject="operator-subject", roles=frozenset(),
+        )),
+    )
+    response = backend_main.review_recommendation_feedback_package(
+        request, "decision-synthetic", request_body,
+    )
+    report = json.loads(response.body)
+    assert report["status"] == "verified"
+    assert report["tenant_scoped_review"] is True
+    assert report["review_is_read_only"] is True
+    assert report["source_linkages_replayed"] is True
+    assert report["held_out_execution_authorized"] is False
+    assert report["data_rights_verified"] is False
+    assert report["production_access_granted"] is False
+    assert response.headers["cache-control"] == "no-store"
+
+    with pytest.raises(HTTPException) as error:
+        wrong_tenant = request_body.model_copy(update={
+            "review_packet_before_json": request_body.review_packet_before_json.replace(
+                "tenant-synthetic", "tenant-other", 1,
+            ),
+        })
+        backend_main.review_recommendation_feedback_package(request, "decision-synthetic", wrong_tenant)
+    assert error.value.status_code == 422
+    assert "review_packets_do_not_match_authenticated_tenant_record" in error.value.detail
 
 
 def test_package_labels_synthetic_uncertainty_and_changed_packet_review_mechanics_only(tmp_path):
