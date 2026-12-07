@@ -1,7 +1,7 @@
 import { TopNav } from "./components/TopNav";
 import { useState, useEffect } from "react";
 
-import { base, read, readAuthSession, type TrialActionPermissions } from "./api/client";
+import { base, isApiLive, read, readAuthSession, type TrialActionPermissions } from "./api/client";
 import type {
   Health,
   Vision,
@@ -98,6 +98,7 @@ function WorkbenchContent({ draftScope, trialActionPermissions, onSignOut }: { d
       <TopNav path={path} dark={dark} setDark={setDark} onSignOut={onSignOut} />
       <main>
         <div className="integrity">
+          {!isApiLive() && <strong>Offline static snapshot · </strong>}
           <span className={health.sha256_integrity_ok ? "ok" : "bad"}></span>
           SHA-256{" "}
           {health.sha256_integrity_ok ? "verified" : "integrity failure"} ·{" "}

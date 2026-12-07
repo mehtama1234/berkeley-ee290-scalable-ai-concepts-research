@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export const base = import.meta.env.BASE_URL;
-let offline =
+const offline =
   !import.meta.env.DEV && !document.querySelector('meta[name="workbench-api"]');
 export const isApiLive = () => !offline;
 export type TrialActionPermissions = {
@@ -63,16 +63,13 @@ async function live<T>(path: string, body?: unknown): Promise<T | undefined> {
         : {},
     );
   } catch {
-    offline = true;
-    return;
+    throw Error("Unable to reach Workbench API for " + path + ". Check the service and retry.");
   }
-  if (
-    response.status === 404 ||
-    response.status >= 500 ||
-    !response.headers.get("content-type")?.includes("application/json")
-  ) {
-    offline = true;
-    return;
+  // A missing optional endpoint is unavailable, not a reason to treat the whole
+  // Workbench as a static build or replace live data with a repository snapshot.
+  if (response.status === 404) return;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw Error("Workbench API returned a non-JSON response for " + path + " (" + response.status + ").");
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
@@ -569,27 +566,33 @@ export function readDecisionFeedbackReport(): Promise<DecisionFeedbackReport | u
   return live<DecisionFeedbackReport>("decision-records/feedback-report");
 }
 export async function read<T>(path: string): Promise<T> {
+  if (offline) {
+    const response = await fetch(
+      base + "static-data/" + path.replaceAll("/", "-") + ".json",
+    );
+    if (!response.ok) throw Error("Unable to load offline snapshot for " + path);
+    return response.json() as Promise<T>;
+  }
   const value = await live<T>(path);
   if (value !== undefined) return value;
-  const response = await fetch(
-    base + "static-data/" + path.replaceAll("/", "-") + ".json",
-  );
-  if (!response.ok) throw Error("Unable to load " + path);
-  return response.json();
+  throw Error("Workbench API route is unavailable for " + path + ".");
 }
 export async function readFederatedEvidenceReport(): Promise<{
   report: FederatedEvidenceReport;
   source: "live" | "snapshot";
 } | undefined> {
+  if (offline) {
+    try {
+      const response = await fetch(base + "static-data/evidence-federated-report.json");
+      if (!response.ok) return undefined;
+      return { report: await response.json(), source: "snapshot" };
+    } catch {
+      return undefined;
+    }
+  }
   const current = await live<FederatedEvidenceReport>("evidence/federated-report");
   if (current) return { report: current, source: "live" };
-  try {
-    const response = await fetch(base + "static-data/evidence-federated-report.json");
-    if (!response.ok) return undefined;
-    return { report: await response.json(), source: "snapshot" };
-  } catch {
-    return undefined;
-  }
+  return undefined;
 }
 export function readFederatedExportStatus(): Promise<FederatedExportStatus | undefined> {
   return live<FederatedExportStatus>("evidence/federated-export-status");
@@ -1017,6 +1020,7 @@ export async function simulate(
 ): Promise<Result> {
   const result = await live<Result>("labs/" + id + "/simulate", { params });
   if (result) return result;
+  if (!offline) throw Error("Workbench API route is unavailable for lab simulation " + id + ".");
   const reference = scenario(id, defaults(lab)).metrics;
   const { metrics, breakpoints } = scenario(id, params);
   return {
@@ -1030,8 +1034,8 @@ export async function simulate(
   };
 }
 export async function calculate(params: Params) {
-  return (
-    (await live<Calculation>("vision/flywheel-calc", params)) ??
-    flywheel(params)
-  );
+  const result = await live<Calculation>("vision/flywheel-calc", params);
+  if (result) return result;
+  if (!offline) throw Error("Workbench API route is unavailable for the flywheel calculation.");
+  return flywheel(params);
 }
