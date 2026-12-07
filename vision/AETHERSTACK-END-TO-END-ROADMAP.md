@@ -1,18 +1,28 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — connect retention receipt review to the tenant workspace (2026-12-07)
+
+Added a read-only, tenant-scoped Workbench action for retention receipt verification. The browser sends the stored artifact names, separate provider-review bundle digest, caller-entered expected service ID and public-key file digest to a role-gated API route. The API restores the private bundle only inside a temporary directory, rechecks the exact key bytes, invokes the provider-neutral verifier, and records a hash-only access event. The authenticated OIDC session now exposes `can_review_provider_packages`; the UI keeps the form disabled without `aetherstack:trial:provider-review-package-reviewer`. The uploaded artifact-container digest is intentionally separate from the provider-review bundle digest.
+
+No network transport was added, verification reports are not persisted, and the response continues to mark service identity, external durability, independent latest-head assurance, anti-rollback, held-out use, evidence use, and production access false.
+
+**Validation:** 63 focused verifier, retention API, authentication, and general API tests pass; coverage includes role gating, tenant isolation, wrong public-key pin rejection, and false service/durability claims. Frontend TypeScript/Vite production build, 40 live route/viewport/theme checks, 9 offline labs, and the mocked OIDC journey (65 authenticated protected requests) pass. Python compilation and `git diff --check` pass; `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** audit the other Workbench panels against their backend role boundaries and static/offline fallbacks, with particular attention to fixed-parameter research visualizations. Keep the North Star held-out workload and all production gates false until owner-reviewed evidence exists.
+
 ## Persistent North Star execution log — verify provider-review retention receipts locally (2026-12-07)
 
 Defined a tenant-and-bundle-scoped contract for a future separately administered retention service, including create-only/idempotent checkpoint publication, atomic monotonic succession, signed current-head receipts, stale and rollback detection limits, service identity requirements, outage behavior, and recovery requirements. Added strict receipt and signature schemas plus a provider-neutral offline verifier for caller-pinned Ed25519 receipts, exact checkpoint/export binding, freshness, and last-seen succession checks. No network client or provider was added. The verifier always leaves service identity, external durability, independent latest-head assurance, anti-rollback, and authorization gates false.
 
 **Validation:** 9 focused retention-receipt, checkpoint, and history-export tests pass, including expiry, service-scope mismatch, stale/conflicting generation, and tampered-signature cases. Both new schemas validate; Python compilation and `git diff --check` pass. `raw-material/` and `mml/` remain unchanged.
 
-**Next persistent slice:** expose this receipt verification as a review-only tenant operator workflow with no network transport, using backend-held or caller-provided evidence only after the tenant API contract and OIDC role boundary are reviewed. Preserve the false service-identity/durability/rollback claims; a real provider requires named owners and independent evidence.
+**Next persistent slice (completed below):** expose this receipt verification as a review-only tenant operator workflow with no network transport, using backend-held evidence and a reviewed OIDC role boundary. Preserve the false service-identity/durability/rollback claims; a real provider requires named owners and independent evidence.
 
 ## Persistent North Star execution log — custodian-signed provider-review export checkpoints (2026-12-07)
 
 Added `provider_review_history_checkpoint` to the pinned trial-readiness trust-manifest artifact vocabulary and added a create/verify workflow for Ed25519 checkpoints over complete provider-review history exports. A checkpoint binds the exact export digest, tenant, bundle, page and attempt counts, sequence, custodian label, and predecessor checkpoint. Successors reuse the same signer and must show the previously checkpointed attempt-event hashes remain in the new complete export. A changed signer fails closed pending a separately reviewed key-transition flow. The CLI and operator guide state that signatures do not authenticate real-world custodian identity, trust-manifest origin, independent custody, latest retained head, or anti-rollback. Authorization gates remain false.
 
-**Validation:** pending focused checkpoint, export, frontend, and remote workflow checks. `raw-material/` and `mml/` remain unchanged.
+**Validation:** focused checkpoint/export tests passed; frontend production build and browser journey passed; changes were merged in PR #26 after both remote workbench checks passed. `raw-material/` and `mml/` remain unchanged.
 
 **Next persistent slice:** define a tenant-safe way for a separately administered retention service to publish and retrieve a monotonic latest-checkpoint pointer, including stale-pointer detection, service identity, recovery, and outage behavior. Keep this unimplemented contract separate from signature verification and keep external durability/rollback gates false until a real owner and provider are independently reviewed.
 

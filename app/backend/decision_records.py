@@ -3770,6 +3770,7 @@ class DecisionRecordStore:
             "private_evidence.bundle_import",
             "private_evidence.bundle_export",
             "private_evidence.bundle_reconciliation_history",
+            "private_evidence.bundle_retention_receipt_verification",
         }
         if action not in allowed_actions:
             raise ValueError("unsupported private evidence audit action")

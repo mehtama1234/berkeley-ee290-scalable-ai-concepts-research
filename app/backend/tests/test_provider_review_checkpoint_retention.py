@@ -71,7 +71,9 @@ def test_verifies_exact_tenant_scoped_receipt_and_keeps_service_claims_false():
     result = verify_receipt(receipt, signature, checkpoint, export, public_key=public,
                             expected_service_id="synthetic-retention-service",
                             expected_tenant_id=TENANT, expected_bundle_sha256=BUNDLE,
-                            last_seen={"generation": 1, "checkpoint_sequence": 1,
+                            last_seen={"tenant_id": TENANT, "bundle_sha256": BUNDLE,
+                                       "service_id": receipt["service_id"], "service_key_id": receipt["service_key_id"],
+                                       "generation": 1, "checkpoint_sequence": 1,
                                        "checkpoint_sha256": checkpoint["checkpoint_sha256"]}, now=now)
     assert result["valid"] is True
     assert result["signature_verified_under_caller_pinned_key"] is True
@@ -96,20 +98,34 @@ def test_rejects_expired_receipt_and_service_scope_mismatch():
 
 def test_rejects_stale_or_conflicting_last_seen_generation():
     now, export, checkpoint, receipt, signature, public = _fixture()
-    stale = {"generation": 2, "checkpoint_sequence": 1,
+    stale = {"tenant_id": TENANT, "bundle_sha256": BUNDLE,
+             "service_id": receipt["service_id"], "service_key_id": receipt["service_key_id"],
+             "generation": 2, "checkpoint_sequence": 1,
              "checkpoint_sha256": checkpoint["checkpoint_sha256"]}
     with pytest.raises(ValueError, match="is_stale"):
         verify_receipt(receipt, signature, checkpoint, export, public_key=public,
                        expected_service_id="synthetic-retention-service",
                        expected_tenant_id=TENANT, expected_bundle_sha256=BUNDLE,
                        last_seen=stale, now=now)
-    conflict = {"generation": 0, "checkpoint_sequence": 1,
+    conflict = {"tenant_id": TENANT, "bundle_sha256": BUNDLE,
+                "service_id": receipt["service_id"], "service_key_id": receipt["service_key_id"],
+                "generation": 0, "checkpoint_sequence": 1,
                 "checkpoint_sha256": "0" * 64}
     with pytest.raises(ValueError, match="same_sequence_conflict"):
         verify_receipt(receipt, signature, checkpoint, export, public_key=public,
                        expected_service_id="synthetic-retention-service",
                        expected_tenant_id=TENANT, expected_bundle_sha256=BUNDLE,
                        last_seen=conflict, now=now)
+
+    wrong_scope = {"tenant_id": "another-tenant", "bundle_sha256": BUNDLE,
+                   "service_id": receipt["service_id"], "service_key_id": receipt["service_key_id"],
+                   "generation": 1, "checkpoint_sequence": 1,
+                   "checkpoint_sha256": checkpoint["checkpoint_sha256"]}
+    with pytest.raises(ValueError, match="last_seen_scope_mismatch"):
+        verify_receipt(receipt, signature, checkpoint, export, public_key=public,
+                       expected_service_id="synthetic-retention-service",
+                       expected_tenant_id=TENANT, expected_bundle_sha256=BUNDLE,
+                       last_seen=wrong_scope, now=now)
 
 
 def test_rejects_modified_receipt_after_signing():

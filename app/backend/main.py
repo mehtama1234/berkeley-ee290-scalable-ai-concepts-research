@@ -159,6 +159,19 @@ class ProviderReviewBundleReconcileRequest(BaseModel):
     revocation_registry_signature_artifact: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
+class ProviderReviewRetentionVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    receipt_artifact: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    signature_artifact: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    checkpoint_artifact: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    export_artifact: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    service_public_key_artifact: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    service_public_key_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_service_id: str = Field(min_length=1, max_length=256)
+    provider_bundle_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    last_seen_pin_artifact: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
 DECISION_DB_PATH = Path(os.getenv(
     "AETHERSTACK_DECISION_DB_PATH", str(ROOT / "data/state/aetherstack_decisions.sqlite3")
 ))
@@ -292,6 +305,8 @@ def browser_auth_session(request: Request):
         "trial_action_permissions": {
             "can_record_operator_decision": local_mode or "aetherstack:trial:decision-owner" in identity.roles,
             "can_report_outcomes": local_mode or "aetherstack:trial:outcome-reviewer" in identity.roles,
+            "can_review_provider_packages": (not local_mode
+                and PROVIDER_REVIEW_PACKAGE_REVIEWER_ROLE in identity.roles),
         },
     }
 
@@ -1224,6 +1239,71 @@ def get_private_evidence_bundle_reconciliation_history(
     except OSError:
         raise HTTPException(503, "Tenant bundle history is unavailable") from None
     return JSONResponse(history, headers={"Cache-Control": "private, no-store"})
+
+
+@app.post(API + "/private-evidence/bundles/{bundle_sha256}/retention/verify")
+def verify_private_evidence_bundle_retention_receipt(
+    request: Request, bundle_sha256: str, body: ProviderReviewRetentionVerifyRequest,
+):
+    """Verify tenant-held retention evidence without contacting or trusting a provider."""
+    identity = request.state.identity
+    if (request.app.state.auth_config.mode != "oidc_api"
+            or PROVIDER_REVIEW_PACKAGE_REVIEWER_ROLE not in identity.roles):
+        raise HTTPException(403, "The provider-review package reviewer OIDC role is required")
+    if not re.fullmatch(r"[0-9a-f]{64}", bundle_sha256):
+        raise HTTPException(404, "Private evidence bundle not found")
+    try:
+        audit = _private_evidence_audit()
+        tenant_id = identity.tenant_id
+        bundle = PrivateEvidenceStore(PRIVATE_EVIDENCE_ROOT, ROOT).get_bundle(tenant_id, bundle_sha256)
+        if bundle is None:
+            raise HTTPException(404, "Private evidence bundle not found")
+        audit.record_private_evidence_action(
+            actor_sub=identity.subject, tenant_id=tenant_id,
+            action="private_evidence.bundle_retention_receipt_verification",
+            record_id=bundle_sha256,
+        )
+    except HTTPException:
+        raise
+    except PrivateEvidenceError:
+        raise HTTPException(503, "Private evidence bundle integrity check failed") from None
+    except (AuditChainIntegrityError, OSError):
+        raise HTTPException(503, "Tenant evidence audit or bundle storage is unavailable") from None
+
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from scripts.provider_review_checkpoint_retention import read_object, verify_receipt
+        from scripts.restore_private_evidence_bundle import restore_bundle
+
+        with tempfile.TemporaryDirectory(prefix="aetherstack-provider-retention-") as temp_root:
+            package_root = Path(temp_root) / "restored"
+            restore_bundle(bundle, package_root)
+            receipt_path = _governance_file(package_root, body.receipt_artifact)
+            signature_path = _governance_file(package_root, body.signature_artifact)
+            checkpoint_path = _governance_file(package_root, body.checkpoint_artifact)
+            export_path = _governance_file(package_root, body.export_artifact)
+            public_key_path = _governance_file(package_root, body.service_public_key_artifact)
+            public_key_bytes = public_key_path.read_bytes()
+            if hashlib.sha256(public_key_bytes).hexdigest() != body.service_public_key_sha256:
+                raise ValueError("provider_review_retention_service_public_key_digest_mismatch")
+            public_key = serialization.load_pem_public_key(public_key_bytes)
+            if not isinstance(public_key, Ed25519PublicKey):
+                raise ValueError("provider_review_retention_requires_ed25519_public_key")
+            last_seen_path = (_governance_file(package_root, body.last_seen_pin_artifact)
+                              if body.last_seen_pin_artifact else None)
+            report = verify_receipt(
+                read_object(receipt_path), read_object(signature_path),
+                read_object(checkpoint_path), read_object(export_path),
+                public_key=public_key, expected_service_id=body.expected_service_id,
+                expected_tenant_id=tenant_id, expected_bundle_sha256=body.provider_bundle_sha256,
+                last_seen=read_object(last_seen_path) if last_seen_path else None,
+            )
+    except HTTPException:
+        raise
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(422, str(exc)) from None
+    return JSONResponse(report, headers={"Cache-Control": "private, no-store"})
 
 
 @app.post(API + "/private-evidence/bundles/{bundle_sha256}/reconcile")

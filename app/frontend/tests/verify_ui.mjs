@@ -192,6 +192,11 @@ try {
           await page.getByRole("link", { name: "Explore tradeoff labs" }).waitFor();
           const privateWorkspace = page.locator('section[aria-labelledby="private-evidence-title"]');
           await privateWorkspace.getByText("Local mode uses the shared", { exact: false }).waitFor();
+          const retentionReview = privateWorkspace.locator('section[aria-label="Provider review evidence bundle"]');
+          await retentionReview.getByText("Verify retained history checkpoint", { exact: true }).click();
+          const retentionButton = retentionReview.getByRole("button", { name: "Verify tenant retention receipt" });
+          assert.equal(await retentionButton.isDisabled(), true, "local mode must not present provider-review OIDC authority");
+          await retentionReview.getByText(/This action requires the aetherstack:trial:provider-review-package-reviewer OIDC role/).waitFor();
           await privateWorkspace.getByText(/Retention is indefinite until a tenant member deletes a record/).waitFor();
           await privateWorkspace.getByRole("status").filter({ hasText: /Private records are scoped|No private evidence has been imported/ }).waitFor();
           if (width === 1280 && colorScheme === "light") {

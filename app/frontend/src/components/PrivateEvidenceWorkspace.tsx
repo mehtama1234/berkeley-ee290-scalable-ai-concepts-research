@@ -94,10 +94,11 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
+function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage, canVerifyRetention }: {
   busy: boolean;
   setBusy: (value: boolean) => void;
   setMessage: (value: string) => void;
+  canVerifyRetention: boolean;
 }) {
   const [bundleDigest, setBundleDigest] = useState("");
   const [preregistrationId, setPreregistrationId] = useState("");
@@ -115,6 +116,16 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
   const [history, setHistory] = useState<ReconciliationHistory | null>(null);
   const [historyPages, setHistoryPages] = useState<ReconciliationHistory[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
+  const [providerBundleDigest, setProviderBundleDigest] = useState("");
+  const [retentionReceiptArtifact, setRetentionReceiptArtifact] = useState("retention-receipt.json");
+  const [retentionSignatureArtifact, setRetentionSignatureArtifact] = useState("retention-signature.json");
+  const [retentionCheckpointArtifact, setRetentionCheckpointArtifact] = useState("checkpoint.json");
+  const [retentionExportArtifact, setRetentionExportArtifact] = useState("history-export.json");
+  const [retentionPublicKeyArtifact, setRetentionPublicKeyArtifact] = useState("retention-service-public.pem");
+  const [retentionPublicKeySha256, setRetentionPublicKeySha256] = useState("");
+  const [retentionServiceId, setRetentionServiceId] = useState("");
+  const [lastSeenArtifact, setLastSeenArtifact] = useState("");
+  const [retentionResult, setRetentionResult] = useState<Record<string, unknown> | null>(null);
 
   async function loadHistory(digest: string, beforeAuditId?: number, append = false) {
     if (!/^[0-9a-f]{64}$/.test(digest)) {
@@ -250,6 +261,36 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
     } finally { setBusy(false); }
   }
 
+  async function verifyRetentionReceipt() {
+    if (!bundleDigest || !/^[0-9a-f]{64}$/.test(providerBundleDigest) ||
+        !/^[0-9a-f]{64}$/.test(retentionPublicKeySha256) || !retentionServiceId.trim()) return;
+    setBusy(true);
+    setRetentionResult(null);
+    setMessage("Verifying the tenant-held retention receipt and its exact checkpoint/export bindings…");
+    try {
+      const body: Record<string, string> = {
+        receipt_artifact: retentionReceiptArtifact.trim(),
+        signature_artifact: retentionSignatureArtifact.trim(),
+        checkpoint_artifact: retentionCheckpointArtifact.trim(),
+        export_artifact: retentionExportArtifact.trim(),
+        service_public_key_artifact: retentionPublicKeyArtifact.trim(),
+        service_public_key_sha256: retentionPublicKeySha256.trim(),
+        expected_service_id: retentionServiceId.trim(),
+        provider_bundle_sha256: providerBundleDigest,
+      };
+      if (lastSeenArtifact.trim()) body.last_seen_pin_artifact = lastSeenArtifact.trim();
+      const response = await apiFetch(base + `api/v1/private-evidence/bundles/${encodeURIComponent(bundleDigest)}/retention/verify`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+      if (!response.ok) throw Error(typeof payload.detail === "string" ? payload.detail : `Retention receipt verification rejected (${response.status})`);
+      setRetentionResult(payload);
+      setMessage("Receipt mechanics verified under the supplied key and tenant scope. This does not authenticate the service or establish external durability, latest-head status, or rollback protection.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Retention receipt verification failed.");
+    } finally { setBusy(false); }
+  }
+
   return <section className="provider-review-bundle" aria-label="Provider review evidence bundle">
     <h3>Provider-review package</h3>
     <p>Upload the package’s individual artifact files. The API stores exact bytes under this tenant; reconciliation requires the <code>aetherstack:trial:provider-review-package-reviewer</code> OIDC role and a tenant preregistration. A stored or accepted package does not authorize evidence use or production access.</p>
@@ -294,10 +335,28 @@ function ProviderReviewBundleWorkflow({ busy, setBusy, setMessage }: {
       <button type="button" disabled={busy || !bundleDigest || !preregistrationId.trim() || !isApiLive()} onClick={() => void reconcileBundle()}>Reconcile package as authorized reviewer</button>
     </details>
     {result && <pre aria-label="Provider review reconciliation result">{JSON.stringify(result, null, 2)}</pre>}
+    <details>
+      <summary>Verify retained history checkpoint</summary>
+      <p>This review reads the exact artifacts from this tenant’s stored evidence bundle and writes a hash-only access event to the tenant audit chain. It makes no network call. Obtain the service identifier, service public-key digest, and any last-seen head from separately controlled configuration. A signature check under a supplied key does not authenticate the service or prove independent retention.</p>
+      <label>Provider-review bundle SHA-256 in the signed history<input aria-label="Retention provider-review bundle SHA-256" value={providerBundleDigest} onChange={(event) => setProviderBundleDigest(event.currentTarget.value)} /></label>
+      <label>Retention receipt artifact<input aria-label="Retention receipt artifact" value={retentionReceiptArtifact} onChange={(event) => setRetentionReceiptArtifact(event.currentTarget.value)} /></label>
+      <label>Retention signature artifact<input aria-label="Retention signature artifact" value={retentionSignatureArtifact} onChange={(event) => setRetentionSignatureArtifact(event.currentTarget.value)} /></label>
+      <label>Signed checkpoint artifact<input aria-label="Retention checkpoint artifact" value={retentionCheckpointArtifact} onChange={(event) => setRetentionCheckpointArtifact(event.currentTarget.value)} /></label>
+      <label>Complete history export artifact<input aria-label="Retention history export artifact" value={retentionExportArtifact} onChange={(event) => setRetentionExportArtifact(event.currentTarget.value)} /></label>
+      <label>Service public-key artifact<input aria-label="Retention service public-key artifact" value={retentionPublicKeyArtifact} onChange={(event) => setRetentionPublicKeyArtifact(event.currentTarget.value)} /></label>
+      <label>Expected service public-key file SHA-256<input aria-label="Retention expected service public-key SHA-256" value={retentionPublicKeySha256} onChange={(event) => setRetentionPublicKeySha256(event.currentTarget.value)} /></label>
+      <label>Expected service identifier<input aria-label="Retention expected service identifier" value={retentionServiceId} onChange={(event) => setRetentionServiceId(event.currentTarget.value)} /></label>
+      <label>Optional last-seen head pin artifact<input aria-label="Retention last-seen pin artifact" value={lastSeenArtifact} onChange={(event) => setLastSeenArtifact(event.currentTarget.value)} /></label>
+      <p>A last-seen pin must bind this tenant and provider bundle, the expected service ID and key ID, generation, checkpoint sequence, and checkpoint digest. A pin stored in this same artifact bundle is only a local comparison and does not establish rollback protection.</p>
+      {!canVerifyRetention && <p>This action requires the <code>aetherstack:trial:provider-review-package-reviewer</code> OIDC role.</p>}
+      <button type="button" disabled={busy || !canVerifyRetention || !isApiLive() || !bundleDigest || !/^[0-9a-f]{64}$/.test(providerBundleDigest) || !/^[0-9a-f]{64}$/.test(retentionPublicKeySha256) || !retentionServiceId.trim()} onClick={() => void verifyRetentionReceipt()}>Verify tenant retention receipt</button>
+      {retentionResult && <pre aria-label="Provider review retention verification result">{JSON.stringify(retentionResult, null, 2)}</pre>}
+      <p>Service identity authenticated: no. External durability verified: no. Independent latest-head assurance: no. Rollback protection: no. Evidence use, held-out execution, and production access: not authorized.</p>
+    </details>
   </section>;
 }
 
-export function PrivateEvidenceWorkspace() {
+export function PrivateEvidenceWorkspace({ canVerifyRetention = false }: { canVerifyRetention?: boolean }) {
   const [records, setRecords] = useState<EvidenceReceipt[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Loading tenant evidence…");
@@ -441,7 +500,7 @@ export function PrivateEvidenceWorkspace() {
         Retention is indefinite until a tenant member deletes a record; no automatic expiry is configured. Deletion removes the evidence and receipt while retaining its content hash and deletion time in local tombstone and audit metadata.
       </p>
       <p>When the API reports a decision source path, you can attach that private record to a matched block. Decision saving re-hashes bytes only within the caller's own tenant directory.</p>
-      <ProviderReviewBundleWorkflow busy={busy} setBusy={setBusy} setMessage={setMessage} />
+      <ProviderReviewBundleWorkflow busy={busy} setBusy={setBusy} setMessage={setMessage} canVerifyRetention={canVerifyRetention} />
       <label>
         Import evidence JSON
         <input

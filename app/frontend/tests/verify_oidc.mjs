@@ -88,7 +88,7 @@ try {
     if (path === "auth/session") {
       await route.fulfill({ contentType: "application/json", body: JSON.stringify({
         draft_scope: createHash("sha256").update(`aetherstack-draft-v1\0mock-tenant-${tokenExchanges}\0mock-operator`).digest("hex"),
-        trial_action_permissions: { can_record_operator_decision: false, can_report_outcomes: false },
+        trial_action_permissions: { can_record_operator_decision: false, can_report_outcomes: false, can_review_provider_packages: true },
       }) });
       return;
     }
@@ -371,6 +371,10 @@ try {
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Sign out" }).waitFor({ timeout: 15_000 });
   await page.getByLabel("Trial feedback permissions").getByText(/requires aetherstack:trial:decision-owner; outcome review: requires aetherstack:trial:outcome-reviewer/).waitFor();
+  const retainedHistoryReview = page.locator('section[aria-label="Provider review evidence bundle"]');
+  await retainedHistoryReview.getByText("Verify retained history checkpoint", { exact: true }).click();
+  assert.equal(await retainedHistoryReview.getByText(/This action requires the aetherstack:trial:provider-review-package-reviewer OIDC role/).count(), 0,
+    "the OIDC session's provider-review permission should reach the retention review control");
   const readinessEvidence = page.locator('section[aria-label="Readiness evidence reference register"]');
   await readinessEvidence.waitFor();
   await readinessEvidence.getByText("References are tenant-scoped append-only citations.").waitFor();

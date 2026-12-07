@@ -106,6 +106,10 @@ def _check_last_seen(receipt: dict, last_seen: dict | None) -> dict:
     if last_seen is None:
         return {"provided": False, "monotonic_against_pin": False}
     try:
+        prior_tenant = last_seen["tenant_id"]
+        prior_bundle = last_seen["bundle_sha256"]
+        prior_service = last_seen["service_id"]
+        prior_key = last_seen["service_key_id"]
         prior_generation = last_seen["generation"]
         prior_sequence = last_seen["checkpoint_sequence"]
         prior_digest = last_seen["checkpoint_sha256"]
@@ -113,6 +117,9 @@ def _check_last_seen(receipt: dict, last_seen: dict | None) -> dict:
         raise ValueError("provider_review_retention_last_seen_pin_invalid") from None
     if type(prior_generation) is not int or type(prior_sequence) is not int:
         raise ValueError("provider_review_retention_last_seen_pin_invalid")
+    if (prior_tenant != receipt["tenant_id"] or prior_bundle != receipt["bundle_sha256"]
+            or prior_service != receipt["service_id"] or prior_key != receipt["service_key_id"]):
+        raise ValueError("provider_review_retention_last_seen_scope_mismatch")
     if (not isinstance(prior_digest, str) or len(prior_digest) != 64
             or any(c not in "0123456789abcdef" for c in prior_digest)):
         raise ValueError("provider_review_retention_last_seen_pin_invalid")

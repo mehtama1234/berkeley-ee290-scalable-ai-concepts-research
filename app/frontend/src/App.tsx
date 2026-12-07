@@ -26,6 +26,7 @@ export function App() {
   const [trialActionPermissions, setTrialActionPermissions] = useState<TrialActionPermissions>({
     can_record_operator_decision: true,
     can_report_outcomes: true,
+    can_review_provider_packages: false,
   });
   useEffect(() => {
     initializeOidc().then(async (enabled) => {

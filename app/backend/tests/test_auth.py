@@ -348,6 +348,9 @@ def test_oidc_api_enforces_roles_and_scopes_decision_records_by_signed_tenant(mo
             "trial-outcome-reviewer-b": Identity("outcome-reviewer-b", "tenant-b", frozenset({
                 "aetherstack:read", "aetherstack:write", "aetherstack:trial:outcome-reviewer",
             })),
+            "provider-package-reviewer": Identity("provider-reviewer", "tenant-a", frozenset({
+                "aetherstack:read", "aetherstack:write", "aetherstack:trial:provider-review-package-reviewer",
+            })),
             "trial-data-steward": Identity("data-steward", "tenant-a", frozenset({
                 "aetherstack:read", "aetherstack:write", "aetherstack:trial:data-steward",
             }), ISSUER),
@@ -605,15 +608,25 @@ def test_oidc_api_enforces_roles_and_scopes_decision_records_by_signed_tenant(mo
         outcome_reviewer_scope = client.get(
             "/api/v1/auth/session", headers={"Authorization": "Bearer trial-outcome-reviewer"}
         ).json()
+        provider_reviewer_scope = client.get(
+            "/api/v1/auth/session", headers={"Authorization": "Bearer provider-package-reviewer"}
+        ).json()
         assert "trial_action_permissions" in writer_scope, writer_scope
         assert writer_scope["trial_action_permissions"] == {
             "can_record_operator_decision": False, "can_report_outcomes": False,
+            "can_review_provider_packages": False,
         }
         assert decision_owner_scope["trial_action_permissions"] == {
             "can_record_operator_decision": True, "can_report_outcomes": False,
+            "can_review_provider_packages": False,
         }
         assert outcome_reviewer_scope["trial_action_permissions"] == {
             "can_record_operator_decision": False, "can_report_outcomes": True,
+            "can_review_provider_packages": False,
+        }
+        assert provider_reviewer_scope["trial_action_permissions"] == {
+            "can_record_operator_decision": False, "can_report_outcomes": False,
+            "can_review_provider_packages": True,
         }
         initial_trial_reviews = client.get(
             "/api/v1/trial/reviews", headers={"Authorization": "Bearer reader-a"}
