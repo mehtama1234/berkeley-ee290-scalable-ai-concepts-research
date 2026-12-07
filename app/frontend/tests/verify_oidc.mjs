@@ -60,6 +60,7 @@ const submittedReadinessReferences = [];
 const submittedHandoffAcknowledgements = [];
 const submittedEvidenceOriginMappings = [];
 let mockHandoffDigest = "e".repeat(64);
+let denyNextHandoffAcknowledgement = false;
 let sourceCheckStatus = "verified";
 const missingApiMocks = [];
 try {
@@ -230,6 +231,15 @@ try {
     }
     if (path === "trial/readiness/handoff/acknowledgements" && route.request().method() === "POST") {
       const input = JSON.parse(route.request().postData() ?? "{}");
+      if (input.protocol_sha256 !== readiness.protocol_sha256 || input.handoff_sha256 !== mockHandoffDigest) {
+        await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "Readiness handoff changed; export and review the current snapshot before acknowledging" }) });
+        return;
+      }
+      if (denyNextHandoffAcknowledgement) {
+        denyNextHandoffAcknowledgement = false;
+        await route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "The Trial Coordinator OIDC role is required to acknowledge this handoff" }) });
+        return;
+      }
       const acknowledgement = {
         ...input, audit_id: submittedHandoffAcknowledgements.length + 1,
         occurred_at: "2026-12-06T00:00:00+00:00", actor_sub: "mock-coordinator",
@@ -285,7 +295,7 @@ try {
     if (path === "trial/readiness/evidence-references" && route.request().method() === "GET") {
       if (submittedHandoffAcknowledgements.length > 0) {
         sourceCheckStatus = "hash_mismatch";
-        mockHandoffDigest = "f".repeat(64);
+        mockHandoffDigest = "9".repeat(64);
       }
       const currentReferences = submittedReadinessReferences.map((item) => ({
         ...item, source_check_status: sourceCheckStatus,
@@ -416,9 +426,15 @@ try {
   assert.match(await readinessEvidence.innerText(), /Data rights and access authorization/, `${await readinessEvidence.innerText()}\nRequests: ${JSON.stringify(protectedRequests)}\nMissing mocks: ${JSON.stringify(missingApiMocks)}`);
   await readinessEvidence.getByRole("table", { name: "Readiness evidence reference coverage by field and owner" }).waitFor();
   assert.match(await readinessEvidence.innerText(), /Coordinator coverage[\s\S]*0\/\d+ open owner actions have citations/);
+  const acknowledgementSection = readinessEvidence.getByRole("region", { name: "Coordinator handoff acknowledgement" });
+  await acknowledgementSection.getByText("Acknowledge reviewed handoff", { exact: true }).click();
+  const appendCoordinatorAcknowledgement = acknowledgementSection.getByRole("button", { name: "Record coordinator review" });
+  assert.equal(await appendCoordinatorAcknowledgement.isDisabled(), true,
+    "coordinator acknowledgement must stay disabled until the exact downloaded packet is available");
   const handoffDownload = page.waitForEvent("download");
   await readinessEvidence.getByRole("button", { name: "Export coordinator handoff (JSON)" }).click();
   assert.equal((await handoffDownload).suggestedFilename(), "aetherstack-trial-readiness-handoff-v1.json");
+  await acknowledgementSection.getByText(/Downloaded review snapshot:/).waitFor();
   const stewardAction = readinessEvidence.locator('article[aria-label="Data Steward: Data rights and access authorization"]');
   await stewardAction.getByText("Attach evidence reference as Data Steward", { exact: true }).click();
   await stewardAction.getByLabel("Evidence reference").fill("synthetic/review-pointer.json");
@@ -436,10 +452,20 @@ try {
   await readinessEvidence.getByRole("button", { name: "Recheck cited sources" }).click();
   await readinessEvidence.getByText(/Current cited-source checks refreshed/).waitFor();
   await stewardAction.getByText("verified", { exact: true }).waitFor();
-  const acknowledgementSection = readinessEvidence.getByRole("region", { name: "Coordinator handoff acknowledgement" });
-  await acknowledgementSection.getByText("Acknowledge reviewed handoff", { exact: true }).click();
   await acknowledgementSection.getByLabel("Review note").fill("Synthetic coordinator reviewed the downloaded handoff.");
-  const appendCoordinatorAcknowledgement = acknowledgementSection.getByRole("button", { name: "Record coordinator review" });
+  mockHandoffDigest = "f".repeat(64);
+  await appendCoordinatorAcknowledgement.click();
+  await readinessEvidence.getByText(/handoff changed after the downloaded review/, { exact: false }).waitFor();
+  assert.equal(submittedHandoffAcknowledgements.length, 0, "stale downloaded handoff must not be recorded");
+  assert.equal(await appendCoordinatorAcknowledgement.isDisabled(), true, "stale packet must require a fresh export before retry");
+  const refreshedHandoffDownload = page.waitForEvent("download");
+  await readinessEvidence.getByRole("button", { name: "Export coordinator handoff (JSON)" }).click();
+  assert.equal((await refreshedHandoffDownload).suggestedFilename(), "aetherstack-trial-readiness-handoff-v1.json");
+  await acknowledgementSection.getByText(/Downloaded review snapshot:/).waitFor();
+  denyNextHandoffAcknowledgement = true;
+  await appendCoordinatorAcknowledgement.click();
+  await readinessEvidence.getByText(/Trial Coordinator role is missing/, { exact: false }).waitFor();
+  assert.equal(submittedHandoffAcknowledgements.length, 0, "403 coordinator denial must not append an acknowledgement");
   await appendCoordinatorAcknowledgement.click();
   await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
     button.disabled && button.textContent?.includes("Recording coordinator review")));
