@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-01T21:18:29+00:00",
+  "generated_at": "2026-12-07T21:37:47+00:00",
   "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
   "source_type": "course",
   "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
-  "files_scanned": 34,
-  "new_files": 17,
+  "files_scanned": 35,
+  "new_files": 1,
   "changed_files": 0,
-  "unchanged_files": 17,
+  "unchanged_files": 34,
   "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
@@ -14,17 +14,33 @@
     {
       "wave": 1,
       "clusters": [
+        "analysis",
         "raw-material",
-        "research-deep-surveys",
-        "analysis"
+        "research-deep-surveys"
       ]
     }
   ],
   "clusters": [
     {
+      "cluster": "analysis",
+      "file_count": 2,
+      "new_or_changed": 1,
+      "total_kb": 20.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/cross-atlas/FLEET-INTELLIGENCE.md",
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/cross-atlas/FLEET-INTELLIGENCE.md",
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ]
+    },
+    {
       "cluster": "raw-material",
       "file_count": 25,
-      "new_or_changed": 8,
+      "new_or_changed": 0,
       "total_kb": 514.5,
       "has_mml_packet": false,
       "needs_action": true,
@@ -66,7 +82,7 @@
     {
       "cluster": "research-deep-surveys",
       "file_count": 8,
-      "new_or_changed": 8,
+      "new_or_changed": 0,
       "total_kb": 38.4,
       "has_mml_packet": false,
       "needs_action": true,
@@ -86,20 +102,6 @@
         "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md",
         "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md",
         "research/deep-surveys/roofline-io-and-kernel-tiling.md"
-      ]
-    },
-    {
-      "cluster": "analysis",
-      "file_count": 1,
-      "new_or_changed": 1,
-      "total_kb": 14.7,
-      "has_mml_packet": false,
-      "needs_action": true,
-      "sample_files": [
-        "analysis/survey/themes-and-3-lens-survey.md"
-      ],
-      "all_files": [
-        "analysis/survey/themes-and-3-lens-survey.md"
       ]
     }
   ]
