@@ -27,6 +27,7 @@ interface FleetIntelligence {
 
 export function FleetIntelligencePanel() {
   const [data, setData] = useState<FleetIntelligence | null>(null);
+  const [source, setSource] = useState<"live" | "snapshot">();
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -36,6 +37,12 @@ export function FleetIntelligencePanel() {
         if (!res.ok) throw new Error("fallback");
         return res.json();
       })
+      .then((value) => {
+        if (!ctrl.signal.aborted) {
+          setSource("live");
+          setData(value);
+        }
+      })
       .catch(() =>
         fetch(base + "static-data/cross-atlas-intelligence.json", {
           signal: ctrl.signal,
@@ -44,7 +51,12 @@ export function FleetIntelligencePanel() {
           return res.json();
         }),
       )
-      .then(setData)
+      .then((value) => {
+        if (value && !ctrl.signal.aborted) {
+          setSource("snapshot");
+          setData(value);
+        }
+      })
       .catch(() => {
         if (!ctrl.signal.aborted) setError(true);
       });
@@ -74,6 +86,11 @@ export function FleetIntelligencePanel() {
   return (
     <section id="fleet-intelligence">
       <h2>Cross-Atlas Fleet Intelligence</h2>
+      <p role="status">
+        <strong>{source === "live" ? "Live backend report" : "Static repository snapshot"}</strong>
+        {" · Generated "}{new Date(data.generated_at).toLocaleString()}
+        {source === "snapshot" && " · This snapshot can be stale and is not tenant-specific."}
+      </p>
       <p>
         Unified first-principles graph across{" "}
         <strong>{data.totals.repos_scanned}</strong> mounted repositories,{" "}
