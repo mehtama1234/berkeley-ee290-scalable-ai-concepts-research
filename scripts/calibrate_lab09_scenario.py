@@ -31,6 +31,7 @@ from scripts.lab09_runtime_trust_pin import (verify_runtime_pin as verify_lab09_
 from scripts.lab09_runtime_pin_origin_review import verify_review as verify_lab09_runtime_pin_origin_review
 from scripts.lab09_runtime_pin_origin_review_registry import (verify_checkpoint as verify_lab09_runtime_review_checkpoint,
     verify_read_only_current_head as verify_lab09_runtime_review_head_mount)
+from scripts.lab09_runtime_pin_review_deployment_policy import verify_policy as verify_lab09_runtime_deployment_policy
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 BOOTSTRAP_RESAMPLES = 10_000
@@ -87,10 +88,16 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         runtime_pin_origin_review_checkpoint_trust_manifest: Path | None = None,
         runtime_pin_origin_review_checkpoint_trust_manifest_sha256: str | None = None,
         runtime_pin_origin_review_checkpoint_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_signature: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_public_key: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_trust_manifest: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_trust_manifest_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_sha256: str | None = None,
         runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
         runtime_pin_statvfs_fn=None) -> dict:
     bundle_schema = bundle.get("schema") if isinstance(bundle, dict) else None
-    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4", "aetherstack.lab09-calibration-input/5", "aetherstack.lab09-calibration-input/6", "aetherstack.lab09-calibration-input/7", "aetherstack.lab09-calibration-input/8"}:
+    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4", "aetherstack.lab09-calibration-input/5", "aetherstack.lab09-calibration-input/6", "aetherstack.lab09-calibration-input/7", "aetherstack.lab09-calibration-input/8", "aetherstack.lab09-calibration-input/9"}:
         raise ValueError("unsupported Lab 09 calibration input schema")
     schema_version = f"v{bundle_schema.rsplit('/', 1)[1]}"
     schema = decode_unique_json((ROOT / f"vision/schemas/lab09-calibration-input-{schema_version}.schema.json").read_text(encoding="utf-8"))
@@ -132,7 +139,7 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
     rights_evidence = {"cohort_manifest_rights_decision_verified": False,
         "internal_evaluation_use_permitted": False, "rights_decision_sha256": None,
         "rights_decision_owner": None, "production_data_rights_gate": False}
-    if schema_version in {"v2", "v3", "v4", "v5", "v6", "v7", "v8"}:
+    if schema_version in {"v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"}:
         receipt_raw = _read_pinned(source_root, bundle["cohort_manifest_receipt"]["source_reference"], bundle["cohort_manifest_receipt"]["source_sha256"])
         receipt = decode_unique_json(receipt_raw.decode("utf-8"))
         rights_pins = {}
@@ -153,7 +160,7 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         rights_evidence = {"cohort_manifest_rights_decision_verified": True,
             "internal_evaluation_use_permitted": True, "rights_decision_sha256": verified["rights_decision_sha256"],
             "rights_decision_owner": verified["rights_decision_owner"], "production_data_rights_gate": False}
-    if schema_version in {"v3", "v4", "v5", "v6", "v7", "v8"}:
+    if schema_version in {"v3", "v4", "v5", "v6", "v7", "v8", "v9"}:
         custody_paths = {}
         for key in ("split_custody_attestation", "split_custody_signature", "split_custody_public_key", "split_custody_trust_manifest"):
             pin = bundle[key]
@@ -188,8 +195,14 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         "runtime_pin_origin_review_registry_read_only_mount_verified": False,
         "runtime_pin_origin_review_registry_checkpoint_read_only_mount_verified": False,
         "runtime_pin_origin_review_registry_checkpoint_origin_independently_authenticated": False,
-        "runtime_pin_origin_review_rollback_protection_independently_verified": False}
-    if schema_version in {"v4", "v5", "v6", "v7", "v8"}:
+        "runtime_pin_origin_review_rollback_protection_independently_verified": False,
+        "runtime_pin_origin_review_deployment_policy_verified": False,
+        "runtime_pin_origin_review_deployment_policy_sha256": None,
+        "runtime_pin_origin_review_deployment_owner_id": None,
+        "runtime_pin_origin_review_deployment_checkpoint_binding_matched": False,
+        "runtime_pin_origin_review_deployment_trust_manifest_origin_independently_verified": False,
+        "runtime_pin_origin_review_deployment_rollback_protection_independently_verified": False}
+    if schema_version in {"v4", "v5", "v6", "v7", "v8", "v9"}:
         approval_pin = bundle["trust_pin_approval_trust_manifest"]
         approval_raw = _read_pinned(source_root, approval_pin["source_reference"], approval_pin["source_sha256"])
         approval_sha = hashlib.sha256(approval_raw).hexdigest()
@@ -220,9 +233,9 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         for key, pin in (("trust_pin_approval_trust_manifest", approval_pin), ("trust_pin_approval_public_key", public_pin)):
             source_pins.add((pin["source_reference"], pin["source_sha256"]))
         trust_pin_provenance["approval_signer_trust_manifest_origin_independently_verified"] = False
-    if schema_version in {"v5", "v6", "v7", "v8"}:
+    if schema_version in {"v5", "v6", "v7", "v8", "v9"}:
         if approval_trust_runtime_pin is None or approval_trust_runtime_pin_sha256 is None:
-            raise ValueError("v5-v8 calibration requires an externally supplied approval trust runtime pin and its exact file digest")
+            raise ValueError("v5-v9 calibration requires an externally supplied approval trust runtime pin and its exact file digest")
         if Path(approval_trust_runtime_pin).resolve().is_relative_to(source_root):
             raise ValueError("approval trust runtime pin must be outside the source bundle")
         runtime_pin_report = verify_lab09_runtime_trust_pin(approval_trust_runtime_pin,
@@ -230,12 +243,12 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         source_pins.add(("runtime://lab09/approval-trust-policy", runtime_pin_report["runtime_pin_file_sha256"]))
         trust_pin_provenance["approval_signer_trust_manifest_runtime_pin_matched"] = True
         trust_pin_provenance["approval_trust_runtime_pin_read_only_mount_verified"] = False
-    if schema_version in {"v6", "v7", "v8"}:
+    if schema_version in {"v6", "v7", "v8", "v9"}:
         custody_args = (runtime_pin_custody_approval, runtime_pin_custody_signature,
             runtime_pin_custody_public_key, runtime_pin_custody_trust_manifest,
             runtime_pin_custody_trust_manifest_sha256, runtime_pin_custody_approval_sha256)
         if any(value is None for value in custody_args):
-            raise ValueError("v6-v8 calibration requires an externally supplied runtime pin custody approval, signature, key, trust manifest, and exact digests")
+            raise ValueError("v6-v9 calibration requires an externally supplied runtime pin custody approval, signature, key, trust manifest, and exact digests")
         external_paths = (runtime_pin_custody_approval, runtime_pin_custody_signature,
             runtime_pin_custody_public_key, runtime_pin_custody_trust_manifest)
         if any(Path(path).resolve().is_relative_to(source_root) for path in external_paths):
@@ -262,12 +275,12 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
                 raise ValueError("runtime pin custody evidence could not be read")
             source_pins.add((f"runtime://lab09/{label}", digest))
     review_report = None
-    if schema_version in {"v7", "v8"}:
+    if schema_version in {"v7", "v8", "v9"}:
         review_args = (runtime_pin_origin_review, runtime_pin_origin_review_signature,
             runtime_pin_origin_review_public_key, runtime_pin_origin_review_trust_manifest,
             runtime_pin_origin_review_trust_manifest_sha256, runtime_pin_origin_review_sha256)
         if any(value is None for value in review_args):
-            raise ValueError("v7-v8 calibration requires an external independent runtime-pin review, signature, reviewer key, trust manifest, and exact digests")
+            raise ValueError("v7-v9 calibration requires an external independent runtime-pin review, signature, reviewer key, trust manifest, and exact digests")
         review_paths = (runtime_pin_origin_review, runtime_pin_origin_review_signature,
             runtime_pin_origin_review_public_key, runtime_pin_origin_review_trust_manifest)
         if any(Path(path).resolve().is_relative_to(source_root) for path in review_paths):
@@ -295,14 +308,14 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         trust_pin_provenance["runtime_pin_origin_review_reviewer_key_id"] = review_report["reviewer_key_id"]
         for label, digest in review_report["evidence_file_sha256"].items():
             source_pins.add((f"runtime://lab09/runtime-pin-origin-review-{label}", digest))
-    if schema_version == "v8":
+    if schema_version in {"v8", "v9"}:
         checkpoint_args = (runtime_pin_origin_review_registry, runtime_pin_origin_review_checkpoint,
             runtime_pin_origin_review_checkpoint_signature, runtime_pin_origin_review_checkpoint_public_key,
             runtime_pin_origin_review_checkpoint_trust_manifest,
             runtime_pin_origin_review_checkpoint_trust_manifest_sha256,
             runtime_pin_origin_review_checkpoint_sha256)
         if any(value is None for value in checkpoint_args):
-            raise ValueError("v8 calibration requires an externally checkpointed runtime-pin review registry and exact checkpoint digest")
+            raise ValueError("v8-v9 calibration requires an externally checkpointed runtime-pin review registry and exact checkpoint digest")
         checkpoint_paths = (runtime_pin_origin_review_registry, runtime_pin_origin_review_checkpoint,
             runtime_pin_origin_review_checkpoint_signature, runtime_pin_origin_review_checkpoint_public_key,
             runtime_pin_origin_review_checkpoint_trust_manifest)
@@ -343,6 +356,38 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
             "runtime_pin_origin_review_rollback_protection_independently_verified": False})
         for label, digest in checkpoint_report["evidence_file_sha256"].items():
             source_pins.add((f"runtime://lab09/runtime-pin-origin-review-registry-{label}", digest))
+    if schema_version == "v9":
+        policy_args = (runtime_pin_origin_review_deployment_policy,
+            runtime_pin_origin_review_deployment_policy_signature,
+            runtime_pin_origin_review_deployment_policy_public_key,
+            runtime_pin_origin_review_deployment_policy_trust_manifest,
+            runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
+            runtime_pin_origin_review_deployment_policy_sha256)
+        if any(value is None for value in policy_args):
+            raise ValueError("v9 calibration requires a separately pinned and signed deployment policy for the current checkpoint")
+        policy_paths = (runtime_pin_origin_review_deployment_policy,
+            runtime_pin_origin_review_deployment_policy_signature,
+            runtime_pin_origin_review_deployment_policy_public_key,
+            runtime_pin_origin_review_deployment_policy_trust_manifest)
+        if any(Path(path).resolve().is_relative_to(source_root) for path in policy_paths):
+            raise ValueError("runtime pin deployment policy materials must be outside the source bundle")
+        deployment_report = verify_lab09_runtime_deployment_policy(
+            policy_path=runtime_pin_origin_review_deployment_policy,
+            signature_path=runtime_pin_origin_review_deployment_policy_signature,
+            public_key_path=runtime_pin_origin_review_deployment_policy_public_key,
+            trust_manifest_path=runtime_pin_origin_review_deployment_policy_trust_manifest,
+            trust_manifest_sha256=runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
+            expected_policy_sha256=runtime_pin_origin_review_deployment_policy_sha256,
+            expected_calibration_input_sha256=_digest(bundle), checkpoint=checkpoint_report)
+        trust_pin_provenance.update({
+            "runtime_pin_origin_review_deployment_policy_verified": deployment_report["deployment_policy_signature_verified"],
+            "runtime_pin_origin_review_deployment_policy_sha256": deployment_report["policy_sha256"],
+            "runtime_pin_origin_review_deployment_owner_id": deployment_report["deployment_owner_id"],
+            "runtime_pin_origin_review_deployment_checkpoint_binding_matched": deployment_report["checkpoint_binding_matched"],
+            "runtime_pin_origin_review_deployment_trust_manifest_origin_independently_verified": False,
+            "runtime_pin_origin_review_deployment_rollback_protection_independently_verified": False})
+        for label, digest in deployment_report["evidence_file_sha256"].items():
+            source_pins.add((f"runtime://lab09/runtime-pin-review-deployment-policy-{label}", digest))
     if not isinstance(manifest, dict):
         raise ValueError("cohort manifest must be a JSON object")
     if (manifest.get("schema") != "aetherstack.lab09-calibration-cohort/1"
@@ -462,9 +507,9 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         "promotion_status": "blocked_pending_responsible_operator_review",
         "artifact_sha256": "",
     }
-    if schema_version in {"v3", "v4", "v5", "v6", "v7", "v8"}:
+    if schema_version in {"v3", "v4", "v5", "v6", "v7", "v8", "v9"}:
         artifact["split_custody_evidence"] = split_custody_evidence
-    if schema_version in {"v4", "v5", "v6", "v7", "v8"}:
+    if schema_version in {"v4", "v5", "v6", "v7", "v8", "v9"}:
         artifact["trust_pin_provenance_evidence"] = trust_pin_provenance
     artifact["artifact_sha256"] = _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"})
     output_schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text(encoding="utf-8"))
@@ -492,13 +537,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-pin-origin-review-trust-manifest", type=Path, help="reviewer trust manifest (required for input v7/v8)")
     parser.add_argument("--runtime-pin-origin-review-trust-manifest-sha256", help="external reviewer trust digest (required for input v7/v8)")
     parser.add_argument("--runtime-pin-origin-review-sha256", help="externally configured review receipt digest (required for input v7/v8)")
-    parser.add_argument("--runtime-pin-origin-review-registry", type=Path, help="external hash-linked review registry (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint", type=Path, help="signed registry current-head checkpoint (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint-signature", type=Path, help="checkpoint signature (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint-public-key", type=Path, help="checkpoint signer public key (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest", type=Path, help="checkpoint signer trust policy (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest-sha256", help="externally pinned checkpoint trust policy digest (required for input v8)")
-    parser.add_argument("--runtime-pin-origin-review-checkpoint-sha256", help="externally pinned current checkpoint digest (required for input v8)")
+    parser.add_argument("--runtime-pin-origin-review-registry", type=Path, help="external hash-linked review registry (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint", type=Path, help="signed registry current-head checkpoint (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint-signature", type=Path, help="checkpoint signature (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint-public-key", type=Path, help="checkpoint signer public key (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest", type=Path, help="checkpoint signer trust policy (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest-sha256", help="externally pinned checkpoint trust policy digest (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-checkpoint-sha256", help="externally pinned current checkpoint digest (required for input v8/v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy", type=Path, help="signed deployment policy bound to the current checkpoint (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-signature", type=Path, help="deployment policy signature (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-public-key", type=Path, help="deployment policy signer public key (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest", type=Path, help="deployment policy signer trust manifest (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest-sha256", help="separately configured deployment policy trust digest (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sha256", help="separately configured current deployment policy digest (required for input v9)")
     args = parser.parse_args(argv)
     try:
         input_digest, _, raw = hash_file_no_follow(args.input, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -526,7 +577,13 @@ def main(argv: list[str] | None = None) -> int:
             runtime_pin_origin_review_checkpoint_public_key=args.runtime_pin_origin_review_checkpoint_public_key,
             runtime_pin_origin_review_checkpoint_trust_manifest=args.runtime_pin_origin_review_checkpoint_trust_manifest,
             runtime_pin_origin_review_checkpoint_trust_manifest_sha256=args.runtime_pin_origin_review_checkpoint_trust_manifest_sha256,
-            runtime_pin_origin_review_checkpoint_sha256=args.runtime_pin_origin_review_checkpoint_sha256)
+            runtime_pin_origin_review_checkpoint_sha256=args.runtime_pin_origin_review_checkpoint_sha256,
+            runtime_pin_origin_review_deployment_policy=args.runtime_pin_origin_review_deployment_policy,
+            runtime_pin_origin_review_deployment_policy_signature=args.runtime_pin_origin_review_deployment_policy_signature,
+            runtime_pin_origin_review_deployment_policy_public_key=args.runtime_pin_origin_review_deployment_policy_public_key,
+            runtime_pin_origin_review_deployment_policy_trust_manifest=args.runtime_pin_origin_review_deployment_policy_trust_manifest,
+            runtime_pin_origin_review_deployment_policy_trust_manifest_sha256=args.runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
+            runtime_pin_origin_review_deployment_policy_sha256=args.runtime_pin_origin_review_deployment_policy_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, ValidationError) as exc:
         print(json.dumps({"valid": False, "input_sha256": locals().get("input_digest"), "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2

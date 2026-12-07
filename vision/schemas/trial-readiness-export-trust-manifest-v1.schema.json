@@ -107,7 +107,8 @@
                 "lab09_split_custody_attestation",
                 "lab09_runtime_trust_pin_custody_approval",
                 "lab09_runtime_pin_origin_review",
-                "lab09_runtime_pin_origin_review_registry_checkpoint"
+                "lab09_runtime_pin_origin_review_registry_checkpoint",
+                "lab09_runtime_pin_review_deployment_policy"
               ]
             }
           },

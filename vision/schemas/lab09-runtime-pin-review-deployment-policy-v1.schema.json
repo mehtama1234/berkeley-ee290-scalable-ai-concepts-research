@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-pin-review-deployment-policy-v1.schema.json",
+  "title": "Lab 09 runtime pin review deployment policy v1",
+  "description": "A signed deployment owner acknowledgement binding exact Lab 09 checkpoint bytes and signer policy. It is not proof of trust-root origin or rollback protection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policy_id", "deployment_owner_id", "calibration_input_sha256", "checkpoint_sha256", "checkpoint_trust_manifest_sha256", "registry_sha256", "registry_entry_count", "head_entry_sha256", "head_review_sha256", "issued_at", "expires_at", "trust_manifest_sha256", "authorization_changed", "production_access_granted", "policy_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-runtime-pin-review-deployment-policy/1"},
+    "policy_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "deployment_owner_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "calibration_input_sha256": {"$ref": "#/$defs/digest"},
+    "checkpoint_sha256": {"$ref": "#/$defs/digest"},
+    "checkpoint_trust_manifest_sha256": {"$ref": "#/$defs/digest"},
+    "registry_sha256": {"$ref": "#/$defs/digest"},
+    "registry_entry_count": {"type": "integer", "minimum": 1},
+    "head_entry_sha256": {"$ref": "#/$defs/digest"},
+    "head_review_sha256": {"$ref": "#/$defs/digest"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"$ref": "#/$defs/digest"},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "policy_sha256": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

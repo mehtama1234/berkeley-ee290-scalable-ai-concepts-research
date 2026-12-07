@@ -21,6 +21,7 @@ from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_
     create_custody_approval, sign_custody_approval)
 from scripts import lab09_runtime_pin_origin_review as pin_origin_review
 from scripts import lab09_runtime_pin_origin_review_registry as pin_review_registry
+from scripts import lab09_runtime_pin_review_deployment_policy as pin_deployment_policy
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -571,6 +572,123 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
         calibration.calibrate(bundle,source_root,**{**v6_args,**review_args_v8_first,**checkpoint_args})
     with pytest.raises(ValueError,match="external_digest_mismatch"):
         calibration.calibrate(bundle,source_root,**{**v8_args,"runtime_pin_origin_review_checkpoint_sha256":"0"*64})
+    bundle_v9={**bundle,"schema":"aetherstack.lab09-calibration-input/9"}
+    input_v9_sha=calibration._digest(bundle_v9)
+    review_v9=pin_origin_review.create_review(review_id="synthetic-lab09-pin-origin-review-v9",
+        reviewer_id="synthetic independent reviewer",calibration_input_sha256=input_v9_sha,
+        pins=pins,sources=sources,valid_for_seconds=1800,now=now)
+    review_v9_path=external/"runtime-pin-origin-review-v9.json"
+    review_v9_path.write_text(json.dumps(review_v9,sort_keys=True,indent=2)+"\n")
+    review_v9_signature=pin_origin_review.sign_review(review_path=review_v9_path,private_key_path=reviewer_private)
+    review_v9_signature_path=external/"runtime-pin-origin-review-v9.signature.json"
+    review_v9_signature_path.write_text(json.dumps(review_v9_signature,sort_keys=True)+"\n")
+    review_v9_verified=pin_origin_review.verify_review(review_path=review_v9_path,
+        signature_path=review_v9_signature_path,public_key_path=reviewer_public_path,
+        trust_manifest_path=reviewer_trust_path,trust_manifest_sha256=reviewer_trust_sha,
+        expected_calibration_input_sha256=input_v9_sha,expected_pins=pins,now=now)
+    registry_v9_path=external/"runtime-pin-origin-review-v9.registry.jsonl"
+    pin_review_registry.append_verified_review(registry_v9_path,review_v9_verified)
+    checkpoint_v9=pin_review_registry.create_checkpoint(registry_path=registry_v9_path,
+        calibration_input_sha256=input_v9_sha,checkpoint_owner_id="synthetic review checkpoint custodian",
+        trust_manifest_path=checkpoint_trust_path,trust_manifest_sha256=checkpoint_trust_sha)
+    checkpoint_v9_path=external/"runtime-pin-origin-review-v9.checkpoint.json"
+    checkpoint_v9_path.write_text(json.dumps(checkpoint_v9,sort_keys=True,indent=2)+"\n")
+    checkpoint_v9_signature=pin_review_registry.sign_checkpoint(checkpoint_path=checkpoint_v9_path,
+        private_key_path=checkpoint_private)
+    checkpoint_v9_signature_path=external/"runtime-pin-origin-review-v9.checkpoint.signature.json"
+    checkpoint_v9_signature_path.write_text(json.dumps(checkpoint_v9_signature,sort_keys=True)+"\n")
+    checkpoint_report_v9=pin_review_registry.verify_checkpoint(
+        checkpoint_path=checkpoint_v9_path,signature_path=checkpoint_v9_signature_path,
+        public_key_path=checkpoint_public_path,trust_manifest_path=checkpoint_trust_path,
+        trust_manifest_sha256=checkpoint_trust_sha,registry_path=registry_v9_path,
+        calibration_input_sha256=input_v9_sha,expected_checkpoint_sha256=checkpoint_v9["checkpoint_sha256"],
+        expected_review_sha256=review_v9["review_sha256"])
+    deployment_key=Ed25519PrivateKey.generate()
+    deployment_private=external/"deployment-policy-private.pem"
+    deployment_private.write_bytes(deployment_key.private_bytes(serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    deployment_public=deployment_key.public_key().public_bytes(serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    deployment_public_path=external/"deployment-policy-public.pem"; deployment_public_path.write_bytes(deployment_public)
+    deployment_key_id=hashlib.sha256(deployment_key.public_key().public_bytes(
+        serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    deployment_trust={"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"synthetic-lab09-deployment-policy",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":deployment_key_id,"owner":"synthetic deployment owner",
+            "allowed_artifacts":["lab09_runtime_pin_review_deployment_policy"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    deployment_trust_path=external/"deployment-policy-trust.json"
+    deployment_trust_raw=(json.dumps(deployment_trust,sort_keys=True,separators=(",",":"))+"\n").encode()
+    deployment_trust_path.write_bytes(deployment_trust_raw)
+    deployment_trust_sha=hashlib.sha256(deployment_trust_raw).hexdigest()
+    deployment_policy=pin_deployment_policy.create_policy(policy_id="synthetic-deployment-acceptance-v9",
+        deployment_owner_id="synthetic deployment owner",calibration_input_sha256=input_v9_sha,
+        checkpoint=checkpoint_v9,trust_manifest_sha256=deployment_trust_sha,valid_for_seconds=1800,now=now)
+    deployment_policy_path=external/"runtime-pin-origin-deployment-policy-v9.json"
+    deployment_policy_path.write_text(json.dumps(deployment_policy,sort_keys=True,indent=2)+"\n")
+    deployment_signature=pin_deployment_policy.sign_policy(policy_path=deployment_policy_path,
+        private_key_path=deployment_private)
+    deployment_signature_path=external/"runtime-pin-origin-deployment-policy-v9.signature.json"
+    deployment_signature_path.write_text(json.dumps(deployment_signature,sort_keys=True)+"\n")
+    review_args_v9={**review_args_v8,"runtime_pin_origin_review":review_v9_path,
+        "runtime_pin_origin_review_signature":review_v9_signature_path,
+        "runtime_pin_origin_review_sha256":review_v9["review_sha256"]}
+    checkpoint_args_v9={**checkpoint_args,"runtime_pin_origin_review_registry":registry_v9_path,
+        "runtime_pin_origin_review_checkpoint":checkpoint_v9_path,
+        "runtime_pin_origin_review_checkpoint_signature":checkpoint_v9_signature_path,
+        "runtime_pin_origin_review_checkpoint_sha256":checkpoint_v9["checkpoint_sha256"]}
+    deployment_args={"runtime_pin_origin_review_deployment_policy":deployment_policy_path,
+        "runtime_pin_origin_review_deployment_policy_signature":deployment_signature_path,
+        "runtime_pin_origin_review_deployment_policy_public_key":deployment_public_path,
+        "runtime_pin_origin_review_deployment_policy_trust_manifest":deployment_trust_path,
+        "runtime_pin_origin_review_deployment_policy_trust_manifest_sha256":deployment_trust_sha,
+        "runtime_pin_origin_review_deployment_policy_sha256":deployment_policy["policy_sha256"]}
+    v9_args={**v6_args,**review_args_v9,**checkpoint_args_v9,**deployment_args}
+    estimate_v9=calibration.calibrate(bundle_v9,source_root,**v9_args)
+    provenance_v9=estimate_v9["trust_pin_provenance_evidence"]
+    assert provenance_v9["runtime_pin_origin_review_deployment_policy_verified"] is True
+    assert provenance_v9["runtime_pin_origin_review_deployment_checkpoint_binding_matched"] is True
+    assert provenance_v9["runtime_pin_origin_review_deployment_owner_id"] == "synthetic deployment owner"
+    assert provenance_v9["runtime_pin_origin_review_deployment_trust_manifest_origin_independently_verified"] is False
+    assert provenance_v9["runtime_pin_origin_review_deployment_rollback_protection_independently_verified"] is False
+    assert estimate_v9["limitations"]["held_out_execution_authorized"] is False
+    assert estimate_v9["limitations"]["production_authorization"] is False
+    assert verify_artifact(estimate_v9,bundle_v9,source_root,**v9_args)["valid"] is True
+    with pytest.raises(ValueError,match="deployment_policy_external_digest_mismatch"):
+        calibration.calibrate(bundle_v9,source_root,**{**v9_args,
+            "runtime_pin_origin_review_deployment_policy_sha256":"0"*64})
+    same_owner_policy=pin_deployment_policy.create_policy(policy_id="synthetic-same-owner-policy",
+        deployment_owner_id="synthetic review checkpoint custodian",calibration_input_sha256=input_v9_sha,
+        checkpoint=checkpoint_v9,trust_manifest_sha256=deployment_trust_sha,valid_for_seconds=1800,now=now)
+    same_owner_path=external/"runtime-pin-origin-deployment-policy-same-owner.json"
+    same_owner_path.write_text(json.dumps(same_owner_policy,sort_keys=True,indent=2)+"\n")
+    same_owner_signature=pin_deployment_policy.sign_policy(policy_path=same_owner_path,
+        private_key_path=deployment_private)
+    same_owner_signature_path=external/"runtime-pin-origin-deployment-policy-same-owner.signature.json"
+    same_owner_signature_path.write_text(json.dumps(same_owner_signature,sort_keys=True)+"\n")
+    with pytest.raises(ValueError,match="deployment_policy_owner_not_independent"):
+        pin_deployment_policy.verify_policy(policy_path=same_owner_path,
+            signature_path=same_owner_signature_path,public_key_path=deployment_public_path,
+            trust_manifest_path=deployment_trust_path,trust_manifest_sha256=deployment_trust_sha,
+            expected_policy_sha256=same_owner_policy["policy_sha256"],
+            expected_calibration_input_sha256=input_v9_sha,checkpoint=checkpoint_report_v9,now=now)
+    reused_key_policy=pin_deployment_policy.create_policy(policy_id="synthetic-reused-checkpoint-key",
+        deployment_owner_id="synthetic deployment owner",calibration_input_sha256=input_v9_sha,
+        checkpoint=checkpoint_v9,trust_manifest_sha256=deployment_trust_sha,valid_for_seconds=1800,now=now)
+    reused_key_path=external/"runtime-pin-origin-deployment-policy-reused-key.json"
+    reused_key_path.write_text(json.dumps(reused_key_policy,sort_keys=True,indent=2)+"\n")
+    reused_key_signature=pin_deployment_policy.sign_policy(policy_path=reused_key_path,
+        private_key_path=checkpoint_private)
+    reused_key_signature_path=external/"runtime-pin-origin-deployment-policy-reused-key.signature.json"
+    reused_key_signature_path.write_text(json.dumps(reused_key_signature,sort_keys=True)+"\n")
+    with pytest.raises(ValueError,match="deployment_policy_signer_not_independent"):
+        pin_deployment_policy.verify_policy(policy_path=reused_key_path,
+            signature_path=reused_key_signature_path,public_key_path=checkpoint_public_path,
+            trust_manifest_path=deployment_trust_path,trust_manifest_sha256=deployment_trust_sha,
+            expected_policy_sha256=reused_key_policy["policy_sha256"],
+            expected_calibration_input_sha256=input_v9_sha,checkpoint=checkpoint_report_v9,now=now)
     bundle["schema"]="aetherstack.lab09-calibration-input/5"
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)

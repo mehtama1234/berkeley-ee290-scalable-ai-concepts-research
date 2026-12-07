@@ -39,6 +39,12 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_checkpoint_trust_manifest: Path | None = None,
         runtime_pin_origin_review_checkpoint_trust_manifest_sha256: str | None = None,
         runtime_pin_origin_review_checkpoint_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_signature: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_public_key: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_trust_manifest: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_trust_manifest_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_sha256: str | None = None,
         runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
         runtime_pin_statvfs_fn=None) -> dict:
     if not isinstance(artifact, dict):
@@ -69,6 +75,12 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_checkpoint_trust_manifest=runtime_pin_origin_review_checkpoint_trust_manifest,
         runtime_pin_origin_review_checkpoint_trust_manifest_sha256=runtime_pin_origin_review_checkpoint_trust_manifest_sha256,
         runtime_pin_origin_review_checkpoint_sha256=runtime_pin_origin_review_checkpoint_sha256,
+        runtime_pin_origin_review_deployment_policy=runtime_pin_origin_review_deployment_policy,
+        runtime_pin_origin_review_deployment_policy_signature=runtime_pin_origin_review_deployment_policy_signature,
+        runtime_pin_origin_review_deployment_policy_public_key=runtime_pin_origin_review_deployment_policy_public_key,
+        runtime_pin_origin_review_deployment_policy_trust_manifest=runtime_pin_origin_review_deployment_policy_trust_manifest,
+        runtime_pin_origin_review_deployment_policy_trust_manifest_sha256=runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
+        runtime_pin_origin_review_deployment_policy_sha256=runtime_pin_origin_review_deployment_policy_sha256,
         runtime_pin_mountinfo_path=runtime_pin_mountinfo_path,
         runtime_pin_statvfs_fn=runtime_pin_statvfs_fn)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
@@ -110,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest", type=Path, help="checkpoint signer trust policy (required for input v8)")
     parser.add_argument("--runtime-pin-origin-review-checkpoint-trust-manifest-sha256", help="externally pinned checkpoint trust policy digest (required for input v8)")
     parser.add_argument("--runtime-pin-origin-review-checkpoint-sha256", help="externally pinned current checkpoint digest (required for input v8)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy", type=Path, help="signed deployment policy bound to the current checkpoint (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-signature", type=Path, help="deployment policy signature (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-public-key", type=Path, help="deployment policy signer public key (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest", type=Path, help="deployment policy signer trust manifest (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest-sha256", help="separately configured deployment policy trust digest (required for input v9)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sha256", help="separately configured current deployment policy digest (required for input v9)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -139,7 +157,13 @@ def main(argv: list[str] | None = None) -> int:
             runtime_pin_origin_review_checkpoint_public_key=args.runtime_pin_origin_review_checkpoint_public_key,
             runtime_pin_origin_review_checkpoint_trust_manifest=args.runtime_pin_origin_review_checkpoint_trust_manifest,
             runtime_pin_origin_review_checkpoint_trust_manifest_sha256=args.runtime_pin_origin_review_checkpoint_trust_manifest_sha256,
-            runtime_pin_origin_review_checkpoint_sha256=args.runtime_pin_origin_review_checkpoint_sha256)
+            runtime_pin_origin_review_checkpoint_sha256=args.runtime_pin_origin_review_checkpoint_sha256,
+            runtime_pin_origin_review_deployment_policy=args.runtime_pin_origin_review_deployment_policy,
+            runtime_pin_origin_review_deployment_policy_signature=args.runtime_pin_origin_review_deployment_policy_signature,
+            runtime_pin_origin_review_deployment_policy_public_key=args.runtime_pin_origin_review_deployment_policy_public_key,
+            runtime_pin_origin_review_deployment_policy_trust_manifest=args.runtime_pin_origin_review_deployment_policy_trust_manifest,
+            runtime_pin_origin_review_deployment_policy_trust_manifest_sha256=args.runtime_pin_origin_review_deployment_policy_trust_manifest_sha256,
+            runtime_pin_origin_review_deployment_policy_sha256=args.runtime_pin_origin_review_deployment_policy_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, ValidationError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2

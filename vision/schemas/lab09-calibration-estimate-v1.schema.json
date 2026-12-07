@@ -324,6 +324,14 @@
         "runtime_pin_origin_review_registry_checkpoint_read_only_mount_verified": {"type": "boolean"},
         "runtime_pin_origin_review_registry_checkpoint_origin_independently_authenticated": {"const": false},
         "runtime_pin_origin_review_rollback_protection_independently_verified": {"const": false},
+        "runtime_pin_origin_review_deployment_policy_verified": {"type": "boolean"},
+        "runtime_pin_origin_review_deployment_policy_sha256": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/sourcePin/properties/source_sha256"}]
+        },
+        "runtime_pin_origin_review_deployment_owner_id": {"type": ["string", "null"]},
+        "runtime_pin_origin_review_deployment_checkpoint_binding_matched": {"type": "boolean"},
+        "runtime_pin_origin_review_deployment_trust_manifest_origin_independently_verified": {"const": false},
+        "runtime_pin_origin_review_deployment_rollback_protection_independently_verified": {"const": false},
         "approval_signer_trust_manifest_runtime_pin_matched": {
           "type": "boolean"
         },
