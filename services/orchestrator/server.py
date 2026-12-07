@@ -110,6 +110,7 @@ class FlywheelService:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._lock = threading.RLock()
+        self._cycle_lock = threading.Lock()
         self._failure_lock = threading.Lock()
         self._started_at = _utc_now()
         self._last_cycle_started_at: str | None = None
@@ -163,21 +164,50 @@ class FlywheelService:
         if self._thread:
             self._thread.join(timeout_s)
 
-    def _cycle_loop(self) -> None:
-        while not self._stop.is_set():
+    def run_single_cycle(
+        self,
+        *,
+        extra_prometheus_lines: list[str] | None = None,
+        interactive_queue_depth: int = 0,
+        rlvr_batch_size: int = 8,
+    ) -> dict[str, Any]:
+        if isinstance(interactive_queue_depth, bool) or not isinstance(interactive_queue_depth, int) or not (0 <= interactive_queue_depth <= 10_000):
+            raise ValueError("interactive_queue_depth must be an integer between 0 and 10000")
+        if isinstance(rlvr_batch_size, bool) or not isinstance(rlvr_batch_size, int) or not (1 <= rlvr_batch_size <= 1_024):
+            raise ValueError("rlvr_batch_size must be an integer between 1 and 1024")
+        if extra_prometheus_lines is not None:
+            if not isinstance(extra_prometheus_lines, list) or len(extra_prometheus_lines) > 100:
+                raise ValueError("extra_prometheus_lines must be a list of at most 100 strings")
+            for line in extra_prometheus_lines:
+                if not isinstance(line, str) or len(line) > 1_024:
+                    raise ValueError("each extra_prometheus_lines entry must be a string of at most 1024 characters")
+
+        with self._cycle_lock:
             with self._lock:
                 self._last_cycle_started_at = _utc_now()
             try:
-                cycle = self.orchestrator.run_cycle()
-            except Exception as exc:  # upstream failures must not stop the HTTP service
+                cycle = self.orchestrator.run_cycle(
+                    extra_prometheus_lines=extra_prometheus_lines,
+                    interactive_queue_depth=interactive_queue_depth,
+                    rlvr_batch_size=rlvr_batch_size,
+                )
+            except Exception as exc:
                 with self._lock:
                     self._last_error = f"{type(exc).__name__}: {str(exc)[:240]}"
                     self._last_cycle_at = _utc_now()
-            else:
-                with self._lock:
-                    self._last_cycle = cycle
-                    self._last_error = None
-                    self._last_cycle_at = _utc_now()
+                raise
+            with self._lock:
+                self._last_cycle = cycle
+                self._last_error = None
+                self._last_cycle_at = _utc_now()
+            return cycle
+
+    def _cycle_loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                self.run_single_cycle()
+            except Exception:  # upstream failures must not stop the HTTP service
+                pass
             self._stop.wait(self.cycle_interval_s)
 
     def record_failure(
@@ -315,6 +345,7 @@ class FlywheelService:
                 "rlvr_leases_granted": self.orchestrator.rlvr_leases_granted,
                 "rlvr_leases_deferred": self.orchestrator.rlvr_leases_deferred,
                 "curriculum_tasks_enqueued": self.orchestrator.curriculum_tasks_enqueued,
+                "curriculum_queue_depth": len(self.orchestrator._seen_hashes),
                 "failure_traces": {
                     "received": self._failures_received,
                     "enqueued": self._failures_enqueued,
@@ -328,6 +359,7 @@ class FlywheelService:
             "status": "ok",
             "service": status["service"],
             "cycle_status": status["cycle_status"],
+            "cycles_completed": status["cycles_completed"],
         }
 
     def prometheus_metrics(self) -> str:
@@ -399,8 +431,60 @@ def create_server(host: str, port: int, service: FlywheelService) -> ThreadingHT
             else:
                 self._json(404, {"error": "not_found"})
 
+        def _handle_cycle_post(self) -> None:
+            if not self._authorized({"workbench"} if service.service_tokens is not None else None):
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._json(400, {"error": "invalid_content_length"})
+                return
+            if length < 0 or length > MAX_FAILURE_BODY_BYTES:
+                self._json(413, {"error": "body_too_large", "max_bytes": MAX_FAILURE_BODY_BYTES})
+                return
+            payload: dict[str, Any] = {}
+            if length > 0:
+                if "application/json" not in self.headers.get("Content-Type", ""):
+                    self._json(415, {"error": "content_type_must_be_application_json"})
+                    return
+                try:
+                    decoded = decode_unique_json(self.rfile.read(length).decode("utf-8"))
+                    if not isinstance(decoded, dict):
+                        raise ValueError("request body must be a JSON object")
+                    unknown = set(decoded) - {
+                        "extra_prometheus_lines",
+                        "interactive_queue_depth",
+                        "rlvr_batch_size",
+                    }
+                    if unknown:
+                        raise ValueError("unknown fields: " + ", ".join(sorted(unknown)))
+                    payload = decoded
+                except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+                    self._json(400, {"error": "invalid_cycle_request", "detail": str(exc)[:300]})
+                    return
+            try:
+                result = service.run_single_cycle(
+                    extra_prometheus_lines=payload.get("extra_prometheus_lines"),
+                    interactive_queue_depth=payload.get("interactive_queue_depth", 0),
+                    rlvr_batch_size=payload.get("rlvr_batch_size", 8),
+                )
+            except ValueError as exc:
+                self._json(400, {"error": "invalid_cycle_request", "detail": str(exc)[:300]})
+                return
+            except Exception as exc:
+                self._json(
+                    502,
+                    {"error": "cycle_upstream_failed", "detail": f"{type(exc).__name__}: {str(exc)[:240]}"},
+                )
+                return
+            self._json(200, result)
+
         def do_POST(self) -> None:  # noqa: N802
-            if urlsplit(self.path).path != "/v1/flywheel/failures":
+            path = urlsplit(self.path).path
+            if path == "/v1/flywheel/cycle":
+                self._handle_cycle_post()
+                return
+            if path != "/v1/flywheel/failures":
                 self._json(404, {"error": "not_found"})
                 return
             if not self._authorized({"guardrails"} if service.service_tokens is not None else None):

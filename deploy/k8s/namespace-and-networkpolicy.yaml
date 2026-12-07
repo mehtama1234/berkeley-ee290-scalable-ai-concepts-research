@@ -1,0 +1,298 @@
+# AetherStack Namespace and Zero-Trust NetworkPolicies
+#
+# STATUS: Reference deployment template. Applying these manifests does NOT
+# authorize production deployment, tenant onboarding, or held-out evaluation.
+# Operators must verify cluster CNI enforcement (e.g., Cilium / Calico) and
+# record evidence under the `aetherstack:gate:isolation` review register.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aetherstack
+  labels:
+    app.kubernetes.io/part-of: aetherstack
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+# 1. Default-deny all ingress and egress inside the aetherstack namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: aetherstack
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. Allow CoreDNS resolution only for control-plane services (NOT verifier-sandbox).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-for-services
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - workbench-api
+          - router-go
+          - guardrails
+          - orchestrator
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 3. Workbench API (tenant API & control plane)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: workbench-api-policy
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: workbench-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # External HTTPS ingress controller terminating TLS for OIDC browser/API clients
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+    # Orchestrator pushing merged Prometheus telemetry into ControlPlane
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # Call router-go chat completions
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: router-go
+      ports:
+        - protocol: TCP
+          port: 8090
+    # Call guardrails synchronous check
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: guardrails
+      ports:
+        - protocol: TCP
+          port: 8091
+    # Query orchestrator status / trigger cycle
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+      ports:
+        - protocol: TCP
+          port: 8092
+    # HTTPS egress to OIDC IdP JWKS, S3 Object Lock (WORM), and external KMS
+    # Replace 0.0.0.0/0 with explicit private CIDRs or VPC endpoint ranges before production.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+    # Managed PostgreSQL state store (replace CIDR with private DB subnet)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              aetherstack.io/tier: database
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# 4. Router-Go (Plane 4 serving router)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: router-go-policy
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: router-go
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: workbench-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+        - namespaceSelector:
+            matchLabels:
+              aetherstack.io/tier: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 8090
+  egress:
+    # Explicitly scoped egress to dedicated tenant model worker pools only
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              aetherstack.io/tier: model-workers
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8000
+---
+# 5. Guardrails sidecar (Plane 5 synchronous defense + async failure reporting)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: guardrails-policy
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: guardrails
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: workbench-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+        - namespaceSelector:
+            matchLabels:
+              aetherstack.io/tier: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 8091
+  egress:
+    # Asynchronous Flywheel 3 failure trace delivery to orchestrator only
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+      ports:
+        - protocol: TCP
+          port: 8092
+---
+# 6. Persistent Flywheel Orchestrator
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orchestrator-policy
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: orchestrator
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: workbench-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: guardrails
+        - namespaceSelector:
+            matchLabels:
+              aetherstack.io/tier: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 8092
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: router-go
+      ports:
+        - protocol: TCP
+          port: 8090
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: guardrails
+      ports:
+        - protocol: TCP
+          port: 8091
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: workbench-api
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# 7. Sandboxed Verifier Pods (strict air-gap: zero egress, no control-plane or metadata access)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: verifier-sandbox-isolation
+  namespace: aetherstack
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: verifier-sandbox
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the orchestrator job runner may dispatch bounded verification jobs
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: orchestrator
+      ports:
+        - protocol: TCP
+          port: 8099
+  # Empty egress list = deny all outbound traffic (no internet, no DNS, no metadata, no cross-pod access)
+  egress: []

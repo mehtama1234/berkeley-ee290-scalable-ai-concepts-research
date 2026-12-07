@@ -2858,3 +2858,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `go test -v -race ./...`, `go vet ./...`, `go build .`, and `python3 scripts/e2e_flywheel_smoke.py` (all 3 phases: Healthy, Degraded & Under Attack, Reversible Recovery) pass locally. Tests use mock `httptest` upstreams and local synthetic smoke fixtures; real vLLM/SGLang GPU clusters, external OIDC, and production authorization gates remain externally unverified and `false`. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** expose the persistent Orchestrator HTTP control plane (`services/orchestrator/server.py`) and add declarative Kubernetes/WORM custody deployment manifests (`deploy/k8s/`, `deploy/README.md`).
+
+## 2026-12-07 — Expose persistent Orchestrator HTTP cycle control plane and add Kubernetes/WORM custody manifests
+
+- Extended `services/orchestrator/server.py` with `FlywheelService.run_single_cycle`, `POST /v1/flywheel/cycle` (enforcing existing service-token and caller-scope guards), `cycles_completed` on `/healthz`, and `curriculum_queue_depth` on `/v1/flywheel/status` while preserving all OIDC/team-mode assertion and redaction hardening.
+- Extended `services/orchestrator/test_server.py` with cycle execution, caller-scope enforcement, and upstream-error visibility tests.
+- Added declarative Kubernetes production deployment scaffolding under `deploy/k8s/` (26 YAML documents across `namespace-and-networkpolicy.yaml`, `services.yaml`, `prometheus-servicemonitor.yaml`, and `oidc-and-custody-config.example.yaml`) plus `deploy/README.md` documenting zero-trust NetworkPolicies, read-only root filesystems, and external OIDC/WORM/KMS custody boundaries.
+- **Validation:** `pytest -v services/orchestrator/test_server.py services/orchestrator/test_orchestrator.py` (15/15 passed) and `yaml.safe_load_all` across all 26 Kubernetes YAML documents pass locally. These manifests are declarative templates only; no real Kubernetes cluster, external OIDC IdP, WORM bucket, or KMS trust root was deployed or verified, and all production/custody/held-out authorization gates remain `false`. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** build the closed-loop cost-attributed shadow/canary evaluation pipeline (connecting `router-go` streaming accounting → Policy Advisor → Workbench `/decisions`), add multi-plane GitHub Actions CI (`router-go`, `orchestrator`, `k8s-lint`), and adopt `@mehtama1234/signal-desk-ui` once GitHub Packages access is granted.
