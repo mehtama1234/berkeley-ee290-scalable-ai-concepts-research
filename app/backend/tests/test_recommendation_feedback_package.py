@@ -147,6 +147,9 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
             return {"id": record_id} if (record_id == "decision-synthetic"
                                           and tenant_id == "tenant-synthetic") else None
 
+        def decision_review_packet(self, record_id, *, tenant_id, actor_sub):
+            return json.loads(request_body.review_packet_after_json)
+
     monkeypatch.setattr(backend_main, "DecisionRecordStore", Store)
     request = SimpleNamespace(
         app=SimpleNamespace(state=SimpleNamespace(auth_config=SimpleNamespace(mode="local"))),
@@ -165,6 +168,7 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
     assert report["held_out_execution_authorized"] is False
     assert report["data_rights_verified"] is False
     assert report["production_access_granted"] is False
+    assert report["after_packet_matches_current_audit_snapshot"] is True
     assert response.headers["cache-control"] == "no-store"
 
     with pytest.raises(HTTPException) as error:
@@ -176,6 +180,16 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
         backend_main.review_recommendation_feedback_package(request, "decision-synthetic", wrong_tenant)
     assert error.value.status_code == 422
     assert "review_packets_do_not_match_authenticated_tenant_record" in error.value.detail
+
+    with pytest.raises(HTTPException) as stale_error:
+        stale_packet = json.loads(request_body.review_packet_after_json)
+        stale_packet["record"]["evidence_status"] = "changed-after-export"
+        stale_body = request_body.model_copy(update={
+            "review_packet_after_json": json.dumps(stale_packet),
+        })
+        backend_main.review_recommendation_feedback_package(request, "decision-synthetic", stale_body)
+    assert stale_error.value.status_code == 422
+    assert "review_packet_after_not_current_tenant_audit_snapshot" in stale_error.value.detail
 
     request.app.state.auth_config.mode = "oidc_api"
     with pytest.raises(HTTPException) as denied:
