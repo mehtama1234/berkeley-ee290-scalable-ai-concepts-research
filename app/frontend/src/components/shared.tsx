@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 export const label = (s: string) => s.replaceAll("_", " ");
 export const pretty = (n: number) =>
   n.toLocaleString("en-US", {
@@ -29,6 +29,37 @@ export function useResult<T>(
   return value;
 }
 export { LimitBadge } from "./LimitBadge";
+
+/** Contains failures from route-level API reads and gives operators a retry path. */
+export class WorkbenchErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null; retryKey: number }
+> {
+  state: { error: Error | null; retryKey: number } = { error: null, retryKey: 0 };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    console.error("Workbench route failed to render", error);
+  }
+
+  private retry = () => this.setState((state) => ({ error: null, retryKey: state.retryKey + 1 }));
+
+  render() {
+    if (this.state.error) {
+      return <main className="workbench-error" role="alert">
+        <p className="eyebrow">Workbench connection issue</p>
+        <h1>This view could not load its current data.</h1>
+        <p>{this.state.error.message || "The API request failed. Check the Workbench service and retry."}</p>
+        <button type="button" onClick={this.retry}>Retry this view</button>
+      </main>;
+    }
+    return <div key={this.state.retryKey}>{this.props.children}</div>;
+  }
+}
+
 export function Title({
   section,
   title,

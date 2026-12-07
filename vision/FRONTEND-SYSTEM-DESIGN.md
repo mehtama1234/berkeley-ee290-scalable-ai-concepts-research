@@ -47,6 +47,7 @@ Eight MML cards retain the visible `draft_awaiting_meaning_review · claims_allo
 
 - `App.tsx` resolves OIDC session scope and permissions before rendering the tenant workspace. In configured mode, browser requests attach the bearer token; expired sessions return to sign-in.
 - `api/client.ts` owns typed API reads, tenant decision requests, review exports, and the Lab 09 runtime-pin status call. Decision review data comes from `/api/v1/decision-records`; the landing inventory comes from `/api/v1/health` and research endpoints.
+- Route-level API failures are contained by `WorkbenchErrorBoundary`, which reports the current error and retries the route subtree without losing the navigation shell or requiring a full reload.
 - The frontend displays backend-authored statuses. It does not replace server authorization, independently verify source bytes, authenticate trust-root origin, prove anti-rollback, or authorize a workload.
 - Local/static data is for exploration. It must not be presented as a tenant decision or a measured operator result.
 

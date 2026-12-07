@@ -10,7 +10,7 @@ import type {
   Paper,
   Summary,
 } from "./api/types";
-import { useResult } from "./components/shared";
+import { useResult, WorkbenchErrorBoundary } from "./components/shared";
 import { bearerToken, initializeOidc, signIn, signOut } from "./api/oidc";
 import { VisionaryPage } from "./pages/VisionaryPage";
 import { PapersAtlasPage } from "./pages/PapersAtlasPage";
@@ -50,6 +50,12 @@ export function App() {
 }
 
 function Workbench({ draftScope, trialActionPermissions, onSignOut }: { draftScope: string; trialActionPermissions: TrialActionPermissions; onSignOut?: () => void }) {
+  return <WorkbenchErrorBoundary>
+    <WorkbenchContent draftScope={draftScope} trialActionPermissions={trialActionPermissions} onSignOut={onSignOut} />
+  </WorkbenchErrorBoundary>;
+}
+
+function WorkbenchContent({ draftScope, trialActionPermissions, onSignOut }: { draftScope: string; trialActionPermissions: TrialActionPermissions; onSignOut?: () => void }) {
   const [dark, setDark] = useState(() =>
     localStorage.getItem("theme")
       ? localStorage.theme === "dark"
