@@ -179,6 +179,10 @@ try {
             await page.getByRole("button", { name: "Download review packet" }).click();
             const packet = await packetDownload;
             assert.match(packet.suggestedFilename(), /^aetherstack-decision-review-.+\.json$/);
+            const outcomeFollowup = page.locator('section[aria-label="Decision outcome follow-up"]');
+            await outcomeFollowup.getByLabel("Outcome summary").fill("Read-only UI smoke preflight.");
+            await outcomeFollowup.getByRole("button", { name: "Preflight outcome (no audit write)" }).click();
+            await outcomeFollowup.getByRole("status").getByText(/No audit event was written/).waitFor();
           }
           await page.getByRole("link", { name: "Decision review" }).waitFor();
         }

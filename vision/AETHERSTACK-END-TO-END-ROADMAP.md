@@ -2602,3 +2602,10 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - The server remains authoritative for role and tenant checks and rejects stale review bases. The UI refreshes the record after success, clears the stale basis after any write attempt, and states that the audit decision does not change a recommendation or authorize execution.
 - Extended the browser smoke to perform this live API flow. Fixed mobile overflow from long audit JSON in feedback history. Frontend build, responsive route/theme smoke, and OIDC flow checks pass.
 - Next audit target: outcome follow-up and preflight on the dedicated review page, plus robust empty/error states and explicit role-disabled affordances. The operator workflow remains tenant-scoped; production and held-out gates remain false.
+
+## 2026-12-07 — Add outcome preflight and follow-up to decision review
+
+- Added an outcome panel to `/decisions` with implementation/result classification, summary, and optional paired evidence reference and SHA-256 fields.
+- Connected the form to the tenant-scoped preflight endpoint and append-only outcome endpoint. Preflight is explicitly read-only; append and preflight controls follow the outcome-reviewer permission, refresh the record after a write, and keep the authorization boundary visible.
+- Browser smoke verifies the read-only preflight without adding audit data to the shared test database. Frontend build, route/theme/mobile smoke, and OIDC checks pass.
+- Next, finish empty/error/permission-disabled state checks and audit the remaining operator panels against the same backend permission contract. Production and held-out gates remain false.

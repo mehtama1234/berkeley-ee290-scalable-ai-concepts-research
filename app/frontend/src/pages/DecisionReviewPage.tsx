@@ -3,6 +3,7 @@ import {
   appendDecisionFeedback,
   exportDecisionReviewPacket,
   listDecisionRecords,
+  preflightDecisionOutcome,
   readDecisionRecord,
   type TrialActionPermissions,
   type SavedDecisionRecord,
@@ -15,6 +16,8 @@ function formatDate(value: string) {
 }
 
 type ReviewChoice = "adopt_aetherstack" | "adopt_serving_planner" | "retain_incumbent" | "defer";
+type OutcomeStatus = "implemented" | "not_implemented" | "rolled_back" | "not_run";
+type OutcomeResult = "confirmed" | "reversed" | "inconclusive" | "not_measured";
 
 export function DecisionReviewPage({ trialActionPermissions }: { trialActionPermissions: TrialActionPermissions }) {
   const [records, setRecords] = useState<SavedDecisionRecord[]>([]);
@@ -27,6 +30,13 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
   const [reviewBasis, setReviewBasis] = useState<{ sha256: string; feedbackCursor: number } | null>(null);
   const [reviewChoice, setReviewChoice] = useState<ReviewChoice>("retain_incumbent");
   const [reviewRationale, setReviewRationale] = useState("");
+  const [outcomeStatus, setOutcomeStatus] = useState<OutcomeStatus>("implemented");
+  const [outcomeResult, setOutcomeResult] = useState<OutcomeResult>("not_measured");
+  const [outcomeSummary, setOutcomeSummary] = useState("");
+  const [outcomeEvidenceReference, setOutcomeEvidenceReference] = useState("");
+  const [outcomeEvidenceSha256, setOutcomeEvidenceSha256] = useState("");
+  const [outcomePreflight, setOutcomePreflight] = useState<{ status: string; source_bytes_verified: boolean; metrics_reconciliation?: string } | null>(null);
+  const [outcomeBusy, setOutcomeBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,6 +59,14 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     let active = true;
     setRecord(null);
     setReviewBasis(null);
+    setReviewChoice("retain_incumbent");
+    setReviewRationale("");
+    setOutcomePreflight(null);
+    setOutcomeStatus("implemented");
+    setOutcomeResult("not_measured");
+    setOutcomeSummary("");
+    setOutcomeEvidenceReference("");
+    setOutcomeEvidenceSha256("");
     readDecisionRecord(selectedId).then((result) => {
       if (!active) return;
       setRecord(result ?? null);
@@ -110,6 +128,59 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
       setReviewBasis(null);
       setMessage(error instanceof Error ? error.message : "Unable to record the packet-linked decision.");
     } finally { setRecordingDecision(false); }
+  }
+
+  function outcomeBody() {
+    const reference = outcomeEvidenceReference.trim();
+    const digest = outcomeEvidenceSha256.trim();
+    if (Boolean(reference) !== Boolean(digest)) throw Error("Provide both outcome evidence fields or leave both empty.");
+    if (digest && !/^[0-9a-fA-F]{64}$/.test(digest)) throw Error("Outcome evidence SHA-256 must contain 64 hexadecimal characters.");
+    return {
+      status: outcomeStatus,
+      result: outcomeResult,
+      summary: outcomeSummary.trim(),
+      ...(reference && digest ? { evidence_reference: reference, evidence_sha256: digest } : {}),
+    };
+  }
+
+  async function preflightOutcome() {
+    if (!record || !outcomeSummary.trim() || !trialActionPermissions.can_report_outcomes) return;
+    setOutcomeBusy(true);
+    setOutcomePreflight(null);
+    try {
+      const result = await preflightDecisionOutcome(record.id, outcomeBody());
+      if (!result || result.record_written !== false) throw Error("The outcome preflight did not return a read-only result.");
+      const verification = result.details.evidence_verification;
+      setOutcomePreflight(verification ? {
+        status: verification.status || "unavailable",
+        source_bytes_verified: verification.source_bytes_verified === true,
+        metrics_reconciliation: verification.metrics_reconciliation,
+      } : { status: "no_evidence_reference", source_bytes_verified: false });
+      setMessage("Read-only outcome preflight completed. No outcome or audit event was written.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Outcome preflight failed.");
+    } finally { setOutcomeBusy(false); }
+  }
+
+  async function appendOutcome() {
+    if (!record || !outcomeSummary.trim() || !trialActionPermissions.can_report_outcomes) return;
+    setOutcomeBusy(true);
+    try {
+      const event = await appendDecisionFeedback(record.id, "outcomes", outcomeBody());
+      if (!event) throw Error("Decision record is not available through the authenticated Workbench API.");
+      const refreshed = await readDecisionRecord(record.id);
+      if (refreshed) setRecord(refreshed);
+      const next = await listDecisionRecords();
+      if (next) setRecords(next.records);
+      setOutcomePreflight(null);
+      setOutcomeSummary("");
+      setOutcomeEvidenceReference("");
+      setOutcomeEvidenceSha256("");
+      setMessage("Outcome follow-up appended to the tenant audit trail. Reported results do not themselves authorize policy or production use.");
+    } catch (error) {
+      setOutcomePreflight(null);
+      setMessage(error instanceof Error ? error.message : "Unable to append the outcome follow-up.");
+    } finally { setOutcomeBusy(false); }
   }
 
   async function downloadPacket() {
@@ -193,6 +264,44 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
             {!trialActionPermissions.can_record_operator_decision && <p>Recording requires <code>aetherstack:trial:decision-owner</code>.</p>}
             <p>This creates an attributed audit event only. It does not authorize workload execution, grant production access, or automatically change the saved recommendation.</p>
           </>}
+        </section>
+        <section aria-label="Decision outcome follow-up">
+          <h3>Record a later outcome</h3>
+          <p>Outcome reporting is append-only. A source digest checks byte identity only; it does not establish that source claims are true.</p>
+          <label className="parameter">Implementation status
+            <select aria-label="Implementation status" value={outcomeStatus} onChange={(event) => { setOutcomeStatus(event.target.value as OutcomeStatus); setOutcomePreflight(null); }}>
+              <option value="implemented">Implemented</option>
+              <option value="not_implemented">Not implemented</option>
+              <option value="rolled_back">Rolled back</option>
+              <option value="not_run">Not run</option>
+            </select>
+          </label>
+          <label className="parameter">Observed outcome
+            <select aria-label="Observed outcome" value={outcomeResult} onChange={(event) => { setOutcomeResult(event.target.value as OutcomeResult); setOutcomePreflight(null); }}>
+              <option value="confirmed">Prediction confirmed</option>
+              <option value="reversed">Prediction reversed</option>
+              <option value="inconclusive">Inconclusive</option>
+              <option value="not_measured">Not measured</option>
+            </select>
+          </label>
+          <label className="parameter">Outcome summary
+            <textarea aria-label="Outcome summary" value={outcomeSummary} maxLength={4000} onChange={(event) => { setOutcomeSummary(event.target.value); setOutcomePreflight(null); }} />
+          </label>
+          <label className="parameter">Outcome evidence reference (optional)
+            <input aria-label="Outcome evidence reference" value={outcomeEvidenceReference} maxLength={2000} onChange={(event) => { setOutcomeEvidenceReference(event.target.value); setOutcomePreflight(null); }} />
+          </label>
+          <label className="parameter">Outcome evidence SHA-256 (optional)
+            <input aria-label="Outcome evidence SHA-256 (optional)" value={outcomeEvidenceSha256} maxLength={64} pattern="[0-9a-fA-F]{64}" onChange={(event) => { setOutcomeEvidenceSha256(event.target.value); setOutcomePreflight(null); }} />
+          </label>
+          <p>Provide both evidence fields together. Only allowlisted local evidence is re-hashed; remote references are never fetched.</p>
+          <button type="button" onClick={() => void preflightOutcome()} disabled={!trialActionPermissions.can_report_outcomes || !outcomeSummary.trim() || outcomeBusy}>
+            {outcomeBusy ? "Checking outcome…" : "Preflight outcome (no audit write)"}
+          </button>
+          <button type="button" onClick={() => void appendOutcome()} disabled={!trialActionPermissions.can_report_outcomes || !outcomeSummary.trim() || outcomeBusy}>
+            Append outcome follow-up
+          </button>
+          {!trialActionPermissions.can_report_outcomes && <p>Reporting requires <code>aetherstack:trial:outcome-reviewer</code>.</p>}
+          {outcomePreflight && <p role="status">Read-only outcome preflight: {outcomePreflight.status}; source bytes verified: {outcomePreflight.source_bytes_verified ? "yes" : "no"}; metrics match source: {outcomePreflight.metrics_reconciliation || "not checked"}. No audit event was written.</p>}
         </section>
       </>}
     </section>
