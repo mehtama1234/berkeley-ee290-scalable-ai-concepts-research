@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind Lab 09 calibration to split-custody assertions (2026-12-07)
+
+Added input v3 and `scripts/lab09_split_custody.py` to create, sign, and verify a custodian assertion that binds the exact cohort-manifest bytes and sorted calibration/confirmatory task-ID commitments. The signer must be allowed for the new artifact kind in the caller-pinned trust manifest. Calibration recomputes the assertion against the current manifest and reports the narrow signature/commitment checks. Global split-custody verification, source-rights completion, held-out execution, and production access remain false because a signature authenticates the assertion but does not establish its truth, independent pin origin, or the controls named in it.
+
+**Validation:** focused Lab 09 adapter tests pass, including signed source-rights plus split-custody v3 recomputation and exact-manifest drift rejection. Python compilation, JSON schema parsing, CLI help, and `git diff --check` pass. All evidence and keys are synthetic test fixtures; `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** require an independently administered trust-pin provenance receipt and verify it alongside the source-rights and split-custody assertions before any of their evidence can contribute to a tenant review decision. Keep held-out and production gates false.
+
 ## Persistent North Star execution log — verify signed rights for Lab 09 cohort manifests (2026-12-07)
 
 Added backward-compatible Lab 09 calibration input v2. It binds a source-evidence receipt to the exact cohort-manifest bytes and requires an Ed25519 source-rights decision, public key, and caller-pinned trust manifest permitting internal evaluation. The bundle-supplied trust-manifest digest is an input pin, not independent proof of who supplied that pin. The estimator and recomputing verifier record this narrow rights proof and its owner. Legacy v1 remains available for mechanics-only structural checks. Even with v2, global source-rights, split custody, operator identity, held-out, production, and promotion gates remain false because manifest-level permission does not authorize every source or independently attest split custody.

@@ -16,6 +16,7 @@ from scripts.accept_lab09_configuration_proposal import create_acceptance, sign_
 from scripts.decision_review_registry_checkpoint import canonical_digest
 from scripts.source_evidence_contract import build_receipt
 from scripts.source_evidence_rights_decision import create_decision, sign_decision
+from scripts.lab09_split_custody import create_attestation as create_split_custody_attestation, sign_attestation as sign_split_custody_attestation
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -217,6 +218,39 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     assert estimate["source_rights_evidence"]["production_data_rights_gate"] is False
     assert estimate["limitations"]["source_rights_verified"] is False
     assert estimate["limitations"]["held_out_execution_authorized"] is False
+    custody_key=Ed25519PrivateKey.generate()
+    custody_private=tmp_path/"custody-private.pem"
+    custody_private.write_bytes(custody_key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    custody_public_der=custody_key.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
+    custody_public_pem=custody_key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo)
+    custody_key_id=hashlib.sha256(custody_public_der).hexdigest()
+    custody_trust={"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"synthetic-custody",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":custody_key_id,"owner":"synthetic custodian","allowed_artifacts":["lab09_split_custody_attestation"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    custody_trust_ref="custody/trust.json"; custody_trust_sha=_write(source_root,custody_trust_ref,custody_trust)
+    custody_public_ref="custody/public.pem"; custody_public_sha=_write(source_root,custody_public_ref,custody_public_pem)
+    custody=create_split_custody_attestation(source_root/bundle["cohort_manifest"]["source_reference"],
+        attestation_id="synthetic-split-001",custodian_id="synthetic custodian",
+        custody_controls_reference="synthetic://controls/1",access_policy_reference="synthetic://access/1",
+        trust_manifest_sha256=custody_trust_sha,now=now)
+    custody_ref="custody/attestation.json"; custody_sha=_write(source_root,custody_ref,custody)
+    custody_signature=sign_split_custody_attestation(source_root/custody_ref,custody_private)
+    custody_signature_ref="custody/signature.json"; custody_signature_sha=_write(source_root,custody_signature_ref,custody_signature)
+    bundle["schema"]="aetherstack.lab09-calibration-input/3"
+    bundle.update({"split_custody_attestation":{"source_reference":custody_ref,"source_sha256":custody_sha},
+        "split_custody_signature":{"source_reference":custody_signature_ref,"source_sha256":custody_signature_sha},
+        "split_custody_public_key":{"source_reference":custody_public_ref,"source_sha256":custody_public_sha},
+        "split_custody_trust_manifest":{"source_reference":custody_trust_ref,"source_sha256":custody_trust_sha},
+        "split_custody_trust_manifest_sha256":custody_trust_sha})
+    estimate=calibration.calibrate(bundle,source_root)
+    assert estimate["split_custody_evidence"]["attestation_signature_verified"] is True
+    assert estimate["split_custody_evidence"]["commitments_match_manifest"] is True
+    assert estimate["split_custody_evidence"]["split_custody_verified"] is False
+    assert estimate["split_custody_evidence"]["held_out_execution_authorized"] is False
+    assert verify_artifact(estimate,bundle,source_root)["valid"] is True
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)
     with pytest.raises(ValueError, match="do not match the pinned digest"):
