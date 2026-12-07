@@ -2884,3 +2884,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `go test -v -race ./...` (23/23 passed, zero races), `go vet ./...`, and `go build` pass locally. Mock upstreams only; real vLLM/SGLang clusters, external OIDC, and production authorization gates remain `false`. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** add pluggable WORM Object-Lock checkpoint publisher and KMS/HSM Ed25519 signer contracts in `services/audit_retention/`, followed by the closed-loop shadow cost evaluator and vLLM/SGLang metrics adapter.
+
+## 2026-12-07 — Add pluggable WORM Object-Lock checkpoint publisher and KMS/HSM Ed25519 signer contracts
+
+- Added `services/audit_retention/custody_adapters.py` and `services/audit_retention/README.md` implementing `CheckpointPublisher` / `BaseCheckpointPublisher` (create-only / idempotent replay, `MonotonicSequenceError`, `ImmutableOverwriteError`, cross-tenant/cross-bundle isolation), `LocalSimulatedWORMPublisher` (atomic temp-file + `fsync` + `0o444` + `os.link` + `flock` monotonic head index), `S3ObjectLockPublisher` (offline-testable injectable transport failing closed on non-`COMPLIANCE` lock mode, missing `Content-MD5` / `x-amz-checksum-sha256` / `x-amz-object-lock-retain-until-date`, or CAS conflict), and `EnvelopeSigner` (`LocalEd25519Signer` + `ExternalKMSSignerAdapter` with SPKI DER SHA-256 key-ID pin and signature round-trip verification).
+- Enforced fail-closed `__post_init__` invariants on `PublishReceipt`, `HeadPointer`, and `SignedEnvelope` ensuring all 10 external durability, anti-rollback, independent custody, signer origin, data-rights, held-out, and production gates remain strictly `False`.
+- Added 19 pytest cases in `services/audit_retention/test_custody_adapters.py`.
+- **Validation:** `python3 -m pytest -v services/audit_retention/` (19/19 passed) and `git diff --check` pass locally. All adapters were tested offline using local filesystem and mock transports; no real S3 Object-Lock bucket or external KMS/HSM key was exercised. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** add the closed-loop shadow-to-decision retry cost evaluator + circuit-breaker (`app/backend/shadow_evaluator.py`) and the vLLM/SGLang Prometheus metrics adapter (`services/orchestrator/vllm_metrics.py`).
