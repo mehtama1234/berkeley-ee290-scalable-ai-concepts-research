@@ -25,7 +25,7 @@ def _attempt(audit_id):
         "preregistration_sha256": "p" * 64,
         "policy_sequence": 1,
         "policy_sha256": "q" * 64,
-        "supersedes_attempt_sha256": None,
+        "supersedes_attempt_sha256": _attempt(audit_id - 1)["attempt_sha256"] if audit_id > 1 else None,
         "authorization_role": "aetherstack:trial:provider-review-package-reviewer",
         "authorization_changed": False,
         "production_access_granted": False,
@@ -60,7 +60,7 @@ def _attempt(audit_id):
     }
 
 
-def _page(attempt_ids, *, before=None, next_before=None, older=False):
+def _page(attempt_ids, *, before=None, next_before=None, older=False, total=3):
     attempts = [_attempt(audit_id) for audit_id in attempt_ids]
     return {
         "schema": "aetherstack.provider-review-bundle-reconciliation-history/1",
@@ -70,9 +70,9 @@ def _page(attempt_ids, *, before=None, next_before=None, older=False):
         "current_policy_sequence": 1,
         "current_policy_sha256": "q" * 64,
         "attempts": attempts,
-        "attempt_count_total": 3,
+        "attempt_count_total": total,
         "attempt_count_returned": len(attempts),
-        "history_truncated": len(attempts) < 3,
+        "history_truncated": len(attempts) < total,
         "before_audit_id": before,
         "next_before_audit_id": next_before,
         "has_older_attempts": older,

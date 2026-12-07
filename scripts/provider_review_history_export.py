@@ -133,6 +133,15 @@ def verify_page_chain(pages: list, *, expected_tenant_id: str, expected_bundle_s
     complete = (ordered[-1].get("has_older_attempts") is False
                 and ordered[-1].get("next_before_audit_id") is None
                 and len(ids) == next(iter(totals)))
+    for newer, older in zip(all_attempts, all_attempts[1:]):
+        if (newer.get("attempt_sequence") != older.get("attempt_sequence", 0) + 1
+                or newer.get("supersedes_attempt_sha256") != older.get("attempt_sha256")):
+            raise ValueError("provider-review attempt succession does not match its audit history")
+    if complete and all_attempts:
+        if (all_attempts[0].get("attempt_sequence") != next(iter(totals))
+                or all_attempts[-1].get("attempt_sequence") != 1
+                or all_attempts[-1].get("supersedes_attempt_sha256") is not None):
+            raise ValueError("complete provider-review attempt history does not start at sequence one")
     return {
         "page_count": len(ordered),
         "attempt_count": len(all_attempts),

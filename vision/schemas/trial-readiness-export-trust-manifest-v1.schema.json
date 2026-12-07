@@ -82,6 +82,7 @@
                 "signer_rotation_review_acknowledgement",
                 "executor_key_rotation_approval",
                 "provider_audit_operator_review_attestation",
+                "provider_review_history_checkpoint",
                 "lab09_calibration_review_attestation",
                 "lab09_configuration_proposal_acceptance",
                 "trial_input_preflight_report",
