@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — prevent invalid production-gate evidence submissions (2026-12-07)
+
+Aligned the Production Gate Review form with the backend attestation schema. Evidence reference and SHA-256 must now be supplied together; both are required for “satisfied” or “accepted with exception” reviews. Incomplete optional evidence is rejected in the browser before any protected request, while API authorization remains authoritative and gate state remains advisory.
+
+**Validation:** TypeScript/Vite production build, mock OIDC journey, and full browser suite pass; the OIDC check confirms an incomplete evidence pair produces no protected POST. `git diff --check` passes, and `raw-material/` and `mml/` are unchanged. No production gate was opened.
+
+**Next persistent slice:** continue checking operator forms against their API schemas, especially paired evidence, expiry formats, retry/duplicate submission states, and explicit empty/error/permission messaging. Keep data-rights, held-out, and production gates false without accountable evidence.
+
 ## Persistent North Star execution log — load frontend data per route (2026-12-07)
 
 Changed the Workbench bootstrap from one shared research-catalog request bundle to route-specific dependencies. Decision Review now renders without waiting for research health, papers, labs, or MML endpoints; the landing page, papers atlas, labs, plane details, and learning studio each request the data their route uses. This keeps tenant operator work available when an unrelated research endpoint is down and avoids unnecessary catalog requests. Offline mode remains explicitly marked as a static snapshot; live API failures remain visible as errors.

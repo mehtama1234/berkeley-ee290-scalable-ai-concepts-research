@@ -443,6 +443,16 @@ try {
   const gateReview = page.locator('section[aria-label="Production gate review register"]');
   const identityGate = gateReview.locator('article[aria-label="Production identity and role mapping"]');
   await identityGate.getByLabel("Status for identity").selectOption("satisfied");
+  assert.equal(await identityGate.getByLabel("Evidence reference").evaluate((input) => input.required), true);
+  assert.equal(await identityGate.getByLabel("Evidence SHA-256").evaluate((input) => input.required), true);
+  await identityGate.getByLabel("Status for identity").selectOption("open");
+  await identityGate.getByLabel("Review rationale").fill("Reopened review; incomplete optional evidence must remain local.");
+  await identityGate.getByLabel("Evidence reference").fill("approval:incomplete-smoke");
+  await identityGate.getByRole("button", { name: "Append operator review" }).click();
+  await gateReview.getByRole("status").getByText("Provide both evidence reference and SHA-256, or leave both empty.", { exact: true }).waitFor();
+  assert.equal(protectedRequests.filter((request) => request.path === "production-gates/identity" && request.method === "POST").length, 0,
+    "incomplete evidence pair must be rejected before the protected API request");
+  await identityGate.getByLabel("Status for identity").selectOption("satisfied");
   await identityGate.getByLabel("Review rationale").fill("Reviewed the mocked provider role mapping.");
   await identityGate.getByLabel("Environment / configuration scope").fill("synthetic staging OIDC configuration");
   await identityGate.getByLabel("Review expiry (UTC, ISO 8601)").fill("2099-12-31T23:59:59Z");
