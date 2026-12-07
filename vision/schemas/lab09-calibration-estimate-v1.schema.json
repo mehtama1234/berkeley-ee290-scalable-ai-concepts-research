@@ -260,7 +260,12 @@
         "split_custody_manifest_approval_verified",
         "approval_signer_trust_manifest_origin_independently_verified",
         "runtime_pin_origin_independently_authenticated",
-        "runtime_pin_custody_trust_manifest_origin_independently_verified"
+        "runtime_pin_custody_trust_manifest_origin_independently_verified",
+        "runtime_pin_origin_review_receipt_verified",
+        "runtime_pin_origin_review_trust_manifest_origin_independently_verified",
+        "runtime_pin_origin_review_trust_manifest_sha256",
+        "runtime_pin_origin_review_reviewer_id",
+        "runtime_pin_origin_review_reviewer_key_id"
       ],
       "properties": {
         "source_rights_manifest_approval_verified": {
@@ -277,6 +282,21 @@
         },
         "runtime_pin_custody_trust_manifest_origin_independently_verified": {
           "const": false
+        },
+        "runtime_pin_origin_review_receipt_verified": {
+          "type": "boolean"
+        },
+        "runtime_pin_origin_review_trust_manifest_origin_independently_verified": {
+          "const": false
+        },
+        "runtime_pin_origin_review_trust_manifest_sha256": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/sourcePin/properties/source_sha256"}]
+        },
+        "runtime_pin_origin_review_reviewer_id": {
+          "type": ["string", "null"]
+        },
+        "runtime_pin_origin_review_reviewer_key_id": {
+          "oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
         },
         "approval_signer_trust_manifest_runtime_pin_matched": {
           "type": "boolean"
