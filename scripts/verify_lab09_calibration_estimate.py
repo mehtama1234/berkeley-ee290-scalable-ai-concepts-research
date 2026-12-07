@@ -18,7 +18,15 @@ from services.common.strict_json import decode_unique_json
 
 def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         approval_trust_runtime_pin: Path | None = None,
-        approval_trust_runtime_pin_sha256: str | None = None) -> dict:
+        approval_trust_runtime_pin_sha256: str | None = None,
+        runtime_pin_custody_approval: Path | None = None,
+        runtime_pin_custody_signature: Path | None = None,
+        runtime_pin_custody_public_key: Path | None = None,
+        runtime_pin_custody_trust_manifest: Path | None = None,
+        runtime_pin_custody_trust_manifest_sha256: str | None = None,
+        runtime_pin_custody_approval_sha256: str | None = None,
+        runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
+        runtime_pin_statvfs_fn=None) -> dict:
     if not isinstance(artifact, dict):
         raise ValueError("Lab 09 calibration estimate must be a JSON object")
     if _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"}) != artifact.get("artifact_sha256"):
@@ -27,7 +35,15 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         raise ValueError("Lab 09 calibration estimate is bound to a different input bundle")
     expected = calibrate(bundle, source_root,
         approval_trust_runtime_pin=approval_trust_runtime_pin,
-        approval_trust_runtime_pin_sha256=approval_trust_runtime_pin_sha256)
+        approval_trust_runtime_pin_sha256=approval_trust_runtime_pin_sha256,
+        runtime_pin_custody_approval=runtime_pin_custody_approval,
+        runtime_pin_custody_signature=runtime_pin_custody_signature,
+        runtime_pin_custody_public_key=runtime_pin_custody_public_key,
+        runtime_pin_custody_trust_manifest=runtime_pin_custody_trust_manifest,
+        runtime_pin_custody_trust_manifest_sha256=runtime_pin_custody_trust_manifest_sha256,
+        runtime_pin_custody_approval_sha256=runtime_pin_custody_approval_sha256,
+        runtime_pin_mountinfo_path=runtime_pin_mountinfo_path,
+        runtime_pin_statvfs_fn=runtime_pin_statvfs_fn)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
     expected_comparison = {key: value for key, value in expected.items() if key not in {"generated_at", "artifact_sha256"}}
     if observed_comparison != expected_comparison:
@@ -46,8 +62,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("artifact", type=Path)
     parser.add_argument("input", type=Path)
     parser.add_argument("--source-root", type=Path, required=True)
-    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file (required for input v5)")
-    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the runtime pin file (required for input v5)")
+    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file (required for input v5/v6)")
+    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the runtime pin file (required for input v5/v6)")
+    parser.add_argument("--runtime-pin-custody-approval", type=Path, help="external custodian receipt (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-signature", type=Path, help="external custodian receipt signature (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-public-key", type=Path, help="external custodian verification key (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest", type=Path, help="externally managed custodian trust manifest (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest-sha256", help="externally configured SHA-256 for the custodian trust manifest (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-approval-sha256", help="externally configured receipt digest (required for input v6)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -58,7 +80,13 @@ def main(argv: list[str] | None = None) -> int:
         bundle = decode_unique_json(input_raw.decode("utf-8"))
         report = verify_artifact(artifact, bundle, args.source_root,
             approval_trust_runtime_pin=args.approval_trust_runtime_pin,
-            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256)
+            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256,
+            runtime_pin_custody_approval=args.runtime_pin_custody_approval,
+            runtime_pin_custody_signature=args.runtime_pin_custody_signature,
+            runtime_pin_custody_public_key=args.runtime_pin_custody_public_key,
+            runtime_pin_custody_trust_manifest=args.runtime_pin_custody_trust_manifest,
+            runtime_pin_custody_trust_manifest_sha256=args.runtime_pin_custody_trust_manifest_sha256,
+            runtime_pin_custody_approval_sha256=args.runtime_pin_custody_approval_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2

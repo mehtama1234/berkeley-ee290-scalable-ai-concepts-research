@@ -25,7 +25,9 @@ from services.common.strict_json import decode_unique_json
 from scripts.source_evidence_contract import verify_receipt
 from scripts.lab09_split_custody import verify_attestation as verify_split_custody_attestation
 from scripts.verify_external_governance_receipt import verify_receipt as verify_external_governance_receipt
-from scripts.lab09_runtime_trust_pin import verify_runtime_pin as verify_lab09_runtime_trust_pin
+from scripts.lab09_runtime_trust_pin import (verify_runtime_pin as verify_lab09_runtime_trust_pin,
+    verify_custody_approval as verify_lab09_runtime_pin_custody_approval,
+    verify_read_only_runtime_pin as verify_lab09_read_only_runtime_pin)
 
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 BOOTSTRAP_RESAMPLES = 10_000
@@ -62,9 +64,17 @@ def _percentile(values: list[float], probability: float) -> float:
 
 
 def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: Path | None = None,
-        approval_trust_runtime_pin_sha256: str | None = None) -> dict:
+        approval_trust_runtime_pin_sha256: str | None = None,
+        runtime_pin_custody_approval: Path | None = None,
+        runtime_pin_custody_signature: Path | None = None,
+        runtime_pin_custody_public_key: Path | None = None,
+        runtime_pin_custody_trust_manifest: Path | None = None,
+        runtime_pin_custody_trust_manifest_sha256: str | None = None,
+        runtime_pin_custody_approval_sha256: str | None = None,
+        runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
+        runtime_pin_statvfs_fn=None) -> dict:
     bundle_schema = bundle.get("schema") if isinstance(bundle, dict) else None
-    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4", "aetherstack.lab09-calibration-input/5"}:
+    if bundle_schema not in {"aetherstack.lab09-calibration-input/1", "aetherstack.lab09-calibration-input/2", "aetherstack.lab09-calibration-input/3", "aetherstack.lab09-calibration-input/4", "aetherstack.lab09-calibration-input/5", "aetherstack.lab09-calibration-input/6"}:
         raise ValueError("unsupported Lab 09 calibration input schema")
     schema_version = f"v{bundle_schema.rsplit('/', 1)[1]}"
     schema = decode_unique_json((ROOT / f"vision/schemas/lab09-calibration-input-{schema_version}.schema.json").read_text(encoding="utf-8"))
@@ -106,7 +116,7 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
     rights_evidence = {"cohort_manifest_rights_decision_verified": False,
         "internal_evaluation_use_permitted": False, "rights_decision_sha256": None,
         "rights_decision_owner": None, "production_data_rights_gate": False}
-    if schema_version in {"v2", "v3", "v4"}:
+    if schema_version in {"v2", "v3", "v4", "v5", "v6"}:
         receipt_raw = _read_pinned(source_root, bundle["cohort_manifest_receipt"]["source_reference"], bundle["cohort_manifest_receipt"]["source_sha256"])
         receipt = decode_unique_json(receipt_raw.decode("utf-8"))
         rights_pins = {}
@@ -127,7 +137,7 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         rights_evidence = {"cohort_manifest_rights_decision_verified": True,
             "internal_evaluation_use_permitted": True, "rights_decision_sha256": verified["rights_decision_sha256"],
             "rights_decision_owner": verified["rights_decision_owner"], "production_data_rights_gate": False}
-    if schema_version in {"v3", "v4"}:
+    if schema_version in {"v3", "v4", "v5", "v6"}:
         custody_paths = {}
         for key in ("split_custody_attestation", "split_custody_signature", "split_custody_public_key", "split_custody_trust_manifest"):
             pin = bundle[key]
@@ -144,8 +154,10 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
             "split_custody_verified": False, "held_out_execution_authorized": False}
     trust_pin_provenance = {"source_rights_manifest_approval_verified": False,
         "split_custody_manifest_approval_verified": False,
-        "approval_signer_trust_manifest_origin_independently_verified": False}
-    if schema_version in {"v4", "v5"}:
+        "approval_signer_trust_manifest_origin_independently_verified": False,
+        "runtime_pin_origin_independently_authenticated": False,
+        "runtime_pin_custody_trust_manifest_origin_independently_verified": False}
+    if schema_version in {"v4", "v5", "v6"}:
         approval_pin = bundle["trust_pin_approval_trust_manifest"]
         approval_raw = _read_pinned(source_root, approval_pin["source_reference"], approval_pin["source_sha256"])
         approval_sha = hashlib.sha256(approval_raw).hexdigest()
@@ -176,9 +188,9 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         for key, pin in (("trust_pin_approval_trust_manifest", approval_pin), ("trust_pin_approval_public_key", public_pin)):
             source_pins.add((pin["source_reference"], pin["source_sha256"]))
         trust_pin_provenance["approval_signer_trust_manifest_origin_independently_verified"] = False
-    if schema_version == "v5":
+    if schema_version in {"v5", "v6"}:
         if approval_trust_runtime_pin is None or approval_trust_runtime_pin_sha256 is None:
-            raise ValueError("v5 calibration requires an externally supplied approval trust runtime pin and its exact file digest")
+            raise ValueError("v5/v6 calibration requires an externally supplied approval trust runtime pin and its exact file digest")
         if Path(approval_trust_runtime_pin).resolve().is_relative_to(source_root):
             raise ValueError("approval trust runtime pin must be outside the source bundle")
         runtime_pin_report = verify_lab09_runtime_trust_pin(approval_trust_runtime_pin,
@@ -186,6 +198,37 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         source_pins.add(("runtime://lab09/approval-trust-policy", runtime_pin_report["runtime_pin_file_sha256"]))
         trust_pin_provenance["approval_signer_trust_manifest_runtime_pin_matched"] = True
         trust_pin_provenance["approval_trust_runtime_pin_read_only_mount_verified"] = False
+    if schema_version == "v6":
+        custody_args = (runtime_pin_custody_approval, runtime_pin_custody_signature,
+            runtime_pin_custody_public_key, runtime_pin_custody_trust_manifest,
+            runtime_pin_custody_trust_manifest_sha256, runtime_pin_custody_approval_sha256)
+        if any(value is None for value in custody_args):
+            raise ValueError("v6 calibration requires an externally supplied runtime pin custody approval, signature, key, trust manifest, and exact digests")
+        external_paths = (runtime_pin_custody_approval, runtime_pin_custody_signature,
+            runtime_pin_custody_public_key, runtime_pin_custody_trust_manifest)
+        if any(Path(path).resolve().is_relative_to(source_root) for path in external_paths):
+            raise ValueError("runtime pin custody approval materials must be outside the source bundle")
+        custody_report = verify_lab09_runtime_pin_custody_approval(approval_trust_runtime_pin,
+            receipt_path=runtime_pin_custody_approval, signature_path=runtime_pin_custody_signature,
+            public_key_path=runtime_pin_custody_public_key,
+            trust_manifest_path=runtime_pin_custody_trust_manifest,
+            trust_manifest_sha256=runtime_pin_custody_trust_manifest_sha256,
+            expected_receipt_sha256=runtime_pin_custody_approval_sha256,
+            expected_pin_sha256=approval_trust_runtime_pin_sha256,
+            expected_policy_sha256=bundle["trust_pin_approval_trust_manifest_sha256"])
+        mount_args = {} if runtime_pin_statvfs_fn is None else {"statvfs_fn": runtime_pin_statvfs_fn}
+        mount_report = verify_lab09_read_only_runtime_pin(approval_trust_runtime_pin,
+            mountinfo_path=runtime_pin_mountinfo_path, **mount_args)
+        trust_pin_provenance["runtime_pin_custodian_approval_verified"] = custody_report["signature_verified"]
+        trust_pin_provenance["approval_trust_runtime_pin_read_only_mount_verified"] = mount_report["read_only_runtime_mount_verified"]
+        for label, path in (("runtime-pin-custody-approval", runtime_pin_custody_approval),
+                ("runtime-pin-custody-signature", runtime_pin_custody_signature),
+                ("runtime-pin-custody-public-key", runtime_pin_custody_public_key),
+                ("runtime-pin-custody-trust-manifest", runtime_pin_custody_trust_manifest)):
+            digest, _, raw = hash_file_no_follow(path, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
+            if raw is None:
+                raise ValueError("runtime pin custody evidence could not be read")
+            source_pins.add((f"runtime://lab09/{label}", digest))
     if not isinstance(manifest, dict):
         raise ValueError("cohort manifest must be a JSON object")
     if (manifest.get("schema") != "aetherstack.lab09-calibration-cohort/1"
@@ -305,9 +348,9 @@ def calibrate(bundle: object, source_root: Path, *, approval_trust_runtime_pin: 
         "promotion_status": "blocked_pending_responsible_operator_review",
         "artifact_sha256": "",
     }
-    if schema_version in {"v3", "v4"}:
+    if schema_version in {"v3", "v4", "v5", "v6"}:
         artifact["split_custody_evidence"] = split_custody_evidence
-    if schema_version in {"v4", "v5"}:
+    if schema_version in {"v4", "v5", "v6"}:
         artifact["trust_pin_provenance_evidence"] = trust_pin_provenance
     artifact["artifact_sha256"] = _digest({key: value for key, value in artifact.items() if key != "artifact_sha256"})
     output_schema = decode_unique_json((ROOT / "vision/schemas/lab09-calibration-estimate-v1.schema.json").read_text(encoding="utf-8"))
@@ -321,8 +364,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="source-pinned Lab 09 calibration bundle JSON")
     parser.add_argument("--source-root", type=Path, required=True, help="root for pinned cohort evidence files")
-    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file outside the source bundle (required for input v5)")
-    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the exact runtime pin file (required for input v5)")
+    parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file outside the source bundle (required for input v5/v6)")
+    parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the exact runtime pin file (required for input v5/v6)")
+    parser.add_argument("--runtime-pin-custody-approval", type=Path, help="external custodian receipt (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-signature", type=Path, help="external custodian receipt signature (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-public-key", type=Path, help="external custodian verification key (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest", type=Path, help="externally managed custodian trust manifest (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest-sha256", help="externally configured SHA-256 for the custodian trust manifest (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-approval-sha256", help="externally configured receipt digest (required for input v6)")
     args = parser.parse_args(argv)
     try:
         input_digest, _, raw = hash_file_no_follow(args.input, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -331,7 +380,13 @@ def main(argv: list[str] | None = None) -> int:
         bundle = decode_unique_json(raw.decode("utf-8"))
         artifact = calibrate(bundle, args.source_root,
             approval_trust_runtime_pin=args.approval_trust_runtime_pin,
-            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256)
+            approval_trust_runtime_pin_sha256=args.approval_trust_runtime_pin_sha256,
+            runtime_pin_custody_approval=args.runtime_pin_custody_approval,
+            runtime_pin_custody_signature=args.runtime_pin_custody_signature,
+            runtime_pin_custody_public_key=args.runtime_pin_custody_public_key,
+            runtime_pin_custody_trust_manifest=args.runtime_pin_custody_trust_manifest,
+            runtime_pin_custody_trust_manifest_sha256=args.runtime_pin_custody_trust_manifest_sha256,
+            runtime_pin_custody_approval_sha256=args.runtime_pin_custody_approval_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"valid": False, "input_sha256": locals().get("input_digest"), "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2
