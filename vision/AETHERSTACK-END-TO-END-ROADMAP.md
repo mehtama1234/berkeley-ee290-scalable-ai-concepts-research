@@ -2829,3 +2829,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Connected the form to the tenant-scoped preflight endpoint and append-only outcome endpoint. Preflight is explicitly read-only; append and preflight controls follow the outcome-reviewer permission, refresh the record after a write, and keep the authorization boundary visible.
 - Browser smoke verifies the read-only preflight without adding audit data to the shared test database. Frontend build, route/theme/mobile smoke, and OIDC checks pass.
 - Next, finish empty/error/permission-disabled state checks and audit the remaining operator panels against the same backend permission contract. Production and held-out gates remain false.
+
+## 2026-12-07 — Lock restore-acceptance append actions and bind submissions to loaded restore ID
+
+- Hardened `RestoreAcceptancePanel.tsx` with synchronous `useRef` locks across stage append, history load, and packet export actions so rapid or concurrent clicks cannot emit duplicate append-only `POST /api/v1/restore-acceptances/{restore_id}/{stage}` writes.
+- Bound stage appends and packet downloads strictly to the loaded `report.restore_id` rather than the editable UUID input, added a monotonic load-sequence guard against stale out-of-order responses, disabled `Generate restore ID` while requests are pending, and added client-side trimmed-field and 64-hex SHA-256 validation (normalizing uppercase hex to lowercase).
+- Extended `app/frontend/tests/verify_oidc.mjs` to exercise authenticated restore-acceptance loading, whitespace-only rejection, uppercase SHA-256 normalization, and the disabled pending append lock. Production access and held-out execution remain false.
+- **GitHub Packages blocker re-verified:** Querying `@mehtama1234/signal-desk-ui` via GitHub Packages returned HTTP 403 (`Resource not accessible by integration`) with the current token. Per policy, no failing dependency was added to `app/frontend/package.json`; kit adoption remains blocked on GitHub Package settings → Manage Actions access + `packages: read` permission.
+- `raw-material/` and `mml/` remain protected and unchanged.
+
+**Next slice:** establish GitHub Packages access for `@mehtama1234/signal-desk-ui` (if kit adoption in `app/frontend` is desired) or continue hardening remaining operator panels (`PrivateEvidenceWorkspace.tsx`, `DecisionReviewPage.tsx`) against stale-state and concurrent-write races while awaiting real externally owned identity, authorization, audit, data-rights, deployment, and recovery evidence.
