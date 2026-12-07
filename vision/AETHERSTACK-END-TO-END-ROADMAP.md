@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — verify provider-review retention receipts locally (2026-12-07)
+
+Defined a tenant-and-bundle-scoped contract for a future separately administered retention service, including create-only/idempotent checkpoint publication, atomic monotonic succession, signed current-head receipts, stale and rollback detection limits, service identity requirements, outage behavior, and recovery requirements. Added strict receipt and signature schemas plus a provider-neutral offline verifier for caller-pinned Ed25519 receipts, exact checkpoint/export binding, freshness, and last-seen succession checks. No network client or provider was added. The verifier always leaves service identity, external durability, independent latest-head assurance, anti-rollback, and authorization gates false.
+
+**Validation:** 9 focused retention-receipt, checkpoint, and history-export tests pass, including expiry, service-scope mismatch, stale/conflicting generation, and tampered-signature cases. Both new schemas validate; Python compilation and `git diff --check` pass. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** expose this receipt verification as a review-only tenant operator workflow with no network transport, using backend-held or caller-provided evidence only after the tenant API contract and OIDC role boundary are reviewed. Preserve the false service-identity/durability/rollback claims; a real provider requires named owners and independent evidence.
+
 ## Persistent North Star execution log — custodian-signed provider-review export checkpoints (2026-12-07)
 
 Added `provider_review_history_checkpoint` to the pinned trial-readiness trust-manifest artifact vocabulary and added a create/verify workflow for Ed25519 checkpoints over complete provider-review history exports. A checkpoint binds the exact export digest, tenant, bundle, page and attempt counts, sequence, custodian label, and predecessor checkpoint. Successors reuse the same signer and must show the previously checkpointed attempt-event hashes remain in the new complete export. A changed signer fails closed pending a separately reviewed key-transition flow. The CLI and operator guide state that signatures do not authenticate real-world custodian identity, trust-manifest origin, independent custody, latest retained head, or anti-rollback. Authorization gates remain false.
