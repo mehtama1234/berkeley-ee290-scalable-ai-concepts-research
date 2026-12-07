@@ -4,6 +4,7 @@ __pycache__/
 raw-material/lectures/*.pdf
 node_modules/
 .venv/
+.aetherstack-compose-smoke-*-proxy-ca.pem
 
 # Runtime operator state and tenant-private uploads are local data, not source.
 /data/state/*.sqlite3

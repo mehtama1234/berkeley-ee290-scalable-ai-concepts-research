@@ -65,13 +65,13 @@ def smoke_environment() -> tuple[dict[str, str], str]:
     governance_root = Path(prefix) / "operator-governance"
     governance_root.mkdir(mode=0o700)
     governance_root.chmod(0o700)
-    proxy_ca = Path(prefix) / "proxy-ca.pem"
+    proxy_ca = Path(ROOT) / f".{project}-proxy-ca.pem"
     proxy_ca.touch(mode=0o600)
     env.update({
         "COMPOSE_PROJECT_NAME": project,
         # Compose resolves file-backed secrets before BuildKit can apply its optional=false
-        # behavior. Use an empty disposable file instead of /dev/null so restricted runners
-        # do not need a host-device read grant when no proxy CA is configured.
+        # behavior. Keep an empty disposable file in the checkout so restricted runners can
+        # read it without granting access to /dev/null or a temporary host path.
         "CODEX_PROXY_CERT": str(proxy_ca),
         "AETHERSTACK_AUTH_MODE": "local",
         "AETHERSTACK_ROUTER_TOKEN": "",
@@ -195,6 +195,7 @@ def main() -> int:
                 failure += f"\n\nCompose {' '.join(args)}:\n{detail[-6000:]}"
     finally:
         stopped = compose(env, "down", "--remove-orphans")
+        Path(env["CODEX_PROXY_CERT"]).unlink(missing_ok=True)
         if stopped.returncode:
             stop_error = stopped.stderr.strip() or stopped.stdout.strip() or "Compose cleanup failed"
             failure = f"{failure}; {stop_error}" if failure else stop_error
