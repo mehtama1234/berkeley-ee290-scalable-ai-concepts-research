@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — validate timezone-aware review expiries (2026-12-07)
+
+Aligned production-gate and trial-rights/custody review expiry inputs with the backend's timezone-aware datetime contract. Both forms now reject malformed or timezone-free expiry strings before protected writes, and reject already-past expiries for active reviews. The labels explain the explicit timezone requirement. Open reviews may still omit expiry; if one is supplied, it must be parseable and timezone-aware.
+
+**Validation:** TypeScript/Vite production build, mock OIDC flow, and full browser journey pass. The OIDC journey confirms a valid future UTC expiry can be recorded and that timezone-free expiries on both review forms and a past active trial expiry make no protected request. `git diff --check` passes; `raw-material/` and `mml/` remain unchanged. API validation remains authoritative.
+
+**Next persistent slice:** continue auditing append actions for duplicate-submit handling and role-disabled explanations, then cover the remaining readiness and private-evidence form contracts. Keep data-rights, held-out, and production gates false absent accountable evidence.
+
 ## Persistent North Star execution log — align trial review evidence fields with the API (2026-12-07)
 
 Updated the tenant trial-rights and held-out-custody review form to enforce the backend's paired approval-reference and SHA-256 contract. Active reviews now mark both approval fields required; the submit handler rejects a partial pair before any protected POST, matching the same client-side boundary already used by production-gate reviews. The UI still records an advisory review and does not grant data rights or held-out access.

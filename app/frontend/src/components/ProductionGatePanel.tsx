@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { readProductionGates, recordProductionGateAttestation } from "../api/client";
 import type { ProductionGate } from "../api/client";
+import { attestationExpiryError } from "../utils/attestationExpiry";
 
 export function ProductionGatePanel() {
   const [gates, setGates] = useState<ProductionGate[]>();
@@ -38,6 +39,11 @@ export function ProductionGatePanel() {
     }
     if (status !== "open" && (!evidenceReference || !evidenceSha256)) {
       setMessage("Satisfied and accepted-exception reviews require an evidence reference and SHA-256.");
+      return;
+    }
+    const expiryError = attestationExpiryError(expiresAt, status !== "open");
+    if (expiryError) {
+      setMessage(expiryError);
       return;
     }
     setMessage(`Recording ${gate.title} review…`);
@@ -84,7 +90,7 @@ export function ProductionGatePanel() {
             </label>
             <label>Review rationale<textarea name="rationale" required maxLength={4000} /></label>
             <label>Environment / configuration scope<input name="review_scope" required={selectedStatus !== "open"} maxLength={500} placeholder="Name the exact environment and configuration reviewed" /></label>
-            <label>Review expiry (UTC, ISO 8601)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
+            <label>Review expiry (ISO 8601 with timezone)<input name="expires_at" required={selectedStatus !== "open"} placeholder="2030-01-31T23:59:59Z" /></label>
             <label>Evidence reference<input name="evidence_reference" required={selectedStatus !== "open"} maxLength={2000} /></label>
             <label>Evidence SHA-256<input name="evidence_sha256" required={selectedStatus !== "open"} pattern="[0-9a-fA-F]{64}" /></label>
             <button type="submit">Append operator review</button>
