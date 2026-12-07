@@ -2576,3 +2576,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - Validation: synthetic registry checkpoint sequence 1→2, signature/trust verification, distinct-owner enforcement, and read-only pin success/staleness checks passed.
 
 **Next slice:** integrate checkpoint and pointer verification into calibration input v12 and the Workbench status panel, including explicit false registry-origin, checkpoint-origin, pin-origin, and rollback-protection fields. Then exercise the full input→registry→checkpoint succession→current pointer→estimate→Workbench report chain. Keep held-out and production gates false.
+
+## 2026-12-07 — Bind succession checkpoint and head pin into calibration v12
+
+- Added calibration input v12 witness parameters and provenance for a separately trusted signed succession checkpoint plus a short-lived exact current-head pin. The runner verifies checkpoint signature, current registry/policy head, digest, expiry, and read-only mount observation before producing an estimate.
+- Extended the backend status response and Tradeoff Lab review panel with checkpoint sequence/owner/digest and head-pin digest/read-only status. The UI explicitly leaves checkpoint origin, head-pin origin, rollback protection, held-out execution, and production authorization false.
+- Added v12 input schema and estimate provenance schema fields plus a synthetic end-to-end witness-chain fixture through artifact verification and Workbench status. Backend adapter test, TypeScript production build, and browser smoke checks pass; remote review and merge are pending.
+- `raw-material/` and `mml/` remain protected and unchanged.
+
+**Next slice:** run broader checks, inspect the frontend's connected flows and landing page content, then submit this reviewed v12 work through the remote merge process. Continue with externally controlled identity, tenant authorization, audit, deployment, rights, and recovery evidence before any held-out execution.

@@ -139,10 +139,12 @@ function Lab09TrustPinStatus() {
           <div><dt>Current checkpoint head</dt><dd>{status.checkpoint_current_registry_head_matched ? "matched" : "not matched"}</dd></div>
           <div><dt>Policy succession</dt><dd>{status.deployment_policy_succession_pin_matched ? `sequence ${status.deployment_policy_sequence} matched` : "not pinned"} · previous <code>{status.deployment_policy_previous_sha256 || "none"}</code></dd></div>
           <div><dt>Successor registry</dt><dd>{status.deployment_policy_registry_current_head_matched ? `current head matched, ${status.deployment_policy_registry_entry_count} entries` : "not verified in this report"} · <code>{status.deployment_policy_registry_sha256 || "not pinned"}</code></dd></div>
+          <div><dt>Signed succession checkpoint</dt><dd>{status.deployment_policy_succession_checkpoint_signature_verified && status.deployment_policy_succession_checkpoint_current_head_matched ? `sequence ${status.deployment_policy_succession_checkpoint_sequence} · ${status.deployment_policy_succession_checkpoint_owner_id}` : "not included in this report"} · <code>{status.deployment_policy_succession_checkpoint_sha256 || "not pinned"}</code></dd></div>
+          <div><dt>Current-head pin</dt><dd>{status.deployment_policy_succession_head_pin_read_only_mount_verified ? "verified on read-only mount" : "not verified on read-only mount"} · <code>{status.deployment_policy_succession_head_pin_sha256 || "not pinned"}</code></dd></div>
         </dl>
         <p>This is a report-integrity summary. It does not authenticate trust-root origin or grant workload, held-out, or production access.</p>
       </>}
-    <p>Trust-root origin: no · Registry origin: no · Rollback protection: not verified · Held-out: no · Production: no</p>
+    <p>Trust-root origin: no · Registry origin: no · Checkpoint origin: no · Head-pin origin: no · Rollback protection: not verified · Held-out: no · Production: no</p>
   </section>;
 }
 export function TradeoffLabPage({

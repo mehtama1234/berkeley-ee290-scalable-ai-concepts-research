@@ -49,6 +49,16 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_deployment_policy_previous_sha256: str | None = None,
         runtime_pin_origin_review_deployment_policy_registry: Path | None = None,
         runtime_pin_origin_review_deployment_policy_registry_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_signature: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_public_key: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_sha256: str | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_previous_checkpoint: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_previous_signature: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_head_pin: Path | None = None,
+        runtime_pin_origin_review_deployment_policy_succession_head_pin_sha256: str | None = None,
         runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
         runtime_pin_statvfs_fn=None) -> dict:
     if not isinstance(artifact, dict):
@@ -89,6 +99,16 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_origin_review_deployment_policy_previous_sha256=runtime_pin_origin_review_deployment_policy_previous_sha256,
         runtime_pin_origin_review_deployment_policy_registry=runtime_pin_origin_review_deployment_policy_registry,
         runtime_pin_origin_review_deployment_policy_registry_sha256=runtime_pin_origin_review_deployment_policy_registry_sha256,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint=runtime_pin_origin_review_deployment_policy_succession_checkpoint,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_signature=runtime_pin_origin_review_deployment_policy_succession_checkpoint_signature,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_public_key=runtime_pin_origin_review_deployment_policy_succession_checkpoint_public_key,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest=runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest_sha256=runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest_sha256,
+        runtime_pin_origin_review_deployment_policy_succession_checkpoint_sha256=runtime_pin_origin_review_deployment_policy_succession_checkpoint_sha256,
+        runtime_pin_origin_review_deployment_policy_succession_previous_checkpoint=runtime_pin_origin_review_deployment_policy_succession_previous_checkpoint,
+        runtime_pin_origin_review_deployment_policy_succession_previous_signature=runtime_pin_origin_review_deployment_policy_succession_previous_signature,
+        runtime_pin_origin_review_deployment_policy_succession_head_pin=runtime_pin_origin_review_deployment_policy_succession_head_pin,
+        runtime_pin_origin_review_deployment_policy_succession_head_pin_sha256=runtime_pin_origin_review_deployment_policy_succession_head_pin_sha256,
         runtime_pin_mountinfo_path=runtime_pin_mountinfo_path,
         runtime_pin_statvfs_fn=runtime_pin_statvfs_fn)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
@@ -133,13 +153,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-pin-origin-review-deployment-policy", type=Path, help="signed deployment policy bound to the current checkpoint (required for input v9)")
     parser.add_argument("--runtime-pin-origin-review-deployment-policy-signature", type=Path, help="deployment policy signature (required for input v9)")
     parser.add_argument("--runtime-pin-origin-review-deployment-policy-public-key", type=Path, help="deployment policy signer public key (required for input v9)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest", type=Path, help="deployment policy signer trust manifest (required for input v9/v10)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest-sha256", help="separately configured deployment policy trust digest (required for input v9/v10)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sha256", help="separately configured current deployment policy digest (required for input v9/v10)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sequence", type=int, help="operator-pinned expected policy sequence (required for input v10/v11)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-previous-sha256", help="operator-pinned expected predecessor policy digest (required for input v10/v11; omit for sequence 1)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry", type=Path, help="append-only succession registry (required for input v11)")
-    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry-sha256", help="external registry-byte digest (required for input v11)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest", type=Path, help="deployment policy signer trust manifest (required for input v9-v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-trust-manifest-sha256", help="separately configured deployment policy trust digest (required for input v9-v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sha256", help="separately configured current deployment policy digest (required for input v9-v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-sequence", type=int, help="operator-pinned expected policy sequence (required for input v10-v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-previous-sha256", help="operator-pinned expected predecessor policy digest (required for input v10-v12; omit for sequence 1)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry", type=Path, help="append-only succession registry (required for input v11/v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-registry-sha256", help="external registry-byte digest (required for input v11/v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint", type=Path, help="signed policy succession checkpoint (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint-signature", type=Path, help="checkpoint signature (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint-public-key", type=Path, help="checkpoint signer public key (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint-trust-manifest", type=Path, help="separate checkpoint signer trust policy (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint-trust-manifest-sha256", help="checkpoint trust policy digest (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-checkpoint-sha256", help="expected succession checkpoint digest (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-previous-checkpoint", type=Path, help="predecessor checkpoint when renewing a checkpoint")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-previous-signature", type=Path, help="predecessor checkpoint signature")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-head-pin", type=Path, help="read-only current-head pin (required for input v12)")
+    parser.add_argument("--runtime-pin-origin-review-deployment-policy-succession-head-pin-sha256", help="exact current-head pin digest (required for input v12)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -179,7 +209,17 @@ def main(argv: list[str] | None = None) -> int:
             runtime_pin_origin_review_deployment_policy_sequence=args.runtime_pin_origin_review_deployment_policy_sequence,
             runtime_pin_origin_review_deployment_policy_previous_sha256=args.runtime_pin_origin_review_deployment_policy_previous_sha256,
             runtime_pin_origin_review_deployment_policy_registry=args.runtime_pin_origin_review_deployment_policy_registry,
-            runtime_pin_origin_review_deployment_policy_registry_sha256=args.runtime_pin_origin_review_deployment_policy_registry_sha256)
+            runtime_pin_origin_review_deployment_policy_registry_sha256=args.runtime_pin_origin_review_deployment_policy_registry_sha256,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint_signature=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint_signature,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint_public_key=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint_public_key,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest_sha256=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint_trust_manifest_sha256,
+            runtime_pin_origin_review_deployment_policy_succession_checkpoint_sha256=args.runtime_pin_origin_review_deployment_policy_succession_checkpoint_sha256,
+            runtime_pin_origin_review_deployment_policy_succession_previous_checkpoint=args.runtime_pin_origin_review_deployment_policy_succession_previous_checkpoint,
+            runtime_pin_origin_review_deployment_policy_succession_previous_signature=args.runtime_pin_origin_review_deployment_policy_succession_previous_signature,
+            runtime_pin_origin_review_deployment_policy_succession_head_pin=args.runtime_pin_origin_review_deployment_policy_succession_head_pin,
+            runtime_pin_origin_review_deployment_policy_succession_head_pin_sha256=args.runtime_pin_origin_review_deployment_policy_succession_head_pin_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, ValidationError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2
