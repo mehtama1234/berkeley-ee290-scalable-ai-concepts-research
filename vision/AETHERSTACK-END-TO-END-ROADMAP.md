@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind package review to current tenant audit state (2026-12-07)
+
+The recommendation-feedback package review endpoint now retrieves the selected tenant decision's current review packet from the authoritative store and audit chain, then requires the caller's “after” packet to match its review basis, cursor, record, feedback events, and evidence-origin mappings before replay. A stale or synthetic packet that merely reuses a real record ID is rejected. The browser journey verifies this rejection for its synthetic fixture, so a mechanics-only package cannot be presented as a verified replay of live tenant state. OIDC role enforcement and read-only behavior remain; no authorization gates moved.
+
+**Validation:** 18 focused package tests pass, including a stale current-snapshot mismatch. Frontend production build and full browser harness pass (40 live route/viewport/theme checks, 9 offline labs, OIDC and private-evidence/decision journey). Synthetic fixture rejected as intended. `raw-material/` and `mml/` remain unchanged.
+
+**Next persistent slice:** build a package from genuine exported before/after tenant packets and source-pinned outcome artifacts, so the browser can demonstrate an accepted current-state replay as well as stale-packet rejection. Keep held-out, data-rights, and production gates false until separately owned evidence clears them.
+
 ## Persistent North Star execution log — exercise package replay through the tenant browser (2026-12-07)
 
 Extended the private-evidence browser journey through the Decision Review package form using generated synthetic artifacts. The test selects all seven inputs, posts them to the authenticated tenant endpoint, checks the package digest and all authorization gates, and confirms the audit event list is unchanged and no temporary review directory remains. Added an OIDC role check that denies review without `aetherstack:trial:decision-owner` and permits the explicit role. The synthetic package fixture and caller-supplied reports remain mechanics evidence only.

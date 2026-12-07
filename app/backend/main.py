@@ -892,6 +892,11 @@ def review_recommendation_feedback_package(
     )
     if store.get(record_id, tenant_id=identity.tenant_id, actor_sub=identity.subject) is None:
         raise HTTPException(404, "Decision record not found")
+    current_packet = store.decision_review_packet(
+        record_id, tenant_id=identity.tenant_id, actor_sub=identity.subject,
+    )
+    if current_packet is None:
+        raise HTTPException(404, "Decision record not found")
 
     from jsonschema import ValidationError as JsonSchemaValidationError
     from scripts.verify_recommendation_feedback_package import verify_package
@@ -921,6 +926,12 @@ def review_recommendation_feedback_package(
                     or after.get("tenant_id") != identity.tenant_id
                     or before.get("record_id") != record_id or after.get("record_id") != record_id):
                 raise ValueError("review_packets_do_not_match_authenticated_tenant_record")
+            authoritative_fields = (
+                "review_basis_sha256", "review_basis_feedback_cursor", "record",
+                "feedback_events", "evidence_origin_mappings",
+            )
+            if any(after.get(field) != current_packet.get(field) for field in authoritative_fields):
+                raise ValueError("review_packet_after_not_current_tenant_audit_snapshot")
             report = verify_package(
                 package_path=paths["package"],
                 trial_input_manifest_path=paths["trial-input-manifest"],
@@ -938,6 +949,7 @@ def review_recommendation_feedback_package(
         "tenant_scoped_review": True,
         "review_is_read_only": True,
         "input_artifacts_are_caller_supplied": True,
+        "after_packet_matches_current_audit_snapshot": True,
     }, headers={"Cache-Control": "no-store"})
 
 
