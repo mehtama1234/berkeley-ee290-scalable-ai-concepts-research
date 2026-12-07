@@ -2839,3 +2839,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - `raw-material/` and `mml/` remain protected and unchanged.
 
 **Next slice:** establish GitHub Packages access for `@mehtama1234/signal-desk-ui` (if kit adoption in `app/frontend` is desired) or continue hardening remaining operator panels (`PrivateEvidenceWorkspace.tsx`, `DecisionReviewPage.tsx`) against stale-state and concurrent-write races while awaiting real externally owned identity, authorization, audit, data-rights, deployment, and recovery evidence.
+
+## 2026-12-07 — Harden PrivateEvidenceWorkspace and DecisionReviewPage with synchronous write locks and stale-snapshot guards
+
+- Added synchronous `useRef` pending-write locks (`pendingActionRef`, `historyPendingRef`) and monotonic sequence guards (`refreshSequenceRef`, `historySequenceRef`) to `PrivateEvidenceWorkspace.tsx` (including `ProviderReviewBundleWorkflow`) across bundle import, reconciliation, retention-receipt verification, record comparison, export, and deletion. Added strict 64-hex SHA-256 validation/lowercase normalization and trimmed non-empty field checks.
+- Added synchronous `pendingLocksRef` (`basis`, `operator_decision`, `outcome`, `export`, `feedback_package`) and `selectionSequenceRef` stale-selection guards to `DecisionReviewPage.tsx` so switching saved records or double-clicking cannot emit duplicate append-only POSTs or overwrite the newly selected record. Split outcome action states (`"Checking outcome…"` vs `"Appending outcome…"`) and normalized SHA-256 inputs to lowercase.
+- Extended `app/frontend/tests/verify_private_evidence.mjs` with Playwright checks for whitespace-only rejection, uppercase/padded SHA-256 normalization, synchronous double-click single-POST enforcement, disabled record selector while pending, and invalid bundle digest rejection.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`) and `npm run verify:private-evidence` pass locally. Synthetic fixtures only; all data-rights, held-out execution, independent custody, and production authorization gates remain false. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** connect the Go serving router (`services/router-go/`) to a live OpenAI-compatible reverse-proxy data plane with live interactive preemption and inline guardrails enforcement, followed by a persistent Orchestrator HTTP service and production Kubernetes/WORM deployment manifests.
