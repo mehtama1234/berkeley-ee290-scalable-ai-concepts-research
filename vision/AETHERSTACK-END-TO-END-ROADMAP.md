@@ -1,5 +1,13 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — align trial review evidence fields with the API (2026-12-07)
+
+Updated the tenant trial-rights and held-out-custody review form to enforce the backend's paired approval-reference and SHA-256 contract. Active reviews now mark both approval fields required; the submit handler rejects a partial pair before any protected POST, matching the same client-side boundary already used by production-gate reviews. The UI still records an advisory review and does not grant data rights or held-out access.
+
+**Validation:** TypeScript/Vite production build and mock OIDC browser flow pass. The browser flow confirms both fields become required for an active review, a partial open-review pair produces a clear message and no protected write, and a complete active review is sent with the bearer token. `git diff --check` passes; `raw-material/` and `mml/` remain untouched.
+
+**Next persistent slice:** continue reconciling operator forms with API validation for expiry/timezone inputs, digest formats, duplicate submissions, and role-disabled states. Preserve false data-rights, held-out, and production gates absent accountable evidence.
+
 ## Persistent North Star execution log — verify route-specific outage and retry behavior (2026-12-07)
 
 Extended the live browser suite to force a 503 from each catalog route's own data dependency: home health, papers, lab data, plane detail lab data, and learning packets. Each route must show the backend error, avoid describing the live failure as an offline static snapshot, and issue a fresh request when the operator retries. The existing tenant decision check continues to verify that Decision Review does not request the unrelated research health endpoint.

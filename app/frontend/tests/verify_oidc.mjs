@@ -429,6 +429,8 @@ try {
   const trialReview = page.locator('section[aria-label="Trial rights and custody review register"]');
   const dataRightsReview = trialReview.locator('article[aria-label="Trial data rights and access authorization"]');
   await dataRightsReview.getByLabel("Status for data_rights").selectOption("satisfied");
+  assert.equal(await dataRightsReview.getByLabel("Approval reference").evaluate((input) => input.required), true);
+  assert.equal(await dataRightsReview.getByLabel("Approval SHA-256").evaluate((input) => input.required), true);
   await dataRightsReview.getByLabel("Review rationale").fill("Reviewed synthetic source permissions.");
   await dataRightsReview.getByLabel("Environment / trial scope").fill("synthetic trial source set and permitted internal use");
   await dataRightsReview.getByLabel("Frozen protocol SHA-256").fill("a".repeat(64));
@@ -440,6 +442,13 @@ try {
   assert.equal(trialReviewStatus, "satisfied");
   assert.equal(submittedTrialReviewAttestation.protocol_sha256, "a".repeat(64));
   assert.ok(protectedRequests.some((request) => request.path === "trial/reviews/data_rights" && request.method === "POST" && request.authorization === "Bearer mock-access-token"), "trial review omitted bearer authentication");
+  await dataRightsReview.getByLabel("Status for data_rights").selectOption("open");
+  await dataRightsReview.getByLabel("Review rationale").fill("Reopened review; partial evidence must remain local.");
+  await dataRightsReview.getByLabel("Approval reference").fill("approval:incomplete-trial-review");
+  await dataRightsReview.getByRole("button", { name: "Append trial review" }).click();
+  await trialReview.getByRole("status").getByText("Provide both approval reference and SHA-256, or leave both empty.", { exact: true }).waitFor();
+  assert.equal(protectedRequests.filter((request) => request.path === "trial/reviews/data_rights" && request.method === "POST").length, 1,
+    "incomplete trial review evidence pair must be rejected before the protected API request");
   const gateReview = page.locator('section[aria-label="Production gate review register"]');
   const identityGate = gateReview.locator('article[aria-label="Production identity and role mapping"]');
   await identityGate.getByLabel("Status for identity").selectOption("satisfied");
