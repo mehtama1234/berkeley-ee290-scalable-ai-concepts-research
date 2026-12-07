@@ -366,6 +366,8 @@ try {
     }
   });
   await page.goto(origin);
+  await page.getByRole("heading", { name: "Decide what works before it reaches production." }).waitFor();
+  await page.getByText("Sign-in does not authorize held-out data access or production deployment.", { exact: false }).waitFor();
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Sign out" }).waitFor({ timeout: 15_000 });
   await page.getByLabel("Trial feedback permissions").getByText(/requires aetherstack:trial:decision-owner; outcome review: requires aetherstack:trial:outcome-reviewer/).waitFor();

@@ -16,7 +16,8 @@ import { useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
 import type { TrialActionPermissions } from "../api/client";
-import { pretty, Title, useResult } from "../components/shared";
+import { pretty, useResult } from "../components/shared";
+import { LandingHero } from "./WelcomePage";
 
 const toggles = {
   use_mla: "MLA KV compression",
@@ -51,15 +52,15 @@ export function VisionaryPage({
 
   return (
     <>
-      <Title
-        section="Coding-agent capacity review"
-        title="Which change delivers acceptable patches on time at lower cost?"
-      >
+      <LandingHero paperCount={health.papers_count} labCount={health.labs_count} integrityVerified={health.sha256_integrity_ok} />
+      <header className="title">
+        <small>Coding-agent capacity review</small>
+        <h2>Which change delivers acceptable patches on time at lower cost?</h2>
         <p>
           Compare serving and harness policies on the same coding tasks,
           including the cost of failures and retries.
         </p>
-      </Title>
+      </header>
       <ControlPlanePanel />
       <FleetIntelligencePanel />
       <PublicPatchTrial />
