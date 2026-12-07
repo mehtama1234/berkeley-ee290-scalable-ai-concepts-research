@@ -214,6 +214,7 @@ try {
         authorization_role: "aetherstack:trial:readiness:coordinator",
       };
       submittedHandoffAcknowledgements.push(acknowledgement);
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(acknowledgement) });
       return;
     }
@@ -309,6 +310,7 @@ try {
         held_out_execution_authorized: false,
       };
       submittedReadinessReferences.push(reference);
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(reference) });
       return;
     }
@@ -400,7 +402,10 @@ try {
   await stewardAction.getByLabel("Evidence reference").fill("synthetic/review-pointer.json");
   await stewardAction.getByLabel("Evidence SHA-256").fill("d".repeat(64));
   await stewardAction.getByLabel("Why this reference supports the field").fill("Synthetic OIDC mechanics fixture; referenced bytes remain unavailable.");
-  await stewardAction.getByRole("button", { name: "Append reference" }).click();
+  const appendReadinessReference = stewardAction.getByRole("button", { name: "Append reference" });
+  await appendReadinessReference.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Appending reference")));
   await readinessEvidence.getByText(/Data Steward reference appended for Data rights and access authorization/).waitFor();
   assert.equal(submittedReadinessReferences.length, 1);
   assert.equal(submittedReadinessReferences[0].owner, "Data Steward");
@@ -412,7 +417,10 @@ try {
   const acknowledgementSection = readinessEvidence.getByRole("region", { name: "Coordinator handoff acknowledgement" });
   await acknowledgementSection.getByText("Acknowledge reviewed handoff", { exact: true }).click();
   await acknowledgementSection.getByLabel("Review note").fill("Synthetic coordinator reviewed the downloaded handoff.");
-  await acknowledgementSection.getByRole("button", { name: "Record coordinator review" }).click();
+  const appendCoordinatorAcknowledgement = acknowledgementSection.getByRole("button", { name: "Record coordinator review" });
+  await appendCoordinatorAcknowledgement.click();
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some((button) =>
+    button.disabled && button.textContent?.includes("Recording coordinator review")));
   await readinessEvidence.getByText(/Review acknowledgement recorded for the current handoff digest/).waitFor();
   await acknowledgementSection.getByText(/Latest review: current handoff/).waitFor();
   assert.equal(submittedHandoffAcknowledgements[0].handoff_sha256, mockHandoffDigest);

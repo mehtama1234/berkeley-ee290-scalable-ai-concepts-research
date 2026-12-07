@@ -85,6 +85,24 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
   const [acknowledgements, setAcknowledgements] = useState<TrialReadinessHandoffAcknowledgementReport>();
   const [changeSummary, setChangeSummary] = useState<TrialReadinessHandoffChangeSummary>();
   const [message, setMessage] = useState("Loading readiness evidence references…");
+  const pendingLocks = useRef(new Set<string>());
+  const [pendingActions, setPendingActions] = useState<Record<string, boolean>>({});
+
+  function beginPending(key: string) {
+    if (pendingLocks.current.has(key)) return false;
+    pendingLocks.current.add(key);
+    setPendingActions((current) => ({ ...current, [key]: true }));
+    return true;
+  }
+
+  function finishPending(key: string) {
+    pendingLocks.current.delete(key);
+    setPendingActions((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
   useEffect(() => {
     let active = true;
     readTrialReadinessEvidenceReferences().then((value) => {
@@ -172,6 +190,8 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
 
   async function acknowledgeCoordinatorHandoff(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const pendingKey = "coordinator-acknowledgement";
+    if (!beginPending(pendingKey)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     setMessage("Checking that the reviewed coordinator handoff is still current…");
@@ -191,11 +211,15 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
       try { setAcknowledgements(await readTrialReadinessHandoffAcknowledgements()); } catch { /* keep the original error */ }
       try { setChangeSummary(await readTrialReadinessHandoffChangeSummary()); } catch { /* keep the original error */ }
       setMessage(error instanceof Error ? error.message : "Unable to record coordinator acknowledgement.");
+    } finally {
+      finishPending(pendingKey);
     }
   }
 
   async function submit(fieldName: string, owner: string, event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const pendingKey = `citation:${owner}:${fieldName}`;
+    if (!beginPending(pendingKey)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     try {
@@ -216,6 +240,8 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
       setMessage(`${owner} reference appended for ${fieldName}. Current source check: ${current?.source_check_status ?? "unavailable"}. The field remains incomplete until the protocol value is supplied.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to append readiness evidence reference.");
+    } finally {
+      finishPending(pendingKey);
     }
   }
 
@@ -240,7 +266,7 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
           <p>Download and review the current JSON first. The server binds this statement to the current digest and your authenticated Trial Coordinator identity. Any protocol, citation, or source-check change makes it stale.</p>
           <form onSubmit={(event) => void acknowledgeCoordinatorHandoff(event)}>
             <label>Review note<textarea name="acknowledgement_rationale" required maxLength={2000} /></label>
-            <button type="submit">Record coordinator review</button>
+            <button type="submit" disabled={Boolean(pendingActions["coordinator-acknowledgement"])}>{pendingActions["coordinator-acknowledgement"] ? "Recording coordinator review…" : "Record coordinator review"}</button>
           </form>
         </details>}
         <p>Coordinator review is an audit statement only. Data rights verified: no. Held-out execution authorized: no.</p>
@@ -276,6 +302,7 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
       {actions.map(({ field, owner, guidance }) => {
         const matches = references.references.filter((item) => item.field_name === field && item.owner === owner);
         const canRecord = references.can_record_owners.includes(owner);
+        const pendingKey = `citation:${owner}:${field}`;
         return <article key={`${field}:${owner}`} aria-label={`${owner}: ${field}`}>
           <h3>{field} · {owner}</h3>
           <p>{guidance}</p>
@@ -293,7 +320,7 @@ function ReadinessEvidenceReferenceRegister({ report }: { report: TrialReadiness
               <label>Evidence reference<input name="evidence_reference" required maxLength={2000} /></label>
               <label>Evidence SHA-256<input name="evidence_sha256" required pattern="[0-9a-f]{64}" maxLength={64} /></label>
               <label>Why this reference supports the field<textarea name="rationale" required maxLength={2000} /></label>
-              <button type="submit">Append reference</button>
+              <button type="submit" disabled={Boolean(pendingActions[pendingKey])}>{pendingActions[pendingKey] ? "Appending reference…" : "Append reference"}</button>
             </form>
           </details>}
         </article>;
