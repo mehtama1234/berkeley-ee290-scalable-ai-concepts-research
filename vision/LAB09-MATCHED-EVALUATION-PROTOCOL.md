@@ -72,6 +72,30 @@ Then calibrate and verify input v11 with `--runtime-pin-origin-review-deployment
 
 The registry is a locked, append-only local file with protected file permissions; a local administrator can still replace or restore it. The expected registry digest is also caller-supplied. The Workbench summarizes the validated report and does not recompute its original evidence. Registry origin, rollback protection, held-out authorization, and production approval remain false until an accountable operator independently establishes external custody, a current signed witness, and recovery behavior.
 
+The witness CLI can create a signed checkpoint of the full registry and a short-lived pin to that checkpoint. The checkpoint signer must be authorized by a separately configured trust manifest for `lab09_runtime_pin_review_deployment_policy_succession_checkpoint`; the verifier rejects a checkpoint signer who is also the deployment policy owner. Renew checkpoints with the prior checkpoint to form a signed predecessor chain. Create the pointer only from the verified checkpoint report, mount the pointer read-only, and verify it with its exact separately supplied digest:
+
+```sh
+python -m scripts.lab09_runtime_pin_review_deployment_policy_succession_anchor checkpoint \
+  --registry /secure/operator-state/lab09-deployment-policy.jsonl \
+  --owner-id "responsible succession custodian" \
+  --trust-manifest-sha256 TRUST_SHA256 \
+  --output /secure/operator-state/checkpoint.json
+python -m scripts.lab09_runtime_pin_review_deployment_policy_succession_anchor sign \
+  --checkpoint /secure/operator-state/checkpoint.json \
+  --private-key /secure/operator-keys/succession-checkpoint.pem \
+  --output /secure/operator-state/checkpoint.signature.json
+python -m scripts.lab09_runtime_pin_review_deployment_policy_succession_anchor verify \
+  --checkpoint /secure/operator-state/checkpoint.json \
+  --signature /secure/operator-state/checkpoint.signature.json \
+  --public-key /secure/operator-keys/succession-checkpoint.pub \
+  --trust-manifest /secure/operator-state/succession-trust.json \
+  --trust-manifest-sha256 TRUST_SHA256 \
+  --registry /secure/operator-state/lab09-deployment-policy.jsonl \
+  --checkpoint-sha256 CHECKPOINT_SHA256 > verified-checkpoint-report.json
+```
+
+Run the `pin` command with `verified-checkpoint-report.json`, then verify that pointer from a read-only mount using `verify-pin --pin-file PATH --pin-sha256 SHA256 --checkpoint-report verified-checkpoint-report.json`. These checkpoint and pointer artifacts are not consumed by the calibration runner or Workbench yet; input v12 will bind them. A signed witness establishes what the named signer attested to. Local files and caller-supplied digests do not establish that the signer is independently controlled, the pointer is the latest retained copy, or a recovery cannot restore an older pointer. Keep those claims false.
+
 ## Source-pinned calibration estimate preflight
 
 `scripts/calibrate_lab09_scenario.py` estimates the large-model and compact-model first-sample acceptance rates and the compact-to-large first-attempt USD cost ratio from a versioned JSON bundle. The bundle pins the v6 preregistration, its selected large/compact policy-arm configurations, the calibration cohort manifest, task bytes, blinded adjudication rows, acceptance rubric, metered or registered-allocation cost rows, and cost rate card. It requires at least two matched blocks and requires the cohort manifest's calibration task IDs to be disjoint from its confirmatory task IDs. Success-rate and cost-ratio intervals resample whole matched blocks with the registered seed.
