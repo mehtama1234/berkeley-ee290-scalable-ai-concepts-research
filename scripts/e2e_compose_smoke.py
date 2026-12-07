@@ -65,8 +65,14 @@ def smoke_environment() -> tuple[dict[str, str], str]:
     governance_root = Path(prefix) / "operator-governance"
     governance_root.mkdir(mode=0o700)
     governance_root.chmod(0o700)
+    proxy_ca = Path(prefix) / "proxy-ca.pem"
+    proxy_ca.touch(mode=0o600)
     env.update({
         "COMPOSE_PROJECT_NAME": project,
+        # Compose resolves file-backed secrets before BuildKit can apply its optional=false
+        # behavior. Use an empty disposable file instead of /dev/null so restricted runners
+        # do not need a host-device read grant when no proxy CA is configured.
+        "CODEX_PROXY_CERT": str(proxy_ca),
         "AETHERSTACK_AUTH_MODE": "local",
         "AETHERSTACK_ROUTER_TOKEN": "",
         "AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN": "",
