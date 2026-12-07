@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -24,6 +25,9 @@ func main() {
 	prefillURLsFlag := flag.String("prefill-urls", os.Getenv("AETHERSTACK_PREFILL_URLS"), "Comma-separated OpenAI-compatible prefill worker base URLs")
 	guardrailsURL := flag.String("guardrails-url", os.Getenv("AETHERSTACK_GUARDRAILS_URL"), "Optional Plane 5 guardrails sidecar base URL for inline POST /v1/check")
 	guardrailsTimeout := flag.Duration("guardrails-timeout", defaultGuardrailsTimeout, "Timeout for inline guardrails /v1/check calls")
+	shadowURL := flag.String("shadow-url", os.Getenv("AETHERSTACK_SHADOW_URL"), "Optional shadow-mirror OpenAI-compatible worker base URL")
+	shadowSampleRate := flag.Float64("shadow-sample-rate", envFloatOr("AETHERSTACK_SHADOW_SAMPLE_RATE", 0.0), "Shadow-mirror sampling probability in [0.0, 1.0]")
+	shadowMaxInFlight := flag.Int("shadow-max-inflight", envIntOr("AETHERSTACK_SHADOW_MAX_INFLIGHT", defaultShadowMaxInFlight), "Maximum concurrent background shadow-mirror requests")
 	tenantPoolsJSON := os.Getenv("AETHERSTACK_CHAT_TENANT_UPSTREAMS")
 	tenantCredentialsJSON := os.Getenv("AETHERSTACK_CHAT_TENANT_CREDENTIALS")
 	chatMaxInFlight := flag.Int("chat-max-in-flight", 8, "Maximum concurrent chat completion upstream requests")
@@ -64,6 +68,9 @@ func main() {
 	guardrailsToken := os.Getenv("AETHERSTACK_GUARDRAILS_TOKEN")
 	if err := validatorProxy.ConfigureGuardrails(*guardrailsURL, guardrailsToken, *guardrailsTimeout); err != nil {
 		log.Fatalf("invalid --guardrails-url: %v", err)
+	}
+	if err := validatorProxy.ConfigureShadow(*shadowURL, *shadowSampleRate, *shadowMaxInFlight, defaultShadowTimeout); err != nil {
+		log.Fatalf("invalid shadow configuration: %v", err)
 	}
 	serviceToken := os.Getenv("AETHERSTACK_ROUTER_TOKEN")
 	chatServiceToken := os.Getenv("AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN")
@@ -109,6 +116,9 @@ func main() {
 		GuardrailsURL:           strings.TrimSpace(*guardrailsURL),
 		GuardrailsToken:         guardrailsToken,
 		GuardrailsTimeout:       *guardrailsTimeout,
+		ShadowURL:               strings.TrimSpace(*shadowURL),
+		ShadowSampleRate:        *shadowSampleRate,
+		ShadowMaxInFlight:       *shadowMaxInFlight,
 		TenantChatUpstreams:     tenantPools,
 		TenantWorkerCredentials: tenantCredentials,
 		ChatMaxInFlight:         *chatMaxInFlight,
@@ -159,4 +169,28 @@ func envOr(name, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func envFloatOr(name string, fallback float64) float64 {
+	raw := strings.TrimSpace(os.Getenv(name))
+	if raw == "" {
+		return fallback
+	}
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		log.Fatalf("invalid %s=%q: %v", name, raw, err)
+	}
+	return v
+}
+
+func envIntOr(name string, fallback int) int {
+	raw := strings.TrimSpace(os.Getenv(name))
+	if raw == "" {
+		return fallback
+	}
+	v, err := strconv.Atoi(raw)
+	if err != nil {
+		log.Fatalf("invalid %s=%q: %v", name, raw, err)
+	}
+	return v
 }

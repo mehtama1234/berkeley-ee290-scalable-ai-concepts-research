@@ -56,6 +56,15 @@ go run . \
 | `--chat-upstreams` | `AETHERSTACK_CHAT_UPSTREAMS` | Legacy/alias comma-separated OpenAI-compatible worker base URLs (used when `--decode-urls` is empty). |
 | `--guardrails-url` | `AETHERSTACK_GUARDRAILS_URL` | Optional Plane 5 guardrails sidecar base URL; calls `POST <url>/v1/check` before proxying and returns HTTP `403` when `allowed == false`. |
 | `--guardrails-timeout` | — | Timeout for inline guardrails `/v1/check` calls (default `5s`). |
+| `--shadow-url` | `AETHERSTACK_SHADOW_URL` | Optional shadow-mirror OpenAI-compatible upstream base URL for detached background evaluation. |
+| `--shadow-sample-rate` | `AETHERSTACK_SHADOW_SAMPLE_RATE` | Probability in `[0.0, 1.0]` of dispatching a non-blocking shadow request (default `0.0`). |
+| `--shadow-max-inflight` | `AETHERSTACK_SHADOW_MAX_INFLIGHT` | Maximum concurrent background shadow requests; excess shadows are dropped without blocking primary traffic (default `8`). |
+
+## W3C Distributed Tracing, Streaming Accounting & Shadow Mirroring
+
+- **W3C `traceparent` Tracing:** Incoming valid `traceparent` headers (`00-<32-hex-trace-id>-<16-hex-span-id>-01`) preserve the `trace-id` while minting a fresh child `span-id`; missing or invalid headers generate a fresh valid `traceparent`. The router forwards `traceparent` to decode/prefill workers, inline guardrails `/v1/check`, and shadow upstreams, and echoes `X-AetherStack-Trace-Id` on every client response.
+- **Zero-Buffered SSE & JSON TTFT/TPOT/Token Accounting:** A custom `http.ResponseWriter` wrapper preserves `http.Flusher` so SSE streams remain zero-buffered while measuring `ttft_ms` (dispatch to first non-empty response byte), `streamed_tokens` (from SSE `usage.completion_tokens` or non-empty `choices[0].delta.content` chunks, or JSON `usage.completion_tokens`), and `tpot_ms` (`(total_ms - ttft_ms) / max(1, completion_tokens - 1)`).
+- **Bounded Non-Blocking Shadow-Mirror Evaluation:** When `--shadow-url` and `--shadow-sample-rate > 0` are configured, sampled requests dispatch a detached background goroutine guarded by a bounded semaphore (`--shadow-max-inflight`); if the semaphore is full, shadow execution is dropped immediately without blocking primary responses. All sensitive credentials (`Authorization`, `X-AetherStack-Service-Token`, `X-AetherStack-Tenant-Assertion`, `X-Tenant-ID`, `Cookie`) are stripped before forwarding to the shadow upstream. Primary vs. shadow outcomes (HTTP status, latency, TTFT/TPOT, token counts, and divergences) are stored in a bounded 100-entry ring buffer exposed via `GET /v1/shadow/summary`.
 
 ## HTTP Endpoints
 
@@ -72,11 +81,20 @@ go run . \
   - `aetherstack_router_inflight_interactive`
   - `aetherstack_router_proxy_requests_total`
   - `aetherstack_router_guardrails_blocked_total`
-- `POST /v1/chat/completions` — Live OpenAI-compatible reverse proxy with prompt-token estimation, SHA-256 radix prefix affinity, Disaggregation Gate routing, live atomic in-flight interactive tracking (automatically preempting Plane 3 RLVR leases), and optional inline guardrails enforcement. Emits `X-AetherStack-Mode`, `X-AetherStack-Worker`, and `X-AetherStack-Prefix-Hit` response headers:
+  - `aetherstack_router_ttft_ms_sum` & `aetherstack_router_ttft_ms_count`
+  - `aetherstack_router_streamed_tokens_total`
+  - `aetherstack_router_shadow_requests_total`
+  - `aetherstack_router_shadow_divergences_total`
+- `POST /v1/chat/completions` — Live OpenAI-compatible reverse proxy with prompt-token estimation, SHA-256 radix prefix affinity, Disaggregation Gate routing, live atomic in-flight interactive tracking (automatically preempting Plane 3 RLVR leases), W3C `traceparent` forwarding, zero-buffered SSE/JSON TTFT & token accounting, optional inline guardrails enforcement, and optional non-blocking shadow mirroring. Emits `X-AetherStack-Trace-Id`, `X-AetherStack-Mode`, `X-AetherStack-Worker`, and `X-AetherStack-Prefix-Hit` response headers:
   ```bash
   curl -i -s -X POST http://localhost:8090/v1/chat/completions \
     -H 'Content-Type: application/json' \
     -d '{"model":"llama-3-70b","max_tokens":64,"messages":[{"role":"system","content":"You are a systems assistant."},{"role":"user","content":"Explain disaggregated serving."}]}'
+  ```
+- `GET /v1/shadow/summary` — Bounded 100-entry ring buffer and aggregate counters of primary-vs-shadow evaluations (protected by `X-AetherStack-Service-Token` when `AETHERSTACK_ROUTER_TOKEN` is configured):
+  ```bash
+  curl -s http://localhost:8090/v1/shadow/summary \
+    -H "X-AetherStack-Service-Token: $AETHERSTACK_ROUTER_TOKEN"
   ```
 - `POST /v1/route` — Disaggregation Gate + Radix Prefix Affinity routing:
   ```bash

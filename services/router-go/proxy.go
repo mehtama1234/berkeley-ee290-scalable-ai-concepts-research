@@ -64,6 +64,10 @@ type ChatCompletionProxy struct {
 	guardrailsURL          *url.URL
 	guardrailsToken        string
 	guardrailsClient       *http.Client
+	ttftNanosSum           atomic.Int64
+	ttftCount              atomic.Uint64
+	streamedTokensTotal    atomic.Uint64
+	shadow                 *ShadowMirror
 }
 
 func NewChatCompletionProxy(upstreamURLs []string, maxInFlight, maxQueued int, queueTimeout time.Duration) (*ChatCompletionProxy, error) {
@@ -110,6 +114,9 @@ func NewChatCompletionProxy(upstreamURLs []string, maxInFlight, maxQueued int, q
 			req.Header.Del("X-Tenant-ID")
 			req.Header.Del("Authorization")
 			req.Header.Del("Cookie")
+			if tc, ok := traceContextFromContext(req.Context()); ok {
+				req.Header.Set(traceparentHeader, tc.Traceparent)
+			}
 		}
 		reverseProxy.Transport = transport
 		reverseProxy.FlushInterval = -1
@@ -318,6 +325,24 @@ func (p *ChatCompletionProxy) ConfigureGuardrails(rawURL, token string, timeout 
 	return nil
 }
 
+// ConfigureShadow enables bounded, non-blocking shadow-mirror evaluation.
+func (p *ChatCompletionProxy) ConfigureShadow(rawURL string, sampleRate float64, maxInFlight int, timeout time.Duration) error {
+	mirror, err := NewShadowMirror(rawURL, sampleRate, maxInFlight, timeout)
+	if err != nil {
+		return err
+	}
+	p.shadow = mirror
+	return nil
+}
+
+// ShadowSummary returns the current shadow-mirror statistics and bounded comparison ring buffer.
+func (p *ChatCompletionProxy) ShadowSummary() ShadowSummary {
+	if p == nil || p.shadow == nil {
+		return (*ShadowMirror)(nil).Summary()
+	}
+	return p.shadow.Summary()
+}
+
 type chatMessageProbe struct {
 	Role    string          `json:"role"`
 	Content json.RawMessage `json:"content"`
@@ -454,6 +479,9 @@ func (p *ChatCompletionProxy) checkGuardrails(ctx context.Context, prompt string
 	if p.guardrailsToken != "" {
 		checkReq.Header.Set("X-AetherStack-Service-Token", p.guardrailsToken)
 	}
+	if tc, ok := traceContextFromContext(ctx); ok {
+		checkReq.Header.Set(traceparentHeader, tc.Traceparent)
+	}
 	resp, err := p.guardrailsClient.Do(checkReq)
 	if err != nil {
 		return GuardrailDecision{}, err
@@ -536,6 +564,13 @@ func writeGuardrailBlocked(w http.ResponseWriter, decision GuardrailDecision) {
 }
 
 func (p *ChatCompletionProxy) ServeHTTP(router *Router, w http.ResponseWriter, req *http.Request) {
+	tc, ok := traceContextFromContext(req.Context())
+	if !ok {
+		tc = resolveTraceContext(req)
+		req = req.WithContext(withTraceContext(req.Context(), tc))
+	}
+	w.Header().Set(traceIDHeader, tc.TraceID)
+
 	if req.Method != http.MethodPost {
 		writeChatError(w, http.StatusMethodNotAllowed, "method_not_allowed", "chat completions requires POST")
 		return
@@ -706,10 +741,32 @@ func (p *ChatCompletionProxy) ServeHTTP(router *Router, w http.ResponseWriter, r
 		}
 	}
 
-	upstream.proxy.ServeHTTP(w, req)
+	dispatchStart := time.Now()
+	acctW := newAccountingResponseWriter(w, dispatchStart)
+	upstream.proxy.ServeHTTP(acctW, req)
+	acct := acctW.Finalize()
+
+	if acct.FirstByteSeen && acct.StatusCode >= 200 && acct.StatusCode < 300 {
+		p.ttftNanosSum.Add(acct.TTFTDuration.Nanoseconds())
+		p.ttftCount.Add(1)
+	}
+	if acct.CompletionTokens > 0 {
+		p.streamedTokensTotal.Add(uint64(acct.CompletionTokens))
+	}
+	if p.shadow != nil {
+		p.shadow.MaybeMirror(req.URL.Path, req.Header, bodyBytes, tc, ShadowOutcome{
+			StatusCode:       acct.StatusCode,
+			LatencyMs:        acct.TotalMs,
+			TTFTMs:           acct.TTFTMs,
+			TPOTMs:           acct.TPOTMs,
+			PromptTokens:     acct.PromptTokens,
+			CompletionTokens: acct.CompletionTokens,
+		})
+	}
 }
 
 func (p *ChatCompletionProxy) metrics() string {
+	ttftMsSum := float64(p.ttftNanosSum.Load()) / 1e6
 	return fmt.Sprintf(strings.Join([]string{
 		"# HELP aetherstack_router_proxy_requests_total Total OpenAI proxy requests handled by /v1/chat/completions.",
 		"# TYPE aetherstack_router_proxy_requests_total counter",
@@ -738,6 +795,21 @@ func (p *ChatCompletionProxy) metrics() string {
 		"# HELP aetherstack_router_chat_configured_workers Total configured chat workers.",
 		"# TYPE aetherstack_router_chat_configured_workers gauge",
 		"aetherstack_router_chat_configured_workers %d",
+		"# HELP aetherstack_router_ttft_ms_sum Cumulative time-to-first-token across completed chat responses in milliseconds.",
+		"# TYPE aetherstack_router_ttft_ms_sum counter",
+		"aetherstack_router_ttft_ms_sum %.3f",
+		"# HELP aetherstack_router_ttft_ms_count Number of completed chat responses with recorded TTFT.",
+		"# TYPE aetherstack_router_ttft_ms_count counter",
+		"aetherstack_router_ttft_ms_count %d",
+		"# HELP aetherstack_router_streamed_tokens_total Total completion tokens accounted across SSE streams and JSON chat responses.",
+		"# TYPE aetherstack_router_streamed_tokens_total counter",
+		"aetherstack_router_streamed_tokens_total %d",
+		"# HELP aetherstack_router_shadow_requests_total Total shadow-mirror requests dispatched to the shadow upstream.",
+		"# TYPE aetherstack_router_shadow_requests_total counter",
+		"aetherstack_router_shadow_requests_total %d",
+		"# HELP aetherstack_router_shadow_divergences_total Total shadow-mirror comparisons that diverged from primary status, tokens, or transport health.",
+		"# TYPE aetherstack_router_shadow_divergences_total counter",
+		"aetherstack_router_shadow_divergences_total %d",
 	}, "\n")+"\n",
 		p.proxyRequestsTotal.Load(),
 		p.guardrailsBlockedTotal.Load(),
@@ -748,6 +820,11 @@ func (p *ChatCompletionProxy) metrics() string {
 		p.queueDepth.Load(),
 		p.healthyWorkers(),
 		p.configuredWorkers(),
+		ttftMsSum,
+		p.ttftCount.Load(),
+		p.streamedTokensTotal.Load(),
+		p.shadow.RequestsTotal(),
+		p.shadow.DivergencesTotal(),
 	)
 }
 
