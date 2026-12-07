@@ -19,6 +19,7 @@ from scripts.source_evidence_rights_decision import create_decision, sign_decisi
 from scripts.lab09_split_custody import create_attestation as create_split_custody_attestation, sign_attestation as sign_split_custody_attestation
 from scripts.lab09_runtime_trust_pin import (create_runtime_pin, verify_runtime_pin,
     create_custody_approval, sign_custody_approval)
+from scripts import lab09_runtime_pin_origin_review as pin_origin_review
 from scripts.publish_trial_readiness_trust_manifest import validate_and_canonicalize
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -403,6 +404,77 @@ def test_lab09_v2_requires_and_verifies_signed_rights_for_exact_cohort_manifest(
     mountinfo_path.write_text(f"1 0 0:1 / {runtime_pin_path.parent} rw - tmpfs tmpfs rw\n")
     with pytest.raises(ValueError,match="governance_mount_is_writable"):
         calibration.calibrate(bundle,source_root,**v6_args)
+    mountinfo_path.write_text(f"1 0 0:1 / {runtime_pin_path.parent} ro - tmpfs tmpfs ro\n")
+    bundle["schema"]="aetherstack.lab09-calibration-input/7"
+    reviewer_key=Ed25519PrivateKey.generate()
+    reviewer_private=external/"reviewer-private.pem"
+    reviewer_private.write_bytes(reviewer_key.private_bytes(serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+    reviewer_public=reviewer_key.public_key().public_bytes(serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    reviewer_public_path=external/"reviewer-public.pem"; reviewer_public_path.write_bytes(reviewer_public)
+    reviewer_key_id=hashlib.sha256(reviewer_key.public_key().public_bytes(
+        serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+    reviewer_trust={"schema":"aetherstack.trial-readiness-trust-manifest/1","manifest_id":"synthetic-lab09-pin-reviewer",
+        "issued_at":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+        "expires_at":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),
+        "keys":[{"key_id":reviewer_key_id,"owner":"synthetic independent reviewer",
+            "allowed_artifacts":["lab09_runtime_pin_origin_review"],
+            "valid_from":(now-timedelta(minutes=1)).isoformat().replace("+00:00","Z"),
+            "valid_until":(now+timedelta(hours=1)).isoformat().replace("+00:00","Z"),"revoked":False}]}
+    reviewer_trust_path=external/"reviewer-trust.json"
+    reviewer_trust_raw=(json.dumps(reviewer_trust,sort_keys=True,separators=(",",":"))+"\n").encode()
+    reviewer_trust_path.write_bytes(reviewer_trust_raw)
+    reviewer_trust_sha=hashlib.sha256(reviewer_trust_raw).hexdigest()
+    pins={"approval_policy_manifest":approval_base_sha,"runtime_pin_file":runtime_pin_sha,
+        "custody_approval_receipt":runtime_custody_receipt["receipt_sha256"],
+        "custody_trust_manifest":runtime_custody_trust_sha,
+        "custodian_public_key":hashlib.sha256(runtime_custody_public).hexdigest()}
+    reviewed_at=now.isoformat().replace("+00:00","Z")
+    sources=[{"pin_name":name,"source_reference":f"synthetic://lab09/{name}",
+        "source_owner":owner,"reviewed_at":reviewed_at} for name,owner in (
+            ("approval_policy_manifest","approval policy owner"),("runtime_pin_file","runtime pin operator"),
+            ("custody_approval_receipt","runtime custodian"),("custody_trust_manifest","custody policy owner"),
+            ("custodian_public_key","runtime custodian"))]
+    conflicted_sources=[dict(source) for source in sources]
+    conflicted_sources[0]["source_owner"]="synthetic independent reviewer"
+    with pytest.raises(ValueError,match="reviewer_must_be_independent"):
+        pin_origin_review.create_review(review_id="bad-source-review",reviewer_id="synthetic independent reviewer",
+            calibration_input_sha256=calibration._digest(bundle),pins=pins,sources=conflicted_sources,now=now)
+    review=pin_origin_review.create_review(review_id="synthetic-lab09-pin-origin-review",
+        reviewer_id="synthetic independent reviewer",calibration_input_sha256=calibration._digest(bundle),
+        pins=pins,sources=sources,valid_for_seconds=1800,now=now)
+    review_path=external/"runtime-pin-origin-review.json"
+    review_path.write_text(json.dumps(review,sort_keys=True,indent=2)+"\n")
+    review_signature=pin_origin_review.sign_review(review_path=review_path,private_key_path=reviewer_private)
+    review_signature_path=external/"runtime-pin-origin-review-signature.json"
+    review_signature_path.write_text(json.dumps(review_signature,sort_keys=True)+"\n")
+    review_args={"runtime_pin_origin_review":review_path,
+        "runtime_pin_origin_review_signature":review_signature_path,
+        "runtime_pin_origin_review_public_key":reviewer_public_path,
+        "runtime_pin_origin_review_trust_manifest":reviewer_trust_path,
+        "runtime_pin_origin_review_trust_manifest_sha256":reviewer_trust_sha,
+        "runtime_pin_origin_review_sha256":review["review_sha256"]}
+    with pytest.raises(ValueError,match="requires an external independent"):
+        calibration.calibrate(bundle,source_root,**v6_args)
+    estimate=calibration.calibrate(bundle,source_root,**{**v6_args,**review_args})
+    provenance=estimate["trust_pin_provenance_evidence"]
+    assert provenance["runtime_pin_origin_review_receipt_verified"] is True
+    assert provenance["runtime_pin_origin_independently_authenticated"] is False
+    assert provenance["runtime_pin_origin_review_trust_manifest_origin_independently_verified"] is False
+    assert provenance["runtime_pin_origin_review_trust_manifest_sha256"] == reviewer_trust_sha
+    assert provenance["runtime_pin_origin_review_reviewer_id"] == "synthetic independent reviewer"
+    assert provenance["runtime_pin_origin_review_reviewer_key_id"] == reviewer_key_id
+    assert {pin["source_reference"] for pin in estimate["source_pins"]} >= {
+        "runtime://lab09/runtime-pin-origin-review-review",
+        "runtime://lab09/runtime-pin-origin-review-signature",
+        "runtime://lab09/runtime-pin-origin-review-public_key",
+        "runtime://lab09/runtime-pin-origin-review-trust_manifest"}
+    assert estimate["limitations"]["held_out_execution_authorized"] is False
+    assert verify_artifact(estimate,bundle,source_root,**{**v6_args,**review_args})["valid"] is True
+    with pytest.raises(ValueError,match="external_digest_mismatch"):
+        calibration.calibrate(bundle,source_root,**{**v6_args,**review_args,
+            "runtime_pin_origin_review_sha256":"0"*64})
     bundle["schema"]="aetherstack.lab09-calibration-input/5"
     altered=bytearray(manifest_raw); altered[-2] ^= 1
     (source_root / bundle["cohort_manifest"]["source_reference"]).write_bytes(altered)

@@ -1,12 +1,20 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — bind Lab 09 trust pins to independent review (2026-12-07)
+
+Added calibration input v7 and a signed, short-lived reviewer receipt over the exact five pin digests used by Lab 09: predecessor approval policy, runtime pin file, custodian approval receipt, custodian trust policy, and custodian public key. Review sources record a reference, owner, and review time; the reviewer must differ from every source owner and verify under an externally pinned reviewer trust policy. The estimator and recomputing verifier require this receipt for v7 and record its materials in the evidence pins. The receipt proves only that the configured reviewer key signed this binding: reviewed source claims are not independently observed, the reviewer trust root's origin remains false, replay prevention is absent, and every authorization gate stays closed.
+
+**Validation:** Lab 09 adapter tests pass with v7 positive recomputation, missing-review rejection, source-owner conflict rejection, changed receipt-digest rejection, writable mount rejection, and false-origin/gate assertions. Full focused and remote checks are pending. Fixtures are synthetic; `raw-material/` and `mml/` are unchanged.
+
+**Next persistent slice:** add a tenant/environment-scoped append-only succession registry and independently checkpointed current head for these review receipts, then expose the verified review and current-head state in operator feedback without treating it as workload permission or production authorization.
+
 ## Persistent North Star execution log — verify runtime pin custody and mount (2026-12-07)
 
 Added calibration input v6. It requires the v5 externally pinned approval-policy runtime file, verifies a short-lived Ed25519 custodian approval tied to its exact bytes and policy digest under an independently supplied custodian trust-manifest digest, and checks both mountinfo and the kernel read-only flag for the pin's mounted filesystem. The receipt, signature, public key, and trust policy are hashed into the estimate's source pins and reverified with the estimate. Added CLI receipt creation/signing and operator instructions. This establishes only the supplied receipt, signer-policy match, and observed read-only mount; the trust-policy origin and runtime pin origin remain false, as do source-rights, split-custody, held-out, and production gates. Tests use temporary files and a read-only mount simulation.
 
-**Validation:** Lab 09 calibration adapter tests pass (4 tests) including v6 signed receipt verification, wrong/writable mount rejection, external-material requirements, recomputation, and false-gate assertions. Full focused checks, docs review, and remote merge are pending.
+**Validation:** four Lab 09 calibration adapter tests pass, including v6 signed receipt verification, writable mount rejection, missing external-material rejection, estimate recomputation, and false-gate assertions. The full Workbench workflow passed twice in PR #8, including backend/service/lab tests and browser journeys; PR #8 merged as `f1e1a75`. Fixtures are synthetic.
 
-**Next persistent slice:** bind the custodian trust policy and its pinned digest to independently reviewed deployment configuration and replay-resistant custody evidence; then connect its evidence into operator review while keeping all authorization gates false until actual owners verify the deployed controls.
+**Next persistent slice:** add a separate, scoped reviewer receipt over the exact Lab 09 runtime trust material and require a distinct reviewer under an externally configured trust policy, without calling that attestation independent source-origin proof.
 
 ## Persistent North Star execution log — bind the Lab 09 approval root to an external runtime pin (2026-12-07)
 

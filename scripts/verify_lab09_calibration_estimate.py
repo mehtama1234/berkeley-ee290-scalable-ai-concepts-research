@@ -25,6 +25,12 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_custody_trust_manifest: Path | None = None,
         runtime_pin_custody_trust_manifest_sha256: str | None = None,
         runtime_pin_custody_approval_sha256: str | None = None,
+        runtime_pin_origin_review: Path | None = None,
+        runtime_pin_origin_review_signature: Path | None = None,
+        runtime_pin_origin_review_public_key: Path | None = None,
+        runtime_pin_origin_review_trust_manifest: Path | None = None,
+        runtime_pin_origin_review_trust_manifest_sha256: str | None = None,
+        runtime_pin_origin_review_sha256: str | None = None,
         runtime_pin_mountinfo_path: Path = Path("/proc/self/mountinfo"),
         runtime_pin_statvfs_fn=None) -> dict:
     if not isinstance(artifact, dict):
@@ -42,6 +48,12 @@ def verify_artifact(artifact: object, bundle: object, source_root: Path, *,
         runtime_pin_custody_trust_manifest=runtime_pin_custody_trust_manifest,
         runtime_pin_custody_trust_manifest_sha256=runtime_pin_custody_trust_manifest_sha256,
         runtime_pin_custody_approval_sha256=runtime_pin_custody_approval_sha256,
+        runtime_pin_origin_review=runtime_pin_origin_review,
+        runtime_pin_origin_review_signature=runtime_pin_origin_review_signature,
+        runtime_pin_origin_review_public_key=runtime_pin_origin_review_public_key,
+        runtime_pin_origin_review_trust_manifest=runtime_pin_origin_review_trust_manifest,
+        runtime_pin_origin_review_trust_manifest_sha256=runtime_pin_origin_review_trust_manifest_sha256,
+        runtime_pin_origin_review_sha256=runtime_pin_origin_review_sha256,
         runtime_pin_mountinfo_path=runtime_pin_mountinfo_path,
         runtime_pin_statvfs_fn=runtime_pin_statvfs_fn)
     observed_comparison = {key: value for key, value in artifact.items() if key not in {"generated_at", "artifact_sha256"}}
@@ -64,12 +76,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--approval-trust-runtime-pin", type=Path, help="operator-managed runtime pin file (required for input v5/v6)")
     parser.add_argument("--approval-trust-runtime-pin-sha256", help="externally configured SHA-256 pin for the runtime pin file (required for input v5/v6)")
-    parser.add_argument("--runtime-pin-custody-approval", type=Path, help="external custodian receipt (required for input v6)")
-    parser.add_argument("--runtime-pin-custody-signature", type=Path, help="external custodian receipt signature (required for input v6)")
-    parser.add_argument("--runtime-pin-custody-public-key", type=Path, help="external custodian verification key (required for input v6)")
-    parser.add_argument("--runtime-pin-custody-trust-manifest", type=Path, help="externally managed custodian trust manifest (required for input v6)")
-    parser.add_argument("--runtime-pin-custody-trust-manifest-sha256", help="externally configured SHA-256 for the custodian trust manifest (required for input v6)")
-    parser.add_argument("--runtime-pin-custody-approval-sha256", help="externally configured receipt digest (required for input v6)")
+    parser.add_argument("--runtime-pin-custody-approval", type=Path, help="external custodian receipt (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-custody-signature", type=Path, help="external custodian receipt signature (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-custody-public-key", type=Path, help="external custodian verification key (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest", type=Path, help="externally managed custodian trust manifest (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-custody-trust-manifest-sha256", help="externally configured SHA-256 for the custodian trust manifest (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-custody-approval-sha256", help="externally configured receipt digest (required for input v6/v7)")
+    parser.add_argument("--runtime-pin-origin-review", type=Path, help="independent signed source review (required for input v7)")
+    parser.add_argument("--runtime-pin-origin-review-signature", type=Path, help="review signature envelope (required for input v7)")
+    parser.add_argument("--runtime-pin-origin-review-public-key", type=Path, help="reviewer verification key (required for input v7)")
+    parser.add_argument("--runtime-pin-origin-review-trust-manifest", type=Path, help="reviewer trust manifest (required for input v7)")
+    parser.add_argument("--runtime-pin-origin-review-trust-manifest-sha256", help="external reviewer trust digest (required for input v7)")
+    parser.add_argument("--runtime-pin-origin-review-sha256", help="externally configured review receipt digest (required for input v7)")
     args = parser.parse_args(argv)
     try:
         _, _, artifact_raw = hash_file_no_follow(args.artifact, max_bytes=MAX_SOURCE_BYTES, collect_bytes=True)
@@ -86,7 +104,13 @@ def main(argv: list[str] | None = None) -> int:
             runtime_pin_custody_public_key=args.runtime_pin_custody_public_key,
             runtime_pin_custody_trust_manifest=args.runtime_pin_custody_trust_manifest,
             runtime_pin_custody_trust_manifest_sha256=args.runtime_pin_custody_trust_manifest_sha256,
-            runtime_pin_custody_approval_sha256=args.runtime_pin_custody_approval_sha256)
+            runtime_pin_custody_approval_sha256=args.runtime_pin_custody_approval_sha256,
+            runtime_pin_origin_review=args.runtime_pin_origin_review,
+            runtime_pin_origin_review_signature=args.runtime_pin_origin_review_signature,
+            runtime_pin_origin_review_public_key=args.runtime_pin_origin_review_public_key,
+            runtime_pin_origin_review_trust_manifest=args.runtime_pin_origin_review_trust_manifest,
+            runtime_pin_origin_review_trust_manifest_sha256=args.runtime_pin_origin_review_trust_manifest_sha256,
+            runtime_pin_origin_review_sha256=args.runtime_pin_origin_review_sha256)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2
