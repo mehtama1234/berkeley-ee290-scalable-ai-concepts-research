@@ -422,6 +422,12 @@ try {
 
   const packageReview = decisionReview.getByRole("region", { name: "Recommendation feedback package review" });
   await packageReview.getByText("Optional signed preflight verification (provide all ten files together)", { exact: true }).waitFor();
+  await packageReview.getByText("Optional deployment pin provenance (provide all four files together)", { exact: true }).waitFor();
+  await packageReview.getByText("Optional deployment pin provenance (provide all four files together)", { exact: true }).click();
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance receipt").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance owner signature").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance owner public key").count(), 1);
+  assert.equal(await packageReview.getByLabel("Deployment pin provenance trust manifest").count(), 1);
   assert.equal(await packageReview.getByLabel("Trial input preflight signer public key").count(), 1);
   const trustStatusResponse = await page.request.get(
     origin + "/api/v1/decision-records/recommendation-feedback-package/trust-status",

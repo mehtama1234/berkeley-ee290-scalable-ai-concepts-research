@@ -300,6 +300,10 @@ export type RecommendationFeedbackPackageInputs = {
   source_preflight_signer_public_key_json?: string;
   outcome_preflight_signature_json?: string;
   outcome_preflight_signer_public_key_json?: string;
+  deployment_pin_provenance_receipt_json?: string;
+  deployment_pin_provenance_signature_json?: string;
+  deployment_pin_provenance_public_key_json?: string;
+  deployment_pin_provenance_trust_manifest_json?: string;
 };
 export type RecommendationFeedbackPackageReview = {
   status: "verified";

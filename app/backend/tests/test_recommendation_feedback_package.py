@@ -187,6 +187,12 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
     assert partial_proofs.value.status_code == 422
     assert "preflight_signature_inputs_must_be_supplied_together" in partial_proofs.value.detail
 
+    with pytest.raises(HTTPException) as partial_deployment_provenance:
+        partial_body = request_body.model_copy(update={"deployment_pin_provenance_receipt_json": "{}"})
+        backend_main.review_recommendation_feedback_package(request, "decision-synthetic", partial_body)
+    assert partial_deployment_provenance.value.status_code == 422
+    assert "deployment_pin_provenance_inputs_must_be_supplied_together" in partial_deployment_provenance.value.detail
+
     with pytest.raises(HTTPException) as stale_error:
         stale_packet = json.loads(request_body.review_packet_after_json)
         stale_packet["record"]["evidence_status"] = "changed-after-export"
@@ -228,6 +234,33 @@ def test_tenant_workbench_replays_package_without_opening_authorization_gates(tm
             request, "decision-synthetic", signed_body,
         )
     assert json.loads(signed_response.body)["preflight_report_signatures_verified"] is True
+
+    deployment_provenance_fields = (
+        "deployment_pin_provenance_receipt_json", "deployment_pin_provenance_signature_json",
+        "deployment_pin_provenance_public_key_json", "deployment_pin_provenance_trust_manifest_json",
+    )
+    deployment_body = request_body.model_copy(update={field: "{}" for field in deployment_provenance_fields})
+    with monkeypatch.context() as deployment_patch:
+        def verify_with_deployment_provenance(**kwargs):
+            proof_paths = (
+                "deployment_pin_provenance_receipt_path", "deployment_pin_provenance_signature_path",
+                "deployment_pin_provenance_public_key_path", "deployment_pin_provenance_trust_manifest_path",
+            )
+            assert all(kwargs[field].read_text(encoding="utf-8") == "{}" for field in proof_paths)
+            return {
+                "status": "verified", "package_sha256": "d" * 64, "source_linkages_replayed": True,
+                "data_rights_verified": False, "held_out_execution_authorized": False,
+                "production_access_granted": False, "preflight_report_signatures_verified": False,
+                "verified_deployment_pin_provenance": True,
+                "deployment_trust_manifest_origin_independently_verified": False,
+            }
+        deployment_patch.setattr(verifier_module, "verify_package", verify_with_deployment_provenance)
+        deployment_response = backend_main.review_recommendation_feedback_package(
+            request, "decision-synthetic", deployment_body,
+        )
+    deployment_report = json.loads(deployment_response.body)
+    assert deployment_report["verified_deployment_pin_provenance"] is True
+    assert deployment_report["deployment_trust_manifest_origin_independently_verified"] is False
 
     request.app.state.auth_config.mode = "oidc_api"
     with pytest.raises(HTTPException) as denied:

@@ -227,7 +227,7 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     } finally { setExporting(false); }
   }
 
-  const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string; optional?: boolean; text?: boolean }> = [
+  const feedbackArtifactFields: Array<{ key: keyof RecommendationFeedbackPackageInputs; label: string; optional?: boolean; text?: boolean; provenance?: boolean }> = [
     { key: "package_json", label: "Recommendation feedback package" },
     { key: "trial_input_manifest_json", label: "Trial input manifest" },
     { key: "source_preflight_json", label: "Trial input preflight report" },
@@ -245,6 +245,10 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
     { key: "source_preflight_signer_public_key_json", label: "Trial input preflight signer public key", optional: true, text: true },
     { key: "outcome_preflight_signature_json", label: "Outcome preflight signature", optional: true },
     { key: "outcome_preflight_signer_public_key_json", label: "Outcome preflight signer public key", optional: true, text: true },
+    { key: "deployment_pin_provenance_receipt_json", label: "Deployment pin provenance receipt", optional: true, provenance: true },
+    { key: "deployment_pin_provenance_signature_json", label: "Deployment pin provenance owner signature", optional: true, provenance: true },
+    { key: "deployment_pin_provenance_public_key_json", label: "Deployment pin provenance owner public key", optional: true, text: true, provenance: true },
+    { key: "deployment_pin_provenance_trust_manifest_json", label: "Deployment pin provenance trust manifest", optional: true, provenance: true },
   ];
 
   async function loadFeedbackArtifact(key: keyof RecommendationFeedbackPackageInputs, file?: File) {
@@ -349,9 +353,17 @@ export function DecisionReviewPage({ trialActionPermissions }: { trialActionPerm
             </p> : <p>
               Server runtime trust pin: not configured. Signed preflight reports cannot be verified on this instance.
             </p>}
-            {feedbackArtifactFields.filter(({ optional }) => optional).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
+            {feedbackArtifactFields.filter(({ optional, provenance }) => optional && !provenance).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
               <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
               <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional proof file"}</span>
+            </label>)}
+          </details>
+          <details>
+            <summary>Optional deployment pin provenance (provide all four files together)</summary>
+            <p>The server verifies the deployment owner signature only when its runtime workload identity matches the supplied receipt and pin. This proof does not independently authenticate trust-manifest origin, grant data rights, or authorize held-out or production use.</p>
+            {feedbackArtifactFields.filter(({ provenance }) => provenance).map(({ key, label, text }) => <label className="parameter" key={key}>{label}
+              <input aria-label={label} type="file" accept={text ? ".pem,.pub,application/x-pem-file,text/plain" : "application/json,.json"} onChange={(event) => void loadFeedbackArtifact(key, event.currentTarget.files?.[0])} />
+              <span>{feedbackPackageInputs[key] ? "Loaded" : "Optional provenance file"}</span>
             </label>)}
           </details>
           <button type="button" onClick={() => void verifyFeedbackPackage()} disabled={!trialActionPermissions.can_record_operator_decision || feedbackPackageBusy}>
