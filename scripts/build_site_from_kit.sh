@@ -24,7 +24,7 @@ python3 - "$HERE/$OUT_DIR" > "$LIST" <<'PY'
 import json, re, sys
 from pathlib import Path
 site = Path(sys.argv[1])
-made = re.compile(r"^(index|sources|unit-\d+|theme-\d+)\.html$")
+made = re.compile(r"^(index|sources|unit-\d+|theme-\d+|page-\d+)\.html$")
 order = []
 start = site / "earlier-index.html"
 if start.exists():
