@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-09T16:19:59+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_sonicmoe_io_tile_roofline",
+      "title": "SonicMoE Tile-Aware Rounding & Activation Footprint",
+      "passed": true,
+      "metrics": {
+        "useful_routed_tokens": 16384,
+        "naive_padded_tokens": 18176,
+        "naive_padding_waste_pct": 9.86,
+        "tile_rounded_tokens": 16640,
+        "naive_tile_utilization": 0.9014,
+        "rounded_tile_utilization": 0.9846,
+        "tile_compute_ratio": 1.092,
+        "activation_memory_saving_pct": 45.0,
+        "sonicmoe_act_mb_per_1000": 550.0
+      }
+    },
+    {
+      "lab_id": "lab02_deepseek_v3_mla_moe_fp8",
+      "title": "DeepSeek-V3 MLA KV Compression & Aux-Loss-Free Objective Alignment",
+      "passed": true,
+      "metrics": {
+        "mha_kv_kb_per_token": 3904.0,
+        "mla_kv_kb_per_token": 68.62,
+        "kv_compression_ratio": 56.89,
+        "mha_kv_gib_at_32k": 122.0,
+        "mla_kv_gib_at_32k": 2.145,
+        "aux_penalty_residual_error": 0.16,
+        "aux_free_residual_error": 3e-06
+      }
+    },
+    {
+      "lab_id": "lab03_beyond_chinchilla_t2_scaling",
+      "title": "Inference-Optimal Overtraining vs. Chinchilla D=20N Lifecycle Cost",
+      "passed": true,
+      "metrics": {
+        "chinchilla_70b_train_flops": "5.880e+23",
+        "chinchilla_70b_inf_flops": "2.800e+23",
+        "chinchilla_70b_inf_share": 0.3226,
+        "overtrained_8b_train_flops": "7.200e+23",
+        "overtrained_8b_inf_flops": "3.200e+22",
+        "overtrained_8b_inf_share": 0.0426,
+        "total_lifecycle_compute_ratio_a_over_b": 1.15,
+        "proxy_loss_70b_20n": 1.9366,
+        "proxy_loss_8b_15t": 1.9485
+      }
+    },
+    {
+      "lab_id": "lab04_mars_muon_optimizers",
+      "title": "Noisy SGD vs. Variance-Reduced Matrix Orthogonalization (MARS-M)",
+      "passed": true,
+      "metrics": {
+        "initial_loss": 8.0,
+        "noisy_sgd_final_loss": 0.5494,
+        "mars_m_final_loss": 0.5361,
+        "loss_ratio_sgd_over_mars_m": 1.02
+      }
+    }
+  ]
+}

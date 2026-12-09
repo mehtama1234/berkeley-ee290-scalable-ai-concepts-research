@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-01T21:10:24+00:00",
+  "generated_at": "2026-12-09T16:14:32+00:00",
   "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
   "source_type": "course",
   "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
-  "files_scanned": 17,
-  "new_files": 17,
+  "files_scanned": 25,
+  "new_files": 8,
   "changed_files": 0,
-  "unchanged_files": 0,
+  "unchanged_files": 17,
   "existing_mml_packets": 0,
   "cluster_count": 1,
   "wave_size": 4,
@@ -21,9 +21,9 @@
   "clusters": [
     {
       "cluster": "raw-material",
-      "file_count": 17,
-      "new_or_changed": 17,
-      "total_kb": 500.7,
+      "file_count": 25,
+      "new_or_changed": 8,
+      "total_kb": 514.5,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
@@ -50,7 +50,15 @@
         "raw-material/auto-ingested/lecture8.txt",
         "raw-material/auto-ingested/lecture9.txt",
         "raw-material/auto-ingested/project-20proposal-20v2.txt",
-        "raw-material/auto-ingested/syllabus-f2026.txt"
+        "raw-material/auto-ingested/syllabus-f2026.txt",
+        "raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md",
+        "raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md",
+        "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+        "raw-material/frontier-sources/04-mars-muon-optimizers.md",
+        "raw-material/frontier-sources/05-nemotron-nemo-rl-posttraining.md",
+        "raw-material/frontier-sources/06-dynamo-vllm-sglang-inference.md",
+        "raw-material/frontier-sources/07-context-engineering-harness-design.md",
+        "raw-material/frontier-sources/08-guardrails-garak-open-weight-safety.md"
       ]
     }
   ]

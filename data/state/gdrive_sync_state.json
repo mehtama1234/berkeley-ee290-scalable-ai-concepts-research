@@ -1,0 +1,68 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W",
+  "files": {
+    "beyond-chinchilla-t2-scaling-clean-writeup.md": {
+      "id": "1oZtDhBE8nJflOoIn5b0cB9d7-PfNT9PIoN3v9pJUvKM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:51+00:00"
+    },
+    "beyond-chinchilla-t2-scaling-notebooklm-source.md": {
+      "id": "16O6pVeCDXneiJm_g5l5_fbRcKdh8eHkcuizOIEDxPII",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:53+00:00"
+    },
+    "deepseek-v3-mla-moe-fp8-clean-writeup.md": {
+      "id": "1BY0pLHcBi-qNEDjzy7WnCB2Qj1WIEeKsrCTTmgH_-TA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:55+00:00"
+    },
+    "deepseek-v3-mla-moe-fp8-notebooklm-source.md": {
+      "id": "1gmPJV0u-lteLgPCzUcYIH0OlAabswskWqGjD9fsT3ds",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:56+00:00"
+    },
+    "mars-muon-optimizers-clean-writeup.md": {
+      "id": "1N4AnwafH7JYDfMHyv4y-xpL2RQiupZbwnlaWSY4qySc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:58+00:00"
+    },
+    "mars-muon-optimizers-notebooklm-source.md": {
+      "id": "1i4YnxJnX7ise42FxAu6FaOWDyTD0rQ9gbQPrzSxvzQU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:59+00:00"
+    },
+    "sonicmoe-io-tile-roofline-clean-writeup.md": {
+      "id": "1tT6lAc2gax-cfUVo37GzXcGIKc1vOEtyMaT761YsfAM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:01+00:00"
+    },
+    "sonicmoe-io-tile-roofline-notebooklm-source.md": {
+      "id": "1vacf8wRMfKLA0ktZmsTF0yRCb_-KtaglCTppPZZ5iic",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:19:02+00:00"
+    },
+    "beyond-chinchilla-t2-scaling-podcast-prompt.txt": {
+      "id": "1qwxKYWT27C0oBPgmCYQAWZcz2V_XZIkl",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:03+00:00"
+    },
+    "deepseek-v3-mla-moe-fp8-podcast-prompt.txt": {
+      "id": "1qZbeZ2t8MT4YelhtLbpVWMGWgIweR7n0",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:04+00:00"
+    },
+    "mars-muon-optimizers-podcast-prompt.txt": {
+      "id": "1dJmS6ik3HYArp5q-REPq2W-RAmLUBnjq",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:06+00:00"
+    },
+    "sonicmoe-io-tile-roofline-podcast-prompt.txt": {
+      "id": "1bmHWcdVppqyPWLesbdeOsxzk_TzjU7vz",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:19:07+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1UqBCAvtjLu_vFOyfgPlwIQw-HOEsCp3W",
+  "updated_at": "2026-12-09T16:19:07+00:00"
+}

@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_topic:beyond-chinchilla-t2-scaling",
+  "kind": "course_lecture",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "title": "Inference-Optimal & Test-Time Scaling Laws (Beyond Chinchilla)",
+  "question_and_purpose": "Why is building the biggest brain you can afford during training often the wrong choice once millions of people actually ask it questions?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "size",
+    "practice",
+    "answer",
+    "cost",
+    "budget"
+  ],
+  "layer_1_plain_answer": "A larger model costs more every single time someone asks for an answer, and even more when it tries several times. Training a smaller size with far more practice keeps each future answer cheap while still reaching high quality. Total budget should balance practice time against how many answers users will request. This changes the answer whenever serving volume or repeated tries are large compared to training.",
+  "why_ladder": {
+    "what_changed": "Inference-aware scaling (Sardana et al.) and T2 scaling laws jointly optimize parameter count N, training tokens D, and test-time samples k rather than minimizing training loss at fixed training FLOPs (D = 20N).",
+    "why_it_helps": "Each parameter in N multiplies the FLOPs and memory traffic of every served token and every repeated sample k, whereas training tokens D are paid only once.",
+    "why_that_matters": "Under a joint training-plus-inference budget (such as 1B requests or repeated pass@k sampling), shifting compute into overtraining a smaller N avoids the recurring per-query serving wall.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Hiring a huge moving truck saves one extra trip when you move once, but if you make a thousand daily deliveries, buying a smaller, fuel-saving van and training the driver well costs far less overall.",
+    "disproof_test": "If Chinchilla-optimal D = 20N models beat smaller overtrained models under fixed joint C_train + C_inf budgets across the 8 tested tasks, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A restaurant buys an oversized commercial oven that bakes one cake slightly faster during setup, but burns triple the electricity on every single customer order all year.",
+    "what_analogy_does_not_preserve": "An oven's electricity cost scales linearly with bake time, whereas a smaller language model must also be trained on orders of magnitude more tokens (up to 10,000 tokens per parameter) to match a larger model's quality."
+  },
+  "concepts": [
+    {
+      "word": "size",
+      "meaning": "The number of parameters in the model, which sets the cost of every future answer."
+    },
+    {
+      "word": "practice",
+      "meaning": "The number of training tokens the model reads once during training."
+    },
+    {
+      "word": "answer",
+      "meaning": "Each generated response or repeated attempt at test time."
+    },
+    {
+      "word": "cost",
+      "meaning": "Total compute spent across both training and all served requests."
+    },
+    {
+      "word": "budget",
+      "meaning": "The combined limit on training and inference compute."
+    }
+  ],
+  "relationships": [
+    "Training cost scales with both model size N and training tokens D, while serving cost scales with N and total served tokens plus test-time samples k.",
+    "Smaller overtrained models outperform Chinchilla-optimal models when inference demand or pass@k sampling is included in the budget.",
+    "Naive extrapolation from low token-to-parameter ratios overestimates gains at extreme overtraining (up to 10,000 tokens per parameter)."
+  ],
+  "mechanism": [
+    "Estimate total expected serving tokens and test-time sample count k alongside training FLOPs.",
+    "Reduce parameter count N below the D = 20N Chinchilla rule to lower per-query serving FLOPs.",
+    "Allocate the saved compute to overtraining the smaller model on more tokens D."
+  ],
+  "boundary": "If a model is trained only for a handful of internal research evaluations with negligible serving volume, or if high-quality training tokens are exhausted before extreme overtraining, D = 20N remains closer to optimal.",
+  "precise_terms": [
+    {
+      "term": "Chinchilla-Optimal Ratio (D = 20N)",
+      "plain_anchor": "balancing size and practice for a one-time training budget only"
+    },
+    {
+      "term": "Inference-Aware Overtraining",
+      "plain_anchor": "giving a smaller model far more practice to keep future answers cheap"
+    },
+    {
+      "term": "T2 Joint Scaling (N, D, k)",
+      "plain_anchor": "picking size, practice, and repeated tries together under one budget"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections summary does not provide exact power-law exponents for every domain or prove linear gains beyond 10,000 tokens per parameter.",
+    "source_sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"
+  },
+  "challenge": "Wait—if we shrink the model too much, won't it hit a wall no matter how much data it reads? Yes: naive extrapolation overestimates gains at extreme overtraining, which is why Sardana et al. ran 47 validation runs up to 10,000 tokens per parameter to measure the real curve.",
+  "transfer": {
+    "scenario": "A tutoring app plans to serve 500 million student math checks where the AI tries 8 candidate solutions per problem. Two models have the same training cost: Model A is 10x larger and trained on 20 tokens per weight; Model B is 10x smaller and trained on 2,000 tokens per weight.",
+    "question": "Which model fits a fixed combined training-plus-serving budget better, and what happens if the app only runs 100 checks total?"
+  },
+  "rubric": {
+    "strong": "Chooses Model B for 500M x 8 checks because per-check cost scales with model size and dwarfs training; notes that for only 100 checks, serving cost is tiny so Model A's training-optimal balance wins.",
+    "partial": "Picks Model B because smaller models are cheaper to run, without identifying how serving volume and 8x test-time sampling shift the break-even point.",
+    "misconception": "Always picks Model A because D = 20N is universally compute-optimal regardless of how many times the model is queried."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

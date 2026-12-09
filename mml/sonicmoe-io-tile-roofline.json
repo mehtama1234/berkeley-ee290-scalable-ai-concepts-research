@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_topic:sonicmoe-io-tile-roofline",
+  "kind": "course_lecture",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "title": "SonicMoE IO-Aware Kernel Overlap & Tile-Aware Token Rounding",
+  "question_and_purpose": "Why does sending work to only a few specialists still leave fast chips waiting on empty boxes and slow memory trips?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "specialist",
+    "box",
+    "empty",
+    "memory",
+    "wait"
+  ],
+  "layer_1_plain_answer": "Fast chips work on fixed-size boxes of items at once, so small groups leave most of each box empty. Saving every intermediate note to slow memory also forces the chip to wait between steps. Rounding group sizes to fit full boxes and overlapping memory trips with math cuts both waits. This changes the answer whenever groups are small and memory is tight, not when one huge group fills every box.",
+  "why_ladder": {
+    "what_changed": "SonicMoE minimizes intermediate activation caching, overlaps HBM memory loads with tensor-core math, and rounds per-expert token counts to hardware tile boundaries.",
+    "why_it_helps": "Overlapping memory transfers with compute hides memory-wait cycles, while tile-aware token rounding eliminates wasted multiply-add cycles on zero-padded entries in Grouped GEMM.",
+    "why_that_matters": "It removes two hardware stalls simultaneously: less HBM traffic cuts memory bandwidth pressure and activation footprint by 45%, and fewer padded zeros turn idle tile slots into real token throughput (1.86x over ScatterMoE BF16 on H100).",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Instead of shipping half-empty pallets on a truck and stopping the assembly line to write down every intermediate measurement, you fill each pallet cleanly and hand parts to the next worker while the truck is still unloading.",
+    "disproof_test": "If replacing tile-aware rounding with exact zero-padding and disabling HBM-compute overlap on a fine-grained 7B MoE leaves H100 tokens/day and activation memory unchanged, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A bakery only bakes trays of 12 muffins at a time. When 13 customers order blueberry and 14 order bran, the oven runs four mostly empty trays instead of two full ones.",
+    "what_analogy_does_not_preserve": "In a bakery, rounding an order changes how many muffins a customer gets, whereas token rounding slightly adjusts routing capacity while keeping downstream model quality intact."
+  },
+  "concepts": [
+    {
+      "word": "specialist",
+      "meaning": "A smaller sub-network that handles only the items routed to it."
+    },
+    {
+      "word": "box",
+      "meaning": "A fixed-size block of data that chip hardware processes in one step."
+    },
+    {
+      "word": "empty",
+      "meaning": "Unused zero entries added to fill a hardware block up to its fixed size."
+    },
+    {
+      "word": "memory",
+      "meaning": "The large off-chip storage area that is slower to read and write than local chip registers."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle chip cycles spent stalled on data movement or padded zero math."
+    }
+  ],
+  "relationships": [
+    "Small per-expert token counts force Grouped GEMM kernels to pad batches to hardware tile sizes, increasing wasted FLOPs.",
+    "Caching intermediate activations in HBM increases memory footprint and stalls tensor cores on memory traffic.",
+    "Tile-aware rounding plus IO-compute overlap removes both padding waste and HBM wait cycles."
+  ],
+  "mechanism": [
+    "Route tokens to experts and round per-expert counts to align with hardware tile boundaries.",
+    "Stream weights and activations asynchronously from HBM while tensor cores execute matrix multiplies.",
+    "Recompute or minimize cached intermediates during the backward pass to save 45% activation memory."
+  ],
+  "boundary": "When experts receive very large, uniform batches or when inter-node AllToAll network latency dominates over single-GPU kernel time, tile rounding yields smaller relative gains.",
+  "precise_terms": [
+    {
+      "term": "Grouped GEMM Tile Padding",
+      "plain_anchor": "empty slots inside fixed-size hardware boxes"
+    },
+    {
+      "term": "HBM Activation Caching",
+      "plain_anchor": "saving intermediate notes to slow memory"
+    },
+    {
+      "term": "Tile-Aware Token Rounding",
+      "plain_anchor": "adjusting group sizes to fit full boxes"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections summary does not report full ablations across all sequence lengths, expert counts, or non-FSDP-2 multi-node interconnects.",
+    "source_sha256": "bf99222ec5c4885b7c5659db97cd5c0e75544ecb3db57be743601238ec6f85f0"
+  },
+  "challenge": "Wait—if we round token counts to fit tiles, won't dropping or duplicating tokens hurt accuracy? Check downstream benchmarks: SonicMoE's high-sparsity token rounding achieves 1.16x kernel speedup while preserving downstream quality on Hopper GPUs.",
+  "transfer": {
+    "scenario": "A warehouse robot arm picks items in fixed batches of 16 bins. Orders arrive split across 32 tiny aisles with 3 items each, and the robot writes every barcode to a slow central database before moving.",
+    "question": "Why is the warehouse slow, and what two changes fix it?"
+  },
+  "rubric": {
+    "strong": "Identifies both wasted capacity from partially filled 16-bin batches and stalls from synchronous central database writes; proposes batching/rounding aisle picks to 16 and overlapping database logging with arm movement.",
+    "partial": "Notices the robot is slow because orders are small, without naming fixed-batch padding or synchronous memory stalls.",
+    "misconception": "Assumes buying a faster robot arm alone fixes the bottleneck even though the arm spends most cycles waiting on database writes and carrying empty bins."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_topic:deepseek-v3-mla-moe-fp8",
+  "kind": "course_lecture",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "title": "DeepSeek-V3 MLA, DeepSeekMoE & Auxiliary-Loss-Free Balancing",
+  "question_and_purpose": "Why does forcing every team member to work the exact same hours make the whole team worse at its main job?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "team",
+    "rule",
+    "notes",
+    "shrink",
+    "goal"
+  ],
+  "layer_1_plain_answer": "Adding a strict rule that penalizes uneven work forces the team to chase two competing goals at once, which hurts the main task. Shrinking shared reference notes into a compact summary also cuts the memory moved on every step. Removing the competing penalty while keeping work balanced protects the main goal. This changes the answer whenever load balance can be tuned without changing the main training score.",
+  "why_ladder": {
+    "what_changed": "DeepSeek-V3 combines Multi-head Latent Attention (MLA) to compress KV caches, DeepSeekMoE with Multi-Token Prediction (MTP), and an auxiliary-loss-free load-balancing mechanism.",
+    "why_it_helps": "Removing the auxiliary load-balancing loss eliminates gradient interference with the primary next-token prediction objective, while MLA shrinks the KV tensor bytes that must be stored and transferred from HBM.",
+    "why_that_matters": "It removes the proxy-objective tax on model quality during sparse training and lowers HBM capacity and bandwidth pressure during long-context inference, enabling 180K H800 GPU hours per trillion tokens.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "Instead of fining a restaurant kitchen whenever one chef gets more orders than another—which makes chefs cook worse dishes just to avoid the fine—the host quietly adjusts seating assignments while letting chefs focus purely on cooking.",
+    "disproof_test": "If adding a strong auxiliary load-balancing loss back into DeepSeekMoE training matches or beats auxiliary-loss-free balancing on downstream benchmarks at equal compute, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A hospital grades doctors on both patient recovery and keeping every examination room used for the exact same number of minutes, causing doctors to rush or delay care just to hit the room quota.",
+    "what_analogy_does_not_preserve": "In a hospital, room utilization is a human scheduling problem, whereas in MoE routing, token imbalance directly causes hardware stragglers and memory overflow on specific GPUs."
+  },
+  "concepts": [
+    {
+      "word": "team",
+      "meaning": "A set of specialized sub-networks where only a few activate for each input."
+    },
+    {
+      "word": "rule",
+      "meaning": "An extra penalty term added to the training score to force equal usage."
+    },
+    {
+      "word": "notes",
+      "meaning": "Stored past context keys and values kept in memory during generation."
+    },
+    {
+      "word": "shrink",
+      "meaning": "Projecting large context tensors into a smaller shared representation."
+    },
+    {
+      "word": "goal",
+      "meaning": "The primary language-modeling accuracy objective."
+    }
+  ],
+  "relationships": [
+    "An auxiliary load-balancing loss competes with the primary language-modeling loss, degrading capability.",
+    "Auxiliary-loss-free balancing decouples routing balance from gradient updates on the main objective.",
+    "MLA compresses KV-cache state into a low-rank latent, reducing per-token HBM traffic."
+  ],
+  "mechanism": [
+    "Compress attention keys and values into a compact latent vector before caching.",
+    "Route each token to a small subset of DeepSeekMoE experts.",
+    "Balance expert load via bias/routing adjustments without adding an interfering auxiliary loss term."
+  ],
+  "boundary": "If routing collapse occurs faster than bias updates can correct it, or if post-training RL budgets grow above 10% of pre-training cost (as noted in DeepSeek-V3.2), pre-training savings alone do not determine total lifecycle cost.",
+  "precise_terms": [
+    {
+      "term": "Auxiliary-Loss-Free Load Balancing",
+      "plain_anchor": "balancing team workload without a competing penalty rule"
+    },
+    {
+      "term": "Multi-head Latent Attention (MLA)",
+      "plain_anchor": "shrinking stored context notes into a compact shared summary"
+    },
+    {
+      "term": "Multi-Token Prediction (MTP)",
+      "plain_anchor": "predicting several upcoming words at once during training and decoding"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections summary does not include full MLA vs. GQA ablations at all context lengths, and the $5.576M / 2.788M H800-hour figure explicitly excludes prior R&D and ablations.",
+    "source_sha256": "af85c13f2d4095ec30a4b65963d5eeaab8638dab11e82573342f0bf226f2a4fa"
+  },
+  "challenge": "Doesn't removing the balancing penalty let one expert hog all the tokens? Check the mechanism: auxiliary-loss-free balancing still maintains load balance across experts, just without polluting the main language-modeling gradients.",
+  "transfer": {
+    "scenario": "A search engine team wants both fast page loads and relevant results, so they add a strict penalty to the ranking model's training score whenever a server shard handles more than 10% of queries.",
+    "question": "What goes wrong with ranking quality, and how can they keep shards balanced without hurting relevance?"
+  },
+  "rubric": {
+    "strong": "Explains that the shard penalty distorts relevance gradients by forcing the ranker to route queries to worse documents; proposes adjusting shard routing thresholds/biases outside the relevance gradient.",
+    "partial": "Recognizes that relevance drops because of the shard rule, without identifying the competing gradient objective.",
+    "misconception": "Claims that load balancing is impossible unless it is baked directly into the main training loss."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

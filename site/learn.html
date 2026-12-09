@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>berkeley-ee290-scalable-ai-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">berkeley-ee290-scalable-ai-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>berkeley-ee290-scalable-ai-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 4 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "berkeley-ee290-scalable-ai-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "course_topic:beyond-chinchilla-t2-scaling", "kind": "course_lecture", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "Inference-Optimal & Test-Time Scaling Laws (Beyond Chinchilla)", "question_and_purpose": "Why is building the biggest brain you can afford during training often the wrong choice once millions of people actually ask it questions?", "prior_understanding": "unknown", "everyday_words": ["size", "practice", "answer", "cost", "budget"], "layer_1_plain_answer": "A larger model costs more every single time someone asks for an answer, and even more when it tries several times. Training a smaller size with far more practice keeps each future answer cheap while still reaching high quality. Total budget should balance practice time against how many answers users will request. This changes the answer whenever serving volume or repeated tries are large compared to training.", "why_ladder": {"what_changed": "Inference-aware scaling (Sardana et al.) and T2 scaling laws jointly optimize parameter count N, training tokens D, and test-time samples k rather than minimizing training loss at fixed training FLOPs (D = 20N).", "why_it_helps": "Each parameter in N multiplies the FLOPs and memory traffic of every served token and every repeated sample k, whereas training tokens D are paid only once.", "why_that_matters": "Under a joint training-plus-inference budget (such as 1B requests or repeated pass@k sampling), shifting compute into overtraining a smaller N avoids the recurring per-query serving wall.", "fundamental_limit": "boundary_constraint", "simple_picture": "Hiring a huge moving truck saves one extra trip when you move once, but if you make a thousand daily deliveries, buying a smaller, fuel-saving van and training the driver well costs far less overall.", "disproof_test": "If Chinchilla-optimal D = 20N models beat smaller overtrained models under fixed joint C_train + C_inf budgets across the 8 tested tasks, the explanation is false."}, "familiar_situation": {"example": "A restaurant buys an oversized commercial oven that bakes one cake slightly faster during setup, but burns triple the electricity on every single customer order all year.", "what_analogy_does_not_preserve": "An oven's electricity cost scales linearly with bake time, whereas a smaller language model must also be trained on orders of magnitude more tokens (up to 10,000 tokens per parameter) to match a larger model's quality."}, "concepts": [{"word": "size", "meaning": "The number of parameters in the model, which sets the cost of every future answer."}, {"word": "practice", "meaning": "The number of training tokens the model reads once during training."}, {"word": "answer", "meaning": "Each generated response or repeated attempt at test time."}, {"word": "cost", "meaning": "Total compute spent across both training and all served requests."}, {"word": "budget", "meaning": "The combined limit on training and inference compute."}], "relationships": ["Training cost scales with both model size N and training tokens D, while serving cost scales with N and total served tokens plus test-time samples k.", "Smaller overtrained models outperform Chinchilla-optimal models when inference demand or pass@k sampling is included in the budget.", "Naive extrapolation from low token-to-parameter ratios overestimates gains at extreme overtraining (up to 10,000 tokens per parameter)."], "mechanism": ["Estimate total expected serving tokens and test-time sample count k alongside training FLOPs.", "Reduce parameter count N below the D = 20N Chinchilla rule to lower per-query serving FLOPs.", "Allocate the saved compute to overtraining the smaller model on more tokens D."], "boundary": "If a model is trained only for a handful of internal research evaluations with negligible serving volume, or if high-quality training tokens are exhausted before extreme overtraining, D = 20N remains closer to optimal.", "precise_terms": [{"term": "Chinchilla-Optimal Ratio (D = 20N)", "plain_anchor": "balancing size and practice for a one-time training budget only"}, {"term": "Inference-Aware Overtraining", "plain_anchor": "giving a smaller model far more practice to keep future answers cheap"}, {"term": "T2 Joint Scaling (N, D, k)", "plain_anchor": "picking size, practice, and repeated tries together under one budget"}], "evidence": {"source": "raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections summary does not provide exact power-law exponents for every domain or prove linear gains beyond 10,000 tokens per parameter.", "source_sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa"}, "challenge": "Wait—if we shrink the model too much, won't it hit a wall no matter how much data it reads? Yes: naive extrapolation overestimates gains at extreme overtraining, which is why Sardana et al. ran 47 validation runs up to 10,000 tokens per parameter to measure the real curve.", "transfer": {"scenario": "A tutoring app plans to serve 500 million student math checks where the AI tries 8 candidate solutions per problem. Two models have the same training cost: Model A is 10x larger and trained on 20 tokens per weight; Model B is 10x smaller and trained on 2,000 tokens per weight.", "question": "Which model fits a fixed combined training-plus-serving budget better, and what happens if the app only runs 100 checks total?"}, "rubric": {"strong": "Chooses Model B for 500M x 8 checks because per-check cost scales with model size and dwarfs training; notes that for only 100 checks, serving cost is tiny so Model A's training-optimal balance wins.", "partial": "Picks Model B because smaller models are cheaper to run, without identifying how serving volume and 8x test-time sampling shift the break-even point.", "misconception": "Always picks Model A because D = 20N is universally compute-optimal regardless of how many times the model is queried."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_topic:deepseek-v3-mla-moe-fp8", "kind": "course_lecture", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "DeepSeek-V3 MLA, DeepSeekMoE & Auxiliary-Loss-Free Balancing", "question_and_purpose": "Why does forcing every team member to work the exact same hours make the whole team worse at its main job?", "prior_understanding": "unknown", "everyday_words": ["team", "rule", "notes", "shrink", "goal"], "layer_1_plain_answer": "Adding a strict rule that penalizes uneven work forces the team to chase two competing goals at once, which hurts the main task. Shrinking shared reference notes into a compact summary also cuts the memory moved on every step. Removing the competing penalty while keeping work balanced protects the main goal. This changes the answer whenever load balance can be tuned without changing the main training score.", "why_ladder": {"what_changed": "DeepSeek-V3 combines Multi-head Latent Attention (MLA) to compress KV caches, DeepSeekMoE with Multi-Token Prediction (MTP), and an auxiliary-loss-free load-balancing mechanism.", "why_it_helps": "Removing the auxiliary load-balancing loss eliminates gradient interference with the primary next-token prediction objective, while MLA shrinks the KV tensor bytes that must be stored and transferred from HBM.", "why_that_matters": "It removes the proxy-objective tax on model quality during sparse training and lowers HBM capacity and bandwidth pressure during long-context inference, enabling 180K H800 GPU hours per trillion tokens.", "fundamental_limit": "incentive_or_proxy_gap", "simple_picture": "Instead of fining a restaurant kitchen whenever one chef gets more orders than another—which makes chefs cook worse dishes just to avoid the fine—the host quietly adjusts seating assignments while letting chefs focus purely on cooking.", "disproof_test": "If adding a strong auxiliary load-balancing loss back into DeepSeekMoE training matches or beats auxiliary-loss-free balancing on downstream benchmarks at equal compute, the explanation is false."}, "familiar_situation": {"example": "A hospital grades doctors on both patient recovery and keeping every examination room used for the exact same number of minutes, causing doctors to rush or delay care just to hit the room quota.", "what_analogy_does_not_preserve": "In a hospital, room utilization is a human scheduling problem, whereas in MoE routing, token imbalance directly causes hardware stragglers and memory overflow on specific GPUs."}, "concepts": [{"word": "team", "meaning": "A set of specialized sub-networks where only a few activate for each input."}, {"word": "rule", "meaning": "An extra penalty term added to the training score to force equal usage."}, {"word": "notes", "meaning": "Stored past context keys and values kept in memory during generation."}, {"word": "shrink", "meaning": "Projecting large context tensors into a smaller shared representation."}, {"word": "goal", "meaning": "The primary language-modeling accuracy objective."}], "relationships": ["An auxiliary load-balancing loss competes with the primary language-modeling loss, degrading capability.", "Auxiliary-loss-free balancing decouples routing balance from gradient updates on the main objective.", "MLA compresses KV-cache state into a low-rank latent, reducing per-token HBM traffic."], "mechanism": ["Compress attention keys and values into a compact latent vector before caching.", "Route each token to a small subset of DeepSeekMoE experts.", "Balance expert load via bias/routing adjustments without adding an interfering auxiliary loss term."], "boundary": "If routing collapse occurs faster than bias updates can correct it, or if post-training RL budgets grow above 10% of pre-training cost (as noted in DeepSeek-V3.2), pre-training savings alone do not determine total lifecycle cost.", "precise_terms": [{"term": "Auxiliary-Loss-Free Load Balancing", "plain_anchor": "balancing team workload without a competing penalty rule"}, {"term": "Multi-head Latent Attention (MLA)", "plain_anchor": "shrinking stored context notes into a compact shared summary"}, {"term": "Multi-Token Prediction (MTP)", "plain_anchor": "predicting several upcoming words at once during training and decoding"}], "evidence": {"source": "raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections summary does not include full MLA vs. GQA ablations at all context lengths, and the $5.576M / 2.788M H800-hour figure explicitly excludes prior R&D and ablations.", "source_sha256": "af85c13f2d4095ec30a4b65963d5eeaab8638dab11e82573342f0bf226f2a4fa"}, "challenge": "Doesn't removing the balancing penalty let one expert hog all the tokens? Check the mechanism: auxiliary-loss-free balancing still maintains load balance across experts, just without polluting the main language-modeling gradients.", "transfer": {"scenario": "A search engine team wants both fast page loads and relevant results, so they add a strict penalty to the ranking model's training score whenever a server shard handles more than 10% of queries.", "question": "What goes wrong with ranking quality, and how can they keep shards balanced without hurting relevance?"}, "rubric": {"strong": "Explains that the shard penalty distorts relevance gradients by forcing the ranker to route queries to worse documents; proposes adjusting shard routing thresholds/biases outside the relevance gradient.", "partial": "Recognizes that relevance drops because of the shard rule, without identifying the competing gradient objective.", "misconception": "Claims that load balancing is impossible unless it is baked directly into the main training loss."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_topic:mars-muon-optimizers", "kind": "course_lecture", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "MARS & MARS-M Variance Reduction + Matrix Preconditioning", "question_and_purpose": "Why does adjusting every knob one by one on noisy clues waste steps compared to cleaning the clues and steering whole tables together?", "prior_understanding": "unknown", "everyday_words": ["noise", "clue", "step", "table", "steady"], "layer_1_plain_answer": "Small data batches give noisy clues about which way to adjust weights, forcing careful, slow steps. Cleaning out batch-to-batch noise keeps the signal steady, and steering a whole weight table together respects how rows and columns interact. Combining both reaches lower error in fewer steps. This changes the answer whenever batch noise is high and layers act as coupled tables, not tiny single numbers.", "why_ladder": {"what_changed": "MARS introduces variance-reduced momentum to LLM pre-training, and MARS-M combines that variance reduction with Muon's matrix orthogonalization of weight updates.", "why_it_helps": "Variance reduction cancels minibatch gradient noise across consecutive steps so step directions carry cleaner signal, while matrix orthogonalization preconditions updates across the full 2D weight matrix rather than scaling each scalar coordinate independently.", "why_that_matters": "It extracts higher signal-to-noise information from each minibatch, yielding a provably faster convergence rate to first-order stationary points over standard Muon and lower language-modeling loss.", "fundamental_limit": "information", "simple_picture": "Instead of steering a sailboat by jerking each rope separately every time a random wave hits, you average out the wave jitter and turn the whole sail frame smoothly together.", "disproof_test": "If removing variance reduction or replacing matrix orthogonalization with coordinate-wise Adam scaling matches MARS-M's convergence rate and validation loss at equal step budgets, the explanation is false."}, "familiar_situation": {"example": "A sound engineer adjusts 100 individual sliders blindly after hearing one noisy 2-second clip, versus averaging several clips first and adjusting linked channel groups together.", "what_analogy_does_not_preserve": "An audio mixer's channel groups are chosen by a human for acoustics, whereas Muon orthogonalizes updates mathematically using the singular-value structure of the weight matrix."}, "concepts": [{"word": "noise", "meaning": "Random variation between small training batches that masks the true update direction."}, {"word": "clue", "meaning": "The gradient computed on a single minibatch of training data."}, {"word": "step", "meaning": "One update applied to the model's weights."}, {"word": "table", "meaning": "A two-dimensional matrix of weights inside a neural network layer."}, {"word": "steady", "meaning": "Low-variance updates that do not bounce wildly from batch to batch."}], "relationships": ["Minibatch gradient variance limits step size and slows convergence in scalar adaptive optimizers.", "MARS variance reduction lowers gradient noise across steps, while Muon orthogonalizes 2D matrix updates.", "Keeping the same optimizer family from pre-training into full fine-tuning reduces catastrophic forgetting."], "mechanism": ["Track gradient differences across consecutive steps to cancel minibatch noise (MARS variance reduction).", "Orthogonalize the resulting 2D weight-matrix update rather than rescaling each entry independently (Muon / MARS-M).", "Maintain the same optimizer family during downstream full fine-tuning to limit forgetting."], "boundary": "Variance reduction adds optimizer state overhead, and switching to a different optimizer family during full fine-tuning increases catastrophic forgetting compared to keeping pre-training optimizer continuity.", "precise_terms": [{"term": "Variance-Reduced Momentum (MARS)", "plain_anchor": "cleaning out batch-to-batch noise so update clues stay steady"}, {"term": "Matrix Orthogonalization (Muon)", "plain_anchor": "steering a whole weight table together instead of one entry at a time"}, {"term": "Optimizer Continuity", "plain_anchor": "using the same steering rule in fine-tuning as in pre-training"}], "evidence": {"source": "raw-material/frontier-sources/04-mars-muon-optimizers.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections summary does not report exact memory-overhead ratios at 100B+ scale or wall-clock speedups across all distributed parallelism topologies.", "source_sha256": "37f4acd753686619c3fb770dc95bc77a50dbbd227c701fc9079cf3b7442c20fa"}, "challenge": "If we already trained a model with MARS-M, can we just switch to standard AdamW for fine-tuning? Check the May 2026 optimizer continuity finding: switching optimizer families during full fine-tuning causes more catastrophic forgetting than staying in the same optimizer family.", "transfer": {"scenario": "A robotics team trains a walking controller on bumpy simulated terrain using small noisy batches, then fine-tunes it on flat indoor floors with a completely different update rule.", "question": "Why does variance-reduced matrix steering help during initial training, and what risk arises from switching update rules during fine-tuning?"}, "rubric": {"strong": "Explains that variance reduction filters out bumpy batch noise and matrix steering coordinates coupled joints/weights, while switching optimizer families during fine-tuning increases forgetting of earlier skills.", "partial": "Notes that cleaning noise helps training, without mentioning coupled matrix updates or fine-tuning forgetting.", "misconception": "Assumes any optimizer can be swapped freely after pre-training with no effect on retained capabilities."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_topic:sonicmoe-io-tile-roofline", "kind": "course_lecture", "domain_id": "berkeley-ee290-scalable-ai-concepts-research", "title": "SonicMoE IO-Aware Kernel Overlap & Tile-Aware Token Rounding", "question_and_purpose": "Why does sending work to only a few specialists still leave fast chips waiting on empty boxes and slow memory trips?", "prior_understanding": "unknown", "everyday_words": ["specialist", "box", "empty", "memory", "wait"], "layer_1_plain_answer": "Fast chips work on fixed-size boxes of items at once, so small groups leave most of each box empty. Saving every intermediate note to slow memory also forces the chip to wait between steps. Rounding group sizes to fit full boxes and overlapping memory trips with math cuts both waits. This changes the answer whenever groups are small and memory is tight, not when one huge group fills every box.", "why_ladder": {"what_changed": "SonicMoE minimizes intermediate activation caching, overlaps HBM memory loads with tensor-core math, and rounds per-expert token counts to hardware tile boundaries.", "why_it_helps": "Overlapping memory transfers with compute hides memory-wait cycles, while tile-aware token rounding eliminates wasted multiply-add cycles on zero-padded entries in Grouped GEMM.", "why_that_matters": "It removes two hardware stalls simultaneously: less HBM traffic cuts memory bandwidth pressure and activation footprint by 45%, and fewer padded zeros turn idle tile slots into real token throughput (1.86x over ScatterMoE BF16 on H100).", "fundamental_limit": "waiting_or_movement", "simple_picture": "Instead of shipping half-empty pallets on a truck and stopping the assembly line to write down every intermediate measurement, you fill each pallet cleanly and hand parts to the next worker while the truck is still unloading.", "disproof_test": "If replacing tile-aware rounding with exact zero-padding and disabling HBM-compute overlap on a fine-grained 7B MoE leaves H100 tokens/day and activation memory unchanged, the explanation is false."}, "familiar_situation": {"example": "A bakery only bakes trays of 12 muffins at a time. When 13 customers order blueberry and 14 order bran, the oven runs four mostly empty trays instead of two full ones.", "what_analogy_does_not_preserve": "In a bakery, rounding an order changes how many muffins a customer gets, whereas token rounding slightly adjusts routing capacity while keeping downstream model quality intact."}, "concepts": [{"word": "specialist", "meaning": "A smaller sub-network that handles only the items routed to it."}, {"word": "box", "meaning": "A fixed-size block of data that chip hardware processes in one step."}, {"word": "empty", "meaning": "Unused zero entries added to fill a hardware block up to its fixed size."}, {"word": "memory", "meaning": "The large off-chip storage area that is slower to read and write than local chip registers."}, {"word": "wait", "meaning": "Idle chip cycles spent stalled on data movement or padded zero math."}], "relationships": ["Small per-expert token counts force Grouped GEMM kernels to pad batches to hardware tile sizes, increasing wasted FLOPs.", "Caching intermediate activations in HBM increases memory footprint and stalls tensor cores on memory traffic.", "Tile-aware rounding plus IO-compute overlap removes both padding waste and HBM wait cycles."], "mechanism": ["Route tokens to experts and round per-expert counts to align with hardware tile boundaries.", "Stream weights and activations asynchronously from HBM while tensor cores execute matrix multiplies.", "Recompute or minimize cached intermediates during the backward pass to save 45% activation memory."], "boundary": "When experts receive very large, uniform batches or when inter-node AllToAll network latency dominates over single-GPU kernel time, tile rounding yields smaller relative gains.", "precise_terms": [{"term": "Grouped GEMM Tile Padding", "plain_anchor": "empty slots inside fixed-size hardware boxes"}, {"term": "HBM Activation Caching", "plain_anchor": "saving intermediate notes to slow memory"}, {"term": "Tile-Aware Token Rounding", "plain_anchor": "adjusting group sizes to fit full boxes"}], "evidence": {"source": "raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Selected-sections summary does not report full ablations across all sequence lengths, expert counts, or non-FSDP-2 multi-node interconnects.", "source_sha256": "bf99222ec5c4885b7c5659db97cd5c0e75544ecb3db57be743601238ec6f85f0"}, "challenge": "Wait—if we round token counts to fit tiles, won't dropping or duplicating tokens hurt accuracy? Check downstream benchmarks: SonicMoE's high-sparsity token rounding achieves 1.16x kernel speedup while preserving downstream quality on Hopper GPUs.", "transfer": {"scenario": "A warehouse robot arm picks items in fixed batches of 16 bins. Orders arrive split across 32 tiny aisles with 3 items each, and the robot writes every barcode to a slow central database before moving.", "question": "Why is the warehouse slow, and what two changes fix it?"}, "rubric": {"strong": "Identifies both wasted capacity from partially filled 16-bin batches and stalls from synchronous central database writes; proposes batching/rounding aisle picks to 16 and overlapping database logging with arm movement.", "partial": "Notices the robot is slow because orders are small, without naming fixed-batch padding or synchronous memory stalls.", "misconception": "Assumes buying a faster robot arm alone fixes the bottleneck even though the arm spends most cycles waiting on database writes and carrying empty bins."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": [{"lab_id": "lab01_sonicmoe_io_tile_roofline", "title": "SonicMoE Tile-Aware Rounding & Activation Footprint", "passed": true, "metrics": {"useful_routed_tokens": 16384, "naive_padded_tokens": 18176, "naive_padding_waste_pct": 9.86, "tile_rounded_tokens": 16640, "naive_tile_utilization": 0.9014, "rounded_tile_utilization": 0.9846, "tile_compute_ratio": 1.092, "activation_memory_saving_pct": 45.0, "sonicmoe_act_mb_per_1000": 550.0}}, {"lab_id": "lab02_deepseek_v3_mla_moe_fp8", "title": "DeepSeek-V3 MLA KV Compression & Aux-Loss-Free Objective Alignment", "passed": true, "metrics": {"mha_kv_kb_per_token": 3904.0, "mla_kv_kb_per_token": 68.62, "kv_compression_ratio": 56.89, "mha_kv_gib_at_32k": 122.0, "mla_kv_gib_at_32k": 2.145, "aux_penalty_residual_error": 0.16, "aux_free_residual_error": 3e-06}}, {"lab_id": "lab03_beyond_chinchilla_t2_scaling", "title": "Inference-Optimal Overtraining vs. Chinchilla D=20N Lifecycle Cost", "passed": true, "metrics": {"chinchilla_70b_train_flops": "5.880e+23", "chinchilla_70b_inf_flops": "2.800e+23", "chinchilla_70b_inf_share": 0.3226, "overtrained_8b_train_flops": "7.200e+23", "overtrained_8b_inf_flops": "3.200e+22", "overtrained_8b_inf_share": 0.0426, "total_lifecycle_compute_ratio_a_over_b": 1.15, "proxy_loss_70b_20n": 1.9366, "proxy_loss_8b_15t": 1.9485}}, {"lab_id": "lab04_mars_muon_optimizers", "title": "Noisy SGD vs. Variance-Reduced Matrix Orthogonalization (MARS-M)", "passed": true, "metrics": {"initial_loss": 8.0, "noisy_sgd_final_loss": 0.5494, "mars_m_final_loss": 0.5361, "loss_ratio_sgd_over_mars_m": 1.02}}]};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>

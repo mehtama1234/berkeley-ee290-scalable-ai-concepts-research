@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_topic:mars-muon-optimizers",
+  "kind": "course_lecture",
+  "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
+  "title": "MARS & MARS-M Variance Reduction + Matrix Preconditioning",
+  "question_and_purpose": "Why does adjusting every knob one by one on noisy clues waste steps compared to cleaning the clues and steering whole tables together?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "noise",
+    "clue",
+    "step",
+    "table",
+    "steady"
+  ],
+  "layer_1_plain_answer": "Small data batches give noisy clues about which way to adjust weights, forcing careful, slow steps. Cleaning out batch-to-batch noise keeps the signal steady, and steering a whole weight table together respects how rows and columns interact. Combining both reaches lower error in fewer steps. This changes the answer whenever batch noise is high and layers act as coupled tables, not tiny single numbers.",
+  "why_ladder": {
+    "what_changed": "MARS introduces variance-reduced momentum to LLM pre-training, and MARS-M combines that variance reduction with Muon's matrix orthogonalization of weight updates.",
+    "why_it_helps": "Variance reduction cancels minibatch gradient noise across consecutive steps so step directions carry cleaner signal, while matrix orthogonalization preconditions updates across the full 2D weight matrix rather than scaling each scalar coordinate independently.",
+    "why_that_matters": "It extracts higher signal-to-noise information from each minibatch, yielding a provably faster convergence rate to first-order stationary points over standard Muon and lower language-modeling loss.",
+    "fundamental_limit": "information",
+    "simple_picture": "Instead of steering a sailboat by jerking each rope separately every time a random wave hits, you average out the wave jitter and turn the whole sail frame smoothly together.",
+    "disproof_test": "If removing variance reduction or replacing matrix orthogonalization with coordinate-wise Adam scaling matches MARS-M's convergence rate and validation loss at equal step budgets, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A sound engineer adjusts 100 individual sliders blindly after hearing one noisy 2-second clip, versus averaging several clips first and adjusting linked channel groups together.",
+    "what_analogy_does_not_preserve": "An audio mixer's channel groups are chosen by a human for acoustics, whereas Muon orthogonalizes updates mathematically using the singular-value structure of the weight matrix."
+  },
+  "concepts": [
+    {
+      "word": "noise",
+      "meaning": "Random variation between small training batches that masks the true update direction."
+    },
+    {
+      "word": "clue",
+      "meaning": "The gradient computed on a single minibatch of training data."
+    },
+    {
+      "word": "step",
+      "meaning": "One update applied to the model's weights."
+    },
+    {
+      "word": "table",
+      "meaning": "A two-dimensional matrix of weights inside a neural network layer."
+    },
+    {
+      "word": "steady",
+      "meaning": "Low-variance updates that do not bounce wildly from batch to batch."
+    }
+  ],
+  "relationships": [
+    "Minibatch gradient variance limits step size and slows convergence in scalar adaptive optimizers.",
+    "MARS variance reduction lowers gradient noise across steps, while Muon orthogonalizes 2D matrix updates.",
+    "Keeping the same optimizer family from pre-training into full fine-tuning reduces catastrophic forgetting."
+  ],
+  "mechanism": [
+    "Track gradient differences across consecutive steps to cancel minibatch noise (MARS variance reduction).",
+    "Orthogonalize the resulting 2D weight-matrix update rather than rescaling each entry independently (Muon / MARS-M).",
+    "Maintain the same optimizer family during downstream full fine-tuning to limit forgetting."
+  ],
+  "boundary": "Variance reduction adds optimizer state overhead, and switching to a different optimizer family during full fine-tuning increases catastrophic forgetting compared to keeping pre-training optimizer continuity.",
+  "precise_terms": [
+    {
+      "term": "Variance-Reduced Momentum (MARS)",
+      "plain_anchor": "cleaning out batch-to-batch noise so update clues stay steady"
+    },
+    {
+      "term": "Matrix Orthogonalization (Muon)",
+      "plain_anchor": "steering a whole weight table together instead of one entry at a time"
+    },
+    {
+      "term": "Optimizer Continuity",
+      "plain_anchor": "using the same steering rule in fine-tuning as in pre-training"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/04-mars-muon-optimizers.md",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Selected-sections summary does not report exact memory-overhead ratios at 100B+ scale or wall-clock speedups across all distributed parallelism topologies.",
+    "source_sha256": "37f4acd753686619c3fb770dc95bc77a50dbbd227c701fc9079cf3b7442c20fa"
+  },
+  "challenge": "If we already trained a model with MARS-M, can we just switch to standard AdamW for fine-tuning? Check the May 2026 optimizer continuity finding: switching optimizer families during full fine-tuning causes more catastrophic forgetting than staying in the same optimizer family.",
+  "transfer": {
+    "scenario": "A robotics team trains a walking controller on bumpy simulated terrain using small noisy batches, then fine-tunes it on flat indoor floors with a completely different update rule.",
+    "question": "Why does variance-reduced matrix steering help during initial training, and what risk arises from switching update rules during fine-tuning?"
+  },
+  "rubric": {
+    "strong": "Explains that variance reduction filters out bumpy batch noise and matrix steering coordinates coupled joints/weights, while switching optimizer families during fine-tuning increases forgetting of earlier skills.",
+    "partial": "Notes that cleaning noise helps training, without mentioning coupled matrix updates or fine-tuning forgetting.",
+    "misconception": "Assumes any optimizer can be swapped freely after pre-training with no effect on retained capabilities."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
