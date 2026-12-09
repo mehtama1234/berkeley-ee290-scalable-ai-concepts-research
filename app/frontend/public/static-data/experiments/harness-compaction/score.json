@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "execution_mode": "local_deterministic_real_ast_and_subprocess",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "python_version": "3.12.16",
+  "max_attempts": 4,
+  "deadline_s": 12.0,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 290,
+  "advance_threshold_fraction": -0.15,
+  "cost_model": {
+    "type": "calibrated_cpu_prefill_decode_plus_real_ast_and_subprocess",
+    "prefill_tok_per_s": 120.0,
+    "decode_tok_per_s": 22.0
+  },
+  "what_is_measured": [
+    "Real isolated Python subprocess unit-test execution (python3 -I -B -) with measured wall_s and child cpu_s for all controls and attempts.",
+    "Real Python AST syntax, function-name/arity, static undefined-name, and no-op diff pre-flight verification with measured wall_s and exact catch counts.",
+    "Actual constructed prompt strings and deterministic token counts across all 4 arms and every retry turn.",
+    "Complete accounting of all failed attempts, pre-flight rejections, and deadline misses with paired block-bootstrap 95% CI."
+  ],
+  "what_requires_live_llm_endpoint": [
+    "Real neural model patch-generation trajectories and stochastic sensitivity to compacted vs. verbatim prompts.",
+    "Actual GPU/CPU LLM server KV-cache prefix reuse and end-to-end HTTP inference latency under production concurrency.",
+    "Human code-review acceptance beyond automated unit tests and production GPU dollar cost per accepted patch."
+  ],
+  "controls_failed": [],
+  "calibration_totals": {
+    "raw_append": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 6,
+      "qualified": 6,
+      "total_attempts": 16,
+      "failed_attempts": 8,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 3207,
+      "completion_tokens": 590,
+      "inference_s": 53.543181,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.646933,
+      "test_cpu_s": 0.63309,
+      "effective_cost_s": 54.190118,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 9.031686
+    },
+    "window_last1": {
+      "submitted": 8,
+      "accepted": 7,
+      "on_time": 7,
+      "qualified": 7,
+      "total_attempts": 17,
+      "failed_attempts": 10,
+      "preflight_catches": 0,
+      "cyclic_regressions": 2,
+      "prompt_tokens": 3187,
+      "completion_tokens": 633,
+      "inference_s": 55.331061,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.656781,
+      "test_cpu_s": 0.647773,
+      "effective_cost_s": 55.987844,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 7.998263
+    },
+    "structured_compact": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 7,
+      "qualified": 7,
+      "total_attempts": 16,
+      "failed_attempts": 8,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 2587,
+      "completion_tokens": 590,
+      "inference_s": 48.376515,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 0.614786,
+      "test_cpu_s": 0.606757,
+      "effective_cost_s": 48.9913,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 6.998757
+    },
+    "compact_plus_preflight": {
+      "submitted": 8,
+      "accepted": 8,
+      "on_time": 7,
+      "qualified": 7,
+      "total_attempts": 16,
+      "failed_attempts": 8,
+      "preflight_catches": 3,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 2633,
+      "completion_tokens": 590,
+      "inference_s": 48.759848,
+      "preflight_wall_s": 0.003902,
+      "test_wall_s": 0.523026,
+      "test_cpu_s": 0.514639,
+      "effective_cost_s": 49.286778,
+      "preflight_catch_rate": 0.375,
+      "effective_cost_s_per_qualified": 7.040968
+    }
+  },
+  "totals": {
+    "raw_append": {
+      "submitted": 32,
+      "accepted": 32,
+      "on_time": 20,
+      "qualified": 20,
+      "total_attempts": 68,
+      "failed_attempts": 36,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 17770,
+      "completion_tokens": 4302,
+      "inference_s": 343.62879,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 2.841604,
+      "test_cpu_s": 2.660311,
+      "effective_cost_s": 346.470395,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 17.32352
+    },
+    "window_last1": {
+      "submitted": 32,
+      "accepted": 26,
+      "on_time": 19,
+      "qualified": 19,
+      "total_attempts": 74,
+      "failed_attempts": 48,
+      "preflight_catches": 0,
+      "cyclic_regressions": 12,
+      "prompt_tokens": 17581,
+      "completion_tokens": 4643,
+      "inference_s": 357.553796,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 3.041303,
+      "test_cpu_s": 2.953898,
+      "effective_cost_s": 360.595086,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 18.978689
+    },
+    "structured_compact": {
+      "submitted": 32,
+      "accepted": 32,
+      "on_time": 22,
+      "qualified": 22,
+      "total_attempts": 68,
+      "failed_attempts": 36,
+      "preflight_catches": 0,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 13048,
+      "completion_tokens": 4302,
+      "inference_s": 304.278793,
+      "preflight_wall_s": 0.0,
+      "test_wall_s": 2.874753,
+      "test_cpu_s": 2.71611,
+      "effective_cost_s": 307.153538,
+      "preflight_catch_rate": 0.0,
+      "effective_cost_s_per_qualified": 13.961524
+    },
+    "compact_plus_preflight": {
+      "submitted": 32,
+      "accepted": 32,
+      "on_time": 22,
+      "qualified": 22,
+      "total_attempts": 68,
+      "failed_attempts": 36,
+      "preflight_catches": 12,
+      "cyclic_regressions": 0,
+      "prompt_tokens": 13200,
+      "completion_tokens": 4302,
+      "inference_s": 305.54546,
+      "preflight_wall_s": 0.042879,
+      "test_wall_s": 2.407506,
+      "test_cpu_s": 2.252078,
+      "effective_cost_s": 307.995838,
+      "preflight_catch_rate": 0.3333,
+      "effective_cost_s_per_qualified": 13.999811
+    }
+  },
+  "comparisons_vs_raw_append": {
+    "window_last1": {
+      "fraction_difference": 0.095545,
+      "interval": [
+        0.013574,
+        0.253475
+      ],
+      "qualified_delta": -1,
+      "qualified_delta_interval": [
+        -3,
+        0
+      ],
+      "undefined": 0,
+      "clear": false
+    },
+    "structured_compact": {
+      "fraction_difference": -0.194071,
+      "interval": [
+        -0.284283,
+        -0.104156
+      ],
+      "qualified_delta": 2,
+      "qualified_delta_interval": [
+        0,
+        5
+      ],
+      "undefined": 0,
+      "clear": true
+    },
+    "compact_plus_preflight": {
+      "fraction_difference": -0.191861,
+      "interval": [
+        -0.282295,
+        -0.101379
+      ],
+      "qualified_delta": 2,
+      "qualified_delta_interval": [
+        0,
+        5
+      ],
+      "undefined": 0,
+      "clear": true
+    }
+  },
+  "preflight_vs_structured_compact": {
+    "fraction_difference": 0.002742,
+    "interval": [
+      0.001711,
+      0.003596
+    ],
+    "qualified_delta": 0,
+    "qualified_delta_interval": [
+      0,
+      0
+    ],
+    "undefined": 0,
+    "clear": false
+  },
+  "advance": [
+    "structured_compact",
+    "compact_plus_preflight"
+  ],
+  "decision_verdict": "Advance structured_compact to live-LLM endpoint replication (cleared >=15% unit-cost reduction gate vs raw_append with 95% CI upper bound < 0 and zero control failures)."
+}

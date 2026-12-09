@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-pin-review-deployment-policy-succession-head-pin-v1.schema.json",
+  "title": "Lab 09 deployment policy succession current-head pin v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "checkpoint_sha256", "checkpoint_sequence", "registry_sha256",
+    "head_policy_sha256", "head_policy_sequence", "pinned_at", "expires_at",
+    "pinned_by", "approval_reference"
+  ],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-runtime-pin-review-deployment-policy-succession-head-pin/1"},
+    "checkpoint_sha256": {"$ref": "#/$defs/digest"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "registry_sha256": {"$ref": "#/$defs/digest"},
+    "head_policy_sha256": {"$ref": "#/$defs/digest"},
+    "head_policy_sequence": {"type": "integer", "minimum": 1},
+    "pinned_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "pinned_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approval_reference": {"type": "string", "minLength": 1, "maxLength": 500}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

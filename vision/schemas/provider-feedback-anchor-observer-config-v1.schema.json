@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/provider-feedback-anchor-observer-config-v1.schema.json",
+  "title": "AetherStack tenant-scoped provider feedback anchor observer config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "config_id", "tenants"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-feedback-anchor-observer-config/1"},
+    "config_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tenants": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tenant"}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"},
+    "tenant": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tenant_namespace", "provider_id", "acceptance_sha256", "custodian_public_key", "custodian_public_key_sha256", "expected_latest_anchor_sha256", "provider_receipt_public_key"],
+      "properties": {
+        "tenant_namespace": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "provider_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "acceptance_sha256": {"$ref": "#/$defs/digest"},
+        "custodian_public_key": {"$ref": "#/$defs/path"},
+        "custodian_public_key_sha256": {"$ref": "#/$defs/digest"},
+        "expected_latest_anchor_sha256": {"$ref": "#/$defs/digest"},
+        "provider_receipt_public_key": {"$ref": "#/$defs/path"},
+        "transition_keys": {
+          "type": "object", "additionalProperties": false,
+          "required": ["previous_public_key", "previous_public_key_sha256", "reviewer_public_key", "reviewer_public_key_sha256", "expected_transition_sha256"],
+          "properties": {
+            "previous_public_key": {"$ref": "#/$defs/path"},
+            "previous_public_key_sha256": {"$ref": "#/$defs/digest"},
+            "reviewer_public_key": {"$ref": "#/$defs/path"},
+            "reviewer_public_key_sha256": {"$ref": "#/$defs/digest"},
+            "expected_transition_sha256": {"$ref": "#/$defs/digest"}
+          }
+        }
+      }
+    }
+  }
+}

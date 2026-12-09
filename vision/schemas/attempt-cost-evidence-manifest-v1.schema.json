@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "AttemptCostBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluation_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Evaluation Usd",
+          "type": "number"
+        },
+        "human_review_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Human Review Usd",
+          "type": "number"
+        },
+        "infrastructure_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Infrastructure Usd",
+          "type": "number"
+        },
+        "model_inference_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Model Inference Usd",
+          "type": "number"
+        },
+        "other_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Other Usd",
+          "type": "number"
+        },
+        "tool_execution_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Tool Execution Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "model_inference_usd",
+        "tool_execution_usd",
+        "evaluation_usd",
+        "human_review_usd",
+        "infrastructure_usd",
+        "other_usd"
+      ],
+      "title": "AttemptCostBreakdown",
+      "type": "object"
+    },
+    "AttemptCostEvidenceEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt_number": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Attempt Number",
+          "type": "integer"
+        },
+        "cost_breakdown": {
+          "$ref": "#/$defs/AttemptCostBreakdown"
+        },
+        "policy": {
+          "enum": [
+            "incumbent",
+            "servingPlanner",
+            "aetherstack"
+          ],
+          "title": "Policy",
+          "type": "string"
+        },
+        "spend_usd": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Spend Usd",
+          "type": "number"
+        },
+        "task_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "policy",
+        "attempt_number",
+        "spend_usd",
+        "cost_breakdown"
+      ],
+      "title": "AttemptCostEvidenceEntry",
+      "type": "object"
+    }
+  },
+  "$id": "https://aetherstack.local/schemas/attempt-cost-evidence-manifest-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/AttemptCostEvidenceEntry"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "entries"
+  ],
+  "title": "AetherStack Attempt Cost Evidence Manifest v1",
+  "type": "object"
+}

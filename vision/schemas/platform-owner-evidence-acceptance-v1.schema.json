@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/platform-owner-evidence-acceptance-v1.schema.json",
+  "title": "Signed platform owner evidence acceptance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "acceptance_id", "environment_id", "packet_sha256", "sequence", "supersedes_receipt_sha256", "reviewer_id", "decision", "reviewed_at", "expires_at", "rationale", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.platform-owner-evidence-acceptance/1"},
+    "acceptance_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "environment_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "packet_sha256": {"$ref": "#/$defs/sha256"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "decision": {"enum": ["accept", "revoke"]},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "receipt_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

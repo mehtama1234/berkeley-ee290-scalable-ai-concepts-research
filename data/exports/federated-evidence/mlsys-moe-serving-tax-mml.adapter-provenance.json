@@ -1,0 +1,39 @@
+{
+  "adapter": "imported_mml_packet",
+  "adapter_sources": [
+    {
+      "path": "scripts/adapt_imported_mml.py",
+      "sha256": "e70fa847c8230bacd7afbf41a6ed75150cb2953e0aa99debd6ac2e682ee131c7"
+    },
+    {
+      "path": "app/backend/evidence_adapters.py",
+      "sha256": "af5fa2231e7c28459a72137b2d816117a52d240c80e81e86f52ed32a77cdf21e"
+    },
+    {
+      "path": "app/backend/github_evidence.py",
+      "sha256": "1c325879ccefa94f8712d3fac2786ce99fdcf9a2442928479217ea21c491550a"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "imported_github",
+      "receipt_reference": "data/evidence/imported-github/27/sha256-27b3e1e60ceae0f448fd9853892774537ce9046915fa3b97dd9657d2aa9a449f.provenance.json",
+      "receipt_sha256": "814e827d328573ba722a9da0efc2fa3ee1970d524f9acfecaecabd409bed8722",
+      "reference": "data/evidence/imported-github/27/sha256-27b3e1e60ceae0f448fd9853892774537ce9046915fa3b97dd9657d2aa9a449f.blob",
+      "role": "mml_packet",
+      "sha256": "27b3e1e60ceae0f448fd9853892774537ce9046915fa3b97dd9657d2aa9a449f"
+    },
+    {
+      "kind": "imported_github",
+      "receipt_reference": "data/evidence/imported-github/eb/sha256-eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f.provenance.json",
+      "receipt_sha256": "f15ee862101475bde1cbdddf1163416720940fc43b396a984ef7c975c9d300b4",
+      "reference": "data/evidence/imported-github/eb/sha256-eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f.blob",
+      "role": "cited_source",
+      "sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f"
+    }
+  ],
+  "record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression",
+  "record_sha256": "6a19e1185be54fdc8e087ee8e6686d3a8d5ec56b2e766a0235ddb4a62c37132e",
+  "schema": "aetherstack.evidence-adapter-lineage/1",
+  "status": "inputs_verified_at_adaptation"
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/feedback-anchor-transition-chain-review-v1.schema.json",
+  "title": "Feedback anchor key transition chain review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "transitions", "transition_count", "all_signatures_verified", "chain_continuity_verified", "reviewer_identity_independently_verified", "anchor_key_activated", "production_access_granted", "authorization_changed"],
+  "properties": {
+    "schema": {"const": "aetherstack.feedback-anchor-transition-chain-review/1"},
+    "transitions": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["transition_id", "transition_sha256", "previous_anchor_sha256", "sequence", "previous_custodian_id", "previous_key_id", "successor_custodian_id", "successor_key_id", "reviewer_id_claim", "effective", "valid_transition"],
+      "properties": {
+        "transition_id": {"type": "string", "minLength": 16, "maxLength": 128},
+        "transition_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "previous_anchor_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "sequence": {"type": "integer", "minimum": 2},
+        "previous_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "previous_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "successor_custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "successor_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reviewer_id_claim": {"type": "string", "minLength": 1, "maxLength": 200},
+        "effective": {"type": "boolean"},
+        "valid_transition": {"const": true}
+      }
+    }},
+    "transition_count": {"type": "integer", "minimum": 1},
+    "all_signatures_verified": {"const": true},
+    "chain_continuity_verified": {"const": true},
+    "reviewer_identity_independently_verified": {"const": false},
+    "anchor_key_activated": {"const": false},
+    "production_access_granted": {"const": false},
+    "authorization_changed": {"const": false}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-key-revocation-head-anchor-checkpoint-v1.schema.json",
+  "title": "Signed revocation head anchor checkpoint v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "checkpoint_sequence", "journal_sha256", "entry_count", "head_receipt_sha256", "previous_checkpoint_sha256", "checkpoint_owner_id", "checkpointed_at", "valid_until", "signer_trust_manifest_sha256", "checkpoint_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-key-revocation-head-anchor-checkpoint/1"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "journal_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry_count": {"type": "integer", "minimum": 1},
+    "head_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_checkpoint_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_owner_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "checkpointed_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "signer_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

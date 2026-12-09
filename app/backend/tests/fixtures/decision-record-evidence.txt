@@ -1,0 +1,2 @@
+AetherStack decision-record evidence hash verification fixture.
+This file is test data only and contains no experiment results.

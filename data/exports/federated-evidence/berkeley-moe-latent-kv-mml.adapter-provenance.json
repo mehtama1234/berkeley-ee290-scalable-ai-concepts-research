@@ -1,0 +1,33 @@
+{
+  "adapter": "berkeley_mml_packet",
+  "adapter_sources": [
+    {
+      "path": "scripts/adapt_berkeley_mml.py",
+      "sha256": "19d4293c00c148385faa0342d534b2518a7dfe03351c3f3e420fb61873ff15dd"
+    },
+    {
+      "path": "app/backend/evidence_adapters.py",
+      "sha256": "af5fa2231e7c28459a72137b2d816117a52d240c80e81e86f52ed32a77cdf21e"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "repository_source",
+      "reference": "mml/moe-latent-kv-and-sparse-long-context.json",
+      "revision": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d",
+      "role": "berkeley_mml_packet",
+      "sha256": "dfdf6009b59828a6cd245f32db533b025fceac0c80d07f11bd46e758d10e6edc"
+    },
+    {
+      "kind": "repository_source",
+      "reference": "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+      "revision": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d",
+      "role": "cited_source",
+      "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e"
+    }
+  ],
+  "record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+  "record_sha256": "fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a",
+  "schema": "aetherstack.evidence-adapter-lineage/1",
+  "status": "inputs_verified_at_adaptation"
+}

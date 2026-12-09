@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-acknowledgement-reconciliation-v1.schema.json",
+  "title": "AetherStack signer rotation acknowledgement reconciliation v1",
+  "description": "Read-only reconciliation of indexed, signature-verified reviewer acknowledgements against one exact latest lifecycle snapshot.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "latest_snapshot_sha256", "governance_index_sha256", "indexed_acknowledgement_count", "current_snapshot_acknowledged", "current_acknowledgement_status", "current_acknowledgement", "stale_acknowledgements", "unverified_indexed_acknowledgements", "all_indexed_acknowledgements_verified", "policy_activation_observed", "production_access_granted", "authorization_changed"],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-acknowledgement-reconciliation/1"},
+    "latest_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "governance_index_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "indexed_acknowledgement_count": {"type": "integer", "minimum": 0},
+    "current_snapshot_acknowledged": {"type": "boolean"},
+    "current_acknowledgement_status": {"enum": ["not_reviewed", "accepted_current", "revoked", "expired", "stale_snapshot", "latest_proof_unavailable"]},
+    "current_acknowledgement": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ack"}]},
+    "stale_acknowledgements": {"type": "array", "items": {"$ref": "#/$defs/ack"}},
+    "unverified_indexed_acknowledgements": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["sequence", "receipt_sha256", "snapshot_sha256"], "properties": {"sequence": {"type": "integer", "minimum": 1}, "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}},
+    "all_indexed_acknowledgements_verified": {"type": "boolean"},
+    "policy_activation_observed": {"const": false},
+    "production_access_granted": {"const": false},
+    "authorization_changed": {"const": false}
+  },
+  "$defs": {
+    "ack": {"type": "object", "additionalProperties": false, "required": ["sequence", "receipt_id", "receipt_sha256", "snapshot_sha256", "approver_id", "disposition", "decision", "expires_at", "acknowledgement_current", "review_sequence", "trust_manifest_sha256"], "properties": {"sequence": {"type": "integer", "minimum": 1}, "receipt_id": {"type": "string"}, "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "approver_id": {"type": "string"}, "disposition": {"enum": ["reviewed", "changes_requested", "accepted_for_follow_up"]}, "decision": {"enum": ["accept", "revoke"]}, "expires_at": {"type": ["string", "null"], "format": "date-time"}, "acknowledgement_current": {"type": "boolean"}, "review_sequence": {"type": ["integer", "null"], "minimum": 1}, "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}
+  }
+}

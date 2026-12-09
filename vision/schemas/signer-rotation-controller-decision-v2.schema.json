@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-controller-decision-v2.schema.json",
+  "title": "Signer rotation controller decision v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "decision_id", "controller_id", "decision", "issued_at", "expires_at", "intent_id", "tenant_namespace", "handoff_sha256", "candidate_report_sha256", "policy_id", "policy_version", "policy_sha256", "accepted_exceptions", "controller_identity_acceptance_sha256", "controller_fetch_subject", "rationale", "decision_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-controller-decision/2"},
+    "decision_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "controller_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "decision": {"enum": ["allow", "deny"]},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "intent_id": {"type": "string", "minLength": 32, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$"},
+    "tenant_namespace": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "candidate_report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "policy_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "policy_version": {"type": "integer", "minimum": 1},
+    "policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "accepted_exceptions": {"type": "array", "uniqueItems": true, "items": {"enum": ["identity", "tenant_isolation", "audit_retention", "deployment", "recovery"]}},
+    "controller_identity_acceptance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "controller_fetch_subject": {"type": "string", "minLength": 1, "maxLength": 255},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "decision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

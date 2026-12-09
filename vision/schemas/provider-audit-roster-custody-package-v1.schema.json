@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-roster-custody-package-v1.schema.json",
+  "title": "Provider audit roster custody package v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "root_custody_key_id", "root_public_key_pem", "current_roster_sha256", "latest_provenance_sha256", "provenance_chain_sha256", "provenance_chain", "authorization_changed", "production_access_granted"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-roster-custody-package/1"},
+    "root_custody_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "root_public_key_pem": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "current_roster_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "latest_provenance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance_chain_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance_chain": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"type": "object", "additionalProperties": false, "required": ["provenance", "custody_public_key_pem", "signature_base64", "handoff_signature_base64"], "properties": {"provenance": {"$ref": "#/$defs/provenance"}, "custody_public_key_pem": {"type": "string", "minLength": 1, "maxLength": 4096}, "signature_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$"}, "handoff_signature_base64": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9+/]+={0,2}$"}}}},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false}
+  },
+  "$defs": {"provenance": {"type": "object", "additionalProperties": false, "required": ["schema", "roster_sha256", "roster_id", "issuer", "audience", "custodian_id", "custody_key_id", "issued_at", "previous_provenance_sha256", "previous_custody_key_id", "provenance_sha256"], "properties": {"schema": {"const": "aetherstack.provider-audit-oidc-roster-provenance/2"}, "roster_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "roster_id": {"type": "string", "minLength": 1, "maxLength": 200}, "issuer": {"type": "string", "format": "uri", "pattern": "^https://"}, "audience": {"type": "string", "minLength": 1, "maxLength": 300}, "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200}, "custody_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "issued_at": {"type": "string", "format": "date-time"}, "previous_provenance_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}, "previous_custody_key_id": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}, "provenance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}

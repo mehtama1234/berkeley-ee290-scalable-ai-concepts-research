@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "block_id": "package-review-block-accepted",
+      "eligible_tasks": 1,
+      "policies": {
+        "incumbent": { "submitted": 1, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 6 },
+        "servingPlanner": { "submitted": 1, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 6 },
+        "aetherstack": { "submitted": 1, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 6 }
+      }
+    },
+    {
+      "block_id": "package-review-block-rejected",
+      "eligible_tasks": 1,
+      "policies": {
+        "incumbent": { "submitted": 1, "accepted": 0, "on_time": 0, "accepted_on_time": 0, "human_interventions": 0, "total_spend_usd": 6 },
+        "servingPlanner": { "submitted": 1, "accepted": 0, "on_time": 0, "accepted_on_time": 0, "human_interventions": 0, "total_spend_usd": 6 },
+        "aetherstack": { "submitted": 1, "accepted": 0, "on_time": 0, "accepted_on_time": 0, "human_interventions": 0, "total_spend_usd": 6 }
+      }
+    }
+  ]
+}

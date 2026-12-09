@@ -1,0 +1,57 @@
+{
+  "boundaries": [
+    "Signal Desk direction: baseline; this is not an evidence-class label.",
+    "Signal Desk ledger SHA-256: a31f14f40f708fbd2bb3c7a8bd4e67dddab227d39197f68733a7e0a316826954.",
+    "Signal Desk falsification note: If total inference demand is tiny or repeated sampling k=1 is fixed with zero search, Chinchilla's 20N training-optimal sizing remains cheaper than heavy overtraining.",
+    "Signal Desk signals do not contain Meaning Review status; the adapter conservatively defaults to draft and disables claims."
+  ],
+  "claim": {
+    "metrics": [],
+    "statement": "Baseline mechanism pinned from berkeley-ee290-scalable-ai-concepts-research (boundary_constraint): Sardana et al. 10,000 tokens/param overtraining and T2 joint (N, D, k) scaling (arXiv:2604.01411v1)."
+  },
+  "classification": {
+    "evidence_class": "proposed",
+    "scope_note": "Signal Desk direction is not an evidence-class label. The claim remains proposed until the cited source has meaning review; the adapter makes no workload-level measurement claim."
+  },
+  "decision": {
+    "outcome": "not_applicable",
+    "reversal_condition": "No operational decision is made; preserve the source falsification note as the next review prompt.",
+    "rule": "Not applicable: the signal direction does not make an AetherStack policy recommendation."
+  },
+  "evaluation": {
+    "acceptance_rule": "Not supplied by the signal ledger.",
+    "cost_attribution": "Not supplied by the signal ledger.",
+    "deadline": {
+      "unit": "not_reported",
+      "value": null
+    },
+    "population": {
+      "description": "No decision workload is recorded in this signal.",
+      "qualified": null,
+      "submitted": 0
+    },
+    "workload": "Not applicable: this is an evidence signal, not a matched policy trial."
+  },
+  "origin": {
+    "path": "data/signal-ledger.json",
+    "repository": "https://github.com/mehtama1234/frontier-signal-atlas",
+    "revision": "60bcc692c1b73c6300dd03eba4656aad107523da"
+  },
+  "record_id": "signaldesk:sig:inference-aware-and-test-time-scaling-laws:001",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema_version": "aetherstack.evidence/1.0",
+  "source": {
+    "inspection_scope": "selected_sections_read",
+    "sha256": "146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa",
+    "uri": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md"
+  },
+  "uncertainty": {
+    "confidence_level": null,
+    "interval": null,
+    "method": "not_supplied_by_signal_ledger",
+    "summary": "Signal Desk records a direction and falsification note but no uncertainty estimate; the adapter does not calculate one."
+  }
+}

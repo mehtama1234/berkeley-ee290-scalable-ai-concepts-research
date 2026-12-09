@@ -1,0 +1,82 @@
+{
+  "$id": "https://aetherstack.local/schemas/executor-key-custody-proof-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "custody_receipt_reference": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Custody Receipt Reference",
+      "type": "string"
+    },
+    "custody_receipt_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Custody Receipt Sha256",
+      "type": "string"
+    },
+    "custody_signature_reference": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Custody Signature Reference",
+      "type": "string"
+    },
+    "custody_signature_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Custody Signature Sha256",
+      "type": "string"
+    },
+    "custody_signer_public_key_reference": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Custody Signer Public Key Reference",
+      "type": "string"
+    },
+    "custody_signer_public_key_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Custody Signer Public Key Sha256",
+      "type": "string"
+    },
+    "executor_public_key_reference": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Executor Public Key Reference",
+      "type": "string"
+    },
+    "executor_public_key_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Executor Public Key Sha256",
+      "type": "string"
+    },
+    "schema": {
+      "const": "aetherstack.executor-key-custody-proof/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "trust_manifest_reference": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Trust Manifest Reference",
+      "type": "string"
+    },
+    "trust_manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Trust Manifest Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "custody_receipt_reference",
+    "custody_receipt_sha256",
+    "custody_signature_reference",
+    "custody_signature_sha256",
+    "custody_signer_public_key_reference",
+    "custody_signer_public_key_sha256",
+    "executor_public_key_reference",
+    "executor_public_key_sha256",
+    "trust_manifest_reference",
+    "trust_manifest_sha256"
+  ],
+  "title": "ExecutorCustodyProof",
+  "type": "object"
+}

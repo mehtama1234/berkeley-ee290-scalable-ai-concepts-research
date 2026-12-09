@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/recommendation-feedback-package-v1.schema.json",
+  "title": "Recommendation feedback evidence package v1",
+  "description": "Digest-bound summary of preflighted measured matched outcomes and a tenant-scoped operator decision linked to the packet reviewed. Never grants data or production authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "trial_input", "outcome", "recommendation", "operator_feedback", "review_packet_linkage", "preflight_report_signatures", "deployment_pin_provenance", "evidence_limits", "package_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.recommendation-feedback-package/1"},
+    "trial_input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_sha256", "preflight_report_sha256"],
+      "properties": {"manifest_sha256": {"$ref": "#/$defs/sha256"}, "preflight_report_sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_status", "mechanics_only", "outcome_evidence_sha256", "preflight_report_sha256", "trial_input_manifest_bound", "execution_context_sha256", "matched_block_count", "planned_matched_block_count", "pinned_rate_card_reconciled", "runner_authenticity_verified", "executor_key_rotation_status"],
+      "properties": {
+        "evidence_status": {"enum": ["measured", "synthetic"]},
+        "mechanics_only": {"type": "boolean"},
+        "outcome_evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "preflight_report_sha256": {"$ref": "#/$defs/sha256"},
+        "trial_input_manifest_bound": {"type": "boolean"},
+        "execution_context_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "matched_block_count": {"type": "integer", "minimum": 2},
+        "planned_matched_block_count": {"type": "integer", "minimum": 2},
+        "pinned_rate_card_reconciled": {"type": "boolean"},
+        "runner_authenticity_verified": {"type": "boolean"},
+        "executor_key_rotation_status": {"enum": ["not_provided", "not_declared", "same_key_no_rotation", "verified"]}
+      }
+    },
+    "recommendation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["predicted_policy", "prediction_status", "observed_lowest_cost_feasible_policy", "uncertainty", "uncertainty_sha256"],
+      "properties": {
+        "predicted_policy": {"enum": ["incumbent", "servingPlanner", "aetherstack", "defer"]},
+        "prediction_status": {"enum": ["aligned", "reversed", "inconclusive"]},
+        "observed_lowest_cost_feasible_policy": {"type": ["string", "null"]},
+        "uncertainty": {"type": "object"},
+        "uncertainty_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "operator_feedback": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor_sub", "authorization_role_claim", "occurred_at", "choice", "recommendation_effect", "rationale_sha256", "reviewed_packet_basis_sha256", "review_basis_feedback_cursor", "audit_event_id", "audit_event_sha256"],
+      "properties": {
+        "actor_sub": {"type": "string", "minLength": 1, "maxLength": 255},
+        "authorization_role_claim": {"enum": ["aetherstack:trial:decision-owner", "local_synthetic"]},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "choice": {"enum": ["adopt_aetherstack", "adopt_serving_planner", "retain_incumbent"]},
+        "recommendation_effect": {"const": "changed_recommendation"},
+        "rationale_sha256": {"$ref": "#/$defs/sha256"},
+        "reviewed_packet_basis_sha256": {"$ref": "#/$defs/sha256"},
+        "review_basis_feedback_cursor": {"type": "integer", "minimum": 0},
+        "audit_event_id": {"type": "integer", "minimum": 1},
+        "audit_event_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "review_packet_linkage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "tenant_id", "before_packet_sha256", "after_packet_sha256", "before_feedback_cursor", "after_feedback_cursor", "history_prefix_preserved", "review_basis_link_verified"],
+      "properties": {
+        "record_id": {"type": "string", "minLength": 1},
+        "tenant_id": {"type": "string", "minLength": 1},
+        "before_packet_sha256": {"$ref": "#/$defs/sha256"},
+        "after_packet_sha256": {"$ref": "#/$defs/sha256"},
+        "before_feedback_cursor": {"type": "integer", "minimum": 0},
+        "after_feedback_cursor": {"type": "integer", "minimum": 0},
+        "history_prefix_preserved": {"const": true},
+        "review_basis_link_verified": {"const": true}
+      }
+    },
+    "preflight_report_signatures": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["trial_input_report_sha256", "decision_outcome_report_sha256", "trust_manifest_sha256", "pin_approval_receipt_sha256", "pin_approval_trust_manifest_sha256", "distinct_signers_verified", "pin_approval_authenticated", "pin_approval_trust_root_origin_independently_verified", "pin_approval_trust_root_pin_source", "pin_file_sha256", "pin_file_mountpoint", "pin_file_owner_uid", "pin_file_expires_at"],
+          "properties": {
+            "trial_input_report_sha256": {"$ref": "#/$defs/sha256"},
+            "decision_outcome_report_sha256": {"$ref": "#/$defs/sha256"},
+            "trust_manifest_sha256": {"$ref": "#/$defs/sha256"},
+            "pin_approval_receipt_sha256": {"$ref": "#/$defs/sha256"},
+            "pin_approval_trust_manifest_sha256": {"$ref": "#/$defs/sha256"},
+            "distinct_signers_verified": {"const": true},
+            "pin_approval_authenticated": {"const": true},
+            "pin_approval_trust_root_origin_independently_verified": {"const": false},
+            "pin_approval_trust_root_pin_source": {"const": "AETHERSTACK_PREFLIGHT_PIN_APPROVAL_TRUST_MANIFEST_SHA256"},
+            "pin_file_sha256": {"$ref": "#/$defs/sha256"},
+            "pin_file_mountpoint": {"type": "string", "minLength": 1},
+            "pin_file_owner_uid": {"type": "integer", "minimum": 0},
+            "pin_file_expires_at": {"type": "string", "format": "date-time"}
+          }
+        }
+      ]
+    },
+    "deployment_pin_provenance": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false,
+          "required": ["status", "attestation_id", "receipt_sha256", "signer_key_id", "deployment_owner_claim", "deployment_system", "workload_identity", "deployment_revision", "pin_file_sha256", "mountpoint", "runtime_identity_token_sha256", "runtime_identity_issuer", "runtime_identity_audience", "deployment_trust_manifest_sha256", "deployment_trust_manifest_digest_attested_by_runtime_identity", "runtime_identity_signature_verified", "signature_verified", "deployment_trust_manifest_origin_independently_verified"],
+          "properties": {
+            "status": {"const": "verified_deployment_pin_provenance"},
+            "attestation_id": {"type": "string", "minLength": 1},
+            "receipt_sha256": {"$ref": "#/$defs/sha256"},
+            "signer_key_id": {"$ref": "#/$defs/sha256"},
+            "deployment_owner_claim": {"type": "string", "minLength": 1},
+            "deployment_system": {"type": "string", "minLength": 1},
+            "workload_identity": {"type": "string", "minLength": 1},
+            "deployment_revision": {"type": "string", "minLength": 1},
+            "pin_file_sha256": {"$ref": "#/$defs/sha256"},
+            "mountpoint": {"type": "string", "minLength": 1},
+            "runtime_identity_token_sha256": {"$ref": "#/$defs/sha256"},
+            "runtime_identity_issuer": {"type": "string", "minLength": 1},
+            "runtime_identity_audience": {"type": "string", "minLength": 1},
+            "deployment_trust_manifest_sha256": {"$ref": "#/$defs/sha256"},
+            "deployment_trust_manifest_digest_attested_by_runtime_identity": {"const": true},
+            "runtime_identity_signature_verified": {"const": true},
+            "signature_verified": {"const": true},
+            "deployment_trust_manifest_origin_independently_verified": {"const": false}
+          }
+        }
+      ]
+    },
+    "evidence_limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mechanics_only", "causal_interpretation", "record_independence_verified", "policy_authorization_granted", "recommendation_change_is_deployment_approval", "data_rights_verified", "held_out_execution_authorized", "production_access_granted", "evidence_origin_verified", "preflight_report_signatures_verified", "preflight_report_signer_independence_verified", "preflight_trust_manifest_pin_approval_verified", "pin_approval_trust_root_origin_independently_verified", "pin_approval_trust_root_pin_from_runtime_configuration", "preflight_trust_root_pin_file_read_only_mount_verified", "preflight_trust_root_pin_file_owner_verified", "deployment_pin_provenance_verified", "deployment_trust_manifest_origin_independently_verified", "operator_identity_independently_authenticated_by_package"],
+      "properties": {
+        "mechanics_only": {"type": "boolean"},
+        "causal_interpretation": {"const": false},
+        "record_independence_verified": {"const": false},
+        "policy_authorization_granted": {"const": false},
+        "recommendation_change_is_deployment_approval": {"const": false},
+        "data_rights_verified": {"const": false},
+        "held_out_execution_authorized": {"const": false},
+        "production_access_granted": {"const": false},
+        "evidence_origin_verified": {"const": false},
+        "preflight_report_signatures_verified": {"type": "boolean"},
+        "preflight_report_signer_independence_verified": {"type": "boolean"},
+        "preflight_trust_manifest_pin_approval_verified": {"type": "boolean"},
+        "pin_approval_trust_root_origin_independently_verified": {"const": false},
+        "pin_approval_trust_root_pin_from_runtime_configuration": {"type": "boolean"},
+        "preflight_trust_root_pin_file_read_only_mount_verified": {"type": "boolean"},
+        "preflight_trust_root_pin_file_owner_verified": {"type": "boolean"},
+        "deployment_pin_provenance_verified": {"type": "boolean"},
+        "deployment_trust_manifest_origin_independently_verified": {"const": false},
+        "operator_identity_independently_authenticated_by_package": {"const": false}
+      }
+    },
+    "package_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"properties": {"evidence_status": {"const": "synthetic"}}}}},
+      "then": {
+        "properties": {
+          "outcome": {"properties": {"mechanics_only": {"const": true}, "trial_input_manifest_bound": {"const": false}, "pinned_rate_card_reconciled": {"const": false}, "runner_authenticity_verified": {"const": false}}},
+          "operator_feedback": {"properties": {"authorization_role_claim": {"enum": ["aetherstack:trial:decision-owner", "local_synthetic"]}}},
+          "evidence_limits": {"properties": {"mechanics_only": {"const": true}}}
+        }
+      },
+      "else": {
+        "properties": {
+          "outcome": {"properties": {"mechanics_only": {"const": false}, "trial_input_manifest_bound": {"const": true}, "execution_context_sha256": {"$ref": "#/$defs/sha256"}, "pinned_rate_card_reconciled": {"const": true}, "runner_authenticity_verified": {"const": true}}},
+          "operator_feedback": {"properties": {"authorization_role_claim": {"const": "aetherstack:trial:decision-owner"}}},
+          "evidence_limits": {"properties": {"mechanics_only": {"const": false}, "preflight_report_signatures_verified": {"const": true}, "preflight_report_signer_independence_verified": {"const": true}, "preflight_trust_manifest_pin_approval_verified": {"const": true}, "pin_approval_trust_root_pin_from_runtime_configuration": {"const": true}, "preflight_trust_root_pin_file_read_only_mount_verified": {"const": true}, "preflight_trust_root_pin_file_owner_verified": {"const": true}}},
+          "preflight_report_signatures": {"type": "object"}
+        }
+      }
+    }
+  ],
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

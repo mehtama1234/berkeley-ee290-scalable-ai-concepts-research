@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-pin-review-deployment-policy-registry-entry-v1.schema.json",
+  "title": "Lab 09 deployment policy succession registry entry v1",
+  "description": "One local append-only witness that a verified deployment policy followed the current sequence and predecessor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "sequence", "policy_sha256", "policy_sequence", "previous_policy_sha256",
+    "calibration_input_sha256", "deployment_owner_id", "deployment_signer_key_id",
+    "recorded_at", "previous_entry_sha256", "authorization_changed",
+    "production_access_granted", "entry_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-runtime-pin-review-deployment-policy-registry-entry/1"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "policy_sha256": {"$ref": "#/$defs/digest"},
+    "policy_sequence": {"type": "integer", "minimum": 1},
+    "previous_policy_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "calibration_input_sha256": {"$ref": "#/$defs/digest"},
+    "deployment_owner_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "deployment_signer_key_id": {"$ref": "#/$defs/digest"},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "previous_entry_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "entry_sha256": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

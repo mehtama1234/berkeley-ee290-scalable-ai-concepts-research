@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-scenario-evidence-basis-v1.schema.json",
+  "title": "AetherStack Lab 09 Scenario Evidence Basis v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "configuration_sha256", "evidence_register_sha256", "entries", "evidence_basis_sha256"],
+  "properties": {
+    "schema": { "const": "aetherstack.lab09-scenario-evidence-basis/1" },
+    "configuration_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "evidence_register_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "evidence_basis_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "entries": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["field_name", "selected_value", "illustrative_baseline_value", "matches_illustrative_baseline", "evidence_status", "source_reference", "source_sha256", "scope"],
+        "properties": {
+          "field_name": { "enum": ["interactive_batch_size", "large_model_single_sample_success_pct", "compact_model_single_sample_success_pct", "compact_attempt_cost_ratio", "test_time_samples", "verifier_noise_penalty_pct"] },
+          "selected_value": { "type": "number" },
+          "illustrative_baseline_value": { "type": "number" },
+          "matches_illustrative_baseline": { "type": "boolean" },
+          "evidence_status": { "type": "string", "minLength": 1 },
+          "source_reference": { "type": ["string", "null"] },
+          "source_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+          "scope": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

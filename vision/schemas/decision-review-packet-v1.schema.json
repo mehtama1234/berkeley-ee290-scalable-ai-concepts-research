@@ -1,0 +1,613 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-packet-v1.schema.json",
+  "title": "AetherStack Decision Review Packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_type",
+    "generated_at",
+    "record_id",
+    "tenant_id",
+    "record",
+    "feedback_events",
+    "evidence_origin_mappings",
+    "review_basis_feedback_cursor",
+    "review_basis_sha256",
+    "audit_integrity_at_export",
+    "authorization",
+    "evidence_origin_verified",
+    "evidence_origin_mappings_verified",
+    "interpretation_limits",
+    "verification_limits",
+    "packet_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "packet_type": {
+      "const": "aetherstack.decision_review"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "created_at",
+        "workload",
+        "evidence_status",
+        "policies",
+        "comparison",
+        "task_record_count",
+        "task_records_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workload": {
+          "type": "string"
+        },
+        "evidence_status": {
+          "enum": [
+            "measured",
+            "modeled"
+          ]
+        },
+        "evidence_origin": {
+          "enum": [
+            "unclassified",
+            "synthetic",
+            "public",
+            "operator_supplied"
+          ]
+        },
+        "policies": {
+          "type": "object"
+        },
+        "verifier_quality_thresholds": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "maximum_false_accept_upper_95_pct",
+                "maximum_false_reject_upper_95_pct"
+              ],
+              "properties": {
+                "maximum_false_accept_upper_95_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "maximum_false_reject_upper_95_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          ]
+        },
+        "lab09_scenario_configuration": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "interactive_batch_size",
+            "large_model_single_sample_success_pct",
+            "compact_model_single_sample_success_pct",
+            "compact_attempt_cost_ratio",
+            "test_time_samples",
+            "verifier_noise_penalty_pct"
+          ],
+          "properties": {
+            "interactive_batch_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 512
+            },
+            "large_model_single_sample_success_pct": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "compact_model_single_sample_success_pct": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "compact_attempt_cost_ratio": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 2
+            },
+            "test_time_samples": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "verifier_noise_penalty_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 99
+            }
+          }
+        },
+        "lab09_scenario_evidence_basis": {
+          "$ref": "#/$defs/Lab09ScenarioEvidenceBasis"
+        },
+        "comparison": {
+          "type": "object",
+          "required": [
+            "uncertainty"
+          ]
+        },
+        "verifier_sampling_plan_verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "expected_sampling_design",
+            "expected_sampling_plan_sha256",
+            "checks",
+            "informational_only"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "verified_contract",
+                "unverified_or_mismatched",
+                "no_verifier_audits"
+              ]
+            },
+            "expected_sampling_design": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "weighted_block_cluster",
+                "within_block_stratified_srs",
+                null
+              ]
+            },
+            "expected_sampling_plan_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "reference",
+                  "sha256",
+                  "sampling_design",
+                  "status"
+                ],
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "sampling_design": {
+                    "enum": [
+                      "weighted_block_cluster",
+                      "within_block_stratified_srs"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "verified_contract",
+                      "invalid_or_unverified_sampling_plan"
+                    ]
+                  }
+                }
+              }
+            },
+            "informational_only": {
+              "const": true
+            }
+          }
+        },
+        "task_record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "task_records_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "preregistration_payload_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trial_input_manifest_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trial_input_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "execution_context_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "execution_observation_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "execution_observation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "executor_custody_proof_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executor_custody_proof_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "feedback_events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence_origin_mappings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceOriginMapping"
+      }
+    },
+    "review_basis_feedback_cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "review_basis_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_integrity_at_export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified",
+        "global_event_count",
+        "global_terminal_event_hash"
+      ],
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "global_event_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "global_terminal_event_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "production_access_granted",
+        "data_rights_verified",
+        "held_out_execution_authorized",
+        "execution_eligible"
+      ],
+      "properties": {
+        "production_access_granted": {
+          "const": false
+        },
+        "data_rights_verified": {
+          "const": false
+        },
+        "held_out_execution_authorized": {
+          "const": false
+        },
+        "execution_eligible": {
+          "const": false
+        }
+      }
+    },
+    "evidence_origin_verified": {
+      "const": false
+    },
+    "evidence_origin_mappings_verified": {
+      "const": false
+    },
+    "interpretation_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_independence_verified",
+        "causal_interpretation",
+        "policy_authorization_granted",
+        "feedback_changes_saved_recommendation"
+      ],
+      "properties": {
+        "record_independence_verified": {
+          "const": false
+        },
+        "causal_interpretation": {
+          "const": false
+        },
+        "policy_authorization_granted": {
+          "const": false
+        },
+        "feedback_changes_saved_recommendation": {
+          "const": false
+        }
+      }
+    },
+    "verification_limits": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packet_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "Lab09ScenarioEvidenceBasis": {
+      "title": "AetherStack Lab 09 Scenario Evidence Basis v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "configuration_sha256",
+        "evidence_register_sha256",
+        "entries",
+        "evidence_basis_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aetherstack.lab09-scenario-evidence-basis/1"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_register_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_basis_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field_name",
+              "selected_value",
+              "illustrative_baseline_value",
+              "matches_illustrative_baseline",
+              "evidence_status",
+              "source_reference",
+              "source_sha256",
+              "scope"
+            ],
+            "properties": {
+              "field_name": {
+                "enum": [
+                  "interactive_batch_size",
+                  "large_model_single_sample_success_pct",
+                  "compact_model_single_sample_success_pct",
+                  "compact_attempt_cost_ratio",
+                  "test_time_samples",
+                  "verifier_noise_penalty_pct"
+                ]
+              },
+              "selected_value": {
+                "type": "number"
+              },
+              "illustrative_baseline_value": {
+                "type": "number"
+              },
+              "matches_illustrative_baseline": {
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidenceOriginMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_reference",
+        "source_sha256",
+        "status",
+        "recorded_status",
+        "evidence_origin",
+        "rights_scope",
+        "review_scope",
+        "protocol_sha256",
+        "expires_at",
+        "approval_reference",
+        "approval_sha256",
+        "actor_sub",
+        "occurred_at",
+        "authorization_role",
+        "source_bytes_verified",
+        "frozen_protocol_integrity",
+        "mapping_claim_attested",
+        "data_rights_verified"
+      ],
+      "properties": {
+        "source_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "unmapped",
+            "attested",
+            "revoked",
+            "expired",
+            "source_changed_or_unavailable",
+            "protocol_invalid",
+            "approval_changed_or_unavailable"
+          ]
+        },
+        "recorded_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_origin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rights_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "protocol_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actor_sub": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurred_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "authorization_role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_bytes_verified": {
+          "type": "boolean"
+        },
+        "frozen_protocol_integrity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mapping_claim_attested": {
+          "type": "boolean"
+        },
+        "data_rights_verified": {
+          "const": false
+        }
+      }
+    }
+  }
+}

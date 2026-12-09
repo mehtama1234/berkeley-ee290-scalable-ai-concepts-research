@@ -1,0 +1,79 @@
+name: Plane 5 Harness Compaction (Live LLM Endpoint)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deadline_s:
+        description: "Per-task wall-clock deadline in seconds for live CPU llama-server evaluation"
+        required: false
+        default: "60.0"
+        type: string
+      context_size:
+        description: "llama-server context window size (-c)"
+        required: false
+        default: "4096"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  live-llm-harness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Start local llama-server and run harness-compaction evaluation
+        working-directory: ${{ runner.temp }}
+        env:
+          DEADLINE_S: ${{ inputs.deadline_s || '60.0' }}
+          CONTEXT_SIZE: ${{ inputs.context_size || '4096' }}
+          LLM_API_URL: http://127.0.0.1:8391/v1/chat/completions
+          LLM_MODEL: qwen2.5-coder-7b-instruct
+        run: |
+          set -euo pipefail
+
+          # 1. Download pinned llama.cpp release and verify SHA-256
+          curl -fLsS --retry 3 -o llama.tar.gz \
+            https://github.com/ggml-org/llama.cpp/releases/download/b12931/llama-b12931-bin-ubuntu-x64.tar.gz
+          echo 'f4c0dab286fa2fa5a9ed515f19d518c05eaf819ff2b06a86844e71b66418a92f  llama.tar.gz' | sha256sum -c -
+          mkdir -p engine slots results
+          tar -xzf llama.tar.gz -C engine --strip-components=1
+
+          # 2. Download pinned Qwen2.5-Coder-7B-Instruct GGUF weights and verify SHA-256
+          curl -fLsS --retry 3 -o model.gguf \
+            "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf?run=$GITHUB_RUN_ID"
+          echo '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c  model.gguf' | sha256sum -c -
+
+          # 3. Launch local OpenAI-compatible llama-server on 127.0.0.1:8391
+          export LD_LIBRARY_PATH="$PWD/engine:${LD_LIBRARY_PATH:-}"
+          engine/llama-server \
+            -m model.gguf \
+            -c "$CONTEXT_SIZE" \
+            -np 2 -t 2 -tb 2 -ngl 0 \
+            --host 127.0.0.1 \
+            --port 8391 \
+            --slot-save-path "$PWD/slots" \
+            --cache-ram 0 \
+            --no-cache-idle-slots \
+            > results/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          curl --retry 120 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8391/health
+
+          # 4. Run live-LLM harness compaction evaluation and paired block-bootstrap scoring
+          exp_dir="$GITHUB_WORKSPACE/app/frontend/public/static-data/experiments/harness-compaction"
+          python3 -u "$exp_dir/evaluate.py" "$PWD/results/ledger.json" "$DEADLINE_S"
+          python3 -u "$exp_dir/score.py" "$PWD/results" "$PWD/results/score.json"
+
+      - name: Upload live-LLM harness artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-compaction-live-llm-${{ github.run_id }}
+          path: ${{ runner.temp }}/results
+          retention-days: 30

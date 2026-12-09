@@ -1,0 +1,18 @@
+{
+  "imported_at": "2026-12-03T23:53:27.191429+00:00",
+  "record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
+  "record_reference": "data/evidence/federated-imports/fb/sha256-fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a.json",
+  "record_sha256": "fb389044cc2f4515cd9c4f0e78c0285ff569cb18c9bfd630dbedcb887e53dd5a",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema": "aetherstack.evidence-record-import/1",
+  "schema_version": "aetherstack.evidence/1.0",
+  "source_check": {
+    "reference": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+    "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
+    "status": "verified"
+  },
+  "status": "validated"
+}

@@ -1,0 +1,19 @@
+{
+  "active_goroutines_at_end": 2,
+  "benchmark": "concurrent_route_20k",
+  "colocated_routes": 5000,
+  "cpu_cores": 2,
+  "disaggregated_routes": 15000,
+  "elapsed_ms": 19.635,
+  "gil_baseline_sglang21061_rps": 150,
+  "go_version": "go1.24.3",
+  "goroutines_spawned": 16,
+  "p50_overhead_us": 1.726,
+  "p99_overhead_us": 5.532,
+  "prefix_hit_rate": 0.9997,
+  "prefix_hits": 19993,
+  "speedup_vs_gil_baseline_x": 6790.66,
+  "throughput_req_per_sec": 1018599.53,
+  "timestamp_utc": "2026-12-03T05:30:13Z",
+  "total_requests": 20000
+}

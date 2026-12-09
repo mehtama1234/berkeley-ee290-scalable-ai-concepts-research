@@ -1,0 +1,178 @@
+services:
+  router-go:
+    image: golang:1.24-alpine
+    working_dir: /workspace/services/router-go
+    volumes:
+      - .:/workspace
+    environment:
+      - NO_PROXY=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - no_proxy=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - AETHERSTACK_AUTH_MODE=${AETHERSTACK_AUTH_MODE:-local}
+      - AETHERSTACK_ROUTER_TOKEN=${AETHERSTACK_ROUTER_TOKEN:-}
+      - AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN=${AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_TENANT_ASSERTION_SECRET=${AETHERSTACK_TENANT_ASSERTION_SECRET:-}
+      - AETHERSTACK_CHAT_UPSTREAMS=${AETHERSTACK_CHAT_UPSTREAMS:-}
+      - AETHERSTACK_CHAT_TENANT_UPSTREAMS=${AETHERSTACK_CHAT_TENANT_UPSTREAMS:-}
+      - AETHERSTACK_CHAT_TENANT_CREDENTIALS=${AETHERSTACK_CHAT_TENANT_CREDENTIALS:-}
+      - AETHERSTACK_CHAT_HEALTH_PATH=${AETHERSTACK_CHAT_HEALTH_PATH:-/health}
+    command: ["go", "run", ".", "--addr", "0.0.0.0:8090", "--prefill-workers", "4", "--decode-workers", "4", "--rdma-gbps", "400"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -Y off -q -T 2 -O /dev/null http://127.0.0.1:8090/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  guardrails:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      - NO_PROXY=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - no_proxy=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - AETHERSTACK_AUTH_MODE=${AETHERSTACK_AUTH_MODE:-local}
+      - AETHERSTACK_GUARDRAILS_TOKEN=${AETHERSTACK_GUARDRAILS_TOKEN:-}
+      - AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN=${AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN=${AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN:-}
+      - AETHERSTACK_TENANT_ASSERTION_SECRET=${AETHERSTACK_TENANT_ASSERTION_SECRET:-}
+      - AETHERSTACK_ORCHESTRATOR_FAILURES_URL=http://orchestrator:8092/v1/flywheel/failures
+    command: ["python3", "services/guardrails/sidecar.py", "--host", "0.0.0.0", "--port", "8091"]
+    ports:
+      - "127.0.0.1:8091:8091"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  workbench-api:
+    image: ${AETHERSTACK_WORKBENCH_API_IMAGE:-aetherstack-workbench-api:local}
+    build:
+      context: .
+      dockerfile: app/backend/Dockerfile
+      secrets:
+        - proxy-ca
+    working_dir: /workspace
+    user: "${AETHERSTACK_WORKBENCH_UID:-1000}:${AETHERSTACK_WORKBENCH_GID:-1000}"
+    volumes:
+      - .:/workspace
+      - type: bind
+        source: ${AETHERSTACK_PRIVATE_EVIDENCE_HOST_ROOT:-./data/state/private-evidence}
+        target: ${AETHERSTACK_PRIVATE_EVIDENCE_ROOT:-/workspace/data/state/private-evidence}
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${AETHERSTACK_OPERATOR_GOVERNANCE_HOST_ROOT:-./data/state/operator-governance}
+        target: ${AETHERSTACK_OPERATOR_GOVERNANCE_ROOT:-/workspace/data/state/operator-governance}
+        read_only: true
+        bind:
+          create_host_path: true
+    command:
+      - sh
+      - -c
+      - |
+        if [ -s /run/secrets/proxy-ca ]; then
+          export SSL_CERT_FILE=/run/secrets/proxy-ca
+          export REQUESTS_CA_BUNDLE=/run/secrets/proxy-ca
+        fi
+        if [ "$AETHERSTACK_AUTH_MODE" = "oidc_api" ]; then
+          python3 scripts/check_private_evidence_root.py --root "$AETHERSTACK_PRIVATE_EVIDENCE_ROOT" --summary
+          python3 scripts/check_operator_governance_root_mount.py --root "$AETHERSTACK_OPERATOR_GOVERNANCE_ROOT"
+        fi
+        exec uvicorn app.backend.main:app --host 0.0.0.0 --port 8000
+    secrets:
+      - proxy-ca
+    environment:
+      - NO_PROXY=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - no_proxy=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - GIT_CONFIG_COUNT=1
+      - GIT_CONFIG_KEY_0=safe.directory
+      - GIT_CONFIG_VALUE_0=/workspace
+      - AETHERSTACK_ORCHESTRATOR_STATUS_URL=http://orchestrator:8092/v1/flywheel/status
+      - AETHERSTACK_GUARDRAILS_CHECK_URL=http://guardrails:8091/v1/check
+      - AETHERSTACK_ROUTER_CHAT_URL=http://router-go:8090/v1/chat/completions
+      - AETHERSTACK_DECISION_DB_PATH=${AETHERSTACK_DECISION_DB_PATH:-/workspace/data/state/aetherstack_decisions.sqlite3}
+      - AETHERSTACK_PRIVATE_EVIDENCE_ROOT=${AETHERSTACK_PRIVATE_EVIDENCE_ROOT:-/workspace/data/state/private-evidence}
+      - AETHERSTACK_OPERATOR_GOVERNANCE_ROOT=${AETHERSTACK_OPERATOR_GOVERNANCE_ROOT:-/workspace/data/state/operator-governance}
+      - AETHERSTACK_TRIAL_REGISTRATIONS_ROOT=${AETHERSTACK_TRIAL_REGISTRATIONS_ROOT:-/workspace/data/registrations}
+      - AETHERSTACK_AUTH_MODE=${AETHERSTACK_AUTH_MODE:-local}
+      - AETHERSTACK_WORKBENCH_UID=${AETHERSTACK_WORKBENCH_UID:-1000}
+      - AETHERSTACK_WORKBENCH_GID=${AETHERSTACK_WORKBENCH_GID:-1000}
+      - AETHERSTACK_OIDC_ISSUER=${AETHERSTACK_OIDC_ISSUER:-}
+      - AETHERSTACK_OIDC_AUDIENCE=${AETHERSTACK_OIDC_AUDIENCE:-}
+      - AETHERSTACK_OIDC_JWKS_URL=${AETHERSTACK_OIDC_JWKS_URL:-}
+      - AETHERSTACK_OIDC_CLIENT_ID=${AETHERSTACK_OIDC_CLIENT_ID:-}
+      - AETHERSTACK_OIDC_REDIRECT_URI=${AETHERSTACK_OIDC_REDIRECT_URI:-}
+      - AETHERSTACK_CORS_ORIGINS=${AETHERSTACK_CORS_ORIGINS:-}
+      - AETHERSTACK_WORKBENCH_TOKEN=${AETHERSTACK_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN=${AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN=${AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN=${AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_TENANT_ASSERTION_SECRET=${AETHERSTACK_TENANT_ASSERTION_SECRET:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      router-go:
+        condition: service_healthy
+      guardrails:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  orchestrator:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      - NO_PROXY=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - no_proxy=localhost,127.0.0.1,::1,router-go,guardrails,workbench-api,orchestrator
+      - AETHERSTACK_AUTH_MODE=${AETHERSTACK_AUTH_MODE:-local}
+      - AETHERSTACK_ORCHESTRATOR_TOKEN=${AETHERSTACK_ORCHESTRATOR_TOKEN:-}
+      - AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN=${AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN=${AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN:-}
+      - AETHERSTACK_ROUTER_TOKEN=${AETHERSTACK_ROUTER_TOKEN:-}
+      - AETHERSTACK_GUARDRAILS_TOKEN=${AETHERSTACK_GUARDRAILS_TOKEN:-}
+      - AETHERSTACK_WORKBENCH_TOKEN=${AETHERSTACK_WORKBENCH_TOKEN:-}
+      - AETHERSTACK_TENANT_ASSERTION_SECRET=${AETHERSTACK_TENANT_ASSERTION_SECRET:-}
+      - AETHERSTACK_CURRICULUM_QUEUE=${AETHERSTACK_CURRICULUM_QUEUE:-}
+    command:
+      - python3
+      - services/orchestrator/server.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8092"
+      - --router-url
+      - http://router-go:8090
+      - --guardrails-url
+      - http://guardrails:8091
+      - --control-plane-url
+      - http://workbench-api:8000
+    ports:
+      - "127.0.0.1:8092:8092"
+    depends_on:
+      router-go:
+        condition: service_healthy
+      guardrails:
+        condition: service_healthy
+      workbench-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+secrets:
+  proxy-ca:
+    file: ${CODEX_PROXY_CERT:-/dev/null}

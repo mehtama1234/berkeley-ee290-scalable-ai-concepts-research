@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/acceptance-rubric-v1.schema.json",
+  "title": "AetherStack trial acceptance rubric",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "acceptance_rule", "review_criteria", "adjudication_rule"],
+  "properties": {
+    "schema": { "const": "aetherstack.acceptance-rubric/1" },
+    "acceptance_rule": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "review_criteria": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 500 } },
+    "adjudication_rule": { "type": "string", "minLength": 1, "maxLength": 500 }
+  }
+}

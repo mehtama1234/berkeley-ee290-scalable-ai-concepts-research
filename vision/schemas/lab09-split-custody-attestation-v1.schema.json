@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-split-custody-attestation-v1.schema.json",
+  "title": "AetherStack Lab 09 cohort split custody attestation v1",
+  "description": "A signed custodian assertion binding exact cohort-manifest bytes and disjoint split commitments. Signature verification does not prove custody control truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "attestation_id",
+    "custodian_id",
+    "cohort_manifest_sha256",
+    "calibration_cohort_id",
+    "confirmatory_cohort_id",
+    "calibration_task_ids_sha256",
+    "confirmatory_task_ids_sha256",
+    "custody_controls_reference",
+    "access_policy_reference",
+    "attested_at",
+    "valid_until",
+    "trust_manifest_sha256",
+    "attestation_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.lab09-split-custody-attestation/1"
+    },
+    "attestation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "custodian_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "cohort_manifest_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "calibration_cohort_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirmatory_cohort_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "calibration_task_ids_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "confirmatory_task_ids_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "custody_controls_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "access_policy_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "attested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trust_manifest_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "attestation_sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

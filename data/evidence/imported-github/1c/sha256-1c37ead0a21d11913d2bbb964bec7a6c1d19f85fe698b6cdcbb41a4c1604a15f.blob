@@ -1,0 +1,100 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:roofline-arithmetic-intensity",
+  "kind": "domain_synthesis",
+  "domain_id": "google-deepmind-scaling-book-concepts-research",
+  "title": "Why can a faster chip run a model no faster than an older one?",
+  "question_and_purpose": "Why can a chip with twice the math speed finish a small job in the exact same time as an older chip?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "kitchen",
+    "pantry",
+    "orders",
+    "trips",
+    "wait"
+  ],
+  "layer_1_plain_answer": "A fast kitchen still finishes slowly when cooks spend most of their time making trips to the pantry. If you bundle many orders together, each trip feeds many meals and the wait disappears. When the group of orders stays too small, however, extra cooking speed sits idle because pantry delivery sets the pace.",
+  "why_ladder": {
+    "what_changed": "Compute the roofline ratio (peak math rate divided by memory bandwidth) to size the batch or shrink weight bytes per reuse before upgrading compute silicon.",
+    "why_it_helps": "Bundling more tokens per weight load or halving weight bytes per parameter raises the arithmetic work performed per byte fetched from memory until the math units stay continuously fed.",
+    "why_that_matters": "It removes idle compute cycles spent stalling on HBM data transfers, directly addressing the physical movement ceiling between memory and math units.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Two chefs who can chop twice as fast still serve dinner at the same speed if a single narrow doorway lets only one ingredient crate in per minute.",
+    "disproof_test": "If doubling batch size from 16 to 64 tokens while keeping model weights fixed on HBM fails to reduce per-token latency by roughly 3-4x in the memory-bound regime, then HBM byte movement was not the active bottleneck."
+  },
+  "familiar_situation": {
+    "example": "A bakery oven can bake 200 loaves per hour, but the baker walks to the flour shed one cup at a time for each single loaf order.",
+    "what_analogy_does_not_preserve": "In real chips, fetching weights and running matrix math can overlap concurrently in pipelines, and lowering numeric precision can change both the delivery rate and the oven speed at once."
+  },
+  "concepts": [
+    {
+      "word": "kitchen",
+      "meaning": "The matrix math units that perform multiply-add work."
+    },
+    {
+      "word": "pantry",
+      "meaning": "High-bandwidth memory storing model weights and activations."
+    },
+    {
+      "word": "orders",
+      "meaning": "The batch of tokens processed together on one weight fetch."
+    },
+    {
+      "word": "trips",
+      "meaning": "Bytes moved across the memory bus for each step."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle cycles while math units sit empty waiting for data."
+    }
+  ],
+  "relationships": [
+    "Increasing batch size raises math operations per byte fetched, shifting execution from memory-bound to compute-bound.",
+    "Raising peak chip FLOPs without matching HBM bandwidth raises the critical batch size required to keep math units busy."
+  ],
+  "mechanism": [
+    "Measure both math time (FLOPs / peak FLOPs/s) and memory time (Bytes / HBM bandwidth).",
+    "Take the maximum of the two times to locate whether the operation sits left or right of the roofline knee.",
+    "Increase batch reuse or apply weight-only quantization to cross the critical intensity threshold."
+  ],
+  "boundary": "The idealized roofline assumes perfect overlap between memory transfers and math; small unaligned tiles, cache misses, or host dispatch latency can slow execution below both ceilings.",
+  "precise_terms": [
+    {
+      "term": "Arithmetic Intensity",
+      "plain_anchor": "math work done per byte carried from the pantry"
+    },
+    {
+      "term": "Critical Batch Size",
+      "plain_anchor": "the smallest bundle of orders that eliminates pantry wait"
+    },
+    {
+      "term": "Roofline Model",
+      "plain_anchor": "the ceiling set by the slower of pantry delivery and kitchen speed"
+    },
+    {
+      "term": "Weight-Only Quantization (W4A16)",
+      "plain_anchor": "packing pantry crates tighter without speeding up the oven so wait drops"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/roofline-arithmetic-intensity.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Roofline bounds establish an upper speed limit and do not guarantee that a given compiler or kernel achieves 100% overlap.",
+    "source_sha256": "b67a37d686fc609e7b348005a382e7a22f3d97e3ac135282f7b6272c13baa92b"
+  },
+  "challenge": "Objection: Moving from BF16 to FP4 on Blackwell should automatically cut the critical batch size by 4x. Check: Dense FP4 Tensor Core throughput also rises 4x (2,500 to 10,000 TFLOP/s), so the critical batch size in tokens stays ~312 unless only weights are quantized while compute stays in BF16.",
+  "transfer": {
+    "scenario": "A warehouse upgrades its packing robots to tape boxes twice as fast, yet daily shipments stay flat because one conveyor belt feeds items from storage.",
+    "question": "Predict whether buying even faster robots will raise shipments, and name what must change before robot speed matters."
+  },
+  "rubric": {
+    "strong": "Predicts zero shipment gain from faster robots because the conveyor belt sets the ceiling, and specifies either widening the belt or batching more items per conveyor cycle.",
+    "partial": "Notices shipments are stuck at the conveyor belt but does not connect batch reuse to when robot speed starts to matter.",
+    "misconception": "Assumes faster robots will still shave time off every box and therefore noticeably increase daily output."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

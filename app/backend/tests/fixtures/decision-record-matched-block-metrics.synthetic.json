@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "block_id": "private-evidence-block",
+      "eligible_tasks": 2,
+      "policies": {
+        "incumbent": { "submitted": 2, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 12 },
+        "servingPlanner": { "submitted": 2, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 12 },
+        "aetherstack": { "submitted": 2, "accepted": 1, "on_time": 1, "accepted_on_time": 1, "human_interventions": 0, "total_spend_usd": 12 }
+      }
+    }
+  ]
+}

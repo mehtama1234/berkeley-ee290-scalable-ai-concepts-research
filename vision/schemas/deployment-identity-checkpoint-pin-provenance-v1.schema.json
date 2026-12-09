@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/deployment-identity-checkpoint-pin-provenance-v1.schema.json",
+  "title": "Deployment identity checkpoint pin provenance v1",
+  "description": "Deployment-owner reviewed attestation binding the mounted anti-rollback pin to a verified workload revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "attestation_id",
+    "sequence",
+    "supersedes_attestation_sha256",
+    "reviewer_id",
+    "deployment_system",
+    "anchor_sequence",
+    "anchor_receipt_sha256",
+    "pin_file_sha256",
+    "mountpoint",
+    "workload_identity",
+    "deployment_revision",
+    "deployment_trust_manifest_sha256",
+    "issued_at",
+    "expires_at",
+    "attestation_sha256",
+    "provenance_registry_path",
+    "provenance_registry_mountpoint",
+    "provenance_head_pin_path",
+    "provenance_head_pin_mountpoint"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.deployment-identity-checkpoint-pin-provenance/1"
+    },
+    "attestation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "supersedes_attestation_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "deployment_system": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "anchor_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "anchor_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pin_file_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mountpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "workload_identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "deployment_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "deployment_trust_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attestation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provenance_registry_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "provenance_registry_mountpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "provenance_head_pin_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "provenance_head_pin_mountpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  }
+}

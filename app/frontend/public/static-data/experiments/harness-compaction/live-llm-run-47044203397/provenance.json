@@ -1,0 +1,14 @@
+{
+  "artifact_name": "harness-compaction-live-llm-47044203397",
+  "artifact_id": 15694840025,
+  "artifact_sha256": "15b858b622eec005e9672d1364b5cf916b0ad33572cdc602031c4a72bc431b9b",
+  "repository": "mehtama1234/berkeley-ee290-scalable-ai-concepts-research",
+  "workflow_run_id": 47044203397,
+  "workflow_run_url": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/actions/runs/47044203397",
+  "head_branch": "main",
+  "head_sha": "eddd23f9edb65bda471cd341920cbaa46150ede9",
+  "run_conclusion": "success",
+  "ledger_sha256": "f15800b0a3d117a3a42a448dc0d48e54539bcec28c3fb672e8d7199d3bcaa64d",
+  "score_sha256": "33d368b22bd7eb094cb3b4bb26a935b1aba527d3a96bd9dd7d9903aece2e9d4c",
+  "scope_note": "The captured ledger and score are preserved byte-for-byte from the GitHub Actions artifact. The score measures a live Qwen endpoint and local subprocess/preflight work; it does not measure human review acceptance or production GPU-dollar cost."
+}

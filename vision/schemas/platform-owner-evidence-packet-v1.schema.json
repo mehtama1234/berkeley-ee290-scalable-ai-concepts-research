@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/platform-owner-evidence-packet-v1.schema.json",
+  "title": "Platform owner evidence packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "packet_id",
+    "environment_id",
+    "prepared_by",
+    "prepared_at",
+    "required_categories",
+    "evidence",
+    "missing_categories",
+    "status",
+    "operator_acceptance",
+    "production_gates",
+    "packet_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.platform-owner-evidence-packet/1"
+    },
+    "packet_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "environment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "prepared_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "prepared_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "required_categories": {
+      "const": [
+        "issuer_jwks_control",
+        "runtime_policy_claim_issuance",
+        "checkpoint_key_custody",
+        "provenance_registry_custody",
+        "deployment_mount_observation",
+        "recovery_procedure_and_drill",
+        "signer_lifecycle_review"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "missing_categories": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "issuer_jwks_control",
+          "runtime_policy_claim_issuance",
+          "checkpoint_key_custody",
+          "provenance_registry_custody",
+          "deployment_mount_observation",
+          "recovery_procedure_and_drill",
+          "signer_lifecycle_review"
+        ]
+      }
+    },
+    "status": {
+      "enum": [
+        "awaiting_evidence",
+        "awaiting_operator_review"
+      ]
+    },
+    "operator_acceptance": {
+      "const": "pending"
+    },
+    "production_gates": {
+      "const": {
+        "production_identity": false,
+        "authorization": false,
+        "data_rights": false,
+        "private_workload_evidence": false,
+        "deployment": false,
+        "recovery": false
+      }
+    },
+    "packet_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "source_path",
+        "artifact_name",
+        "artifact_sha256",
+        "size_bytes",
+        "content_review_status"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "issuer_jwks_control",
+            "runtime_policy_claim_issuance",
+            "checkpoint_key_custody",
+            "provenance_registry_custody",
+            "deployment_mount_observation",
+            "recovery_procedure_and_drill",
+            "signer_lifecycle_review"
+          ]
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_review_status": {
+          "const": "bytes_hashed_content_not_reviewed"
+        },
+        "lifecycle_reconciliation_inputs": {
+          "$ref": "#/$defs/lifecycle_reconciliation_inputs"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "signer_lifecycle_review"
+              }
+            },
+            "required": [
+              "category"
+            ]
+          },
+          "then": {
+            "required": [
+              "lifecycle_reconciliation_inputs"
+            ]
+          }
+        }
+      ]
+    },
+    "lifecycle_reconciliation_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latest_snapshot_path",
+        "governance_index_path",
+        "acknowledgement_proofs"
+      ],
+      "properties": {
+        "latest_snapshot_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "governance_index_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acknowledgement_proofs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "receipt_path",
+              "signature_path",
+              "public_key_path",
+              "trust_manifest_path",
+              "trust_manifest_sha256",
+              "bound_snapshot_path"
+            ],
+            "properties": {
+              "receipt_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "signature_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "public_key_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trust_manifest_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trust_manifest_sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "bound_snapshot_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

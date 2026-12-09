@@ -1,0 +1,56 @@
+{
+  "boundaries": [
+    "MML packet SHA-256: 27b3e1e60ceae0f448fd9853892774537ce9046915fa3b97dd9657d2aa9a449f.",
+    "The cited source bytes and both imported inputs are SHA-256 verified; the adapter does not independently re-evaluate the source claim.",
+    "MML review_status and claims_allowed are copied without promotion."
+  ],
+  "claim": {
+    "metrics": [],
+    "statement": "Draft concept: Why can a model that uses fewer math steps per word still run two to three times slower?. Why do specialist-routing models run two to three times slower than equal-math dense models, and how do replication, overlap, and compact memory notes close that gap?"
+  },
+  "classification": {
+    "evidence_class": "proposed",
+    "scope_note": "Conceptual MML synthesis. The producer's MML review gate remains authoritative; this adapter does not turn the explanation into a measured workload result."
+  },
+  "decision": {
+    "outcome": "not_applicable",
+    "reversal_condition": "Not applicable; the packet makes no operational recommendation.",
+    "rule": "Not applicable: no policy decision is made by this conceptual packet."
+  },
+  "evaluation": {
+    "acceptance_rule": "Not applicable to this conceptual teaching packet.",
+    "cost_attribution": "Not reported; the packet is not a cost measurement.",
+    "deadline": {
+      "unit": "not_applicable",
+      "value": null
+    },
+    "population": {
+      "description": "No evaluation population recorded.",
+      "qualified": null,
+      "submitted": 0
+    },
+    "workload": "Not applicable: conceptual MML packet; no matched policy trial is represented."
+  },
+  "origin": {
+    "path": "mml/moe-serving-tax-and-kv-compression.json",
+    "repository": "https://github.com/mehtama1234/mlsys-2026-systems-concepts-research",
+    "revision": "c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0"
+  },
+  "record_id": "mlsys-2026-systems-concepts-research:mml:moe-serving-tax-and-kv-compression",
+  "review": {
+    "claims_allowed": false,
+    "review_status": "draft_awaiting_meaning_review"
+  },
+  "schema_version": "aetherstack.evidence/1.0",
+  "source": {
+    "inspection_scope": "selected_sections_read",
+    "sha256": "eb8df3ec9d3595c23060dbd5cd2a018e7843b8731844c877511290a84f33077f",
+    "uri": "https://github.com/mehtama1234/mlsys-2026-systems-concepts-research/blob/c36c92bfc9fae48fde85dd8b7eceff48f00f4bf0/research/deep-surveys/moe-serving-tax-and-kv-compression.md"
+  },
+  "uncertainty": {
+    "confidence_level": null,
+    "interval": null,
+    "method": "not_estimated_for_conceptual_packet",
+    "summary": "Synthesizes verified MLSys 2026 primary papers and 2025-2026 frontier reports cited in research/deep-surveys/moe-serving-tax-and-kv-compression.md; does not substitute for hardware-specific profiling on your target silicon or serving traffic."
+  }
+}

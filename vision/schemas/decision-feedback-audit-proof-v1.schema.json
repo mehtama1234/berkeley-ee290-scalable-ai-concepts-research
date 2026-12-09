@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.dev/schemas/decision-feedback-audit-proof-v1.schema.json",
+  "title": "AetherStack decision feedback export local audit proof v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "tenant_id",
+    "report_sha256",
+    "audit_event",
+    "predecessor",
+    "current_chain_head",
+    "audit_chain_event_count",
+    "local_chain_verified",
+    "issuer_authenticated",
+    "independently_anchored",
+    "anti_rollback_protection",
+    "proof_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.decision-feedback-audit-proof/1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_id",
+        "occurred_at",
+        "actor_sub",
+        "tenant_id",
+        "action",
+        "record_id",
+        "previous_hash",
+        "event_hash",
+        "details"
+      ],
+      "properties": {
+        "audit_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurred_at": {
+          "type": "string"
+        },
+        "actor_sub": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "const": "decision_record.feedback_report.export"
+        },
+        "record_id": {
+          "type": "null"
+        },
+        "previous_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "event_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "report_sha256",
+            "report_schema_version"
+          ],
+          "properties": {
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "report_schema_version": {
+              "const": 1
+            }
+          }
+        }
+      }
+    },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_id",
+        "event_hash"
+      ],
+      "properties": {
+        "audit_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "current_chain_head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_id",
+        "event_hash"
+      ],
+      "properties": {
+        "audit_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "audit_chain_event_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "local_chain_verified": {
+      "const": true
+    },
+    "issuer_authenticated": {
+      "const": false
+    },
+    "independently_anchored": {
+      "const": false
+    },
+    "anti_rollback_protection": {
+      "const": false
+    },
+    "proof_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

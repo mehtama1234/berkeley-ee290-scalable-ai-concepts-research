@@ -1,0 +1,3034 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-trial-status-report-v1.schema.json",
+  "title": "Operator trial status report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at",
+    "workflow_state",
+    "execution_control",
+    "identity_acknowledgement_semantics",
+    "source_integrity",
+    "decision_outcome",
+    "recommendation_feedback",
+    "signer_rotation_lifecycle_review",
+    "governance_gates",
+    "ready_for_held_out_execution",
+    "interpretation",
+    "next_actions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.operator-trial-status-report/1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workflow_state": {
+      "enum": [
+        "source_integrity_attention",
+        "source_pins_verified_authorization_pending"
+      ]
+    },
+    "execution_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow_state_is_advisory",
+        "next_actions_executed_automatically",
+        "held_out_execution_triggered",
+        "deployment_triggered"
+      ],
+      "properties": {
+        "workflow_state_is_advisory": {
+          "const": true
+        },
+        "next_actions_executed_automatically": {
+          "const": false
+        },
+        "held_out_execution_triggered": {
+          "const": false
+        },
+        "deployment_triggered": {
+          "const": false
+        }
+      }
+    },
+    "identity_acknowledgement_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status_reports_freshness_and_binding_only",
+        "grants_production_access",
+        "activates_policy"
+      ],
+      "properties": {
+        "status_reports_freshness_and_binding_only": {
+          "const": true
+        },
+        "grants_production_access": {
+          "const": false
+        },
+        "activates_policy": {
+          "const": false
+        }
+      }
+    },
+    "source_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verified_source_count",
+        "required_source_count",
+        "issue_codes",
+        "report_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "attention"
+          ]
+        },
+        "verified_source_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_source_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issue_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "report_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "decision_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence_status",
+        "prediction_check_eligible",
+        "registered_gates_clear",
+        "executor_key_rotation_status",
+        "report_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_provided",
+            "blocked",
+            "mechanics_only",
+            "not_measured",
+            "preflight_complete",
+            "gates_not_clear",
+            "incomplete"
+          ]
+        },
+        "evidence_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "measured",
+            "modeled",
+            "synthetic",
+            null
+          ]
+        },
+        "prediction_check_eligible": {
+          "type": "boolean"
+        },
+        "registered_gates_clear": {
+          "type": "boolean"
+        },
+        "executor_key_rotation_status": {
+          "enum": [
+            "not_provided",
+            "not_declared",
+            "same_key_no_rotation",
+            "verified",
+            "blocked_approval_missing",
+            "blocked_trust_manifest_not_preregistered",
+            "blocked_approval_invalid"
+          ]
+        },
+        "report_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "recommendation_feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "package_sha256",
+        "recommendation_effect",
+        "executor_key_rotation_status",
+        "review_basis_link_verified",
+        "assessment",
+        "deployment_pin_provenance_status",
+        "deployment_pin_provenance_verified",
+        "deployment_trust_manifest_origin_independently_verified",
+        "causal_interpretation",
+        "record_independence_verified",
+        "policy_authorization_granted",
+        "recommendation_change_is_deployment_approval"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_provided",
+            "verified"
+          ]
+        },
+        "package_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recommendation_effect": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "changed_recommendation",
+            null
+          ]
+        },
+        "review_basis_link_verified": {
+          "type": "boolean"
+        },
+        "executor_key_rotation_status": {
+          "enum": [
+            "not_provided",
+            "not_declared",
+            "same_key_no_rotation",
+            "verified",
+            "blocked_approval_missing",
+            "blocked_trust_manifest_not_preregistered",
+            "blocked_approval_invalid"
+          ]
+        },
+        "deployment_pin_provenance_status": {
+          "enum": [
+            "not_provided",
+            "verified"
+          ]
+        },
+        "deployment_pin_provenance_verified": {
+          "type": "boolean"
+        },
+        "deployment_trust_manifest_origin_independently_verified": {
+          "const": false
+        },
+        "causal_interpretation": {
+          "const": false
+        },
+        "record_independence_verified": {
+          "const": false
+        },
+        "policy_authorization_granted": {
+          "const": false
+        },
+        "recommendation_change_is_deployment_approval": {
+          "const": false
+        },
+        "assessment": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "predicted_policy",
+                "prediction_status",
+                "observed_lowest_cost_feasible_policy",
+                "uncertainty",
+                "uncertainty_sha256"
+              ],
+              "properties": {
+                "predicted_policy": {
+                  "enum": [
+                    "incumbent",
+                    "servingPlanner",
+                    "aetherstack",
+                    "defer"
+                  ]
+                },
+                "prediction_status": {
+                  "enum": [
+                    "aligned",
+                    "reversed",
+                    "inconclusive"
+                  ]
+                },
+                "observed_lowest_cost_feasible_policy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "uncertainty": {
+                  "type": "object"
+                },
+                "uncertainty_sha256": {
+                  "$ref": "#/$defs/sha256"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "governance_gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_rights_verified",
+        "held_out_execution_authorized",
+        "production_access_granted",
+        "production_gate_status",
+        "deployment_identity_configuration_acknowledgement",
+        "controller_fetch_identity_acceptance",
+        "external_audit_evidence_package",
+        "source_evidence_rights_pin_checkpoint"
+      ],
+      "properties": {
+        "data_rights_verified": {
+          "const": false
+        },
+        "held_out_execution_authorized": {
+          "const": false
+        },
+        "production_access_granted": {
+          "const": false
+        },
+        "production_gate_status": {
+          "const": "not_evaluated_by_trial_preflight"
+        },
+        "deployment_identity_configuration_acknowledgement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "receipt_sha256",
+            "reviewer_id",
+            "reviewed_at",
+            "expires_at",
+            "acknowledgement_current",
+            "independent_origin_review_completed",
+            "registry_status",
+            "registry_sha256",
+            "registry_entry_count",
+            "latest_sequence",
+            "latest_receipt_sha256",
+            "registry_checkpoint_verified",
+            "checkpoint_status",
+            "checkpoint_sha256",
+            "checkpoint_succession_status",
+            "previous_checkpoint_sha256",
+            "previous_checkpoint_sequence",
+            "checkpoint_sequence",
+            "checkpoint_entry_count",
+            "checkpoint_registry_has_later_entries",
+            "acknowledgement_checkpoint_covered",
+            "retention_status",
+            "retention_renewal_status",
+            "retention_receipt_sha256",
+            "retention_until",
+            "previous_retention_receipt_sha256",
+            "previous_retention_until",
+            "latest_checkpoint_anchor_status",
+            "latest_checkpoint_anchor_receipt_sha256",
+            "latest_checkpoint_anchor_sequence",
+            "latest_checkpoint_anchor_succession_status",
+            "previous_latest_checkpoint_anchor_receipt_sha256",
+            "previous_latest_checkpoint_anchor_sequence",
+            "latest_checkpoint_anchor_valid_until",
+            "latest_checkpoint_anchor_window_seconds",
+            "latest_checkpoint_claim_authenticated",
+            "latest_checkpoint_anchor_origin_independently_verified",
+            "latest_checkpoint_anchor_pin_status",
+            "latest_checkpoint_anchor_pin_file_sha256",
+            "latest_checkpoint_anchor_pin_expires_at",
+            "latest_checkpoint_anchor_pin_origin_independently_verified",
+            "latest_checkpoint_pin_provenance_status",
+            "latest_checkpoint_pin_provenance_sha256",
+            "latest_checkpoint_pin_provenance_reviewer_id",
+            "latest_checkpoint_pin_provenance_expires_at",
+            "latest_checkpoint_pin_provenance_origin_independently_verified",
+            "external_storage_independently_observed",
+            "checkpoint_trust_manifest_origin_independently_verified",
+            "latest_checkpoint_pin_provenance_registry_sha256",
+            "latest_checkpoint_pin_provenance_registry_sequence",
+            "latest_checkpoint_pin_provenance_head_pin_sha256",
+            "latest_checkpoint_pin_provenance_head_pin_expires_at",
+            "latest_checkpoint_pin_provenance_head_pin_origin_independently_verified",
+            "latest_checkpoint_pin_provenance_registry_path",
+            "latest_checkpoint_pin_provenance_registry_mountpoint",
+            "latest_checkpoint_pin_provenance_head_pin_mountpoint",
+            "latest_checkpoint_pin_provenance_registry_read_only_runtime_verified",
+            "latest_checkpoint_pin_provenance_source_configuration_verified",
+            "latest_checkpoint_pin_provenance_configuration_authority_owner",
+            "latest_checkpoint_pin_provenance_configuration_authority_origin_independently_verified",
+            "latest_checkpoint_pin_provenance_configuration_authority_key_id",
+            "latest_checkpoint_pin_provenance_configuration_trust_manifest_sha256",
+            "latest_checkpoint_pin_provenance_configuration_policy_rotation_count",
+            "runtime_identity_acceptance_receipt_sha256",
+            "runtime_identity_acceptance_registry_status",
+            "runtime_identity_acceptance_registry_sha256",
+            "runtime_identity_acceptance_registry_sequence",
+            "runtime_identity_acceptance_registry_head_receipt_sha256",
+            "runtime_identity_acceptance_matches_current_head",
+            "runtime_identity_acceptance_checkpoint_status",
+            "runtime_identity_acceptance_checkpoint_sha256",
+            "runtime_identity_acceptance_checkpoint_sequence",
+            "runtime_identity_acceptance_checkpoint_succession_status",
+            "runtime_identity_acceptance_runtime_pin_status",
+            "runtime_identity_acceptance_runtime_pin_sha256",
+            "runtime_identity_acceptance_runtime_pin_expires_at",
+            "runtime_identity_acceptance_registry_read_only_runtime_verified",
+            "runtime_identity_acceptance_recovery_status",
+            "runtime_identity_acceptance_recovery_receipt_sha256",
+            "runtime_identity_acceptance_recovery_reviewer_id",
+            "runtime_identity_acceptance_recovery_reason",
+            "runtime_identity_acceptance_recovery_registry_status",
+            "runtime_identity_acceptance_recovery_registry_pin_origin_independently_authenticated",
+            "runtime_identity_acceptance_recovery_provenance_origin_independently_authenticated",
+            "runtime_identity_acceptance_recovery_provenance_configuration_signature_verified",
+            "runtime_identity_acceptance_recovery_provenance_deployment_binding_verified",
+            "runtime_identity_acceptance_recovery_provenance_configuration_authority_owner",
+            "runtime_identity_acceptance_recovery_provenance_expires_at",
+            "runtime_identity_acceptance_recovery_provenance_reviewer_id",
+            "runtime_identity_acceptance_recovery_provenance_receipt_sha256",
+            "runtime_identity_acceptance_recovery_provenance_status",
+            "runtime_identity_acceptance_recovery_checkpoint_read_only_runtime_verified",
+            "runtime_identity_acceptance_recovery_checkpoint_signature_read_only_runtime_verified",
+            "runtime_identity_acceptance_recovery_registry_read_only_runtime_verified",
+            "runtime_identity_acceptance_recovery_registry_pin_expires_at",
+            "runtime_identity_acceptance_recovery_registry_pin_sha256",
+            "runtime_identity_acceptance_recovery_registry_pin_status",
+            "runtime_identity_acceptance_recovery_registry_sha256",
+            "runtime_identity_acceptance_recovery_head_sequence",
+            "runtime_identity_acceptance_recovery_head_reviewer_id",
+            "runtime_identity_acceptance_recovery_head_expires_at",
+            "runtime_identity_acceptance_recovery_head_status",
+            "runtime_identity_acceptance_recovery_head_receipt_sha256",
+            "runtime_identity_acceptance_recovery_head_decision",
+            "runtime_identity_acceptance_recovery_checkpoint_sha256",
+            "runtime_identity_acceptance_recovery_checkpoint_sequence",
+            "runtime_identity_acceptance_recovery_checkpoint_succession_status",
+            "runtime_identity_acceptance_recovery_provenance_registry_status",
+            "runtime_identity_acceptance_recovery_provenance_registry_sha256",
+            "runtime_identity_acceptance_recovery_provenance_registry_head_sequence",
+            "runtime_identity_acceptance_recovery_provenance_registry_head_receipt_sha256",
+            "runtime_identity_acceptance_recovery_provenance_registry_head_decision",
+            "runtime_identity_acceptance_recovery_provenance_registry_head_current",
+            "runtime_identity_acceptance_recovery_provenance_checkpoint_sha256",
+            "runtime_identity_acceptance_recovery_provenance_checkpoint_sequence",
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_status",
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_sha256",
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_expires_at",
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_read_only_verified",
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_origin_independently_authenticated",
+            "platform_owner_evidence_packet_sha256",
+            "platform_owner_evidence_acceptance_status",
+            "platform_owner_evidence_acceptance_decision",
+            "platform_owner_evidence_acceptance_receipt_sha256",
+            "platform_owner_evidence_acceptance_reviewer_id",
+            "platform_owner_evidence_acceptance_expires_at",
+            "platform_owner_evidence_acceptance_sequence",
+            "platform_owner_evidence_acceptance_registry_sha256",
+            "platform_owner_evidence_acceptance_registry_checkpoint_status",
+            "platform_owner_evidence_acceptance_registry_hash_chain_verified",
+            "platform_owner_evidence_acceptance_trust_manifest_sha256",
+            "platform_owner_evidence_acceptance_signer_key_id",
+            "platform_owner_evidence_acceptance_signature_verified",
+            "platform_owner_evidence_acceptance_checkpoint_sha256",
+            "platform_owner_evidence_acceptance_checkpoint_sequence",
+            "platform_owner_evidence_acceptance_checkpoint_signer_key_id",
+            "platform_owner_evidence_acceptance_checkpoint_trust_manifest_sha256",
+            "platform_owner_evidence_acceptance_runtime_pin_status",
+            "platform_owner_evidence_acceptance_runtime_pin_sha256",
+            "platform_owner_evidence_acceptance_runtime_pin_expires_at",
+            "platform_owner_evidence_acceptance_runtime_pin_read_only_verified",
+            "platform_owner_evidence_acceptance_runtime_pin_origin_independently_authenticated",
+            "platform_owner_evidence_acceptance_current_head",
+            "platform_owner_evidence_acceptance_origin_independently_authenticated",
+            "platform_owner_acceptance_deployment_provenance_status",
+            "platform_owner_acceptance_deployment_provenance_sha256",
+            "platform_owner_acceptance_deployment_provenance_trust_manifest_sha256",
+            "platform_owner_acceptance_deployment_provenance_registry_sha256",
+            "platform_owner_acceptance_deployment_provenance_registry_sequence",
+            "platform_owner_acceptance_deployment_provenance_decision",
+            "platform_owner_acceptance_deployment_provenance_current_head",
+            "platform_owner_acceptance_deployment_provenance_registry_read_only_verified",
+            "platform_owner_acceptance_deployment_provenance_registry_mountpoint",
+            "platform_owner_acceptance_deployment_provenance_checkpoint_sha256",
+            "platform_owner_acceptance_deployment_provenance_checkpoint_sequence",
+            "platform_owner_acceptance_deployment_provenance_checkpoint_signer_key_id",
+            "platform_owner_acceptance_deployment_provenance_checkpoint_trust_manifest_sha256",
+            "platform_owner_acceptance_deployment_origin_pin_sha256",
+            "platform_owner_acceptance_deployment_origin_pin_expires_at",
+            "platform_owner_acceptance_deployment_origin_read_only_verified",
+            "platform_owner_acceptance_deployment_origin_independently_authenticated"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_provided",
+                "verified_current",
+                "verified_expired"
+              ]
+            },
+            "receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reviewed_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "acknowledgement_current": {
+              "type": "boolean"
+            },
+            "independent_origin_review_completed": {
+              "const": false
+            },
+            "registry_status": {
+              "enum": [
+                "not_configured",
+                "not_indexed",
+                "indexed_current",
+                "indexed_expired",
+                "superseded"
+              ]
+            },
+            "registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "registry_entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "latest_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "latest_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "registry_checkpoint_verified": {
+              "type": "boolean"
+            },
+            "checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "verified_current_prefix",
+                "verified_prefix_with_later_entries"
+              ]
+            },
+            "checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "checkpoint_succession_status": {
+              "enum": [
+                "not_provided",
+                "verified_successor"
+              ]
+            },
+            "previous_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "previous_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "checkpoint_entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "checkpoint_registry_has_later_entries": {
+              "type": "boolean"
+            },
+            "acknowledgement_checkpoint_covered": {
+              "type": "boolean"
+            },
+            "retention_status": {
+              "enum": [
+                "not_provided",
+                "verified_current",
+                "verified_expired"
+              ]
+            },
+            "retention_renewal_status": {
+              "enum": [
+                "not_provided",
+                "current_checkpoint_only",
+                "renewal_needed",
+                "renewed_current",
+                "renewed_expired",
+                "renewal_window_regressed"
+              ]
+            },
+            "retention_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "retention_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "previous_retention_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "previous_retention_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_checkpoint_anchor_status": {
+              "enum": [
+                "not_provided",
+                "verified_current",
+                "verified_expired"
+              ]
+            },
+            "latest_checkpoint_anchor_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_anchor_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "latest_checkpoint_anchor_succession_status": {
+              "enum": [
+                "not_provided",
+                "root",
+                "verified_successor"
+              ]
+            },
+            "previous_latest_checkpoint_anchor_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "previous_latest_checkpoint_anchor_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "latest_checkpoint_anchor_valid_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_checkpoint_anchor_window_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 604800
+            },
+            "latest_checkpoint_claim_authenticated": {
+              "type": "boolean"
+            },
+            "latest_checkpoint_anchor_origin_independently_verified": {
+              "const": false
+            },
+            "latest_checkpoint_anchor_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_runtime_pin"
+              ]
+            },
+            "latest_checkpoint_anchor_pin_file_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_anchor_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_checkpoint_anchor_pin_origin_independently_verified": {
+              "const": false
+            },
+            "latest_checkpoint_pin_provenance_status": {
+              "enum": [
+                "not_provided",
+                "verified"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_pin_provenance_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_checkpoint_pin_provenance_origin_independently_verified": {
+              "const": false
+            },
+            "external_storage_independently_observed": {
+              "const": false
+            },
+            "checkpoint_trust_manifest_origin_independently_verified": {
+              "const": false
+            },
+            "latest_checkpoint_pin_provenance_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_pin_provenance_registry_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "latest_checkpoint_pin_provenance_head_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_pin_provenance_head_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_checkpoint_pin_provenance_head_pin_origin_independently_verified": {
+              "const": false
+            },
+            "latest_checkpoint_pin_provenance_registry_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_registry_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_head_pin_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_registry_read_only_runtime_verified": {
+              "type": "boolean"
+            },
+            "latest_checkpoint_pin_provenance_source_configuration_verified": {
+              "type": "boolean"
+            },
+            "latest_checkpoint_pin_provenance_configuration_authority_owner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_checkpoint_pin_provenance_configuration_authority_origin_independently_verified": {
+              "const": false
+            },
+            "latest_checkpoint_pin_provenance_configuration_authority_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_pin_provenance_configuration_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_checkpoint_pin_provenance_configuration_policy_rotation_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "runtime_identity_acceptance_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_registry_status": {
+              "enum": [
+                "not_configured",
+                "current",
+                "stale"
+              ]
+            },
+            "runtime_identity_acceptance_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_registry_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_registry_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_matches_current_head": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_checkpoint_status": {
+              "enum": [
+                "not_configured",
+                "verified_current"
+              ]
+            },
+            "runtime_identity_acceptance_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_checkpoint_succession_status": {
+              "enum": [
+                "not_provided",
+                "verified_successor"
+              ]
+            },
+            "runtime_identity_acceptance_runtime_pin_status": {
+              "enum": [
+                "not_configured",
+                "verified_read_only_current_head_pin"
+              ]
+            },
+            "runtime_identity_acceptance_runtime_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_runtime_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_identity_acceptance_registry_read_only_runtime_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_status": {
+              "enum": [
+                "not_provided",
+                "verified_pin_recovery_review"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_reason": {
+              "enum": [
+                "lost",
+                "expired",
+                null
+              ]
+            },
+            "runtime_identity_acceptance_recovery_registry_status": {
+              "enum": [
+                "not_configured",
+                "verified_current"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_head_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_recovery_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_head_decision": {
+              "enum": [
+                "authorize",
+                "revoke",
+                null
+              ]
+            },
+            "runtime_identity_acceptance_recovery_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_recovery_checkpoint_succession_status": {
+              "enum": [
+                "not_provided",
+                "verified_successor"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_head_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_head_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_identity_acceptance_recovery_head_status": {
+              "enum": [
+                "not_reviewed",
+                "current",
+                "expired",
+                "revoked",
+                null
+              ]
+            },
+            "runtime_identity_acceptance_recovery_registry_pin_status": {
+              "enum": [
+                "not_configured",
+                "verified_read_only_current_head_pin"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_registry_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_registry_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_identity_acceptance_recovery_registry_read_only_runtime_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_checkpoint_read_only_runtime_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_registry_pin_origin_independently_authenticated": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_checkpoint_signature_read_only_runtime_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_status": {
+              "enum": [
+                "not_provided",
+                "verified"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_provenance_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_identity_acceptance_recovery_provenance_configuration_authority_owner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_deployment_binding_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_configuration_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_origin_independently_authenticated": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_status": {
+              "enum": [
+                "not_configured",
+                "verified_current"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_head_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_head_decision": {
+              "enum": [
+                "authorize",
+                "revoke",
+                null
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_registry_head_current": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_provenance_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_current_head_pin"
+              ]
+            },
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_identity_acceptance_recovery_provenance_runtime_pin_origin_independently_authenticated": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_packet_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_status": {
+              "enum": [
+                "not_provided",
+                "accepted_current",
+                "revoked_current",
+                "stale"
+              ]
+            },
+            "platform_owner_evidence_acceptance_decision": {
+              "enum": [
+                "accept",
+                "revoke",
+                "stale",
+                null
+              ]
+            },
+            "platform_owner_evidence_acceptance_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "platform_owner_evidence_acceptance_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "platform_owner_evidence_acceptance_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "platform_owner_evidence_acceptance_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_registry_checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "verified_current"
+              ]
+            },
+            "platform_owner_evidence_acceptance_registry_hash_chain_verified": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_acceptance_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_signer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_signature_verified": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_acceptance_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "platform_owner_evidence_acceptance_checkpoint_signer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_checkpoint_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_current_head_pin"
+              ]
+            },
+            "platform_owner_evidence_acceptance_runtime_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_evidence_acceptance_runtime_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "platform_owner_evidence_acceptance_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_acceptance_runtime_pin_origin_independently_authenticated": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_acceptance_current_head": {
+              "type": "boolean"
+            },
+            "platform_owner_evidence_acceptance_origin_independently_authenticated": {
+              "type": "boolean"
+            },
+            "platform_owner_acceptance_deployment_provenance_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_current_origin_pin"
+              ]
+            },
+            "platform_owner_acceptance_deployment_provenance_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_provenance_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_provenance_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_provenance_registry_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "platform_owner_acceptance_deployment_provenance_decision": {
+              "enum": [
+                "authorize",
+                "revoke",
+                null
+              ]
+            },
+            "platform_owner_acceptance_deployment_provenance_current_head": {
+              "type": "boolean"
+            },
+            "platform_owner_acceptance_deployment_provenance_registry_read_only_verified": {
+              "type": "boolean"
+            },
+            "platform_owner_acceptance_deployment_provenance_registry_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "platform_owner_acceptance_deployment_provenance_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_provenance_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "platform_owner_acceptance_deployment_provenance_checkpoint_signer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_provenance_checkpoint_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_origin_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "platform_owner_acceptance_deployment_origin_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "platform_owner_acceptance_deployment_origin_read_only_verified": {
+              "type": "boolean"
+            },
+            "platform_owner_acceptance_deployment_origin_independently_authenticated": {
+              "type": "boolean"
+            }
+          }
+        },
+        "controller_fetch_identity_acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "controller_fetch_identity_accepted",
+            "receipt_sha256",
+            "reviewer_id",
+            "service_subject",
+            "tenant_namespace",
+            "roles",
+            "max_token_lifetime_seconds",
+            "revocation_runbook_version",
+            "revocation_runbook_sha256",
+            "signature_verified",
+            "trust_manifest_verified",
+            "authorization_changed",
+            "production_access_granted",
+            "deployment_triggered"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_provided",
+                "verified_current"
+              ]
+            },
+            "controller_fetch_identity_accepted": {
+              "type": "boolean"
+            },
+            "receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "service_subject": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tenant_namespace": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "roles": {
+              "const": [
+                "aetherstack:read"
+              ]
+            },
+            "max_token_lifetime_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "maximum": 300
+            },
+            "revocation_runbook_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "revocation_runbook_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "signature_verified": {
+              "type": "boolean"
+            },
+            "trust_manifest_verified": {
+              "type": "boolean"
+            },
+            "authorization_changed": {
+              "const": false
+            },
+            "production_access_granted": {
+              "const": false
+            },
+            "deployment_triggered": {
+              "const": false
+            }
+          }
+        },
+        "external_audit_evidence_package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "inventory_sha256",
+            "inventory_integrity_verified",
+            "required_artifacts_present",
+            "provider_intake_preflight_passed",
+            "provider_intake_bindings_match_retention_evidence",
+            "controller_ledger_integrity_verified",
+            "checkpoint_matches_current_ledger",
+            "retention_attestation_verified",
+            "retention_window_current",
+            "provider_receipt_signature_verified",
+            "custodian_key_owner_independently_pinned",
+            "pin_origin_independently_verified",
+            "provider_identity_independently_verified",
+            "provider_retention_independently_verified",
+            "external_anchor_independently_observed",
+            "external_retention_verified",
+            "pin_origin_review_status",
+            "pin_origin_review_sha256",
+            "pin_origin_review_reviewer_id",
+            "pin_origin_review_trust_manifest_sha256",
+            "pin_origin_reviewed_pin_count",
+            "pin_origin_reviewer_receipt_verified",
+            "pin_origin_review_registry_sha256",
+            "pin_origin_review_registry_entry_count",
+            "pin_origin_review_registry_head_sequence",
+            "pin_origin_reviewer_key_rotation_count",
+            "pin_origin_reviewer_policy_rotation_count",
+            "pin_origin_policy_rotation_authorization_sha256",
+            "pin_origin_policy_rotation_authorizer_id",
+            "pin_origin_policy_rotation_authorizer_key_id",
+            "pin_origin_policy_rotation_bundle_sha256",
+            "pin_origin_policy_rotation_bundle_reference",
+            "pin_origin_registry_checkpoint_status",
+            "pin_origin_registry_checkpoint_sha256",
+            "pin_origin_registry_checkpoint_owner_id",
+            "pin_origin_registry_checkpoint_signer_key_id",
+            "pin_origin_registry_checkpoint_trust_manifest_sha256",
+            "pin_origin_registry_checkpoint_registry_sha256",
+            "pin_origin_registry_checkpoint_entry_count",
+            "pin_origin_inspection_manifest_sha256",
+            "pin_origin_inspection_capture_sha256",
+            "pin_origin_inspection_retrieved_by",
+            "pin_origin_inspection_source_count",
+            "pin_origin_inspection_all_pin_digests_match"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_provided",
+                "verified_package"
+              ]
+            },
+            "inventory_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "inventory_integrity_verified": {
+              "type": "boolean"
+            },
+            "required_artifacts_present": {
+              "type": "boolean"
+            },
+            "provider_intake_preflight_passed": {
+              "type": "boolean"
+            },
+            "provider_intake_bindings_match_retention_evidence": {
+              "type": "boolean"
+            },
+            "controller_ledger_integrity_verified": {
+              "type": "boolean"
+            },
+            "checkpoint_matches_current_ledger": {
+              "type": "boolean"
+            },
+            "retention_attestation_verified": {
+              "type": "boolean"
+            },
+            "retention_window_current": {
+              "type": "boolean"
+            },
+            "provider_receipt_signature_verified": {
+              "type": "boolean"
+            },
+            "custodian_key_owner_independently_pinned": {
+              "type": "boolean"
+            },
+            "pin_origin_independently_verified": {
+              "const": false
+            },
+            "provider_identity_independently_verified": {
+              "const": false
+            },
+            "provider_retention_independently_verified": {
+              "const": false
+            },
+            "external_anchor_independently_observed": {
+              "const": false
+            },
+            "external_retention_verified": {
+              "const": false
+            },
+            "pin_origin_review_status": {
+              "enum": [
+                "not_provided",
+                "verified_reviewer_receipt",
+                "revoked"
+              ]
+            },
+            "pin_origin_review_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_review_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pin_origin_review_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_reviewed_pin_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "pin_origin_reviewer_receipt_verified": {
+              "type": "boolean"
+            },
+            "pin_origin_review_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_review_registry_entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pin_origin_review_registry_head_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "pin_origin_reviewer_key_rotation_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pin_origin_reviewer_policy_rotation_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pin_origin_policy_rotation_authorization_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_policy_rotation_authorizer_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pin_origin_policy_rotation_authorizer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_policy_rotation_bundle_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_policy_rotation_bundle_reference": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            },
+            "pin_origin_registry_checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "valid_checkpoint"
+              ]
+            },
+            "pin_origin_registry_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_registry_checkpoint_owner_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pin_origin_registry_checkpoint_signer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_registry_checkpoint_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_registry_checkpoint_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_registry_checkpoint_entry_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "pin_origin_inspection_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_inspection_capture_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pin_origin_inspection_retrieved_by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pin_origin_inspection_source_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "pin_origin_inspection_all_pin_digests_match": {
+              "type": "boolean"
+            }
+          }
+        },
+        "source_evidence_rights_pin_checkpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "tenant_id",
+            "tenant_pin_status",
+            "tenant_pin_checkpoint_status",
+            "tenant_pin_sequence",
+            "tenant_pin_manifest_sha256",
+            "checkpointed_audit_event_count",
+            "current_audit_event_count",
+            "checkpoint_covers_current_tenant_pin",
+            "checkpoint_key_custody_independently_verified",
+            "current_signer_validity_checked",
+            "external_rollback_protection",
+            "latest_head_status",
+            "latest_head_receipt_sha256",
+            "latest_head_custodian_id",
+            "latest_head_signature_verified",
+            "latest_head_trust_manifest_verified",
+            "expected_head_digest_matched",
+            "latest_head_digest_source_independently_authenticated",
+            "custodian_key_custody_independently_verified",
+            "latest_head_runtime_pin_status",
+            "latest_head_runtime_pin_file_sha256",
+            "latest_head_runtime_pin_expires_at",
+            "latest_head_runtime_pin_mountpoint",
+            "latest_head_runtime_pin_read_only_verified",
+            "latest_head_runtime_pin_origin_independently_authenticated",
+            "runtime_pin_approval_status",
+            "runtime_pin_approval_receipt_sha256",
+            "runtime_pin_approval_approver_id",
+            "runtime_pin_approval_reference",
+            "runtime_pin_approval_expires_at",
+            "runtime_pin_approval_signature_verified",
+            "runtime_pin_approval_trust_manifest_verified",
+            "runtime_pin_approval_expected_digest_matched",
+            "runtime_pin_approval_origin_independently_authenticated",
+            "runtime_pin_approval_key_custody_independently_verified",
+            "runtime_pin_approval_digest_pin_status",
+            "runtime_pin_approval_digest_pin_file_sha256",
+            "runtime_pin_approval_digest_pin_expires_at",
+            "runtime_pin_approval_digest_pin_mountpoint",
+            "runtime_pin_approval_digest_pin_read_only_verified",
+            "runtime_pin_approval_digest_pin_origin_independently_authenticated",
+            "runtime_pin_approval_digest_registry_status",
+            "runtime_pin_approval_digest_registry_sha256",
+            "runtime_pin_approval_digest_registry_entry_count",
+            "runtime_pin_approval_digest_registry_tenant_sequence",
+            "runtime_pin_approval_digest_registry_head_receipt_sha256",
+            "runtime_pin_approval_digest_registry_matches_current_pin",
+            "runtime_pin_approval_digest_registry_mountpoint",
+            "runtime_pin_approval_digest_registry_read_only_verified",
+            "runtime_pin_approval_digest_registry_origin_independently_authenticated",
+            "runtime_pin_approval_digest_checkpoint_status",
+            "runtime_pin_approval_digest_checkpoint_sha256",
+            "runtime_pin_approval_digest_checkpoint_sequence",
+            "runtime_pin_approval_digest_checkpoint_owner_id",
+            "runtime_pin_approval_digest_checkpoint_signer_key_id",
+            "runtime_pin_approval_digest_checkpoint_trust_manifest_sha256",
+            "runtime_pin_approval_digest_checkpoint_succession_status",
+            "runtime_pin_approval_digest_checkpoint_signature_verified",
+            "runtime_pin_approval_digest_checkpoint_trust_manifest_verified",
+            "runtime_pin_approval_digest_checkpoint_read_only_verified",
+            "runtime_pin_approval_digest_checkpoint_origin_independently_authenticated",
+            "runtime_pin_approval_digest_checkpoint_key_custody_independently_verified",
+            "runtime_pin_approval_digest_checkpoint_pin_status",
+            "runtime_pin_approval_digest_checkpoint_pin_file_sha256",
+            "runtime_pin_approval_digest_checkpoint_pin_expires_at",
+            "runtime_pin_approval_digest_checkpoint_pin_mountpoint",
+            "runtime_pin_approval_digest_checkpoint_pin_read_only_verified",
+            "runtime_pin_approval_digest_checkpoint_pin_matches_current_checkpoint",
+            "runtime_pin_approval_digest_checkpoint_pin_origin_independently_authenticated",
+            "runtime_pin_approval_digest_checkpoint_witness_status",
+            "runtime_pin_approval_digest_checkpoint_witness_receipt_sha256",
+            "runtime_pin_approval_digest_checkpoint_witness_id",
+            "runtime_pin_approval_digest_checkpoint_witness_reference",
+            "runtime_pin_approval_digest_checkpoint_witness_key_id",
+            "runtime_pin_approval_digest_checkpoint_witness_trust_manifest_sha256",
+            "runtime_pin_approval_digest_checkpoint_witness_signature_verified",
+            "runtime_pin_approval_digest_checkpoint_witness_trust_manifest_verified",
+            "runtime_pin_approval_digest_checkpoint_witness_distinct_signer_key_verified",
+            "runtime_pin_approval_digest_checkpoint_witness_origin_independently_authenticated",
+            "runtime_pin_approval_digest_checkpoint_witness_key_custody_independently_verified",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_status",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_receipt_sha256",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_attestor_id",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_key_owner_id",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_scope",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_provenance_method",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_valid_until",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_trust_manifest_sha256",
+            "runtime_pin_approval_digest_checkpoint_witness_custody_claim_authenticated",
+            "runtime_pin_approval_digest_checkpoint_witness_physical_custody_independently_observed",
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_status",
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_receipt_sha256",
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_subject_id",
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_matches",
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_status",
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_receipt_sha256",
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_subject_id",
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_matches",
+            "runtime_pin_approval_digest_identity_revocation_registry_status",
+            "runtime_pin_approval_digest_identity_revocation_registry_receipt_sha256",
+            "runtime_pin_approval_digest_identity_revocation_registry_sequence",
+            "runtime_pin_approval_digest_identity_revocation_registry_valid_until",
+            "runtime_pin_approval_digest_identity_revocation_registry_fresh",
+            "runtime_pin_approval_digest_identity_revocation_registry_latest_head_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_status",
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_read_only_verified",
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_matches_registry",
+            "runtime_pin_approval_digest_identity_revocation_registry_pin_origin_independently_authenticated",
+            "runtime_pin_approval_digest_identity_revocation_registry_rollback_protection_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_status",
+            "runtime_pin_approval_digest_identity_revocation_head_receipt_sha256",
+            "runtime_pin_approval_digest_identity_revocation_head_attestor_id",
+            "runtime_pin_approval_digest_identity_revocation_head_attestor_key_id",
+            "runtime_pin_approval_digest_identity_revocation_head_succession_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_matches_registry",
+            "runtime_pin_approval_digest_identity_revocation_head_latest_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_status",
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_read_only_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_matches_head",
+            "runtime_pin_approval_digest_identity_revocation_head_pin_origin_independently_authenticated",
+            "runtime_pin_approval_digest_identity_revocation_head_rollback_protection_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_status",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_sha256",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_entry_count",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_head_entry_sha256",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_matches_head",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_read_only_verified",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_origin_independently_authenticated",
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_rollback_protection_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_status",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_sha256",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_sequence",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_signature_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_matches_journal",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_signer_policy_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_latest_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_origin_independently_authenticated",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_rollback_protection_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_status",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_sha256",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_expires_at",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_read_only_verified",
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_matches_checkpoint",
+            "runtime_pin_approval_digest_identity_revocation_floor_status",
+            "runtime_pin_approval_digest_identity_revocation_floor_receipt_sha256",
+            "runtime_pin_approval_digest_identity_revocation_floor_sequence",
+            "runtime_pin_approval_digest_identity_revocation_floor_signature_verified",
+            "runtime_pin_approval_digest_identity_revocation_floor_matches_checkpoint",
+            "runtime_pin_approval_digest_identity_revocation_floor_signer_policy_verified",
+            "runtime_pin_approval_digest_identity_revocation_floor_predecessor_signature_verified",
+            "runtime_pin_approval_digest_identity_revocation_floor_external_monotonic_behavior_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_status",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_receipt_sha256",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_reviewer_id",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_matches_floor_receipt",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_provider_identity_claim_reviewed",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_persistence_claim_reviewed",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_anti_rollback_claim_reviewed",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_fail_closed_outage_claim_reviewed",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_recovery_drill_claim_reviewed",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_actual_provider_controls_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_status",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_receipt_sha256",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_matches",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_source_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_status",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_sha256",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_status",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_sha256",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_matches",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_digests_match",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_semantics_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_source_receipts_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_source_authenticity_independently_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_data_rights_cryptographically_verified",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_decisions_verified_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_permitted_decisions_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_denied_decisions_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_source_capture_attestations_verified_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_retriever_identity_bindings_verified_count",
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_retriever_identity_policy_independently_verified"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_provided",
+                "not_configured",
+                "verified_current_checkpoint",
+                "checkpoint_behind_current_pin"
+              ]
+            },
+            "tenant_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "tenant_pin_status": {
+              "enum": [
+                "not_provided",
+                "not_configured",
+                "active",
+                "revoked"
+              ]
+            },
+            "tenant_pin_checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "not_applicable_no_pin",
+                "verified_current",
+                "checkpoint_behind_current_pin"
+              ]
+            },
+            "tenant_pin_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "tenant_pin_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "checkpointed_audit_event_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "current_audit_event_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "checkpoint_covers_current_tenant_pin": {
+              "type": "boolean"
+            },
+            "checkpoint_key_custody_independently_verified": {
+              "const": false
+            },
+            "current_signer_validity_checked": {
+              "const": false
+            },
+            "external_rollback_protection": {
+              "enum": [
+                "not_provided",
+                "not_applicable_no_pin",
+                "not_verified",
+                "not_independently_verified"
+              ]
+            },
+            "latest_head_status": {
+              "enum": [
+                "not_provided",
+                "verified_current_head_claim"
+              ]
+            },
+            "latest_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_head_custodian_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "latest_head_signature_verified": {
+              "type": "boolean"
+            },
+            "latest_head_trust_manifest_verified": {
+              "type": "boolean"
+            },
+            "expected_head_digest_matched": {
+              "type": "boolean"
+            },
+            "latest_head_digest_source_independently_authenticated": {
+              "const": false
+            },
+            "custodian_key_custody_independently_verified": {
+              "const": false
+            },
+            "latest_head_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_runtime_pin"
+              ]
+            },
+            "latest_head_runtime_pin_file_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "latest_head_runtime_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "latest_head_runtime_pin_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4096
+            },
+            "latest_head_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "latest_head_runtime_pin_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_status": {
+              "enum": [
+                "not_provided",
+                "verified_current_pin_approval"
+              ]
+            },
+            "runtime_pin_approval_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_approver_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_reference": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "runtime_pin_approval_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_trust_manifest_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_expected_digest_matched": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_key_custody_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_approval_digest_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_pin_file_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_digest_pin_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_pin_approval_digest_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_pin_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_registry_status": {
+              "enum": [
+                "not_provided",
+                "verified_current_approval_digest_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_registry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_registry_entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "runtime_pin_approval_digest_registry_tenant_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_pin_approval_digest_registry_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_registry_matches_current_pin": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_registry_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_pin_approval_digest_registry_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_registry_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "verified_current"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_pin_approval_digest_checkpoint_owner_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_checkpoint_signer_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_succession_status": {
+              "enum": [
+                "not_provided",
+                "verified_successor"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_trust_manifest_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_key_custody_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_current_checkpoint_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_file_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_mountpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_matches_current_checkpoint": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_pin_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_status": {
+              "enum": [
+                "not_provided",
+                "verified_current_checkpoint_pointer_witness"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_reference": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_trust_manifest_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_distinct_signer_key_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_key_custody_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_status": {
+              "enum": [
+                "not_provided",
+                "verified_signed_key_custody_claim"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_attestor_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_key_owner_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_scope": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_provenance_method": {
+              "enum": [
+                "organization_hsm",
+                "cloud_kms",
+                "offline_generation",
+                null
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_valid_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_trust_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_custody_claim_authenticated": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_physical_custody_independently_observed": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_status": {
+              "enum": [
+                "not_provided",
+                "verified_authenticated_claim"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_subject_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "runtime_pin_approval_digest_checkpoint_witness_identity_binding_matches": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_status": {
+              "enum": [
+                "not_provided",
+                "verified_authenticated_claim"
+              ]
+            },
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_subject_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "runtime_pin_approval_digest_checkpoint_attestor_identity_binding_matches": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_status": {
+              "enum": [
+                "not_provided",
+                "verified_fresh_signed_snapshot"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_valid_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_fresh": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_latest_head_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_registry_runtime_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_runtime_pin_matches_registry": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_pin_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_registry_rollback_protection_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_status": {
+              "enum": [
+                "not_provided",
+                "verified_signed_succession"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_attestor_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_attestor_key_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_succession_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_matches_registry": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_latest_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_registry_head_runtime_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_runtime_pin_matches_head": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_pin_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_rollback_protection_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_head_anchor_journal"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_entry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_head_entry_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_matches_head": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_head_anchor_journal_rollback_protection_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_status": {
+              "enum": [
+                "not_provided",
+                "verified_signed_anchor_checkpoint"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_matches_journal": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_signer_policy_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_latest_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_origin_independently_authenticated": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_rollback_protection_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_status": {
+              "enum": [
+                "not_provided",
+                "verified_read_only_anchor_checkpoint_runtime_pin"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_read_only_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_checkpoint_runtime_pin_matches_checkpoint": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_status": {
+              "enum": [
+                "not_provided",
+                "verified_signed_monotonic_floor_receipt"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_matches_checkpoint": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_signer_policy_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_predecessor_signature_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_floor_external_monotonic_behavior_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_status": {
+              "enum": [
+                "not_provided",
+                "verified_operator_provider_review_claim"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_reviewer_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_matches_floor_receipt": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_provider_identity_claim_reviewed": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_persistence_claim_reviewed": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_anti_rollback_claim_reviewed": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_fail_closed_outage_claim_reviewed": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_recovery_drill_claim_reviewed": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_actual_provider_controls_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_status": {
+              "enum": [
+                "not_provided",
+                "verified_authenticated_claim"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_receipt_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_binding_matches": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_identity_source_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_status": {
+              "enum": [
+                "not_provided",
+                "verified_content_addressed_provider_review_evidence"
+              ]
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_status": {
+              "enum": ["not_provided", "verified_signed_provider_review_manifest_pin"]
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_sha256": {
+              "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_manifest_pin_matches": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_digests_match": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_semantics_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_source_receipts_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_source_authenticity_independently_verified": {
+              "const": false
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_data_rights_cryptographically_verified": {
+              "type": "boolean"
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_decisions_verified_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_permitted_decisions_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_rights_denied_decisions_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_source_capture_attestations_verified_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_retriever_identity_bindings_verified_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "runtime_pin_approval_digest_identity_revocation_provider_review_evidence_retriever_identity_policy_independently_verified": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "ready_for_held_out_execution": {
+      "const": false
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "next_actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    },
+    "signer_rotation_lifecycle_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "current_acknowledgement_status",
+        "latest_snapshot_sha256",
+        "governance_index_sha256",
+        "indexed_acknowledgement_count",
+        "current_snapshot_acknowledged",
+        "policy_activation_observed",
+        "production_access_granted",
+        "authorization_changed"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_provided",
+            "reconciled"
+          ]
+        },
+        "current_acknowledgement_status": {
+          "enum": [
+            "not_provided",
+            "not_reviewed",
+            "accepted_current",
+            "revoked",
+            "expired",
+            "stale_snapshot",
+            "latest_proof_unavailable"
+          ]
+        },
+        "latest_snapshot_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "governance_index_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indexed_acknowledgement_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_snapshot_acknowledged": {
+          "type": "boolean"
+        },
+        "policy_activation_observed": {
+          "const": false
+        },
+        "production_access_granted": {
+          "const": false
+        },
+        "authorization_changed": {
+          "const": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

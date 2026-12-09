@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/lab09-runtime-pin-origin-review-registry-entry-v1.schema.json",
+  "title": "Lab 09 runtime pin origin review registry entry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "sequence", "calibration_input_sha256", "review_sha256", "reviewer_id", "reviewer_key_id", "review_trust_manifest_sha256", "previous_entry_sha256", "recorded_at", "authorization_changed", "production_access_granted", "entry_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.lab09-runtime-pin-origin-review-registry-entry/1"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "calibration_input_sha256": {"$ref": "#/$defs/digest"},
+    "review_sha256": {"$ref": "#/$defs/digest"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewer_key_id": {"$ref": "#/$defs/digest"},
+    "review_trust_manifest_sha256": {"$ref": "#/$defs/digest"},
+    "previous_entry_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "authorization_changed": {"const": false},
+    "production_access_granted": {"const": false},
+    "entry_sha256": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

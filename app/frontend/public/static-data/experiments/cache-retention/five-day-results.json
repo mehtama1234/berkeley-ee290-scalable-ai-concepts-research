@@ -1,0 +1,419 @@
+{
+  "commit": "35735b5650ebf3b1aa8f7c3bde0c15e995d12e5f",
+  "frozen_hashes": {
+    "replay.py": "ebc91d554a5f8c785448cc91101d615502e666715e11b03215032f0ecbdc5ba5",
+    "fetch_trace.py": "25bcc5d0ffc8f8848a706dac9642376249f933de41e4b6a52d5ec4ef992e33a7",
+    "serial-results.json": "d2c8ab2ad46b3e26912218906a6f77f00413e4535d2faed8d05113ad6508ad6a",
+    "results.json": "70a2fd04aa1e5ac1968569bcaaa4f4be23003228b88842ae71c0856b975c1f13"
+  },
+  "source": [
+    {
+      "day": "2026-06-02",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-02.tar.gz",
+      "shards": [
+        "date=2026-06-02/shard-0000.jsonl.gz",
+        "date=2026-06-02/shard-0089.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "0b19068ecdffd86bbedc540ae179723fff5240949c5db196744c4c3d8897f5cf"
+    },
+    {
+      "day": "2026-06-03",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-03.tar.gz",
+      "shards": [
+        "date=2026-06-03/shard-0000.jsonl.gz",
+        "date=2026-06-03/shard-0089.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "e17ce968ec571b29e861287bd9909bfba50b072825a1b8eca6adfdee961e66ce"
+    },
+    {
+      "day": "2026-06-04",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-04.tar.gz",
+      "shards": [
+        "date=2026-06-04/shard-0000.jsonl.gz",
+        "date=2026-06-04/shard-0089.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "95427e15e69d2d2c88d1ce48f3e40e7123d964dbfafa6b593286d9bec65925e1"
+    },
+    {
+      "day": "2026-06-05",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-05.tar.gz",
+      "shards": [
+        "date=2026-06-05/shard-0000.jsonl.gz",
+        "date=2026-06-05/shard-0089.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "435f8cc2bf55659859313912a2606c207b7760eec4b9541dd44e7d95ee3db01f"
+    },
+    {
+      "day": "2026-06-06",
+      "url": "https://github.com/Azure/AzurePublicDataset/releases/download/ghcp-coding-agent-2026/date.2026-06-06.tar.gz",
+      "shards": [
+        "date=2026-06-06/shard-0000.jsonl.gz",
+        "date=2026-06-06/shard-0002.jsonl.gz"
+      ],
+      "records": 1000,
+      "sample_sha256": "15a8d478109c2727c3bbd736d7eaae1db94e0343bd4cfe30dbbe82b16cffaa55"
+    }
+  ],
+  "prices": [
+    0.00027089776912368513,
+    0.0010835910764947405,
+    0.007708811971122509
+  ],
+  "ttls": [
+    0,
+    30,
+    300
+  ],
+  "days": {
+    "2026-06-02": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 30512,
+        "timing_only_calls": 3642,
+        "included_calls": 14418,
+        "recurring_calls": 11001,
+        "overlap_boundary_returns": 6203,
+        "invalid_chain_calls": 12110,
+        "cross_window_chain_calls": 342,
+        "included_sessions": 761
+      },
+      "idle_token_seconds": [
+        0.0,
+        10804290337.501804,
+        49604206983.09219
+      ],
+      "main": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.02045670396627872,
+          "30-300": 0.0011125649416802543,
+          "0-300": 0.005325911088348807
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          221020169,
+          264187596
+        ]
+      },
+      "maximum_credit": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.04570465736985917,
+          "30-300": 0.0026293049011380854,
+          "0-300": 0.01201154569819227
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          493806388,
+          595823199
+        ]
+      }
+    },
+    "2026-06-03": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 29922,
+        "invalid_chain_calls": 10851,
+        "recurring_calls": 11402,
+        "overlap_boundary_returns": 6511,
+        "timing_only_calls": 3986,
+        "included_calls": 15039,
+        "cross_window_chain_calls": 46,
+        "included_sessions": 761
+      },
+      "idle_token_seconds": [
+        0.0,
+        9403161922.93592,
+        43126542075.93234
+      ],
+      "main": {
+        "winners": [
+          300,
+          30,
+          30
+        ],
+        "switches": {
+          "0-30": 0.02039648679580725,
+          "30-300": 0.0010018880624277492,
+          "0-300": 0.0052306192229098
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          191791468,
+          225578520
+        ]
+      },
+      "maximum_credit": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.04984213744706711,
+          "30-300": 0.0024452695911822155,
+          "0-300": 0.012779518562597047
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          468673689,
+          551136445
+        ]
+      }
+    },
+    "2026-06-04": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 26927,
+        "recurring_calls": 10482,
+        "overlap_boundary_returns": 5862,
+        "timing_only_calls": 3354,
+        "invalid_chain_calls": 9627,
+        "included_calls": 13934,
+        "cross_window_chain_calls": 12,
+        "included_sessions": 761
+      },
+      "idle_token_seconds": [
+        0.0,
+        8643580569.755718,
+        41377046922.79476
+      ],
+      "main": {
+        "winners": [
+          300,
+          30,
+          30
+        ],
+        "switches": {
+          "0-30": 0.023402201248378798,
+          "30-300": 0.0010207233978719145,
+          "0-300": 0.005696168395965377
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          202278812,
+          235690627
+        ]
+      },
+      "maximum_credit": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.05143040623181968,
+          "30-300": 0.002196175107905299,
+          "0-300": 0.012481105405216731
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          444542860,
+          516431284
+        ]
+      }
+    },
+    "2026-06-05": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 31512,
+        "recurring_calls": 10161,
+        "overlap_boundary_returns": 6038,
+        "timing_only_calls": 4390,
+        "included_calls": 13481,
+        "invalid_chain_calls": 13578,
+        "cross_window_chain_calls": 63,
+        "included_sessions": 748
+      },
+      "idle_token_seconds": [
+        0.0,
+        9942937942.45303,
+        46593156609.124695
+      ],
+      "main": {
+        "winners": [
+          300,
+          30,
+          30
+        ],
+        "switches": {
+          "0-30": 0.018847084240552703,
+          "30-300": 0.001051521775367891,
+          "0-300": 0.00484907888717189
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          187395389,
+          225933892
+        ]
+      },
+      "maximum_credit": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.04602229076038123,
+          "30-300": 0.00271566816299813,
+          "0-300": 0.01195726268717526
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          457596781,
+          557126613
+        ]
+      }
+    },
+    "2026-06-06": {
+      "audit": {
+        "records": 1000,
+        "raw_calls": 30452,
+        "recurring_calls": 12154,
+        "overlap_boundary_returns": 7157,
+        "timing_only_calls": 5110,
+        "invalid_chain_calls": 9085,
+        "included_calls": 15917,
+        "cross_window_chain_calls": 340,
+        "included_sessions": 767
+      },
+      "idle_token_seconds": [
+        0.0,
+        10614020254.64375,
+        45717455170.37273
+      ],
+      "main": {
+        "winners": [
+          300,
+          30,
+          30
+        ],
+        "switches": {
+          "0-30": 0.02133281504724242,
+          "30-300": 0.0010377318939713658,
+          "0-300": 0.005749551982288453
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          226426931,
+          262854885
+        ]
+      },
+      "maximum_credit": {
+        "winners": [
+          300,
+          300,
+          30
+        ],
+        "switches": {
+          "0-30": 0.053596236803025936,
+          "30-300": 0.002921287282745403,
+          "0-300": 0.014686267170774502
+        },
+        "middle_on_frontier": true,
+        "credited_tokens": [
+          0,
+          568871543,
+          671418761
+        ]
+      }
+    }
+  },
+  "summary": {
+    "main": {
+      "win_counts": [
+        [
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          5,
+          0
+        ]
+      ],
+      "switch_ranges": {
+        "30-300": {
+          "calibration": 0.0011623467751751358,
+          "minimum": 0.0010018880624277492,
+          "median": 0.0010377318939713658,
+          "maximum": 0.0011125649416802543,
+          "min_change": -0.00016045871274738654,
+          "max_change": -4.978183349488145e-05
+        },
+        "0-30": {
+          "calibration": 0.021709570368037334,
+          "minimum": 0.018847084240552703,
+          "median": 0.02045670396627872,
+          "maximum": 0.023402201248378798,
+          "min_change": -0.0028624861274846314,
+          "max_change": 0.0016926308803414634
+        }
+      }
+    },
+    "maximum_credit": {
+      "win_counts": [
+        [
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          5,
+          0
+        ]
+      ],
+      "switch_ranges": {
+        "30-300": {
+          "calibration": 0.0024809749145751794,
+          "minimum": 0.002196175107905299,
+          "median": 0.0026293049011380854,
+          "maximum": 0.002921287282745403,
+          "min_change": -0.0002847998066698803,
+          "max_change": 0.00044031236817022347
+        },
+        "0-30": {
+          "calibration": 0.05016299817425173,
+          "minimum": 0.04570465736985917,
+          "median": 0.04984213744706711,
+          "maximum": 0.053596236803025936,
+          "min_change": -0.004458340804392565,
+          "max_change": 0.0034332386287742045
+        }
+      }
+    }
+  }
+}

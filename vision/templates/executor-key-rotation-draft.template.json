@@ -1,0 +1,32 @@
+{
+  "schema": "aetherstack.executor-key-rotation-draft/1",
+  "rotation_id": "replace-with-operator-assigned-id",
+  "trust_manifest_sha256": "replace-with-preregistered-trust-manifest-sha256",
+  "trust_manifest_reference": "pins/rotation-trust-manifest.json",
+  "previous_key": {
+    "key_id": "replace-with-old-ed25519-key-id",
+    "public_key_reference": "pins/previous-executor-public.pem",
+    "public_key_pem_sha256": "replace-with-old-public-pem-sha256"
+  },
+  "successor_key": {
+    "key_id": "replace-with-successor-ed25519-key-id",
+    "public_key_reference": "pins/successor-executor-public.pem",
+    "public_key_pem_sha256": "replace-with-successor-public-pem-sha256"
+  },
+  "effective_at": "replace-with-UTC-timestamp",
+  "old_key_disposition": "revoked",
+  "approvers": [
+    {
+      "approver_id": "replace-with-key-owner-id",
+      "role": "executor_key_owner",
+      "signer_public_key_reference": "pins/executor-key-owner-public.pem",
+      "signer_public_key_sha256": "replace-with-key-owner-public-pem-sha256"
+    },
+    {
+      "approver_id": "replace-with-security-approver-id",
+      "role": "independent_security_approver",
+      "signer_public_key_reference": "pins/security-approver-public.pem",
+      "signer_public_key_sha256": "replace-with-security-approver-public-pem-sha256"
+    }
+  ]
+}

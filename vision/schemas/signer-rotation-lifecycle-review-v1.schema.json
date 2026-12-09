@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/signer-rotation-lifecycle-review-v1.schema.json",
+  "title": "AetherStack signer rotation lifecycle review v1",
+  "description": "Read-only projection of exact pinned manifest generations plus authenticated custody and restore statements. It does not activate a policy or authorize production use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "generations", "keys", "lineage_findings",
+    "all_generation_pin_provenance_authenticated", "rotation_approval_authenticated",
+    "policy_activation_observed", "production_key_custody_ready",
+    "production_access_granted", "authorization_changed"
+  ],
+  "properties": {
+    "schema": {"const": "aetherstack.signer-rotation-lifecycle-review/1"},
+    "generations": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["manifest_id", "sha256", "expires_at"],
+        "properties": {
+          "manifest_id": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "expires_at": {"type": "string", "format": "date-time"}
+        }
+      }
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": [
+          "key_id", "owner", "algorithm", "generation_states", "generation_rotation_states", "rotation_state",
+          "custody_attestation_authenticated", "custody_receipt_ids", "recovery_covered",
+          "restore_drill_receipt_ids"
+        ],
+        "properties": {
+          "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "owner": {"type": "string"},
+          "algorithm": {"enum": ["Ed25519", "X25519", "unknown"]},
+          "generation_states": {
+            "type": "array",
+            "items": {"enum": ["active", "revoked", "expired", "not_yet_valid", "policy_expired", "removed"]}
+          },
+          "generation_rotation_states": {
+            "type": "array",
+            "items": {"enum": ["current", "successor", "revoked", "expired", "not_yet_valid", "policy_expired", "removed"]}
+          },
+          "rotation_state": {"enum": ["current", "successor", "revoked", "expired", "not_yet_valid", "policy_expired", "removed", "external_recovery_recipient"]},
+          "custody_attestation_authenticated": {"type": "boolean"},
+          "custody_receipt_ids": {"type": "array", "items": {"type": "string"}},
+          "recovery_covered": {"type": "boolean"},
+          "restore_drill_receipt_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "lineage_findings": {"type": "array", "items": {"type": "object"}},
+    "executor_key_rotation_approvals": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rotation_id", "trial_input_manifest_sha256", "approval_sha256", "trust_manifest_sha256", "trust_generation_index", "previous_key_id", "previous_key_pem_sha256", "successor_key_id", "successor_key_pem_sha256", "effective_at", "old_key_disposition", "approval_signature_verified", "old_key_policy_state_verified", "production_access_granted", "authorization_changed"],
+        "properties": {
+          "rotation_id": {"type": "string", "minLength": 1},
+          "trial_input_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "approval_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "trust_generation_index": {"type": "integer", "minimum": 0},
+          "previous_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "previous_key_pem_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "successor_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "successor_key_pem_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "effective_at": {"type": "string", "format": "date-time"},
+          "old_key_disposition": {"enum": ["revoked", "overlap_approved"]},
+          "approval_signature_verified": {"const": true},
+          "old_key_policy_state_verified": {"const": true},
+          "production_access_granted": {"const": false},
+          "authorization_changed": {"const": false}
+        }
+      }
+    },
+    "all_generation_pin_provenance_authenticated": {"const": false},
+    "rotation_approval_authenticated": {"const": false},
+    "policy_activation_observed": {"const": false},
+    "production_key_custody_ready": {"const": false},
+    "production_access_granted": {"const": false},
+    "authorization_changed": {"const": false}
+  }
+}

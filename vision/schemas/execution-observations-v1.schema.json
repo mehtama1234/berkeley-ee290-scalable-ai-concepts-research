@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "ObservationSignature": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Key Id",
+          "type": "string"
+        },
+        "schema": {
+          "const": "aetherstack.execution-observations-signature/1",
+          "title": "Schema",
+          "type": "string"
+        },
+        "signature_base64": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Signature Base64",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "algorithm",
+        "key_id",
+        "signature_base64"
+      ],
+      "title": "ObservationSignature",
+      "type": "object"
+    },
+    "TaskExecutionObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "environment_snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Environment Snapshot Sha256",
+          "type": "string"
+        },
+        "model_toolchain_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Model Toolchain Manifest Sha256",
+          "type": "string"
+        },
+        "runtime_evidence_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Runtime Evidence Reference",
+          "type": "string"
+        },
+        "runtime_evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Runtime Evidence Sha256",
+          "type": "string"
+        },
+        "task_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "environment_snapshot_sha256",
+        "model_toolchain_manifest_sha256",
+        "runtime_evidence_reference",
+        "runtime_evidence_sha256"
+      ],
+      "title": "TaskExecutionObservation",
+      "type": "object"
+    }
+  },
+  "$id": "https://aetherstack.local/schemas/execution-observations-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A runner observation manifest that may carry a detached-style signature.",
+  "properties": {
+    "execution_context_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Execution Context Sha256",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/TaskExecutionObservation"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Observations",
+      "type": "array"
+    },
+    "run_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema": {
+      "const": "aetherstack.execution-observations/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ObservationSignature"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "trial_input_manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Trial Input Manifest Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "run_id",
+    "trial_input_manifest_sha256",
+    "execution_context_sha256",
+    "observations"
+  ],
+  "title": "ExecutionObservationManifest",
+  "type": "object"
+}

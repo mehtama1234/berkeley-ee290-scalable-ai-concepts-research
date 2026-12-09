@@ -1,0 +1,29 @@
+name: Verify recorded repair wrappers
+on:
+  push:
+    branches: [codex/aetherstack-workbench]
+    paths:
+      - '.github/workflows/repair-wrapper.yml'
+      - 'app/frontend/public/static-data/experiments/repair-calibration/adapter.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Re-score unchanged recorded outputs on isolated upstream tests
+        run: |
+          folder=app/frontend/public/static-data/experiments/repair-calibration
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/tasks.parquet" https://huggingface.co/datasets/bigcode/humanevalpack/resolve/9a41762f73a8cb23bb5811b73d5aab164efcf378/python/test-00000-of-00001.parquet
+          pip install pyarrow==19.0.1
+          TEST_IMAGE=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["test_image"])' "$folder/calibration.json")
+          export TEST_IMAGE
+          docker pull "$TEST_IMAGE"
+          python "$folder/adapter.py" "$RUNNER_TEMP/tasks.parquet" "$folder/calibration.json" "$folder/revision.json" "$RUNNER_TEMP/adapter.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-repair-wrappers
+          path: ${{ runner.temp }}/adapter.json

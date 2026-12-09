@@ -1,0 +1,117 @@
+# AetherStack OIDC, PostgreSQL, S3 Object Lock (WORM), and External KMS Custody Template
+#
+# WARNING — PLACEHOLDERS ONLY:
+#   1. These template manifests DO NOT authorize production deployment, tenant
+#      onboarding, or held-out trial execution.
+#   2. Never commit real OIDC credentials, database passwords, service tokens,
+#      tenant assertion secrets, or KMS keys to source control. Inject them via
+#      External Secrets Operator, Sealed Secrets, or your cloud secrets manager.
+#   3. Keep AETHERSTACK_PRODUCTION_GATES_AUTHORIZED="false" until all five
+#      production gates (identity, isolation, audit, deployment, recovery) are
+#      independently verified and recorded per vision/OIDC-TEAM-SETUP.md.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aetherstack-oidc-and-custody-config
+  namespace: aetherstack
+  annotations:
+    aetherstack.io/template-warning: "PLACEHOLDER_ONLY_DO_NOT_AUTHORIZE_PRODUCTION_OR_HELDOUT"
+data:
+  # Explicit production gate guard — placeholders NEVER authorize production or held-out runs.
+  AETHERSTACK_PRODUCTION_GATES_AUTHORIZED: "false"
+
+  # OIDC team-mode configuration (see vision/OIDC-TEAM-SETUP.md)
+  AETHERSTACK_AUTH_MODE: "oidc_api"
+  AETHERSTACK_OIDC_ISSUER: "https://idp.example.invalid/realms/aetherstack"
+  AETHERSTACK_OIDC_AUDIENCE: "aetherstack-workbench-api"
+  AETHERSTACK_OIDC_JWKS_URL: "https://idp.example.invalid/realms/aetherstack/protocol/openid-connect/certs"
+  AETHERSTACK_OIDC_CLIENT_ID: "aetherstack-workbench-public-client"
+  AETHERSTACK_OIDC_REDIRECT_URI: "https://workbench.example.invalid/"
+  AETHERSTACK_CORS_ORIGINS: "https://workbench.example.invalid"
+
+  # Managed PostgreSQL state store (encrypted at rest + TLS verify-full)
+  AETHERSTACK_POSTGRES_HOST: "postgres.database.svc.cluster.local"
+  AETHERSTACK_POSTGRES_PORT: "5432"
+  AETHERSTACK_POSTGRES_DB: "aetherstack_decisions"
+  AETHERSTACK_POSTGRES_SSLMODE: "verify-full"
+
+  # S3 Object Lock (WORM) immutable audit & evidence retention sink
+  AETHERSTACK_AUDIT_WORM_BUCKET: "s3://aetherstack-audit-worm-placeholder"
+  AETHERSTACK_AUDIT_WORM_REGION: "us-west-2"
+  AETHERSTACK_AUDIT_WORM_OBJECT_LOCK_MODE: "COMPLIANCE"
+  AETHERSTACK_AUDIT_WORM_RETENTION_DAYS: "365"
+
+  # External KMS checkpoint signer (independent of cluster nodes & operators)
+  AETHERSTACK_KMS_CHECKPOINT_SIGNER_KEY_URI: "arn:aws:kms:us-west-2:000000000000:key/00000000-0000-0000-0000-000000000000"
+  AETHERSTACK_KMS_SIGNING_ALGORITHM: "ECDSA_SHA_256"
+
+  # Tenant-scoped OpenAI-compatible model worker map keyed by lowercase SHA-256(tenant_id)
+  AETHERSTACK_CHAT_TENANT_UPSTREAMS: '{"0000000000000000000000000000000000000000000000000000000000000000":["https://worker-tenant-a.example.invalid"]}'
+---
+# Least-privilege secret for workbench-api only.
+# Generate 7 independent >=32-char high-entropy service tokens + 1 separate >=32-char
+# tenant assertion signing secret per vision/OIDC-TEAM-SETUP.md.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aetherstack-workbench-secrets
+  namespace: aetherstack
+  annotations:
+    aetherstack.io/template-warning: "PLACEHOLDER_ONLY_REPLACE_VIA_SECRETS_MANAGER"
+type: Opaque
+stringData:
+  AETHERSTACK_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_WORKBENCH_TOKEN_32_PLUS_CHARS"
+  AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ORCH_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_GUARD_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ROUTER_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_TENANT_ASSERTION_SECRET: "REPLACE_ME_SHARED_TENANT_ASSERTION_SECRET_32_PLUS"
+  AETHERSTACK_POSTGRES_USER: "REPLACE_ME_POSTGRES_USER"
+  AETHERSTACK_POSTGRES_PASSWORD: "REPLACE_ME_POSTGRES_PASSWORD"
+---
+# Least-privilege secret for router-go only.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aetherstack-router-secrets
+  namespace: aetherstack
+  annotations:
+    aetherstack.io/template-warning: "PLACEHOLDER_ONLY_REPLACE_VIA_SECRETS_MANAGER"
+type: Opaque
+stringData:
+  AETHERSTACK_ROUTER_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ROUTER_TOKEN_32_PLUS_CHARS"
+  AETHERSTACK_ROUTER_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ROUTER_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_TENANT_ASSERTION_SECRET: "REPLACE_ME_SHARED_TENANT_ASSERTION_SECRET_32_PLUS"
+  AETHERSTACK_CHAT_TENANT_CREDENTIALS: '{"0000000000000000000000000000000000000000000000000000000000000000":"REPLACE_ME_TENANT_WORKER_BEARER_TOKEN_32_PLUS"}'
+---
+# Least-privilege secret for guardrails only.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aetherstack-guardrails-secrets
+  namespace: aetherstack
+  annotations:
+    aetherstack.io/template-warning: "PLACEHOLDER_ONLY_REPLACE_VIA_SECRETS_MANAGER"
+type: Opaque
+stringData:
+  AETHERSTACK_GUARDRAILS_TOKEN: "REPLACE_ME_HIGH_ENTROPY_GUARDRAILS_TOKEN_32_PLUS"
+  AETHERSTACK_GUARDRAILS_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_GUARD_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ORCH_FROM_GUARD_TOKEN_32_PLUS"
+  AETHERSTACK_TENANT_ASSERTION_SECRET: "REPLACE_ME_SHARED_TENANT_ASSERTION_SECRET_32_PLUS"
+---
+# Least-privilege secret for orchestrator only.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aetherstack-orchestrator-secrets
+  namespace: aetherstack
+  annotations:
+    aetherstack.io/template-warning: "PLACEHOLDER_ONLY_REPLACE_VIA_SECRETS_MANAGER"
+type: Opaque
+stringData:
+  AETHERSTACK_ORCHESTRATOR_FROM_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ORCH_FROM_WB_TOKEN_32_PLUS"
+  AETHERSTACK_ORCHESTRATOR_FROM_GUARDRAILS_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ORCH_FROM_GUARD_TOKEN_32_PLUS"
+  AETHERSTACK_ROUTER_TOKEN: "REPLACE_ME_HIGH_ENTROPY_ROUTER_TOKEN_32_PLUS_CHARS"
+  AETHERSTACK_GUARDRAILS_TOKEN: "REPLACE_ME_HIGH_ENTROPY_GUARDRAILS_TOKEN_32_PLUS"
+  AETHERSTACK_WORKBENCH_TOKEN: "REPLACE_ME_HIGH_ENTROPY_WORKBENCH_TOKEN_32_PLUS_CHARS"
+  AETHERSTACK_TENANT_ASSERTION_SECRET: "REPLACE_ME_SHARED_TENANT_ASSERTION_SECRET_32_PLUS"

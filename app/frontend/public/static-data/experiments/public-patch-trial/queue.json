@@ -1,0 +1,334 @@
+{
+  "run_id": "47000950192",
+  "commit": "1e32b3445511ff32e718768fced0e9e98f891ae8",
+  "blocks": [
+    {
+      "policy": "admit_on_pressure",
+      "owner_delay_s": 2,
+      "cpu_s": 3.4827337150000006,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.00045836200024496065,
+          "dispatch_s": 0.000505823000366945,
+          "queue_s": 4.74610001219844e-05,
+          "reply": {
+            "start_s": 0.0005156760003046656,
+            "finish_s": 1.03946274000009,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 738.768,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 2,
+          "arrival_s": 2.0001645890001782,
+          "dispatch_s": 2.000205500999982,
+          "queue_s": 4.091199980393867e-05,
+          "reply": {
+            "start_s": 2.000212407000163,
+            "finish_s": 2.7026589970000714,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 414.652,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "protect_5s",
+      "owner_delay_s": 2,
+      "cpu_s": 2.752620984,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.00047094399997149594,
+          "dispatch_s": 2.33756877299993,
+          "queue_s": 2.3370978289999584,
+          "reply": {
+            "start_s": 2.3375743110000258,
+            "finish_s": 3.3728954260000137,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 738.821,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 2,
+          "arrival_s": 2.000158274000114,
+          "dispatch_s": 2.0001953349997166,
+          "queue_s": 3.706099960254505e-05,
+          "reply": {
+            "start_s": 2.000202029999855,
+            "finish_s": 2.337477519999993,
+            "slot": 0,
+            "reused": 102,
+            "prefilled": 5,
+            "prefill_ms": 48.639,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "admit_on_pressure",
+      "owner_delay_s": 7,
+      "cpu_s": 3.4923086650000004,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.0003526419995978358,
+          "dispatch_s": 0.0003595649995986605,
+          "queue_s": 6.923000000824686e-06,
+          "reply": {
+            "start_s": 0.0003628039999057364,
+            "finish_s": 1.032999980999648,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 737.61,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 7,
+          "arrival_s": 7.000103622999632,
+          "dispatch_s": 7.000143439999647,
+          "queue_s": 3.9817000015318627e-05,
+          "reply": {
+            "start_s": 7.000150604999817,
+            "finish_s": 7.709592882999914,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 422.318,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "protect_5s",
+      "owner_delay_s": 7,
+      "cpu_s": 3.502459309,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.0003491480001684977,
+          "dispatch_s": 5.000134635999984,
+          "queue_s": 4.999785487999816,
+          "reply": {
+            "start_s": 5.000142968000091,
+            "finish_s": 6.044045647000075,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 743.028,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 7,
+          "arrival_s": 7.0001048630001605,
+          "dispatch_s": 7.000144594000176,
+          "queue_s": 3.973100001530838e-05,
+          "reply": {
+            "start_s": 7.000152082000113,
+            "finish_s": 7.705076713999915,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 414.267,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "protect_5s",
+      "owner_delay_s": 7,
+      "cpu_s": 3.4624555859999973,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.00040711599967835355,
+          "dispatch_s": 5.000141391999932,
+          "queue_s": 4.999734276000254,
+          "reply": {
+            "start_s": 5.000168935999682,
+            "finish_s": 6.028533559999687,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 738.296,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 7,
+          "arrival_s": 7.000109265999981,
+          "dispatch_s": 7.000167112999861,
+          "queue_s": 5.784699987998465e-05,
+          "reply": {
+            "start_s": 7.0001756009996825,
+            "finish_s": 7.700571234999643,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 414.697,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "admit_on_pressure",
+      "owner_delay_s": 7,
+      "cpu_s": 3.4623104379999936,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.0004374180002741923,
+          "dispatch_s": 0.0004438490000211459,
+          "queue_s": 6.430999746953603e-06,
+          "reply": {
+            "start_s": 0.0004470610001590103,
+            "finish_s": 1.0289885950001008,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 738.662,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 7,
+          "arrival_s": 7.000095775000318,
+          "dispatch_s": 7.000135075000344,
+          "queue_s": 3.930000002583256e-05,
+          "reply": {
+            "start_s": 7.00014292700007,
+            "finish_s": 7.702985484000237,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 413.696,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "protect_5s",
+      "owner_delay_s": 2,
+      "cpu_s": 2.742423877000002,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.00044427800003177254,
+          "dispatch_s": 2.3382612689997586,
+          "queue_s": 2.337816990999727,
+          "reply": {
+            "start_s": 2.3382669200000237,
+            "finish_s": 3.3686416890000146,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 737.626,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 2,
+          "arrival_s": 2.0000889899997674,
+          "dispatch_s": 2.0001249739998457,
+          "queue_s": 3.598400007831515e-05,
+          "reply": {
+            "start_s": 2.0001329100000476,
+            "finish_s": 2.3381840150000244,
+            "slot": 0,
+            "reused": 102,
+            "prefilled": 5,
+            "prefill_ms": 48.942,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "admit_on_pressure",
+      "owner_delay_s": 2,
+      "cpu_s": 3.492556726999995,
+      "calls": [
+        {
+          "task": "find_first_in_sorted",
+          "scheduled_s": 0,
+          "arrival_s": 0.00045208199981061625,
+          "dispatch_s": 0.00045838400001230184,
+          "queue_s": 6.302000201685587e-06,
+          "reply": {
+            "start_s": 0.00046247499994933605,
+            "finish_s": 1.034141850999731,
+            "slot": 0,
+            "reused": 6,
+            "prefilled": 189,
+            "prefill_ms": 737.33,
+            "generated": 12,
+            "output": " This Python program defines a function `find_first_in_sorted`"
+          }
+        },
+        {
+          "task": "bitcount",
+          "scheduled_s": 2,
+          "arrival_s": 2.0001120920001085,
+          "dispatch_s": 2.000153052999849,
+          "queue_s": 4.096099974049139e-05,
+          "reply": {
+            "start_s": 2.0001600370001142,
+            "finish_s": 2.709305808999943,
+            "slot": 1,
+            "reused": 6,
+            "prefilled": 101,
+            "prefill_ms": 414.675,
+            "generated": 12,
+            "output": " This Python program defines a function `bitcount` that takes"
+          }
+        }
+      ]
+    }
+  ]
+}

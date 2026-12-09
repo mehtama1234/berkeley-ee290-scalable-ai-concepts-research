@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-review-history-checkpoint-v1.schema.json",
+  "title": "AetherStack provider-review history checkpoint v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "sequence", "custodian_id", "created_at", "tenant_id", "bundle_sha256",
+    "export_sha256", "signer_trust_manifest_sha256", "page_count", "attempt_count",
+    "newest_attempt_audit_id", "oldest_attempt_audit_id", "previous_checkpoint_sha256",
+    "evidence_use_authorized", "held_out_execution_authorized", "production_access_granted",
+    "checkpoint_sha256"
+  ],
+  "properties": {
+    "schema": { "const": "aetherstack.provider-review-history-checkpoint/1" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "custodian_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "tenant_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "bundle_sha256": { "$ref": "#/$defs/sha256" },
+    "export_sha256": { "$ref": "#/$defs/sha256" },
+    "signer_trust_manifest_sha256": { "$ref": "#/$defs/sha256" },
+    "page_count": { "type": "integer", "minimum": 1 },
+    "attempt_count": { "type": "integer", "minimum": 0 },
+    "newest_attempt_audit_id": { "type": ["integer", "null"], "minimum": 1 },
+    "oldest_attempt_audit_id": { "type": ["integer", "null"], "minimum": 1 },
+    "previous_checkpoint_sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+    "evidence_use_authorized": { "const": false },
+    "held_out_execution_authorized": { "const": false },
+    "production_access_granted": { "const": false },
+    "checkpoint_sha256": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

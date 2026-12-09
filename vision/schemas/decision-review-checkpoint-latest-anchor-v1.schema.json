@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-checkpoint-latest-anchor-v1.schema.json",
+  "title": "Decision review checkpoint latest anchor v1",
+  "description": "Custodian-signed claim that an exact signed registry checkpoint was the latest at observation time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "anchor_id", "custodian_id", "anchor_sequence", "previous_anchor_receipt_sha256", "observed_at", "valid_until", "anchor_reference", "checkpoint_sha256", "checkpoint_sequence", "registry_sha256", "entry_count", "latest_checkpoint_claim", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-checkpoint-latest-anchor/1"},
+    "anchor_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "anchor_sequence": {"type": "integer", "minimum": 1},
+    "previous_anchor_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "anchor_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry_count": {"type": "integer", "minimum": 0},
+    "latest_checkpoint_claim": {"const": true},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

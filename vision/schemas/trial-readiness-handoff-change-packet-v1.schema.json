@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-handoff-change-packet-v1.schema.json",
+  "title": "AetherStack trial readiness handoff change packet v1",
+  "description": "Digest-pinned, tenant-scoped delta between the latest coordinator-acknowledged handoff and current readiness metadata. It contains no evidence bytes or private reference strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "acknowledgement", "current_protocol_sha256", "current_handoff_sha256", "status", "change_count", "changes", "authorization", "evidence_boundary", "change_packet_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.trial-readiness-handoff-change-packet/1"},
+    "acknowledgement": {
+      "type": "object",
+      "required": ["audit_id", "actor_sub", "occurred_at", "protocol_sha256", "handoff_sha256", "is_current"],
+      "properties": {
+        "audit_id": {"type": "integer", "minimum": 1},
+        "actor_sub": {"type": "string"},
+        "occurred_at": {"type": "string"},
+        "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "is_current": {"type": "boolean"}
+      }
+    },
+    "current_protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "current_handoff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["current", "changed_since_review"]},
+    "change_count": {"type": "integer", "minimum": 0},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category"],
+        "properties": {
+          "category": {"enum": [
+            "protocol_changed", "registration_status_changed", "completed_field_count_changed",
+            "required_field_count_changed", "missing_fields_changed", "coverage_changed",
+            "owner_action_removed", "owner_action_added", "citation_count_changed",
+            "citation_history_changed", "latest_citation_changed", "latest_citation_reference_changed",
+            "latest_claimed_digest_changed", "latest_source_check_changed", "handoff_digest_changed"
+          ]},
+          "field_name": {"type": "string"},
+          "owner": {"type": "string"},
+          "audit_id": {"type": "integer", "minimum": 1},
+          "before_audit_id": {"type": ["integer", "null"], "minimum": 1},
+          "after_audit_id": {"type": ["integer", "null"], "minimum": 1},
+          "claimed_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "current_source_check_status": {"type": "string"},
+          "current_source_bytes_verified": {"type": "boolean"},
+          "before": {},
+          "after": {},
+          "before_count": {"type": "integer", "minimum": 0},
+          "after_count": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_rights_verified", "held_out_execution_authorized", "production_access_granted"],
+      "properties": {
+        "data_rights_verified": {"const": false},
+        "held_out_execution_authorized": {"const": false},
+        "production_access_granted": {"const": false}
+      }
+    },
+    "evidence_boundary": {"type": "string"},
+    "change_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "aetherstack.external-audit-evidence-index/1",
+  "package_id": "external-audit-evidence-UNSET",
+  "artifacts": {},
+  "unknowns": [
+    {"role":"provider_intake","accountable_owner":"UNASSIGNED","reason":"Awaiting reviewed provider intake from the responsible audit owner.","follow_up_reference":"UNSET"},
+    {"role":"controller_checkpoint","accountable_owner":"UNASSIGNED","reason":"Awaiting the signed controller ledger checkpoint.","follow_up_reference":"UNSET"},
+    {"role":"retrieved_checkpoint","accountable_owner":"UNASSIGNED","reason":"Awaiting an independently retrieved checkpoint copy.","follow_up_reference":"UNSET"},
+    {"role":"provider_receipt","accountable_owner":"UNASSIGNED","reason":"Awaiting the provider retention receipt.","follow_up_reference":"UNSET"},
+    {"role":"provider_observation","accountable_owner":"UNASSIGNED","reason":"Awaiting signed provider readback observation.","follow_up_reference":"UNSET"},
+    {"role":"checkpoint_public_key","accountable_owner":"UNASSIGNED","reason":"Awaiting checkpoint signer public key and independent pin provenance.","follow_up_reference":"UNSET"},
+    {"role":"provider_public_key","accountable_owner":"UNASSIGNED","reason":"Awaiting provider observation public key and independent pin provenance.","follow_up_reference":"UNSET"},
+    {"role":"retention_attestation","accountable_owner":"UNASSIGNED","reason":"Awaiting custodian-signed retention attestation.","follow_up_reference":"UNSET"},
+    {"role":"attestor_public_key","accountable_owner":"UNASSIGNED","reason":"Awaiting the retention attestor public key and independent pin provenance.","follow_up_reference":"UNSET"},
+    {"role":"custody_receipt","accountable_owner":"UNASSIGNED","reason":"Awaiting the key custody receipt for the retention attestor.","follow_up_reference":"UNSET"},
+    {"role":"custody_signature","accountable_owner":"UNASSIGNED","reason":"Awaiting the signature on the attestor key custody receipt.","follow_up_reference":"UNSET"},
+    {"role":"custody_signer_public_key","accountable_owner":"UNASSIGNED","reason":"Awaiting the custody receipt signing key and independent pin provenance.","follow_up_reference":"UNSET"},
+    {"role":"custody_trust_manifest","accountable_owner":"UNASSIGNED","reason":"Awaiting the independently pinned trust manifest for the custody signer.","follow_up_reference":"UNSET"}
+  ]
+}

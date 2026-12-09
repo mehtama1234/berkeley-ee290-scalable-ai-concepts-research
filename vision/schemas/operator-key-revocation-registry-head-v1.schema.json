@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-key-revocation-registry-head-v1.schema.json",
+  "title": "Operator key revocation registry head attestation v1",
+  "description": "Separate witness signature over an identity-authority-signed revocation registry sequence and digest, with predecessor continuity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "identity_authority_id", "registry_sha256", "registry_sequence", "previous_registry_sha256", "previous_head_receipt_sha256", "attestor_id", "attested_at", "valid_until", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-key-revocation-registry-head/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "identity_authority_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_sequence": {"type": "integer", "minimum": 1},
+    "previous_registry_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "previous_head_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "attestor_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "attested_at": {"type": "string", "format": "date-time"},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"registry_sequence": {"const": 1}}}, "then": {"properties": {"previous_registry_sha256": {"const": null}, "previous_head_receipt_sha256": {"const": null}}}},
+    {"if": {"properties": {"registry_sequence": {"minimum": 2}}}, "then": {"properties": {"previous_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "previous_head_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/restore-acceptance-v1.schema.json",
+  "title": "Tenant-scoped restore acceptance statement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "rationale", "review_scope", "evidence_reference", "evidence_sha256"],
+  "properties": {
+    "status": {"enum": ["accepted", "blocked"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "review_scope": {"type": "string", "minLength": 1, "maxLength": 500},
+    "evidence_reference": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

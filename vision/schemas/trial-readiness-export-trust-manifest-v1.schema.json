@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trial-readiness-export-trust-manifest-v1.schema.json",
+  "title": "AetherStack trial readiness export trust manifest v1",
+  "description": "An organization-managed signer allowlist. Trust it only when its exact file SHA-256 is pinned through an independent channel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manifest_id",
+    "issued_at",
+    "expires_at",
+    "keys"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aetherstack.trial-readiness-trust-manifest/1"
+    },
+    "manifest_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_id",
+          "owner",
+          "allowed_artifacts",
+          "valid_from",
+          "valid_until",
+          "revoked"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "allowed_artifacts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "coordinator_handoff",
+                "coordinator_change_packet",
+                "decision_review_repeatability_comparison",
+                "decision_review_compatibility_approval",
+                "decision_review_registry_checkpoint",
+                "decision_review_checkpoint_acceptance_receipt",
+                "trust_manifest_pin_approval_receipt",
+                "decision_review_checkpoint_retention_receipt",
+                "decision_review_checkpoint_latest_anchor",
+                "deployment_identity_checkpoint_pin_provenance",
+                "deployment_identity_runtime_source_configuration",
+                "runtime_identity_acceptance",
+                "operator_key_custody_attestation",
+                "operator_key_identity_binding",
+                "operator_key_revocation_registry",
+                "operator_key_revocation_registry_head",
+                "operator_key_revocation_head_anchor_checkpoint",
+                "operator_key_revocation_head_anchor_floor_receipt",
+                "operator_key_revocation_head_anchor_provider_review",
+                "recovery_recipient_restore_drill_receipt",
+                "signer_rotation_review_acknowledgement",
+                "executor_key_rotation_approval",
+                "provider_audit_operator_review_attestation",
+                "provider_review_history_checkpoint",
+                "lab09_calibration_review_attestation",
+                "lab09_configuration_proposal_acceptance",
+                "trial_input_preflight_report",
+                "decision_outcome_preflight_report",
+                "preflight_pin_deployment_provenance",
+                "deployment_identity_configuration_acknowledgement",
+                "controller_fetch_identity_acceptance",
+                "runtime_identity_acceptance_pin_recovery",
+                "runtime_identity_acceptance_recovery_registry_pin_provenance",
+                "runtime_identity_acceptance_recovery_registry_pin_configuration",
+                "platform_owner_evidence_acceptance",
+                "platform_owner_acceptance_deployment_provenance",
+                "platform_owner_acceptance_deployment_provenance_recovery",
+                "external_audit_pin_origin_review",
+                "external_audit_pin_policy_rotation",
+                "external_audit_pin_review_registry_checkpoint",
+                "source_evidence_rights_decision",
+                "source_evidence_capture_attestation",
+                "provider_review_evidence_manifest_pin",
+                "source_evidence_rights_pin_checkpoint_head",
+                "source_evidence_rights_pin_runtime_pin_approval",
+                "source_evidence_rights_pin_approval_digest_checkpoint_pin_witness",
+                "lab09_split_custody_attestation",
+                "lab09_runtime_trust_pin_custody_approval",
+                "lab09_runtime_pin_origin_review",
+                "lab09_runtime_pin_origin_review_registry_checkpoint",
+                "lab09_runtime_pin_review_deployment_policy",
+                "lab09_runtime_pin_review_deployment_policy_succession_checkpoint"
+              ]
+            }
+          },
+          "authorized_roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "executor_key_owner",
+                "independent_security_approver"
+              ]
+            }
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

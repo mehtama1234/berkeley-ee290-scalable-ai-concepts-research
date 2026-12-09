@@ -1,0 +1,36 @@
+# Prometheus ServiceMonitor scraping /metrics from router-go, guardrails, and orchestrator.
+# Requires Prometheus Operator CRDs (monitoring.coreos.com/v1).
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aetherstack-plane-metrics
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/part-of: aetherstack
+    release: prometheus
+spec:
+  namespaceSelector:
+    matchNames:
+      - aetherstack
+  selector:
+    matchLabels:
+      aetherstack.io/metrics: "true"
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - router-go
+          - guardrails
+          - orchestrator
+  endpoints:
+    - port: http
+      path: /metrics
+      scheme: http
+      interval: 15s
+      scrapeTimeout: 10s
+      honorLabels: false
+      metricRelabelings:
+        # Guard against accidental high-cardinality prompt/user labels if ever added
+        - action: labeldrop
+          regex: "(raw_prompt|user_email|authorization)"

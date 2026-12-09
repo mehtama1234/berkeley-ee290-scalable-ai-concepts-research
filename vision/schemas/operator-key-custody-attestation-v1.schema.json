@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/operator-key-custody-attestation-v1.schema.json",
+  "title": "Operator key-custody attestation receipt v1",
+  "description": "Signed, scoped statement about exact public key bytes and organizational custody controls. Authentication proves who made the statement, not the truth of physical custody claims.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "attestor_id", "attestor_role", "attested_at", "key_owner_id", "key_id", "key_algorithm", "public_key_sha256", "provenance_method", "custody_scope", "access_review_reference", "valid_until", "trust_manifest_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.operator-key-custody-attestation/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "attestor_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "attestor_role": {"enum": ["Independent Pin Witness", "Trust Policy Approver"]},
+    "attested_at": {"type": "string", "format": "date-time"},
+    "key_owner_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "key_algorithm": {"enum": ["Ed25519", "X25519"]},
+    "public_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance_method": {"enum": ["organization_hsm", "cloud_kms", "offline_generation"]},
+    "custody_scope": {"type": "string", "minLength": 1, "maxLength": 500},
+    "access_review_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "valid_until": {"type": "string", "format": "date-time"},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

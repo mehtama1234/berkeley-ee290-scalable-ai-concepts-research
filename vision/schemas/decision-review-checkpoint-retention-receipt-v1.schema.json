@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/decision-review-checkpoint-retention-receipt-v1.schema.json",
+  "title": "Decision review checkpoint retention receipt v1",
+  "description": "Detached, authenticated custodian statement recording retention of exact checkpoint bytes.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "custodian_id", "recorded_at", "retention_until", "retention_reference", "checkpoint_sha256", "checkpoint_signature_sha256", "registry_sha256", "entry_count", "event", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.decision-review-checkpoint-retention-receipt/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "custodian_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "retention_until": {"type": "string", "format": "date-time"},
+    "retention_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "checkpoint_signature_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entry_count": {"type": "integer", "minimum": 0},
+    "event": {"const": "retained"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

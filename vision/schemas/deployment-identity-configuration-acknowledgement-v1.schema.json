@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/deployment-identity-configuration-acknowledgement-v1.schema.json",
+  "title": "Deployment identity configuration acknowledgement v1",
+  "description": "An expiring platform-owner review of the runtime workload OIDC issuer, JWKS, audience, claims, environment, and deployment trust-manifest digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "environment_id", "reviewer_id", "reviewer_role", "issuer", "jwks_url", "audience", "workload_identity_claim", "deployment_revision_claim", "deployment_trust_manifest_sha256", "runtime_identity_acceptance_receipt_sha256", "reviewed_at", "expires_at", "rationale", "trust_manifest_sha256", "supersedes_receipt_sha256", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.deployment-identity-configuration-acknowledgement/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "environment_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewer_role": {"const": "platform_identity_owner"},
+    "issuer": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 500},
+    "jwks_url": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 1000},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 500},
+    "workload_identity_claim": {"const": "workload_identity"},
+    "deployment_revision_claim": {"const": "deployment_revision"},
+    "deployment_trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "runtime_identity_acceptance_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "supersedes_receipt_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

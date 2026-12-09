@@ -1,0 +1,138 @@
+name: Multi-Plane CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  router-go:
+    name: Go Serving Router (Plane 4)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/router-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/router-go/go.mod
+          cache: false
+      - name: Run Go unit and race tests
+        run: go test -v -race ./...
+      - name: Run Go static vet
+        run: go vet ./...
+      - name: Build router binary
+        run: go build -o /tmp/router-go .
+
+  services-python:
+    name: Python Services (Common, Guardrails, Orchestrator, Audit Retention)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python service dependencies
+        run: python -m pip install -r app/backend/requirements.txt
+      - name: Verify audit_retention package imports
+        run: python -c "import services.audit_retention, services.audit_retention.custody_adapters, services.audit_retention.external_sink, services.audit_retention.provider_adapter, services.audit_retention.registry"
+      - name: Run Python service test suite
+        run: python -m pytest -v services/common services/guardrails services/orchestrator services/audit_retention app/backend/tests/test_shadow_evaluator.py
+
+  k8s-manifest-lint:
+    name: Kubernetes Manifest Security & Schema Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML
+        run: python -m pip install pyyaml
+      - name: Validate deploy/k8s manifests and pod security contexts
+        run: |
+          python - <<'PY'
+          import glob
+          import sys
+          import yaml
+
+          files = sorted(glob.glob("deploy/k8s/*.yaml"))
+          assert files, "No YAML manifests found under deploy/k8s/"
+
+          docs = []
+          for path in files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  loaded = [doc for doc in yaml.safe_load_all(fh) if doc is not None]
+              for idx, doc in enumerate(loaded):
+                  assert isinstance(doc, dict), f"{path}[{idx}] is not a YAML mapping"
+                  docs.append((path, idx, doc))
+
+          assert len(docs) >= 26, f"Expected >= 26 valid Kubernetes docs, found {len(docs)}"
+
+          deployment_count = 0
+          container_count = 0
+          for path, idx, doc in docs:
+              api_version = doc.get("apiVersion")
+              kind = doc.get("kind")
+              metadata = doc.get("metadata") or {}
+              name = metadata.get("name")
+              assert api_version and isinstance(api_version, str), f"{path}[{idx}] missing apiVersion"
+              assert kind and isinstance(kind, str), f"{path}[{idx}] missing kind"
+              assert name and isinstance(name, str), f"{path}[{idx}] missing metadata.name"
+
+              if kind == "Deployment":
+                  deployment_count += 1
+                  pod_spec = (doc.get("spec") or {}).get("template", {}).get("spec") or {}
+                  pod_sc = pod_spec.get("securityContext") or {}
+                  containers = pod_spec.get("containers") or []
+                  assert containers, f"{path}[{idx}] Deployment/{name} has no containers"
+                  for container in containers:
+                      container_count += 1
+                      cname = container.get("name", "<unnamed>")
+                      c_sc = container.get("securityContext") or {}
+                      effective_non_root = c_sc.get("runAsNonRoot", pod_sc.get("runAsNonRoot"))
+                      assert effective_non_root is True, (
+                          f"{path} Deployment/{name} container {cname} must set runAsNonRoot: true"
+                      )
+                      assert c_sc.get("readOnlyRootFilesystem") is True, (
+                          f"{path} Deployment/{name} container {cname} must set readOnlyRootFilesystem: true"
+                      )
+                      assert c_sc.get("allowPrivilegeEscalation") is False, (
+                          f"{path} Deployment/{name} container {cname} must set allowPrivilegeEscalation: false"
+                      )
+
+          assert deployment_count > 0, "Expected at least one Deployment manifest"
+          print(
+              f"k8s-manifest-lint PASS: {len(docs)} docs across {len(files)} files, "
+              f"{deployment_count} Deployments / {container_count} containers verified."
+          )
+          PY
+
+  e2e-flywheel-smoke:
+    name: Four-Service E2E Flywheel Smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/router-go/go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: python -m pip install -r app/backend/requirements.txt
+      - name: Run live four-service closed-loop flywheel smoke
+        run: python3 scripts/e2e_flywheel_smoke.py

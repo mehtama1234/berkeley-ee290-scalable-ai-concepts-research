@@ -1,0 +1,500 @@
+# AetherStack Hardened Kubernetes Deployments and Services
+#
+# STATUS: Reference deployment template. Every workload pins:
+#   - Non-root UID/GID (1000:1000) with RuntimeDefault seccomp
+#   - readOnlyRootFilesystem: true and allowPrivilegeEscalation: false
+#   - All Linux capabilities dropped
+#   - automountServiceAccountToken: false
+#   - AETHERSTACK_PRODUCTION_GATES_AUTHORIZED="false" (must remain false until
+#     all 5 production gates are independently verified and recorded)
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: workbench-api
+  namespace: aetherstack
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: router-go
+  namespace: aetherstack
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: guardrails
+  namespace: aetherstack
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orchestrator
+  namespace: aetherstack
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workbench-api
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: workbench-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: workbench-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aetherstack
+        app.kubernetes.io/component: workbench-api
+    spec:
+      serviceAccountName: workbench-api
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: workbench-api
+          image: ghcr.io/mehtama1234/aetherstack-workbench-api:v1.0.0-placeholder
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app.backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: AETHERSTACK_PRODUCTION_GATES_AUTHORIZED
+              value: "false"
+            - name: AETHERSTACK_ORCHESTRATOR_STATUS_URL
+              value: "http://orchestrator.aetherstack.svc.cluster.local:8092/v1/flywheel/status"
+            - name: AETHERSTACK_GUARDRAILS_CHECK_URL
+              value: "http://guardrails.aetherstack.svc.cluster.local:8091/v1/check"
+            - name: AETHERSTACK_ROUTER_CHAT_URL
+              value: "http://router-go.aetherstack.svc.cluster.local:8090/v1/chat/completions"
+            - name: AETHERSTACK_DECISION_DB_PATH
+              value: "/var/lib/aetherstack/state/aetherstack_decisions.sqlite3"
+            - name: AETHERSTACK_PRIVATE_EVIDENCE_ROOT
+              value: "/var/lib/aetherstack/private-evidence"
+            - name: AETHERSTACK_OPERATOR_GOVERNANCE_ROOT
+              value: "/var/lib/aetherstack/operator-governance"
+          envFrom:
+            - configMapRef:
+                name: aetherstack-oidc-and-custody-config
+            - secretRef:
+                name: aetherstack-workbench-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: state
+              mountPath: /var/lib/aetherstack/state
+            - name: private-evidence
+              mountPath: /var/lib/aetherstack/private-evidence
+            - name: operator-governance
+              mountPath: /var/lib/aetherstack/operator-governance
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: state
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: private-evidence
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: operator-governance
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workbench-api
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: workbench-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: workbench-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: router-go
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: router-go
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: router-go
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aetherstack
+        app.kubernetes.io/component: router-go
+    spec:
+      serviceAccountName: router-go
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: router-go
+          image: ghcr.io/mehtama1234/aetherstack-router-go:v1.0.0-placeholder
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--addr"
+            - "0.0.0.0:8090"
+            - "--prefill-workers"
+            - "4"
+            - "--decode-workers"
+            - "4"
+            - "--rdma-gbps"
+            - "400"
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: AETHERSTACK_PRODUCTION_GATES_AUTHORIZED
+              value: "false"
+            - name: AETHERSTACK_CHAT_HEALTH_PATH
+              value: "/health"
+          envFrom:
+            - configMapRef:
+                name: aetherstack-oidc-and-custody-config
+            - secretRef:
+                name: aetherstack-router-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: router-go
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: router-go
+    aetherstack.io/metrics: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: router-go
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guardrails
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: guardrails
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: guardrails
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aetherstack
+        app.kubernetes.io/component: guardrails
+    spec:
+      serviceAccountName: guardrails
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: guardrails
+          image: ghcr.io/mehtama1234/aetherstack-guardrails:v1.0.0-placeholder
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "services/guardrails/sidecar.py", "--host", "0.0.0.0", "--port", "8091"]
+          ports:
+            - name: http
+              containerPort: 8091
+              protocol: TCP
+          env:
+            - name: AETHERSTACK_PRODUCTION_GATES_AUTHORIZED
+              value: "false"
+            - name: AETHERSTACK_ORCHESTRATOR_FAILURES_URL
+              value: "http://orchestrator.aetherstack.svc.cluster.local:8092/v1/flywheel/failures"
+          envFrom:
+            - configMapRef:
+                name: aetherstack-oidc-and-custody-config
+            - secretRef:
+                name: aetherstack-guardrails-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: guardrails
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: guardrails
+    aetherstack.io/metrics: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: guardrails
+  ports:
+    - name: http
+      port: 8091
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: orchestrator
+spec:
+  # Single active replica to preserve deterministic single-writer JSONL queue ordering.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: orchestrator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: aetherstack
+        app.kubernetes.io/component: orchestrator
+    spec:
+      serviceAccountName: orchestrator
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orchestrator
+          image: ghcr.io/mehtama1234/aetherstack-orchestrator:v1.0.0-placeholder
+          imagePullPolicy: IfNotPresent
+          command:
+            - "python3"
+            - "services/orchestrator/server.py"
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8092"
+            - "--router-url"
+            - "http://router-go.aetherstack.svc.cluster.local:8090"
+            - "--guardrails-url"
+            - "http://guardrails.aetherstack.svc.cluster.local:8091"
+            - "--control-plane-url"
+            - "http://workbench-api.aetherstack.svc.cluster.local:8000"
+            - "--queue-path"
+            - "/var/lib/aetherstack/state/team/rlvr_curriculum_queue.jsonl"
+          ports:
+            - name: http
+              containerPort: 8092
+              protocol: TCP
+          env:
+            - name: AETHERSTACK_PRODUCTION_GATES_AUTHORIZED
+              value: "false"
+            - name: AETHERSTACK_CURRICULUM_QUEUE
+              value: "/var/lib/aetherstack/state/team/rlvr_curriculum_queue.jsonl"
+          envFrom:
+            - configMapRef:
+                name: aetherstack-oidc-and-custody-config
+            - secretRef:
+                name: aetherstack-orchestrator-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: orchestrator-state
+              mountPath: /var/lib/aetherstack/state
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: orchestrator-state
+          emptyDir:
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: orchestrator
+    aetherstack.io/metrics: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: orchestrator
+  ports:
+    - name: http
+      port: 8092
+      targetPort: http
+      protocol: TCP

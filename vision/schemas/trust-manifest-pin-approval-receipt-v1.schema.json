@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trust-manifest-pin-approval-receipt-v1.schema.json",
+  "title": "Trust manifest pin approval receipt v1",
+  "description": "Detached, authenticated organizational approval for one exact trust-manifest digest.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "receipt_id", "approver_id", "approved_at", "approval_reference", "rollover_packet_sha256", "manifest_id", "manifest_sha256", "previous_manifest_sha256", "decision", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.trust-manifest-pin-approval-receipt/1"},
+    "receipt_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approver_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "approved_at": {"type": "string", "format": "date-time"},
+    "approval_reference": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rollover_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "manifest_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "decision": {"const": "approved"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

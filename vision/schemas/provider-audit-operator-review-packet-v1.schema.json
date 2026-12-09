@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/provider-audit-operator-review-packet-v1.schema.json",
+  "title": "Provider audit retention operator review packet v1",
+  "description": "Digest-bound evidence inventory for human review. A valid packet is not operator approval or a production gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "packet_id", "created_at", "review_status", "provider_intake", "adapter_acceptance", "audit_export", "checkpoint", "provider_receipt_evidence", "provider_observation", "checkpoint_public_key", "provider_public_key", "retention_attestation", "custodian_public_key", "custodian_key_custody", "review_assignments"],
+  "properties": {
+    "schema": {"const": "aetherstack.provider-audit-operator-review-packet/1"},
+    "packet_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "created_at": {"type": "string", "format": "date-time"},
+    "review_status": {"const": "pending_operator_review"},
+    "provider_intake": {"$ref": "#/$defs/artifact"},
+    "adapter_acceptance": {"$ref": "#/$defs/artifact"},
+    "audit_export": {"$ref": "#/$defs/artifact"},
+    "checkpoint": {"$ref": "#/$defs/artifact"},
+    "provider_receipt_evidence": {"$ref": "#/$defs/artifact"},
+    "provider_observation": {"$ref": "#/$defs/artifact"},
+    "checkpoint_public_key": {"$ref": "#/$defs/artifact"},
+    "provider_public_key": {"$ref": "#/$defs/artifact"},
+    "retention_attestation": {"$ref": "#/$defs/artifact"},
+    "custodian_public_key": {"$ref": "#/$defs/artifact"},
+    "custodian_key_custody": {"type": "object", "additionalProperties": false,
+      "required": ["receipt", "signature", "signer_public_key", "trust_manifest", "trust_manifest_sha256"],
+      "properties": {
+        "receipt": {"$ref": "#/$defs/artifact"},
+        "signature": {"$ref": "#/$defs/artifact"},
+        "signer_public_key": {"$ref": "#/$defs/artifact"},
+        "trust_manifest": {"$ref": "#/$defs/artifact"},
+        "trust_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+    "review_assignments": {"type": "object", "additionalProperties": false,
+      "required": ["decision_owner", "security_reviewer", "identity_reviewer", "audit_custodian", "data_steward"],
+      "properties": {
+        "decision_owner": {"type": "string", "minLength": 1, "maxLength": 200},
+        "security_reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+        "identity_reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+        "audit_custodian": {"type": "string", "minLength": 1, "maxLength": 200},
+        "data_steward": {"type": "string", "minLength": 1, "maxLength": 200}}}
+  },
+  "$defs": {"artifact": {"type": "object", "additionalProperties": false,
+    "required": ["reference", "sha256"], "properties": {
+      "reference": {"type": "string", "minLength": 1, "maxLength": 1000},
+      "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}

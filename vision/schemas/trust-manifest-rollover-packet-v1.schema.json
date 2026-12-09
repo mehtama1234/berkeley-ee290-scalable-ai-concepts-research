@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/trust-manifest-rollover-packet-v1.schema.json",
+  "title": "AetherStack pinned trust-manifest rollover packet v1",
+  "description": "Exact-byte and policy-diff packet for external review of a proposed signer-manifest rollover.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "current", "proposed", "transition_review", "exact_bytes_match_supplied_digests", "current_pin_provenance_authenticated", "proposed_pin_independently_approved", "proposed_manifest_activated", "authorization_changed", "rollover_packet_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.trust-manifest-rollover-packet/1"},
+    "current": {"$ref": "#/$defs/manifest"}, "proposed": {"$ref": "#/$defs/manifest"},
+    "transition_review": {"type": "object"},
+    "exact_bytes_match_supplied_digests": {"const": true},
+    "current_pin_provenance_authenticated": {"const": false},
+    "proposed_pin_independently_approved": {"const": false},
+    "proposed_manifest_activated": {"const": false},
+    "authorization_changed": {"const": false},
+    "rollover_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {"manifest": {"type": "object", "additionalProperties": false, "required": ["manifest_id", "sha256"], "properties": {"manifest_id": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}

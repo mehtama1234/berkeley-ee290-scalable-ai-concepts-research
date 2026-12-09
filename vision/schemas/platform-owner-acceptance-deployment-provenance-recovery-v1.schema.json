@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/platform-owner-acceptance-deployment-provenance-recovery-v1.schema.json",
+  "title": "Platform owner acceptance deployment provenance recovery receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "environment_id", "reviewer_id", "reason", "registry_sha256", "checkpoint_sha256", "checkpoint_sequence", "head_attestation_sha256", "head_decision", "previous_pin_sha256", "trust_manifest_sha256", "issued_at", "expires_at", "receipt_sha256"],
+  "properties": {
+    "schema": {"const": "aetherstack.platform-owner-acceptance-deployment-provenance-recovery/1"},
+    "receipt_id": {"type": "string", "minLength": 1},
+    "environment_id": {"type": "string", "minLength": 1},
+    "reviewer_id": {"type": "string", "minLength": 1},
+    "reason": {"enum": ["lost", "expired"]},
+    "registry_sha256": {"$ref": "#/$defs/sha256"},
+    "checkpoint_sha256": {"$ref": "#/$defs/sha256"},
+    "checkpoint_sequence": {"type": "integer", "minimum": 1},
+    "head_attestation_sha256": {"$ref": "#/$defs/sha256"},
+    "head_decision": {"enum": ["authorize", "revoke"]},
+    "previous_pin_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "trust_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "receipt_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

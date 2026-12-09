@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherstack.local/schemas/deadline-policy-v1.schema.json",
+  "title": "AetherStack trial deadline policy",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "deadline_rule", "clock_start", "late_task_treatment", "per_task_deadline_seconds"],
+  "properties": {
+    "schema": { "const": "aetherstack.deadline-policy/1" },
+    "deadline_rule": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "clock_start": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "late_task_treatment": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "per_task_deadline_seconds": { "type": "integer", "minimum": 1, "maximum": 604800 }
+  }
+}

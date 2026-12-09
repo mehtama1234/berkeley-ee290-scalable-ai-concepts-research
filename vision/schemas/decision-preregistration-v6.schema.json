@@ -1,0 +1,356 @@
+{
+  "$defs": {
+    "Lab09ScenarioConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "interactive_batch_size": {
+          "maximum": 512,
+          "minimum": 1,
+          "title": "Interactive Batch Size",
+          "type": "integer"
+        },
+        "large_model_single_sample_success_pct": {
+          "maximum": 99,
+          "minimum": 1,
+          "title": "Large Model Single Sample Success Pct",
+          "type": "number"
+        },
+        "compact_model_single_sample_success_pct": {
+          "maximum": 99,
+          "minimum": 1,
+          "title": "Compact Model Single Sample Success Pct",
+          "type": "number"
+        },
+        "compact_attempt_cost_ratio": {
+          "maximum": 2,
+          "minimum": 0.001,
+          "title": "Compact Attempt Cost Ratio",
+          "type": "number"
+        },
+        "test_time_samples": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Test Time Samples",
+          "type": "integer"
+        },
+        "verifier_noise_penalty_pct": {
+          "maximum": 99,
+          "minimum": 0,
+          "title": "Verifier Noise Penalty Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "interactive_batch_size",
+        "large_model_single_sample_success_pct",
+        "compact_model_single_sample_success_pct",
+        "compact_attempt_cost_ratio",
+        "test_time_samples",
+        "verifier_noise_penalty_pct"
+      ],
+      "title": "Lab09ScenarioConfiguration",
+      "type": "object"
+    },
+    "PolicyConfiguration": {
+      "additionalProperties": false,
+      "description": "Source-pinned bytes defining one arm's model, harness, and policy settings.",
+      "properties": {
+        "source_reference": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Source Reference",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Id"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "source_reference",
+        "source_sha256"
+      ],
+      "title": "PolicyConfiguration",
+      "type": "object"
+    },
+    "VerifierQualityThresholds": {
+      "additionalProperties": false,
+      "description": "Operator-selected upper 95% bounds for descriptive verifier calibration.",
+      "properties": {
+        "maximum_false_accept_upper_95_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Maximum False Accept Upper 95 Pct",
+          "type": "number"
+        },
+        "maximum_false_reject_upper_95_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Maximum False Reject Upper 95 Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "maximum_false_accept_upper_95_pct",
+        "maximum_false_reject_upper_95_pct"
+      ],
+      "title": "VerifierQualityThresholds",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": 2,
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "workload": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Workload",
+      "type": "string"
+    },
+    "acceptance_rule": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Acceptance Rule",
+      "type": "string"
+    },
+    "deadline_rule": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Deadline Rule",
+      "type": "string"
+    },
+    "reversal_condition": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Reversal Condition",
+      "type": "string"
+    },
+    "eligible_task_count": {
+      "maximum": 10000000,
+      "minimum": 1,
+      "title": "Eligible Task Count",
+      "type": "integer"
+    },
+    "minimum_reduction_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum Reduction Pct",
+      "type": "number"
+    },
+    "minimum_acceptance_rate_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum Acceptance Rate Pct",
+      "type": "number"
+    },
+    "minimum_deadline_rate_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum Deadline Rate Pct",
+      "type": "number"
+    },
+    "acceptance_noninferiority_margin_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Acceptance Noninferiority Margin Pct",
+      "type": "number"
+    },
+    "deadline_noninferiority_margin_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Deadline Noninferiority Margin Pct",
+      "type": "number"
+    },
+    "verifier_quality_thresholds": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VerifierQualityThresholds"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lab09_scenario_configuration": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lab09ScenarioConfiguration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bootstrap_seed": {
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Bootstrap Seed",
+      "type": "integer"
+    },
+    "planned_matched_block_count": {
+      "anyOf": [
+        {
+          "maximum": 1000,
+          "minimum": 2,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Planned Matched Block Count"
+    },
+    "policy_configurations": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/PolicyConfiguration"
+          },
+          "propertyNames": {
+            "enum": [
+              "incumbent",
+              "servingPlanner",
+              "aetherstack"
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Configurations"
+    },
+    "predicted_policy": {
+      "enum": [
+        "incumbent",
+        "servingPlanner",
+        "aetherstack",
+        "defer"
+      ],
+      "title": "Predicted Policy",
+      "type": "string"
+    },
+    "prediction_rationale": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Prediction Rationale",
+      "type": "string"
+    },
+    "frozen_trial_protocol_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frozen Trial Protocol Sha256"
+    },
+    "initial_operator_choice": {
+      "anyOf": [
+        {
+          "enum": [
+            "adopt_aetherstack",
+            "adopt_serving_planner",
+            "retain_incumbent",
+            "defer"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Initial Operator Choice"
+    }
+  },
+  "required": [
+    "workload",
+    "acceptance_rule",
+    "deadline_rule",
+    "reversal_condition",
+    "eligible_task_count",
+    "minimum_reduction_pct",
+    "minimum_acceptance_rate_pct",
+    "minimum_deadline_rate_pct",
+    "acceptance_noninferiority_margin_pct",
+    "deadline_noninferiority_margin_pct",
+    "bootstrap_seed",
+    "predicted_policy",
+    "prediction_rationale"
+  ],
+  "title": "Decision preregistration v6",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision-preregistration-v6.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": 6
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "verifier_quality_thresholds",
+          "lab09_scenario_configuration"
+        ]
+      }
+    }
+  ]
+}
