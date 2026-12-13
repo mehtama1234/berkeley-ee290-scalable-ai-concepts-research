@@ -2975,3 +2975,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** add the global keyboard `⌘K` / `Ctrl+K` Quick-Jump Command Palette (`CommandPalette.tsx` + `TopNav.tsx`).
+
+## 2026-12-13 — Add global keyboard Quick-Jump Command Palette (⌘K / Ctrl+K) to TopNav
+
+- Added `app/frontend/src/components/CommandPalette.tsx` implementing a zero-dependency, Signal-Desk-styled accessible modal dialog (`role="dialog"`, `aria-modal="true"`) with global `⌘K` / `Ctrl+K` toggle, `ArrowUp`/`ArrowDown`/`Enter`/`Escape` keyboard navigation, and instant multi-term search across all 6 top-level routes, all 5 AetherStack Product Planes, all 9 interactive Tradeoff Labs (`lab01`–`lab09`), and Light/Dark theme switching.
+- Wired `CommandPalette` into `app/frontend/src/components/TopNav.tsx` with a compact `"Jump ⌘K"` button (`aria-label="Open quick jump palette"`) preserving all existing navigation links, theme toggle, sign-out button, and zero-overflow 320px/390px/1440px layouts.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for direct `@mehtama1234/signal-desk-ui` npm consumption in `app/frontend/`, plus real external enterprise OIDC, WORM custody, and the permissioned held-out operator trial.
