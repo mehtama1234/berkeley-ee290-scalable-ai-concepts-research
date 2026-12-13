@@ -2992,3 +2992,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 -m pytest -v app/backend/tests/test_shadow_router_and_middleware.py app/backend/tests/test_api.py` (33/33 passed) and `git diff --check` pass locally. Synthetic/local fixtures only; `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** add multi-replica PostgreSQL 16 Row-Level Security (RLS) schema & pluggable storage adapter (`deploy/db/001_aetherstack_rls_schema.sql`, `app/backend/storage/postgres_rls.py`), followed by Kubernetes HPA/PDB/TLS Ingress manifests and the `router-go` load-test harness.
+
+## 2026-12-13 — Add PostgreSQL 16 Row-Level Security (RLS) schema and pluggable tenant storage adapter
+
+- Added `deploy/db/001_aetherstack_rls_schema.sql` defining multi-replica PostgreSQL 16 tables (`aetherstack_decision_records`, `aetherstack_audit_events`, `aetherstack_private_evidence_meta`, `aetherstack_restore_acceptances`) with `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, fail-closed `current_setting('app.tenant_id', true)` tenant policies, and `BEFORE UPDATE OR DELETE` triggers enforcing append-only audit immutability.
+- Added `app/backend/storage/postgres_rls.py` (`TenantStorageProtocol`, `PostgresPoolConfig` with strict production TLS validation, `PostgresRLSStorageAdapter` setting transaction-local `set_config('app.tenant_id', ..., true)` before every query and maintaining SHA-256 audit hash chains, plus a static DDL invariant verifier). Offline-testable via an injectable DB-API connection factory without requiring a live Postgres daemon.
+- Added 22 tests in `app/backend/tests/test_postgres_rls_storage.py`.
+- **Validation:** `python3 -m pytest -v app/backend/tests/test_postgres_rls_storage.py` (22/22 passed) and `git diff --check` pass locally. Synthetic/offline DB-API harness only; no live PostgreSQL instance was provisioned, `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** add Kubernetes HorizontalPodAutoscaler, PodDisruptionBudget, and TLS security-header Ingress manifests (`deploy/k8s/hpa-pdb-ingress.yaml`), `deploy/README.md`, and the `router-go` load-test harness (`scripts/load_test_router.py`).
