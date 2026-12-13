@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+# AetherStack Control Plane / Workbench API — Production-Hardened Multi-Stage Image
+# Non-root UID/GID 65532:65532, read-only friendly state paths, zero hardcoded secrets.
+
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /build
+
+COPY app/backend/requirements.txt /build/requirements.txt
+
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/pip install --no-cache-dir -r /build/requirements.txt
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:${PATH}" \
+    AETHERSTACK_PRODUCTION_AUTHORIZED="false" \
+    AETHERSTACK_PRODUCTION_GATES_AUTHORIZED="false"
+
+WORKDIR /app
+
+COPY --from=builder /opt/venv /opt/venv
+COPY app /app/app
+COPY services /app/services
+
+RUN mkdir -p /var/lib/aetherstack/state \
+        /var/lib/aetherstack/private-evidence \
+        /var/lib/aetherstack/operator-governance \
+    && chown -R 65532:65532 /app /var/lib/aetherstack
+
+USER 65532:65532
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=15s --retries=3 \
+    CMD ["python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+
+CMD ["uvicorn", "app.backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

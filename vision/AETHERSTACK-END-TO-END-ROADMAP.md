@@ -3018,3 +3018,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** add multi-stage non-root Dockerfiles (`deploy/docker/`) and local multi-plane `deploy/docker-compose.yml` with PostgreSQL 16 RLS auto-init and deterministic deployment artifact validation, followed by Multi-Plane CI Wave 5/6 regression & OpenAPI contract gates.
+
+## 2026-12-13 — Add multi-stage non-root Dockerfiles, local multi-plane Docker Compose, and deployment artifact validator
+
+- Added three multi-stage, non-root (`USER 65532:65532`) Dockerfiles with `HEALTHCHECK` instructions and zero hardcoded secrets: `deploy/docker/Dockerfile.backend`, `deploy/docker/Dockerfile.router-go`, and `deploy/docker/Dockerfile.services`.
+- Added `deploy/docker-compose.yml` wiring `postgres:16-alpine` (mounting `deploy/db/001_aetherstack_rls_schema.sql` read-only into `/docker-entrypoint-initdb.d/`), `backend`, `router-go`, `guardrails`, and `orchestrator` with `no-new-privileges:true`, healthchecks, `depends_on: condition: service_healthy`, ports matching `deploy/k8s/services.yaml`, and explicit `AETHERSTACK_PRODUCTION_AUTHORIZED="false"` local-only boundaries.
+- Added `scripts/validate_deploy_artifacts.py` (stdlib-compatible YAML validator cross-checking Dockerfiles, Compose, and `deploy/k8s/services.yaml`) and 10 unit/regression tests in `app/backend/tests/test_deploy_artifacts.py`.
+- **Validation:** `python3 scripts/validate_deploy_artifacts.py` (exit 0, `error_count: 0`), `python3 -m pytest -v app/backend/tests/test_deploy_artifacts.py` (10/10 passed), and `git diff --check` clean. Offline artifact validation only; no live container images were pushed or deployed to production, `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** upgrade `.github/workflows/multi-plane-ci.yml` to run Wave 5/6 backend/storage/load-test suites and add the deterministic FastAPI OpenAPI contract verification gate (`scripts/check_openapi_contracts.py` + `app/backend/tests/test_openapi_contracts.py`).
