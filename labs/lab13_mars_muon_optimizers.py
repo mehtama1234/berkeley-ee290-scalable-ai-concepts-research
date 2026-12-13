@@ -68,7 +68,7 @@ def simulate(seed: int = 42) -> dict:
     l_mars = loss_fn(w_mars_m, cond=cond)
 
     return {
-        "lab_id": "lab04_mars_muon_optimizers",
+        "lab_id": "lab13_mars_muon_optimizers",
         "title": "Noisy SGD vs. Variance-Reduced Matrix Orthogonalization (MARS-M)",
         "passed": l_mars < l_sgd,
         "metrics": {

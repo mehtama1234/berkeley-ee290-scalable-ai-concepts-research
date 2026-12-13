@@ -43,7 +43,7 @@ def simulate(seed: int = 42) -> dict:
         x_free -= lr * grad_primary_free
 
     return {
-        "lab_id": "lab02_deepseek_v3_mla_moe_fp8",
+        "lab_id": "lab11_deepseek_v3_mla_moe_fp8",
         "title": "DeepSeek-V3 MLA KV Compression & Aux-Loss-Free Objective Alignment",
         "passed": True,
         "metrics": {

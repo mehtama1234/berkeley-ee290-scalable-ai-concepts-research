@@ -49,7 +49,7 @@ def test_backend_package_imports_without_pythonpath_backend():
 def test_health(client):
     health = client.get("/api/v1/health").json()
     assert health["sha256_integrity_ok"], health["integrity_errors"]
-    assert [health[k] for k in ("papers_count","labs_count","mml_count")] == [13,9,8]
+    assert [health[k] for k in ("papers_count","labs_count","mml_count")] == [13,13,12]
 
 
 def test_lab09_runtime_pin_review_status_is_unconfigured_by_default(client, monkeypatch, tmp_path):
@@ -368,7 +368,7 @@ def test_studio(client):
         for name in [detail["deep_survey"], *detail["notebooklm"]]:
             assert client.get("/static-data/documents/"+name).is_success
         kits.update(detail["notebooklm"])
-    assert len(kits)==24
+    assert len(kits)==36
     assert client.get("/api/v1/mml/missing").status_code==404
 
 

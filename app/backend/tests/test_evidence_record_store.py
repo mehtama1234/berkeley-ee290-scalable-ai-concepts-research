@@ -786,7 +786,7 @@ def test_adapter_cli_publication_failure_never_creates_a_report_eligible_record(
         command = [
             sys.executable, str(ROOT / "scripts/adapt_berkeley_mml.py"),
             "mml/moe-latent-kv-and-sparse-long-context.json",
-            "--revision", "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d",
+            "--revision", "4954ea478ff9e205fe6d5557ce66b2212c5ba7b2",
             "--output", str(output_path),
         ]
     elif producer == "imported_mml":

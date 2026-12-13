@@ -2935,6 +2935,14 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 
 **Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui` adoption, plus external enterprise OIDC, WORM custody, and the real permissioned held-out operator trial.
 
+## 2026-12-13 — Reconcile Wave 1 labs (lab10–lab13), federated evidence lineage (4954ea4), and static snapshots on main
+
+- Renumbered the 4 Wave 1 lab scripts introduced by `39a5003` from colliding prefixes (`lab01`–`lab04`) to `labs/lab10_sonicmoe_io_tile_roofline.py`–`labs/lab13_mars_muon_optimizers.py` and ran `python3 labs/run_all_labs.py` so `data/exports/lab-verification-results.json` preserves all 13 deterministic Zero-GPU labs (`lab01`–`lab09` canonical + `lab10`–`lab13` Wave 1).
+- Re-exported `data/exports/federated-evidence/berkeley-moe-latent-kv-mml.json` against revision `4954ea478ff9e205fe6d5557ce66b2212c5ba7b2`, imported its provenance receipt into `data/evidence/federated-imports/ea/`, rebuilt `validation-report.json` (`adapter_lineage_verified_count: 4`, `0` errors) and `app/frontend/public/static-data/` (now surfacing all 12 MML packets), and updated `test_api.py` (`13` labs, `12` MML packets, `36` NotebookLM files) and `test_evidence_record_store.py`.
+- **Validation:** `python3 -m pytest -q app/backend/tests/test_api.py app/backend/tests/test_simulators.py app/backend/tests/test_evidence_record_store.py` (116/116 passed), `scripts/diagnose_federated_exports.py` (`0` errors, `0` warnings), `scripts/check_federated_report_snapshot.py` (`verified`), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** rebase and merge PR #62 (all 8 illustrated plain-language course units from `signal-desk-ui` `cca78029`) and add the evidence-pinned SOTA Research Landscape & Problem-Solution Atlas.
+
 ## 2026-12-13 — Rebuild static course site from signal-desk-ui (cca78029) with all 8 illustrated plain-language units
 
 - Re-exported `site/` (`index.html`, `unit-1.html` through `unit-8.html`, `sources.html`, `site.json`, `sd-kit/site.{css,js}`) cleanly on top of `main` from `signal-desk-ui` commit `cca780291d1828c42ebc7d24e421085bec516f7e` via `scripts/build_site_from_kit.sh`, adding Units 6–8 (disaggregated serving, long-horizon agent failure compounding, and refusal/safety boundaries) alongside upgraded Units 1–5 while preserving `site/learn.html`, `site/studio.html`, and the entire live React Workbench in `app/frontend/`.

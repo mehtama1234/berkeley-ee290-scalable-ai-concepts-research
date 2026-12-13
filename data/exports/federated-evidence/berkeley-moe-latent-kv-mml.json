@@ -1,6 +1,6 @@
 {
   "boundaries": [
-    "Adapter input packet SHA-256: dfdf6009b59828a6cd245f32db533b025fceac0c80d07f11bd46e758d10e6edc",
+    "Adapter input packet SHA-256: 6474f643082c5ade216bc13468b9aef14f156c7c6450642981ccb6e78f6a9293",
     "The MML packet's review state and claims permission are copied without promotion."
   ],
   "claim": {
@@ -33,7 +33,7 @@
   "origin": {
     "path": "mml/moe-latent-kv-and-sparse-long-context.json",
     "repository": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research",
-    "revision": "8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d"
+    "revision": "4954ea478ff9e205fe6d5557ce66b2212c5ba7b2"
   },
   "record_id": "berkeley:mml:moe-latent-kv-and-sparse-long-context",
   "review": {
@@ -44,7 +44,7 @@
   "source": {
     "inspection_scope": "complete_source_read",
     "sha256": "2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e",
-    "uri": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/8bb71b215fb0c9e1fdfda8db7b6b3941bd87a18d/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md"
+    "uri": "https://github.com/mehtama1234/berkeley-ee290-scalable-ai-concepts-research/blob/4954ea478ff9e205fe6d5557ce66b2212c5ba7b2/research/deep-surveys/moe-latent-kv-and-sparse-long-context.md"
   },
   "uncertainty": {
     "confidence_level": null,
