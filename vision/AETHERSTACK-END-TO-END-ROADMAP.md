@@ -3046,3 +3046,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 -m pytest -v app/backend/tests/test_platform_diagnostics.py app/backend/tests/test_openapi_contracts.py app/backend/tests/test_shadow_router_and_middleware.py` (25/25 passed), `python3 scripts/check_openapi_contracts.py` (exit 0, 68 paths / 76 operations, zero `Duplicate Operation ID` warnings), and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
 
 **Next slice:** add the live Shadow-Policy Cost & Circuit-Breaker Evaluator UI (`ShadowEvaluatorConsole.tsx`) wired to `POST /api/v1/shadow/evaluate` inside `LiveTelemetryPanel.tsx`, followed by the unified Plane 1–5 Grafana + PrometheusRule observability pack.
+
+## 2026-12-13 — Add Live Shadow-Policy Cost & Circuit-Breaker Evaluator console to LiveTelemetryPanel
+
+- Added `app/frontend/src/components/ShadowEvaluatorConsole.tsx` wired to `evaluateShadowPolicy()` (`POST /api/v1/shadow/evaluate`) and mounted it as Section C inside `app/frontend/src/components/LiveTelemetryPanel.tsx`.
+- Provides two inspectable 10-pair presets (`Candidate Cuts Retry Cost (Pass)` vs. `Candidate Trips Circuit Breaker (Reject)`), editable circuit-breaker thresholds (`max_p95_ttft_ms`, `max_cost_multiplier`, `max_guardrail_block_rate`, `max_error_rate`), editable raw JSON payload, and live rendering of total attributed cost (base + failed retry waste + guardrail waste), expected cost per verified solve with 95% paired bootstrap CI, verified pass rate delta, p95 TTFT/TPOT latency delta, `content_sha256`, and explicit `Local / Synthetic Evaluation · claims_allowed: false · External Production Gate: false` provenance badges.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
+
+**Next slice:** add the unified Plane 1–5 Observability Pack (`deploy/observability/grafana-aetherstack-dashboard.json`, `deploy/observability/prometheus-alerts.yaml`) and its deterministic offline validator & pytest suite.
