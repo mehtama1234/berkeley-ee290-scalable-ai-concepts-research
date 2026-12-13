@@ -3027,3 +3027,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 scripts/validate_deploy_artifacts.py` (exit 0, `error_count: 0`), `python3 -m pytest -v app/backend/tests/test_deploy_artifacts.py` (10/10 passed), and `git diff --check` clean. Offline artifact validation only; no live container images were pushed or deployed to production, `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** upgrade `.github/workflows/multi-plane-ci.yml` to run Wave 5/6 backend/storage/load-test suites and add the deterministic FastAPI OpenAPI contract verification gate (`scripts/check_openapi_contracts.py` + `app/backend/tests/test_openapi_contracts.py`).
+
+## 2026-12-13 — Upgrade Multi-Plane CI with Wave 5/6 regression gates, Go router load-test smoke, and OpenAPI contract guard
+
+- Added `scripts/check_openapi_contracts.py` and 12 tests in `app/backend/tests/test_openapi_contracts.py` verifying valid OpenAPI 3.x schema structure, zero duplicate `operationId`s across all 67 paths / 75 operations, presence of 16 core platform endpoints (including Wave 5's `/api/v1/shadow/evaluate`, `/api/v1/telemetry/engine-snapshot`, and `/api/v1/observability/middleware`), and valid JSON schemas on all 24 POST request bodies.
+- Upgraded `.github/workflows/multi-plane-ci.yml` (preserving all 4 existing job names) to run:
+  - `python3 scripts/load_test_router.py --spawn-local --requests 40 --concurrency 4` in `Go Serving Router (Plane 4)`.
+  - `test_shadow_router_and_middleware.py`, `test_postgres_rls_storage.py`, `test_deploy_artifacts.py`, and `test_openapi_contracts.py` (53 tests total) plus `scripts/check_openapi_contracts.py` and `scripts/validate_deploy_artifacts.py` in `Python Services`.
+- **Validation:** `python3 scripts/check_openapi_contracts.py` (exit 0, 67 paths / 75 ops), `python3 scripts/validate_deploy_artifacts.py` (exit 0), `python3 -m pytest -v` on all 4 new suites (53/53 passed), `load_test_router.py --spawn-local --requests 40 --concurrency 4` (40/40 passed), CI YAML parse OK, and `git diff --check` clean. Synthetic/local verification only; `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes cluster rollout, and the permissioned held-out operator workload trial.
