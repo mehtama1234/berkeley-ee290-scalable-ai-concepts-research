@@ -53,12 +53,13 @@ jobs:
         run: python -c "import services.audit_retention, services.audit_retention.custody_adapters, services.audit_retention.external_sink, services.audit_retention.provider_adapter, services.audit_retention.registry"
       - name: Run Python service test suite
         run: python -m pytest -v services/common services/guardrails services/orchestrator services/audit_retention app/backend/tests/test_shadow_evaluator.py
-      - name: Run backend shadow router, Postgres RLS storage, deploy, and OpenAPI contract tests
-        run: python -m pytest -v app/backend/tests/test_shadow_router_and_middleware.py app/backend/tests/test_postgres_rls_storage.py app/backend/tests/test_deploy_artifacts.py app/backend/tests/test_openapi_contracts.py
-      - name: Verify FastAPI OpenAPI and deploy artifact contracts
+      - name: Run backend shadow router, Postgres RLS storage, deploy, diagnostics, observability, and OpenAPI contract tests
+        run: python -m pytest -v app/backend/tests/test_shadow_router_and_middleware.py app/backend/tests/test_postgres_rls_storage.py app/backend/tests/test_deploy_artifacts.py app/backend/tests/test_platform_diagnostics.py app/backend/tests/test_observability_pack.py app/backend/tests/test_openapi_contracts.py
+      - name: Verify FastAPI OpenAPI, deploy, and observability contracts
         run: |
           python3 scripts/check_openapi_contracts.py
           python3 scripts/validate_deploy_artifacts.py
+          python3 scripts/validate_observability_pack.py
 
   k8s-manifest-lint:
     name: Kubernetes Manifest Security & Schema Lint

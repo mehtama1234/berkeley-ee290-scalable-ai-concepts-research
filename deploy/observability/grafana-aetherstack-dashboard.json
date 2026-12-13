@@ -1,0 +1,552 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Unified Plane 1-5 operational telemetry dashboard covering cluster MFU, Go router TTFT/TPOT and prefix-cache locality, vLLM/SGLang KV-cache saturation, Flywheel RLVR leases and preemptions, Guardrails defense layers, shadow-mirror divergence, Workbench backend 429 throttling, and WORM audit-checkpoint freshness. NOTICE: This dashboard monitors runtime telemetry only and does not grant production deployment, tenant onboarding, or data-rights authorization.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 1 compute utilization (MFU %) and Plane 4 RDMA interconnect link bandwidth (Gbps) emitted by cluster telemetry.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "avg(aetherstack_plane1_mfu_pct{namespace=\"$namespace\"})",
+          "legendFormat": "Plane 1 MFU (%)",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(aetherstack_plane4_rdma_link_gbps{namespace=\"$namespace\"})",
+          "legendFormat": "RDMA Link (Gbps)",
+          "refId": "B"
+        }
+      ],
+      "title": "Plane 1 — Cluster MFU & RDMA Interconnect Health",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 4 Go router mean Time-to-First-Token (TTFT ms), P99 inter-token latency (ITL/TPOT ms), and streamed completion tokens/sec.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(aetherstack_router_ttft_ms_sum{namespace=\"$namespace\"}[5m]) / clamp_min(rate(aetherstack_router_ttft_ms_count{namespace=\"$namespace\"}[5m]), 1e-6)",
+          "legendFormat": "Router Mean TTFT (ms)",
+          "refId": "A"
+        },
+        {
+          "expr": "max(aetherstack_plane4_p99_itl_ms{namespace=\"$namespace\"})",
+          "legendFormat": "Plane 4 P99 ITL / TPOT (ms)",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(aetherstack_router_streamed_tokens_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Streamed Tokens / sec",
+          "refId": "C"
+        }
+      ],
+      "title": "Plane 4 — Go Router TTFT, P99 TPOT & Token Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 4 radix prefix-cache hit ratio alongside disaggregated vs. colocated routing rates.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(aetherstack_router_prefix_hits_total{namespace=\"$namespace\"}[5m]) / clamp_min(rate(aetherstack_router_requests_total{namespace=\"$namespace\"}[5m]), 1e-6)",
+          "legendFormat": "Router Prefix-Cache Hit Rate",
+          "refId": "A"
+        },
+        {
+          "expr": "avg(vllm:prefix_cache_hit_rate{namespace=\"$namespace\"})",
+          "legendFormat": "vLLM Prefix-Cache Hit Rate",
+          "refId": "B"
+        },
+        {
+          "expr": "avg(sglang:cache_hit_rate{namespace=\"$namespace\"})",
+          "legendFormat": "SGLang Radix Cache Hit Rate",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(aetherstack_router_disagg_total{namespace=\"$namespace\"}[5m]) / clamp_min(rate(aetherstack_router_disagg_total{namespace=\"$namespace\"}[5m]) + rate(aetherstack_router_colocated_total{namespace=\"$namespace\"}[5m]), 1e-6)",
+          "legendFormat": "Disaggregated Routing Share",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 4 — Prefix-Cache Hit Rate & Disaggregation Split",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 4 inference engine KV-cache saturation and waiting queue depth across vLLM and SGLang workers.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max(vllm:gpu_cache_usage_perc{namespace=\"$namespace\"})",
+          "legendFormat": "vLLM KV-Cache Utilization",
+          "refId": "A"
+        },
+        {
+          "expr": "max(sglang:token_usage{namespace=\"$namespace\"})",
+          "legendFormat": "SGLang KV-Cache Token Usage",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(vllm:num_requests_waiting{namespace=\"$namespace\"})",
+          "legendFormat": "vLLM Waiting Queue",
+          "refId": "C"
+        },
+        {
+          "expr": "sum(sglang:num_queue_reqs{namespace=\"$namespace\"})",
+          "legendFormat": "SGLang Waiting Queue",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 4 — vLLM / SGLang KV-Cache Pressure & Waiting Queue",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 4 Go router P99 scheduling overhead (us), active chat in-flight concurrency, queue depth, and healthy worker ratio.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max(aetherstack_router_p99_overhead_us{namespace=\"$namespace\"})",
+          "legendFormat": "Router P99 Overhead (us)",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(aetherstack_router_chat_inflight{namespace=\"$namespace\"})",
+          "legendFormat": "Chat In-Flight Requests",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(aetherstack_router_chat_queue_depth{namespace=\"$namespace\"})",
+          "legendFormat": "Chat Proxy Queue Depth",
+          "refId": "C"
+        },
+        {
+          "expr": "sum(aetherstack_router_chat_healthy_workers{namespace=\"$namespace\"}) / clamp_min(sum(aetherstack_router_chat_configured_workers{namespace=\"$namespace\"}), 1)",
+          "legendFormat": "Healthy Worker Ratio",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 4 — Router Overhead, Concurrency & Worker Health",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 2 & 3 Flywheel RLVR off-peak leases granted vs. deferred/preempted, interactive queue pressure, and curriculum task ingestion.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(aetherstack_flywheel_rlvr_leases_granted_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "RLVR Leases Granted / s",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(aetherstack_flywheel_rlvr_leases_deferred_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "RLVR Leases Deferred / Preempted / s",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(aetherstack_router_interactive_queue_depth{namespace=\"$namespace\"})",
+          "legendFormat": "Interactive Queue Depth (Preempts RLVR)",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(aetherstack_flywheel_curriculum_tasks_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Curriculum Tasks Added / s",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 2 & 3 — RLVR Preemptions, Leases & Flywheel Curriculum",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 5 Guardrails sidecar block ratio, per-layer blocks, mean evaluation latency (us), and Garak critical bypass count.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(aetherstack_guardrails_blocks_total{namespace=\"$namespace\"}[5m]) / clamp_min(rate(aetherstack_guardrails_checks_total{namespace=\"$namespace\"}[5m]), 1e-6)",
+          "legendFormat": "Guardrails Block Ratio",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (layer) (rate(aetherstack_guardrails_blocks_by_layer_total{namespace=\"$namespace\"}[5m]))",
+          "legendFormat": "Blocks / s ({{layer}})",
+          "refId": "B"
+        },
+        {
+          "expr": "avg(aetherstack_guardrails_latency_us_avg{namespace=\"$namespace\"})",
+          "legendFormat": "Guardrails Mean Latency (us)",
+          "refId": "C"
+        },
+        {
+          "expr": "max(aetherstack_garak_critical_hits{namespace=\"$namespace\"})",
+          "legendFormat": "Garak Critical Bypasses",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 5 — Guardrails Block Rate, Defense Layers & Latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 5 shadow-mirror evaluation traffic and primary-vs-shadow divergence rate in router-go.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(aetherstack_router_shadow_requests_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Shadow-Mirror Requests / s",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(aetherstack_router_shadow_divergences_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Shadow Divergences / s",
+          "refId": "B"
+        }
+      ],
+      "title": "Plane 5 — Shadow-Mirror Traffic & Divergence Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 5 Workbench backend HTTP request rate, HTTP 429 token-bucket throttle rate, and router proxy backpressure/upstream errors.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(nginx_ingress_controller_requests{namespace=\"$namespace\",service=\"workbench-api\"}[5m]))",
+          "legendFormat": "Workbench Backend Requests / s",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(nginx_ingress_controller_requests{namespace=\"$namespace\",service=\"workbench-api\",status=\"429\"}[5m]))",
+          "legendFormat": "Workbench HTTP 429 Throttles / s",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(aetherstack_router_chat_rejected_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Router Backpressure Rejects / s",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(aetherstack_router_chat_upstream_errors_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Router Upstream Errors / s",
+          "refId": "D"
+        }
+      ],
+      "title": "Plane 5 — Backend Request Rate, 429 Throttle & Router Backpressure",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Plane 5 WORM audit-retention checkpoint age (seconds since last successful CronJob), flywheel last-cycle health, and guardrails failure-trace delivery errors.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "expr": "time() - max(kube_cronjob_status_last_successful_time{namespace=\"$namespace\",cronjob=~\"aetherstack-audit-.*\"})",
+          "legendFormat": "WORM Audit Checkpoint Age (s)",
+          "refId": "A"
+        },
+        {
+          "expr": "min(aetherstack_flywheel_last_cycle_success{namespace=\"$namespace\"})",
+          "legendFormat": "Flywheel Last Cycle Success (1=OK)",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(aetherstack_guardrails_failure_traces_failed_total{namespace=\"$namespace\"}[5m]) + rate(aetherstack_guardrails_failure_traces_dropped_total{namespace=\"$namespace\"}[5m])",
+          "legendFormat": "Guardrails Failure-Trace Loss / s",
+          "refId": "C"
+        }
+      ],
+      "title": "Plane 5 — Audit-Retention WORM Checkpoint Freshness & Flywheel Health",
+      "type": "stat"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": [
+    "aetherstack",
+    "planes-1-5",
+    "router-go",
+    "vllm",
+    "sglang",
+    "guardrails",
+    "flywheel",
+    "slo"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "Prometheus",
+          "value": "Prometheus"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "name": "DS_PROMETHEUS",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "type": "datasource"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "aetherstack",
+          "value": "aetherstack"
+        },
+        "hide": 0,
+        "label": "Namespace",
+        "name": "namespace",
+        "query": "aetherstack",
+        "type": "constant"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "AetherStack Planes 1-5 Unified Observability",
+  "uid": "aetherstack-planes-1-5",
+  "version": 1
+}
