@@ -6,6 +6,7 @@ import {
   type EngineSnapshotResponse,
   type MiddlewareObservabilitySnapshot,
 } from "../api/client";
+import { ShadowEvaluatorConsole } from "./ShadowEvaluatorConsole";
 
 type ScrapePreset = {
   id: string;
@@ -724,6 +725,9 @@ export function LiveTelemetryPanel() {
           </div>
         )}
       </div>
+
+      {/* Section C: Live Shadow-Policy Cost & Circuit-Breaker Evaluator */}
+      <ShadowEvaluatorConsole />
     </section>
   );
 }
