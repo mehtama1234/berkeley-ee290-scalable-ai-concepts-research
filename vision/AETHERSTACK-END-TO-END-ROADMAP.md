@@ -2952,3 +2952,10 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
   - `git diff --check`: PASS. `raw-material/` and `mml/` remain unchanged; this static course site remains separate from the live backend-connected Workbench (`app/frontend/`), and all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for direct `@mehtama1234/signal-desk-ui` npm consumption in `app/frontend/`, plus real external enterprise OIDC, WORM custody, and the permissioned held-out operator trial.
+
+## 2026-12-13 — Publish evidence-pinned Scalable AI Research Landscape & Problem-Solution Atlas
+
+- Added `research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md` laying out every topic, subtopic, deep "why" research problem, solution approach, quantitative breakpoint, and three-lens reality check across all 5 AetherStack Planes, all 8 illustrated Berkeley EE290 units (`site/unit-1.html`–`unit-8.html`), all 12 deep surveys & MML packets (8 core + 4 Wave 1 frontier extensions), and all 13 deterministic Zero-GPU labs (`lab01`–`lab13`), with verified local SHA-256 prefixes and explicit scope limits.
+- **Validation:** Automated cliché/circular-word scan (0 hits), automated local path existence verification across all cited files, and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all MML packets remain `draft_awaiting_meaning_review` (`claims_allowed: false`) and all external production/custody/held-out gates remain `false`.
+
+**Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for direct `@mehtama1234/signal-desk-ui` npm consumption in `app/frontend/`, plus real external enterprise OIDC, WORM custody, and the permissioned held-out operator trial.
