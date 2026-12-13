@@ -1,5 +1,6 @@
 import { TradeoffChart } from "../components/TradeoffChart";
 import { BreakpointBanner } from "../components/BreakpointBanner";
+import { LiveTelemetryPanel } from "../components/LiveTelemetryPanel";
 import { useState } from "react";
 import {
   defaults,
@@ -1052,6 +1053,7 @@ export function TradeoffLabPage({
       </div>
       <Experiment key={id} id={id} lab={labs[id]} theme={theme} />
       <ShadowPolicyExplorer />
+      <LiveTelemetryPanel />
       {id === "lab09" && <Lab09TrustPinStatus />}
     </>
   );
