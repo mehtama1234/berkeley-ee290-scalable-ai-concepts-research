@@ -1,6 +1,6 @@
 # berkeley-ee290-scalable-ai-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 25
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 25
 
 ## Source: `raw-material/auto-ingested/explainer-20video-20assignment.txt`
 

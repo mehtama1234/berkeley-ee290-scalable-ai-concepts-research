@@ -21,5 +21,5 @@ Calling only a few specialists per question saves work, but every specialist sti
 ## 4. Active-Recall Transfer Check
 - **Scenario:** A call center hires 50 niche language agents who must all sit in a 60-desk room, while every caller's full audio transcript is printed and stacked on the remaining 10 desks.
 - **Question:** *Why does the call center stop accepting new callers even though 48 agents are idle on any single call, and how does shrinking call transcripts fix concurrency?*
-- **Strong answer:** Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries unlocks concurrent callers.
+- **Strong answer:** Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries allows more concurrent callers.
 - **Common misconception:** Assumes only 2 active agents means the center only needs 2 desks total.

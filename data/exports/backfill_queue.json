@@ -1,30 +1,75 @@
 {
-  "generated_at": "2026-12-09T16:14:32+00:00",
+  "generated_at": "2026-12-13T06:43:10+00:00",
   "domain_id": "berkeley-ee290-scalable-ai-concepts-research",
   "source_type": "course",
   "drive_subfolder": "berkeley-ee290-scalable-ai-concepts-research",
-  "files_scanned": 25,
-  "new_files": 8,
+  "files_scanned": 39,
+  "new_files": 14,
   "changed_files": 0,
-  "unchanged_files": 17,
-  "existing_mml_packets": 0,
-  "cluster_count": 1,
+  "unchanged_files": 25,
+  "existing_mml_packets": 12,
+  "cluster_count": 3,
   "wave_size": 4,
   "waves": [
     {
       "wave": 1,
       "clusters": [
-        "raw-material",
         "research-deep-surveys",
-        "analysis"
+        "analysis",
+        "raw-material"
       ]
     }
   ],
   "clusters": [
     {
+      "cluster": "research-deep-surveys",
+      "file_count": 12,
+      "new_or_changed": 12,
+      "total_kb": 52.8,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/beyond-chinchilla-t2-scaling.md",
+        "research/deep-surveys/context-engineering-and-harness-design.md",
+        "research/deep-surveys/deepseek-v3-mla-moe-fp8.md",
+        "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md",
+        "research/deep-surveys/disaggregated-inference-and-kv-serving.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/beyond-chinchilla-t2-scaling.md",
+        "research/deep-surveys/context-engineering-and-harness-design.md",
+        "research/deep-surveys/deepseek-v3-mla-moe-fp8.md",
+        "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md",
+        "research/deep-surveys/disaggregated-inference-and-kv-serving.md",
+        "research/deep-surveys/mars-muon-optimizers.md",
+        "research/deep-surveys/moe-latent-kv-and-sparse-long-context.md",
+        "research/deep-surveys/multi-dimensional-parallelism-and-communication.md",
+        "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md",
+        "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md",
+        "research/deep-surveys/roofline-io-and-kernel-tiling.md",
+        "research/deep-surveys/sonicmoe-io-tile-roofline.md"
+      ]
+    },
+    {
+      "cluster": "analysis",
+      "file_count": 2,
+      "new_or_changed": 2,
+      "total_kb": 20.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/cross-atlas/FLEET-INTELLIGENCE.md",
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/cross-atlas/FLEET-INTELLIGENCE.md",
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ]
+    },
+    {
       "cluster": "raw-material",
       "file_count": 25,
-      "new_or_changed": 8,
+      "new_or_changed": 0,
       "total_kb": 514.5,
       "has_mml_packet": false,
       "needs_action": true,
