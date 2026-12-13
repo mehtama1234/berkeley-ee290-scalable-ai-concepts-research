@@ -30,6 +30,7 @@ from .auth import (
 from .oidc_review_bindings import load_provider_audit_oidc_roster, match_provider_audit_reviewer
 from .control_plane.router import router as control_plane_router
 from .middleware import TraceAndRateLimitMiddleware
+from .routers.platform import router as platform_router
 from .routers.shadow import router as shadow_router
 from .decision_records import (
     AuditChainIntegrityError, DecisionOutcome, DecisionPreregistrationCreate, DecisionRecordCreate,
@@ -227,6 +228,7 @@ MAX_ROUTER_ERROR_RESPONSE_BYTES = 1024 * 1024
 MAX_API_REQUEST_BODY_BYTES = 32 * 1024 * 1024
 app.include_router(control_plane_router)
 app.include_router(shadow_router)
+app.include_router(platform_router)
 
 
 @app.exception_handler(AuditChainIntegrityError)
@@ -1150,26 +1152,6 @@ def get_decision_record(request: Request, record_id: str):
     if record is None:
         raise HTTPException(404, "Decision record not found")
     return record
-
-
-@app.get(API + "/decision-records/{record_id}/review-packet")
-def export_decision_review_packet(request: Request, record_id: str):
-    try:
-        packet = DecisionRecordStore(
-            DECISION_DB_PATH, DECISION_SOURCE_ROOT, private_evidence_root=PRIVATE_EVIDENCE_ROOT,
-            trial_registrations_root=TRIAL_REGISTRATIONS_ROOT,
-        ).decision_review_packet(
-            record_id, tenant_id=request.state.identity.tenant_id,
-            actor_sub=request.state.identity.subject,
-        )
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from None
-    if packet is None:
-        raise HTTPException(404, "Decision record not found")
-    return JSONResponse(
-        content=packet,
-        headers={"Content-Disposition": f'attachment; filename="decision-review-{packet["record_id"]}.json"'},
-    )
 
 
 @app.post(API + "/decision-records/{record_id}/operator-decision", status_code=201)
