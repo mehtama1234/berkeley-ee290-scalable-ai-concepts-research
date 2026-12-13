@@ -2983,3 +2983,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for direct `@mehtama1234/signal-desk-ui` npm consumption in `app/frontend/`, plus real external enterprise OIDC, WORM custody, and the permissioned held-out operator trial.
+
+## 2026-12-13 — Add modular FastAPI shadow/telemetry router and W3C traceparent + rate-limit middleware
+
+- Added `app/backend/middleware.py` (`TraceAndRateLimitMiddleware`) implementing pure ASGI W3C `traceparent` parsing/minting (`X-AetherStack-Trace-Id` + `traceparent` response echo), opt-in per-tenant/IP token-bucket rate limiting (`AETHERSTACK_RATE_LIMIT_RPS`, default `0` = disabled; `429 Retry-After` when exceeded), and thread-safe request/error counters.
+- Added `app/backend/routers/shadow.py` exposing `POST /api/v1/shadow/evaluate` (tenant derived strictly from authenticated identity, `extra="forbid"`, `Cache-Control: no-store`, `claims_allowed: False`, all authorization gates `False`), `POST /api/v1/telemetry/engine-snapshot` (vLLM/SGLang Prometheus parsing + disaggregation/RLVR recommendations), and `GET /api/v1/observability/middleware`, mounted via a minimal 4-line registration in `app/backend/main.py`.
+- Added 9 tests in `app/backend/tests/test_shadow_router_and_middleware.py`.
+- **Validation:** `python3 -m pytest -v app/backend/tests/test_shadow_router_and_middleware.py app/backend/tests/test_api.py` (33/33 passed) and `git diff --check` pass locally. Synthetic/local fixtures only; `raw-material/` and `mml/` remain unchanged, and all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** add multi-replica PostgreSQL 16 Row-Level Security (RLS) schema & pluggable storage adapter (`deploy/db/001_aetherstack_rls_schema.sql`, `app/backend/storage/postgres_rls.py`), followed by Kubernetes HPA/PDB/TLS Ingress manifests and the `router-go` load-test harness.

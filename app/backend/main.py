@@ -29,6 +29,8 @@ from .auth import (
 )
 from .oidc_review_bindings import load_provider_audit_oidc_roster, match_provider_audit_reviewer
 from .control_plane.router import router as control_plane_router
+from .middleware import TraceAndRateLimitMiddleware
+from .routers.shadow import router as shadow_router
 from .decision_records import (
     AuditChainIntegrityError, DecisionOutcome, DecisionPreregistrationCreate, DecisionRecordCreate,
     DecisionRecordStore, OperatorDecision, ProviderReviewManifestPinPolicyUpdate,
@@ -224,6 +226,7 @@ MAX_INTERNAL_JSON_RESPONSE_BYTES = 64 * 1024
 MAX_ROUTER_ERROR_RESPONSE_BYTES = 1024 * 1024
 MAX_API_REQUEST_BODY_BYTES = 32 * 1024 * 1024
 app.include_router(control_plane_router)
+app.include_router(shadow_router)
 
 
 @app.exception_handler(AuditChainIntegrityError)
@@ -2351,3 +2354,4 @@ app.add_middleware(
     max_bytes=MAX_API_REQUEST_BODY_BYTES,
     api_prefix=API + "/",
 )
+app.add_middleware(TraceAndRateLimitMiddleware)
