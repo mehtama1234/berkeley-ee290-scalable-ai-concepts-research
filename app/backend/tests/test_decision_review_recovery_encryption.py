@@ -37,7 +37,7 @@ def test_recovery_package_encryption_is_recipient_bound_authenticated_and_privat
     assert result["decrypted"] and (clear/"recovery-package.json").read_text()=='{"fixture":true}'
     with pytest.raises(ValueError,match="recipient_key_not_authorized"):
         decrypt_package(encrypted,wrong_path,tmp_path/"wrong-clear")
-    edited=json.loads(encrypted.read_text()); edited["ciphertext"]="A"+edited["ciphertext"][1:]
+    edited=json.loads(encrypted.read_text()); edited["ciphertext"]=("B" if edited["ciphertext"][0]=="A" else "A")+edited["ciphertext"][1:]
     tampered=tmp_path/"tampered.enc"; tampered.write_text(json.dumps(edited))
     with pytest.raises(Exception): decrypt_package(tampered,recipient_path,tmp_path/"tampered-clear")
 
