@@ -1,0 +1,104 @@
+# AetherStack Planes 1-5 Prometheus Operator Alerting Rules (SLO Pack)
+# Requires Prometheus Operator CRDs (monitoring.coreos.com/v1).
+# STATUS: Runtime telemetry alerting template. Applying these rules monitors
+# live service SLOs and does not grant production or data-rights authorization.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aetherstack-slo-alerts
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/part-of: aetherstack
+    release: prometheus
+spec:
+  groups:
+    - name: aetherstack.plane4.serving.slo
+      interval: 30s
+      rules:
+        - alert: AetherStackTTFTSLOBreach
+          expr: "(rate(aetherstack_router_ttft_ms_sum{namespace=\"aetherstack\"}[5m]) / clamp_min(rate(aetherstack_router_ttft_ms_count{namespace=\"aetherstack\"}[5m]), 1e-6)) > 500 or ((rate(vllm:time_to_first_token_seconds_sum{namespace=\"aetherstack\"}[5m]) / clamp_min(rate(vllm:time_to_first_token_seconds_count{namespace=\"aetherstack\"}[5m]), 1e-6)) > 0.5)"
+          for: 5m
+          labels:
+            severity: critical
+            plane: plane-4
+            service: router-go
+          annotations:
+            summary: "AetherStack TTFT exceeded 500ms SLO for 5m"
+            description: "Mean time-to-first-token across router-go or vLLM workers exceeded the 500ms interactive SLO threshold. Inspect prefill/decode disaggregation balance and waiting queue depth."
+        - alert: AetherStackKVCacheSaturation
+          expr: "max(vllm:gpu_cache_usage_perc{namespace=\"aetherstack\"}) > 0.85 or max(sglang:token_usage{namespace=\"aetherstack\"}) > 0.85"
+          for: 3m
+          labels:
+            severity: critical
+            plane: plane-4
+            service: inference-engine
+          annotations:
+            summary: "Inference engine KV-cache utilization above 85%"
+            description: "vLLM or SGLang KV-cache occupancy exceeded 85% for 3m, risking request eviction and tail-latency spikes. Verify RLVR preemption and decode worker scaling."
+        - alert: AetherStackWaitingQueueBacklog
+          expr: "sum(vllm:num_requests_waiting{namespace=\"aetherstack\"}) >= 4 or sum(sglang:num_queue_reqs{namespace=\"aetherstack\"}) >= 4"
+          for: 5m
+          labels:
+            severity: warning
+            plane: plane-4
+            service: inference-engine
+          annotations:
+            summary: "Inference waiting queue depth reached disaggregation pressure threshold"
+            description: "Waiting requests on vLLM or SGLang workers stayed at or above 4 for 5m, crossing the Plane 4 disaggregation pressure threshold."
+    - name: aetherstack.plane23.flywheel.slo
+      interval: 30s
+      rules:
+        - alert: AetherStackRLVRPreemptionSurge
+          expr: "rate(aetherstack_flywheel_rlvr_leases_deferred_total{namespace=\"aetherstack\"}[10m]) / clamp_min(rate(aetherstack_flywheel_rlvr_leases_granted_total{namespace=\"aetherstack\"}[10m]) + rate(aetherstack_flywheel_rlvr_leases_deferred_total{namespace=\"aetherstack\"}[10m]), 1e-6) > 0.5"
+          for: 10m
+          labels:
+            severity: warning
+            plane: plane-2-3
+            service: orchestrator
+          annotations:
+            summary: "Flywheel RLVR lease preemption/deferral rate exceeded 50%"
+            description: "More than 50% of off-peak RLVR rollout lease requests were deferred or preempted over 10m due to interactive serving pressure."
+    - name: aetherstack.plane5.security-and-audit.slo
+      interval: 30s
+      rules:
+        - alert: AetherStackBackend429ThrottleSpike
+          expr: "(sum(rate(nginx_ingress_controller_requests{namespace=\"aetherstack\",service=\"workbench-api\",status=\"429\"}[5m])) / clamp_min(sum(rate(nginx_ingress_controller_requests{namespace=\"aetherstack\",service=\"workbench-api\"}[5m])), 1e-6)) > 0.05 or rate(aetherstack_router_chat_rejected_total{namespace=\"aetherstack\"}[5m]) > 1"
+          for: 5m
+          labels:
+            severity: warning
+            plane: plane-5
+            service: workbench-api
+          annotations:
+            summary: "Workbench backend HTTP 429 throttle or router backpressure spike"
+            description: "More than 5% of Workbench API requests received HTTP 429 rate-limit responses or router-go rejected >1 chat request/s over 5m."
+        - alert: AetherStackGuardrailsBlockOrErrorSpike
+          expr: "(rate(aetherstack_guardrails_blocks_total{namespace=\"aetherstack\"}[5m]) / clamp_min(rate(aetherstack_guardrails_checks_total{namespace=\"aetherstack\"}[5m]), 1e-6)) > 0.20 or (rate(aetherstack_guardrails_failure_traces_failed_total{namespace=\"aetherstack\"}[5m]) + rate(aetherstack_guardrails_failure_traces_dropped_total{namespace=\"aetherstack\"}[5m])) > 0"
+          for: 5m
+          labels:
+            severity: warning
+            plane: plane-5
+            service: guardrails
+          annotations:
+            summary: "Guardrails block ratio >20% or failure-trace forwarding errors detected"
+            description: "The Plane 5 Guardrails sidecar either blocked over 20% of evaluated traffic or failed/dropped failure-trace deliveries to the orchestrator."
+        - alert: AetherStackGarakCriticalBypassDetected
+          expr: "max(aetherstack_garak_critical_hits{namespace=\"aetherstack\"}) > 0"
+          for: 1m
+          labels:
+            severity: critical
+            plane: plane-5
+            service: guardrails
+          annotations:
+            summary: "Garak critical security bypass detected by Guardrails sidecar"
+            description: "aetherstack_garak_critical_hits is non-zero, indicating a critical red-team probe bypassed defense layers. Halt promotions until remediated."
+        - alert: AetherStackAuditCheckpointLag
+          expr: "(time() - max(kube_cronjob_status_last_successful_time{namespace=\"aetherstack\",cronjob=~\"aetherstack-audit-.*\"})) > 86400"
+          for: 15m
+          labels:
+            severity: critical
+            plane: plane-5
+            service: audit-retention
+          annotations:
+            summary: "WORM audit-retention checkpoint is stale (>24h)"
+            description: "No successful AetherStack audit-retention checkpoint CronJob has completed in the last 24 hours. Verify WORM bucket custody and signing keys."
