@@ -2934,3 +2934,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 -m pytest -v services/common services/guardrails services/orchestrator services/audit_retention app/backend/tests/test_shadow_evaluator.py`, `npm run build` (zero chunk-size warnings), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui` adoption, plus external enterprise OIDC, WORM custody, and the real permissioned held-out operator trial.
+
+## 2026-12-13 — Rebuild static course site from signal-desk-ui (cca78029) with all 8 illustrated plain-language units
+
+- Re-exported `site/` (`index.html`, `unit-1.html` through `unit-8.html`, `sources.html`, `site.json`, `sd-kit/site.{css,js}`) cleanly on top of `main` from `signal-desk-ui` commit `cca780291d1828c42ebc7d24e421085bec516f7e` via `scripts/build_site_from_kit.sh`, adding Units 6–8 (disaggregated serving, long-horizon agent failure compounding, and refusal/safety boundaries) alongside upgraded Units 1–5 while preserving `site/learn.html`, `site/studio.html`, and the entire live React Workbench in `app/frontend/`.
+- **Validation:**
+  - `signal-desk-ui` vitest suites: **65/65 passed** (`tests/board-CnUnit-berkeley-ee290.test.tsx` 17/17 across all 8 units with interactive sliders and zero axe violations, `tests/pipeline-plain.test.ts` 21/21, `tests/pipeline-questions.test.ts` 14/14, `tests/pipeline-kit-visual.test.ts` 7/7, `tests/pipeline-arith.test.ts` 6/6).
+  - Live Playwright static-site browser audit across all 10 exported pages (`index.html`, `unit-1.html`–`unit-8.html`, `sources.html`) × 2 viewports (`1440x900`, `390x844`) × 2 color schemes (`light`, `dark`): **40/40 passed** (zero console/page errors, zero HTTP >=400, zero horizontal overflow, zero banned clichés, all unit SVG illustrations verified).
+  - `git diff --check`: PASS. `raw-material/` and `mml/` remain unchanged; this static course site remains separate from the live backend-connected Workbench (`app/frontend/`), and all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** owner-side GitHub Packages `Manage Actions access` (`packages: read`) for direct `@mehtama1234/signal-desk-ui` npm consumption in `app/frontend/`, plus real external enterprise OIDC, WORM custody, and the permissioned held-out operator trial.
