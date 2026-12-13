@@ -2967,3 +2967,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
 
 **Next slice:** upgrade `WelcomePage.tsx` and `VisionaryPage.tsx` with a 5-Plane Platform Coverage Strip, 5-Path Breadth & Depth Launcher, and Platform Jump Bar, followed by the global `⌘K` Quick-Jump Command Palette.
+
+## 2026-12-13 — Upgrade WelcomePage and VisionaryPage with 5-Plane Coverage Strip, 5-Path Launcher, and Platform Jump Bar
+
+- Upgraded `app/frontend/src/pages/WelcomePage.tsx` with a responsive zero-cliché **5-Plane Platform Coverage Strip** on the signed-out Welcome surface and an expanded **5-Path Breadth & Depth Launcher** (Decisions, Research & Evidence, Tradeoff Labs, Product Planes 1–5, and MML & Why-Ladders) plus live `MML briefs` count on `LandingHero`, preserving all OIDC sign-in and UI smoke contracts.
+- Upgraded `app/frontend/src/pages/VisionaryPage.tsx` with a wrapping **Platform Jump Bar** (`Control Plane`, `Fleet Atlas`, `Decision Review`, `Production Gates`, `Restore Acceptance`, `Private Evidence`, `5-Plane Flywheel`) using smooth-scrolling section anchors without mutating `location.hash`, while keeping every existing operator and research panel intact.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all data-rights, custody, held-out, and production authorization gates remain `false`.
+
+**Next slice:** add the global keyboard `⌘K` / `Ctrl+K` Quick-Jump Command Palette (`CommandPalette.tsx` + `TopNav.tsx`).
