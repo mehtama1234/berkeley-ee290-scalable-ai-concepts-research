@@ -17,8 +17,10 @@ Before deploying any manifest in this directory, review and satisfy the governin
 | --- | --- |
 | [`deploy/k8s/namespace-and-networkpolicy.yaml`](k8s/namespace-and-networkpolicy.yaml) | Creates `aetherstack` namespace with `restricted` Pod Security Admission and default-deny ingress/egress `NetworkPolicy` isolating `workbench-api`, `router-go`, `guardrails`, `orchestrator`, and air-gapped `verifier-sandbox` pods. |
 | [`deploy/k8s/services.yaml`](k8s/services.yaml) | Hardened Deployments, dedicated ServiceAccounts (`automountServiceAccountToken: false`), and ClusterIP Services for `workbench-api` (`:8000`), `router-go` (`:8090`), `guardrails` (`:8091`), and `orchestrator` (`:8092`). |
+| [`deploy/k8s/hpa-pdb-ingress.yaml`](k8s/hpa-pdb-ingress.yaml) | `autoscaling/v2` `HorizontalPodAutoscaler` (`router-go` 2–16, `workbench-api` 2–10, `guardrails` 2–12 at 70% CPU), `policy/v1` `PodDisruptionBudget` (`minAvailable: 1`), and TLS `Ingress` (`aetherstack-workbench-ingress`) with HSTS / `X-Frame-Options: DENY` / `X-Content-Type-Options: nosniff` headers routing `/` to `workbench-api` and `/v1/chat/completions` to `router-go`. |
 | [`deploy/k8s/prometheus-servicemonitor.yaml`](k8s/prometheus-servicemonitor.yaml) | Prometheus Operator `ServiceMonitor` scraping `/metrics` from `router-go`, `guardrails`, and `orchestrator` while stripping high-cardinality sensitive labels. |
 | [`deploy/k8s/oidc-and-custody-config.example.yaml`](k8s/oidc-and-custody-config.example.yaml) | Non-authorizing template `ConfigMap` and least-privilege `Secret` placeholders for OIDC IdP, managed PostgreSQL, S3 Object Lock (WORM), external KMS checkpoint signer, and the 7+1 internal service secrets. |
+| [`deploy/db/001_aetherstack_rls_schema.sql`](db/001_aetherstack_rls_schema.sql) | Managed PostgreSQL schema with Row-Level Security (RLS) policies enforcing per-tenant isolation across `workbench-api` decision, review, and custody tables. |
 
 ## 3. Operator Pre-Deployment & Custody Checklist
 
@@ -33,6 +35,7 @@ Before deploying any manifest in this directory, review and satisfy the governin
 - [ ] Replace placeholder external CIDRs in `namespace-and-networkpolicy.yaml` with your VPC endpoint / private DB subnet CIDRs.
 - [ ] Verify `verifier-sandbox` pods have zero outbound connectivity (cannot reach DNS, cloud metadata `169.254.169.254`, internet, or `workbench-api`).
 - [ ] Map each tenant's lowercase `SHA-256(tenant_id)` to a dedicated OpenAI-compatible worker pool in `AETHERSTACK_CHAT_TENANT_UPSTREAMS` and per-tenant bearer credentials in `AETHERSTACK_CHAT_TENANT_CREDENTIALS`.
+- [ ] Apply `deploy/db/001_aetherstack_rls_schema.sql` to managed PostgreSQL and verify tenant-scoped RLS enforcement before cutting `workbench-api` over from SQLite.
 
 ### Step C — WORM Audit Retention & External KMS Custody (`aetherstack:gate:audit`)
 - [ ] Provision an S3 bucket with **Object Lock enabled in `COMPLIANCE` mode** and a documented retention window (`AETHERSTACK_AUDIT_WORM_RETENTION_DAYS`).
@@ -41,18 +44,32 @@ Before deploying any manifest in this directory, review and satisfy the governin
 
 ### Step D — Deployment, Monitoring & Rollback (`aetherstack:gate:deployment`)
 - [ ] Build and pin immutable container image digests (replace `v1.0.0-placeholder` tags in `deploy/k8s/services.yaml`).
-- [ ] Replace `emptyDir` state volumes on `workbench-api` and `orchestrator` with encrypted `PersistentVolumeClaim` mounts (or managed PostgreSQL for `workbench-api`).
+- [ ] Replace `emptyDir` state volumes on `workbench-api` and `orchestrator` with encrypted `PersistentVolumeClaim` mounts (or managed PostgreSQL backed by `deploy/db/001_aetherstack_rls_schema.sql` for `workbench-api`).
+- [ ] Provision a real TLS certificate secret (`aetherstack-tls-cert`) and replace `aetherstack.example.internal` in `deploy/k8s/hpa-pdb-ingress.yaml` before exposing the Ingress.
 - [ ] Apply manifests in order:
   ```bash
   kubectl apply -f deploy/k8s/namespace-and-networkpolicy.yaml
   # Apply your secrets-manager-backed ConfigMap and Secrets (NOT the example file)
   kubectl apply -f deploy/k8s/services.yaml
+  kubectl apply -f deploy/k8s/hpa-pdb-ingress.yaml
   kubectl apply -f deploy/k8s/prometheus-servicemonitor.yaml
   ```
-- [ ] Verify liveness/readiness probes and Prometheus scrape targets for `router-go`, `guardrails`, and `orchestrator` (`aetherstack_flywheel_service_up == 1`).
+- [ ] Verify liveness/readiness probes, HPA targets (`kubectl get hpa,pdb,ingress -n aetherstack`), and Prometheus scrape targets for `router-go`, `guardrails`, and `orchestrator` (`aetherstack_flywheel_service_up == 1`).
 - [ ] Rehearse rollback (`kubectl rollout undo -n aetherstack deployment/<name>`) before promoting past canary.
 
 ### Step E — Encrypted Backup, Recovery & Trial Readiness (`aetherstack:gate:recovery`)
 - [ ] Follow `vision/WORKBENCH-STATE-RECOVERY.md` to execute and verify an end-to-end backup, SHA-256 chain verification, and restore into a clean environment.
 - [ ] Before any held-out evaluation, complete the frozen protocol, blinding, and data-rights checks in `vision/MATCHED-OPERATOR-TRIAL-PROTOCOL.md`.
 - [ ] Keep `AETHERSTACK_PRODUCTION_GATES_AUTHORIZED="false"` until all five gate reviews are recorded and verified.
+
+## 4. Synthetic Router Load-Test Harness
+
+Before deploying or tuning HPA thresholds for `router-go`, run the stdlib-only synthetic load-test harness to verify concurrent `/v1/chat/completions` throughput, latency percentiles (`p50_ms`, `p95_ms`, `p99_ms`), prefix KV cache hit rate, interactive RLVR lease preemption (`/v1/rlvr/lease`), and W3C `traceparent` / `X-AetherStack-Trace-Id` echo:
+
+```bash
+python3 scripts/load_test_router.py --spawn-local --requests 100 --concurrency 8
+```
+
+- `--spawn-local` compiles and starts `services/router-go` against a local deterministic mock OpenAI HTTP backend (no GPU or external API required).
+- To benchmark an existing cluster or staging router, omit `--spawn-local` and pass `--router-url` (and `--service-token` or `AETHERSTACK_ROUTER_TOKEN`).
+- Every JSON report is explicitly marked `"synthetic_benchmark": true` and `"production_authorized": false`; synthetic harness output does not substitute for production capacity testing or gate sign-off.
