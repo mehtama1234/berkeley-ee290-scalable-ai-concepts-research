@@ -1108,3 +1108,229 @@ export async function calculate(params: Params) {
   if (!offline) throw Error("Workbench API route is unavailable for the flywheel calculation.");
   return flywheel(params);
 }
+
+export type MiddlewareObservabilitySnapshot = {
+  requests_total: number;
+  errors_total: number;
+  client_errors_total: number;
+  rate_limited_total: number;
+  traceparent_propagated_total: number;
+  traceparent_generated_total: number;
+  rate_limit_rps: number;
+  last_trace_id: string | null;
+  last_traceparent: string | null;
+};
+
+export async function getMiddlewareObservability(): Promise<MiddlewareObservabilitySnapshot | undefined> {
+  if (offline) return undefined;
+  let response: Response;
+  try {
+    response = await apiFetch(base + "api/v1/observability/middleware");
+  } catch {
+    throw Error("Unable to reach Workbench API for observability/middleware. Check the service and retry.");
+  }
+  if (response.status === 404) return undefined;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw Error(
+      "Workbench API returned a non-JSON response for observability/middleware (" + response.status + ").",
+    );
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw Error(payload.detail || "Request rejected (" + response.status + ")");
+  }
+  const data = (await response.json()) as Omit<
+    MiddlewareObservabilitySnapshot,
+    "last_trace_id" | "last_traceparent"
+  >;
+  return {
+    ...data,
+    last_trace_id: response.headers.get("x-aetherstack-trace-id"),
+    last_traceparent: response.headers.get("traceparent"),
+  };
+}
+
+export type EngineKind = "vllm" | "sglang" | "unknown";
+
+export type EngineSnapshotPayload = {
+  metrics_text: string;
+  engine_kind?: EngineKind | null;
+  label_filter?: Record<string, string> | null;
+  kv_transfer_ms?: number | null;
+  prefill_ms?: number | null;
+  kv_pressure_threshold?: number;
+  waiting_queue_threshold?: number;
+  ttft_slo_ms?: number;
+  max_waiting_requests?: number;
+  max_kv_cache_utilization?: number;
+  max_avg_ttft_ms?: number;
+};
+
+export type EngineTelemetrySnapshot = {
+  running: number;
+  waiting: number;
+  kv_cache_utilization: number | null;
+  prefix_cache_hit_rate: number | null;
+  avg_ttft_ms: number | null;
+  engine_kind: EngineKind;
+  raw_metrics_parsed: number;
+};
+
+export type DisaggregationRecommendation = {
+  mode: "colocated" | "disaggregated";
+  reasons: string[];
+  engine_kind: EngineKind;
+};
+
+export type RlvrPreemptionDecision = {
+  preempt: boolean;
+  reasons: string[];
+  engine_kind: EngineKind;
+};
+
+export type EngineSnapshotResponse = {
+  tenant_id: string;
+  read_only: true;
+  snapshot: EngineTelemetrySnapshot;
+  disaggregation: DisaggregationRecommendation;
+  rlvr_preemption: RlvrPreemptionDecision;
+};
+
+export function ingestEngineSnapshot(
+  payload: EngineSnapshotPayload,
+): Promise<EngineSnapshotResponse | undefined> {
+  return live<EngineSnapshotResponse>("telemetry/engine-snapshot", payload);
+}
+
+export type ShadowTokenPricing = {
+  prompt_usd_per_1m: number;
+  completion_usd_per_1m: number;
+  tool_call_usd?: number;
+};
+
+export type ShadowArmPricing = {
+  primary: ShadowTokenPricing;
+  candidate: ShadowTokenPricing;
+};
+
+export type ShadowObservationPayload = {
+  status_code: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  ttft_ms: number;
+  tpot_ms: number;
+  retry_count?: number;
+  tool_calls?: number;
+  guardrail_blocked?: boolean;
+  retry_prompt_tokens?: number | null;
+  retry_completion_tokens?: number | null;
+  guardrail_blocked_prompt_tokens?: number;
+  guardrail_blocked_completion_tokens?: number;
+  pricing?: ShadowTokenPricing | null;
+};
+
+export type PairedShadowObservationPayload = {
+  request_id: string;
+  primary: ShadowObservationPayload;
+  candidate: ShadowObservationPayload;
+};
+
+export type ShadowCircuitBreakerBudget = {
+  max_p95_ttft_ms: number;
+  max_cost_multiplier: number;
+  max_guardrail_block_rate: number;
+  max_error_rate: number;
+};
+
+export type ShadowEvaluatePayload = {
+  primary_policy_id: string;
+  candidate_policy_id: string;
+  observations: PairedShadowObservationPayload[];
+  pricing?: ShadowArmPricing | ShadowTokenPricing | null;
+  budget?: ShadowCircuitBreakerBudget | null;
+  experiment_id?: string | null;
+  bootstrap_resamples?: number;
+  bootstrap_seed?: number;
+};
+
+export type ShadowConfidenceInterval = {
+  point: number;
+  lower: number;
+  upper: number;
+  level: number;
+};
+
+export type ShadowArmSummary = {
+  request_count: number;
+  success_count: number;
+  error_count: number;
+  error_rate: number;
+  guardrail_block_count: number;
+  guardrail_block_rate: number;
+  success_rate_wilson_95: ShadowConfidenceInterval;
+  total_retries: number;
+  total_tool_calls: number;
+  total_tokens: number;
+  wasted_tokens: number;
+  base_cost_usd: number;
+  retry_wasted_cost_usd: number;
+  guardrail_wasted_cost_usd: number;
+  wasted_cost_usd: number;
+  total_cost_usd: number;
+  mean_cost_per_request_usd: number;
+  cost_per_successful_request_usd: number | null;
+  ttft_p50_ms: number;
+  ttft_p95_ms: number;
+  tpot_p50_ms: number;
+  tpot_p95_ms: number;
+};
+
+export type ShadowDecisionPacket = {
+  schema_version: 1;
+  packet_kind: "shadow_decision_comparison";
+  tenant_id: string;
+  tenant_namespace: string;
+  experiment_id: string;
+  pair_count: number;
+  evidence_status: "shadow_synthetic";
+  claims_allowed: false;
+  data_rights_authorized: false;
+  held_out_execution_authorized: false;
+  production_authorized: false;
+  independent_custody_verified: false;
+  authorization_gates: {
+    data_rights_authorized: false;
+    held_out_execution_authorized: false;
+    production_authorized: false;
+    independent_custody_verified: false;
+  };
+  pricing: {
+    primary: ShadowTokenPricing;
+    candidate: ShadowTokenPricing;
+  };
+  primary: ShadowArmSummary;
+  candidate: ShadowArmSummary;
+  comparison: {
+    total_cost_delta_usd: number;
+    cost_multiplier: number | null;
+    cost_delta_per_request_normal_95_usd: ShadowConfidenceInterval;
+    cost_delta_per_request_bootstrap_95_usd: ShadowConfidenceInterval;
+    success_rate_delta: number;
+    ttft_p95_delta_ms: number;
+    tpot_p95_delta_ms: number;
+  };
+  circuit_breaker: {
+    circuit_breaker_tripped: boolean;
+    rollback_recommended: boolean;
+    breached_budgets: string[];
+    breach_details: Record<string, { observed: number | null; threshold: number }>;
+    budgets: ShadowCircuitBreakerBudget;
+  };
+  content_sha256: string;
+};
+
+export function evaluateShadowPolicy(
+  payload: ShadowEvaluatePayload,
+): Promise<ShadowDecisionPacket | undefined> {
+  return live<ShadowDecisionPacket>("shadow/evaluate", payload);
+}
