@@ -55,7 +55,7 @@ Calling only a few specialists per question saves work, but every specialist sti
 - **Where the analogy breaks:** Human specialists can leave the building when off-shift to free office space, whereas all MoE expert weights must stay resident in GPU VRAM during serving unless expensively swapped from host RAM.
 - **Boundary / counterexample:** Fixed-size recurrent states compress long history into O(1) memory but lose exact arbitrary needle-in-a-haystack recall unless paired with periodic attention layers; MoE still requires VRAM for all total parameters.
 - **Transfer puzzle:** A call center hires 50 niche language agents who must all sit in a 60-desk room, while every caller's full audio transcript is printed and stacked on the remaining 10 desks. *Why does the call center stop accepting new callers even though 48 agents are idle on any single call, and how does shrinking call transcripts fix concurrency?*
-  - *Strong answer:* Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries unlocks concurrent callers.
+  - *Strong answer:* Identifies that idle agents still occupy 50 of 60 fixed desks (total footprint) while verbatim transcripts fill the remaining 10 desks; compressing transcripts into short summaries allows more concurrent callers.
   - *Common misconception:* Assumes only 2 active agents means the center only needs 2 desks total.
 
 ## Layer 3 — Technical Names & Provenance

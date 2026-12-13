@@ -1,8 +1,8 @@
 {
   "kit": "signal-desk-ui",
-  "kitCommit": "e9efdd910b43892e5b322fa6f2ff95ce92af3daa",
+  "kitCommit": "cca780291d1828c42ebc7d24e421085bec516f7e",
   "set": "courses/berkeley-ee290",
-  "exported": "2026-12-07",
+  "exported": "2026-12-13",
   "pages": [
     "index.html",
     "unit-1.html",
@@ -10,6 +10,9 @@
     "unit-3.html",
     "unit-4.html",
     "unit-5.html",
+    "unit-6.html",
+    "unit-7.html",
+    "unit-8.html",
     "sources.html",
     "site.json"
   ]

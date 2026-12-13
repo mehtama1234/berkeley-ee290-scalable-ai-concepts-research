@@ -1,6 +1,42 @@
 # berkeley-ee290-scalable-ai-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 8
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 12
+
+## Source: `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
+
+# Deep Survey: Inference-Optimal & Test-Time Scaling Laws (Beyond Chinchilla)
+
+- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md` (SHA-256: `146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa`, `inspection_scope: selected_sections_read`)
+- **Course Context Source:** `raw-material/auto-ingested/lecture8.txt` (Lecture 8: Introduction to Pre-Training — Objective, compute budgets, and training stability; `SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture8.pdf`)
+- **External Primary References Cited in Source:**
+  - Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws (Sardana et al.): https://arxiv.org/abs/2401.00448 (Dec 2023 / Apr 2025)
+  - Test-Time Scaling Makes Overtraining Compute-Optimal (T2 Scaling Laws): https://arxiv.org/html/2604.01411v1 (Apr 2026)
+
+---
+
+## 1. Problem Framing: Why Training-Only Scaling Laws Misallocate Lifecycle Compute
+
+Classical Chinchilla scaling (Hoffmann et al., 2022) minimizes pre-training loss under a fixed training FLOPs budget, prescribing roughly $D = 20N$ (20 training tokens per parameter). However, as noted in `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md`, real-world deployments pay inference FLOPs on every served request and, increasingly, on repeated test-time sampling (`pass@k`). Optimizing training FLOPs alone ignores the dominant recurring cost of serving a larger parameter count $N$.
+
+## 2. Core Changes: Inference-Aware Overtraining & Joint T2 Optimization
+
+From `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md`:
+
+1. **Inference-Aware Overtraining (Sardana et al.):** When accounting for high serving demand (~1B requests), total lifecycle cost (training + inference) is minimized by training **smaller models for far more tokens** than the $D = 20N$ Chinchilla ratio. Across **47 validation runs**, model quality continues improving up to **10,000 tokens per parameter**, though naive extrapolation from low token-per-parameter ratios overestimates gains at extreme overtraining.
+2. **Test-Time Scaling Joint Optimization (T2 Scaling Laws, Apr 2026):** Extends Chinchilla to jointly optimize model size $N$, training dataset size $D$, and repeated test-time samples $k$ (`pass@k`) across **>100 models** and **12 compute levels**.
+
+## 3. Verified Measurements & Findings
+
+From `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md`:
+
+- Under fixed training + inference budgets ($C_{\text{train}} = 2.56 \times 10^{19}$, $C_{\text{inf}} = 2 \times 10^9$ FLOPs), **Chinchilla-optimal models exhibit non-monotonic scaling** when inference-corrected.
+- Smaller, overtrained models **consistently outperform** across all **8 tested tasks**, and this advantage **persists after post-training**.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `boundary_constraint` — under a joint lifecycle budget constraint (training + serving + test-time sampling), shifting tokens into a smaller parameter budget relaxes the per-request inference cost wall.
+- **What the inspected source does not establish:** `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md` is a selected-sections summary; it does not provide the exact fitted power-law exponents for every task, nor does it guarantee that quality gains continue linearly past 10,000 tokens per parameter without data-quality saturation.
 
 ## Source: `research/deep-surveys/context-engineering-and-harness-design.md`
 
@@ -35,6 +71,53 @@ With a step-level verifier that catches errors with recall $v$ and allows up to 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** On single-turn tasks ($T = 1$) where no multi-step error compounding occurs, or when the verifier itself has high false-negative/false-positive noise (failing to distinguish good steps from bad ones), a verification harness adds latency and token cost without improving task success.
 - **Zero-GPU Lab Anchor:** `labs/lab07_context_engineering_and_harness_design.py` compares open-loop ($p^T$) vs. verified closed-loop multi-step reliability over $T=20$ steps, computes expected total token cost per *successful* completion, and models context-compaction token savings over a 20-turn trajectory.
+
+## Source: `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
+
+# Deep Survey: DeepSeek-V3 MLA, DeepSeekMoE & Auxiliary-Loss-Free Balancing
+
+- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md` (SHA-256: `af85c13f2d4095ec30a4b65963d5eeaab8638dab11e82573342f0bf226f2a4fa`, `inspection_scope: selected_sections_read`)
+- **Course Context Source:** `raw-material/auto-ingested/lecture4.txt` (Lecture 4: Architectures to Break Bottlenecks — MoE, Latent KV, and Sparse (or Hybrid) Long-Context; `SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture4.pdf`)
+- **External Primary References Cited in Source:**
+  - DeepSeek-V3 Technical Report: https://arxiv.org/abs/2412.19437 (DeepSeek-AI, Dec 2024 / Feb 2025)
+  - DeepSeek-V3 Scaling Reflections: https://arxiv.org/html/2505.09343v1 (May 2025)
+  - DeepSeek-V3.2: https://arxiv.org/abs/2512.02556 (Dec 2025)
+
+---
+
+## 1. Problem Framing: Breaking FFN, KV-Cache, and MoE Routing Bottlenecks
+
+As framed in UC Berkeley EE 290/194 Lecture 4 (`raw-material/auto-ingested/lecture4.txt`), scaling transformer models hits three distinct structural walls:
+
+1. **FFN parameter & FLOPs dominance:** Dense feed-forward layers scale compute with every parameter on every token.
+2. **KV-cache memory & bandwidth bottleneck:** Long-context inference is bounded by the size of stored key-value tensors moved from HBM per decode token.
+3. **MoE load-balancing interference:** Traditional Mixture-of-Experts training adds an auxiliary load-balancing loss to keep experts evenly utilized, which competes with the primary language-modeling objective and degrades model capability.
+
+## 2. Core Architectural & Training Changes
+
+From `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md`:
+
+1. **Multi-head Latent Attention (MLA):** Compresses the KV-cache representation into a shared low-rank latent vector, reducing KV-cache storage and memory-bandwidth movement while preserving attention expressivity.
+2. **DeepSeekMoE + Multi-Token Prediction (MTP):** Uses fine-grained sparse expert computation (DeepSeekMoE) together with an MTP training objective that can also be repurposed for speculative decoding at inference time.
+3. **Auxiliary-Loss-Free Load Balancing:** Replaces or avoids the capability-degrading auxiliary load-balancing loss term with an auxiliary-loss-free balancing mechanism for MoE routing.
+
+## 3. Verified Compute & Budget Measurements
+
+From `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md`:
+
+- **Pre-training efficiency (DeepSeek-V3):** **180K H800 GPU hours per trillion tokens** (~3.7 days on 2,048 H800 GPUs).
+- **Official DeepSeek-V3 training run breakdown:**
+  - Pre-training: **2.664M H800 GPU hours**
+  - Context extension: **119K H800 GPU hours**
+  - Post-training: **5K H800 GPU hours**
+  - Total: **2.788M H800 GPU hours** (~**$5.576M** at $2/GPU-hr, explicitly excluding prior R&D and ablations).
+- **Post-training budget shift (DeepSeek-V3.2, Dec 2025):** Post-training compute budgets grew to **exceed 10% of pre-training cost** (up from ~0.2% in DeepSeek-V3), reflecting the rise of RL-heavy post-training.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `incentive_or_proxy_gap` (for auxiliary-loss-free balancing, which removes the competing proxy penalty from the training objective) alongside `waiting_or_movement` (MLA shrinking KV-cache traffic).
+- **What the inspected source does not establish:** `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md` is based on selected arXiv HTML excerpts; it does not include full ablation tables comparing MLA vs. GQA at every context length, nor does the $5.576M figure include prior R&D, architecture search, and failed ablation runs.
 
 ## Source: `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md`
 
@@ -104,6 +187,49 @@ When prefill and decode are **colocated** on the same GPU pool, every incoming l
 - **Falsification Test:** If prompt lengths are uniformly tiny ($L_{\text{in}} \le 64$ tokens) so prefill finishes in sub-millisecond time—or if cross-node KV transfer runs over slow Ethernet where RDMA transfer takes longer than recomputing prefill—disaggregation adds network overhead without improving TTFT or ITL.
 - **Zero-GPU Lab Anchor:** `labs/lab06_disaggregated_inference_and_kv_serving.py` compares colocated vs. disaggregated TTFT and p99 ITL unde
 
+## Source: `research/deep-surveys/mars-muon-optimizers.md`
+
+# Deep Survey: Pre-Training Optimizers — MARS & MARS-M Variance Reduction + Matrix Preconditioning
+
+- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Primary Local Source:** `raw-material/frontier-sources/04-mars-muon-optimizers.md` (SHA-256: `37f4acd753686619c3fb770dc95bc77a50dbbd227c701fc9079cf3b7442c20fa`, `inspection_scope: selected_sections_read`)
+- **Course Context Source:** `raw-material/auto-ingested/syllabus-f2026.txt` (Syllabus explicitly highlights emerging optimizers including Muon and SOAP; L10 Modern Optimizers, L11 MARS Lecture)
+- **External Primary References Cited in Source:**
+  - MARS: Unleashing the Power of Variance Reduction for Training Large Models (Yuan et al.): https://arxiv.org/html/2411.10438v4 (Nov 2024 / Sep 2025)
+  - MARS-M: When Variance Reduction Meets Matrices: https://arxiv.org/abs/2510.21800 (Oct 2025)
+  - Benchmarking Optimizers for LLM Pretraining: https://arxiv.org/html/2509.01440v1 (Sep 2025)
+  - Optimizer Continuity Finding: arXiv:2605.06654 (May 2026)
+
+---
+
+## 1. Problem Framing: Why Scalar Adaptive Optimizers Stall on Minibatch Noise
+
+Standard adaptive scalar optimizers such as Adam and AdamW estimate first and second moments coordinate-by-coordinate. As documented in `raw-material/frontier-sources/04-mars-muon-optimizers.md`, they suffer from two limitations during large-scale language model pre-training:
+
+1. **Stochastic gradient noise across minibatches:** High gradient variance forces smaller step sizes and slows convergence.
+2. **Coordinate-wise scaling ignores matrix structure:** Treating each weight entry independently misses the spectral/orthogonal structure of linear-layer weight matrices.
+
+## 2. Core Algorithmic Changes: Variance Reduction Meets Matrix Orthogonalization
+
+From `raw-material/frontier-sources/04-mars-muon-optimizers.md`:
+
+1. **MARS (Yuan et al.):** Adapts variance-reduced momentum to large-scale language model pre-training, reducing stochastic gradient noise across minibatches and achieving faster loss reduction than standard non-variance-reduced baselines.
+2. **MARS-M (Oct 2025):** Combines MARS-style variance reduction with **Muon**—a matrix-based preconditioned optimizer that orthogonalizes weight-matrix updates rather than scaling coordinates independently.
+3. **Optimizer Continuity (May 2026, arXiv:2605.06654):** Full fine-tuning with the **same optimizer family** used during pre-training exhibits less catastrophic forgetting than switching optimizers.
+
+## 3. Verified Claims & Theoretical Guarantees
+
+From `raw-material/frontier-sources/04-mars-muon-optimizers.md`:
+
+- **MARS-M convergence:** Proves an improved convergence rate to first-order stationary points over standard Muon.
+- **Empirical language modeling:** Achieves lower language-modeling loss across downstream benchmarks compared to baselines.
+- **Post-training stability:** Maintaining optimizer family continuity from pre-training to full fine-tuning reduces catastrophic forgetting.
+
+## 4. Fundamental Limit & Evidence Boundaries
+
+- **Fundamental Limit:** `information` — variance reduction extracts a cleaner gradient signal from noisy minibatches, while matrix orthogonalization uses spectral structure across weights rather than noisy per-coordinate estimates.
+- **What the inspected source does not establish:** `raw-material/frontier-sources/04-mars-muon-optimizers.md` is a selected-sections summary of arXiv abstracts and excerpts; it does not report exact memory-overhead ratios of storing variance-reduction states at 100B+ parameter scales or wall-clock speedups under every distributed parallelism scheme.
+
 ## Source: `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 
 # Deep Survey 02: MoE, Multi-Head Latent KV & Sparse Long-Context Architectures
@@ -171,105 +297,3 @@ Modern GPU clusters have a steep bandwidth cliff between **intra-node NVLink** (
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If inter-node network bandwidth matched intra-node NVLink bandwidth and microbatch count $M \gg N_{\text{PP}}$ with zero hardware failures, then TP across nodes and deep PP would show negligible communication or bubble overhead.
 - **Zero-GPU Lab Anchor:**
-
-## Source: `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-
-# Deep Survey 05: Post-Training Data, RLVR & Why Reasoning RL Is an Inference Problem
-
-- **Theme Slug:** `posttraining-rlvr-and-reasoning-inference`
-- **Fundamental Limit:** `feedback_or_delay`
-- **Pinned Local Sources:**
-  - `raw-material/auto-ingested/lecture13.txt` (UC Berkeley EE 290/194 Fall 2026, L13: *Introduction to Post-Training — Structured data, chat templates, tool use, preference tuning, RL with verifiable rewards, and evaluation*, 54 pages)
-  - `raw-material/auto-ingested/lecture14.txt` (L14: *Reasoning Models — How reasoning RL is run today, why it is an inference problem, and what it changes in the model*, 49 pages)
-  - `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md` (DeepSeek-V3.2 post-training budget exceeding 10% of pre-training cost)
-  - `raw-material/frontier-sources/05-nemotron-nemo-rl-posttraining.md` (NVIDIA Nemotron 3 Nano, NeMo RL, NeMo Gym GRPO/MPO, OSWorld 11.1 -> 47.4)
-
----
-
-## 1. First-Principles Derivation: Turning a Base Model into a Reasoner
-Pre-training teaches next-token prediction over web text, code, and books; post-training specializes that base distribution into an interactive, tool-using, reasoning assistant (`lecture13.txt`). The pipeline splits into two distinct phases:
-1. **Supervised Fine-Tuning (SFT) & Preference Tuning (DPO/RLHF):** Teaches chat templates, tool-call schemas, and response style via curated or rejection-sampled synthetic data.
-2. **RL with Verifiable Rewards (RLVR / GRPO):** Samples a group of $G$ candidate reasoning trajectories $\{y_1, \dots, y_G\}$ for each prompt $x$, grades each trajectory with a deterministic verifier $r(x, y_i) \in \{0, 1\}$ (unit tests, math equivalence, sandboxed GUI checks in NeMo Gym), computes group-relative advantages $A_i = (r_i - \bar{r}) / \sigma_r$, and updates the policy without needing a learned critic network.
-
-## 2. Why Reasoning RL Is Fundamentally an Inference Problem
-As highlighted in `lecture14.txt` (Page 2), modern reasoning RL is dominated not by backpropagation, but by **autoregressive rollout generation**:
-- Each training step must generate $G$ long chain-of-thought completions (often 4K–32K tokens each) sequentially, token-by-token—a memory-bandwidth-bound decode workload.
-- **The Straggler Tail-Latency Trap:** In synchronous RL batches, the entire GPU cluster must wait for the **single longest rollout** in the batch to hit `<EOS>` before the verifier runs and the gradient step executes. If median rollout length is 1,500 tokens but the 99th-percentile rollout hits 16,000 tokens, GPUs sit mostly idle waiting for stragglers.
-- **Delayed Credit Assignment:** Because the verifier scores only the final answer after thousands of reasoning tokens, noisy or sparse rewards (e.g., all $G$ rollouts fail or all pass, yielding zero advantage variance) waste entire rollout batches.
-
-## 3. Three-Lens Frontier Triangulation
-- **Academia:** RLVR replaces reward-model hacking with exact programmatic checks on math/code/logic, but formalizes a new bottleneck: delayed end-of-trajectory feedback requires many samples to discover rare high-reward chains (echoing AlphaGo's Move 37 rated 1-in-10,000 by the base policy, `lecture14.txt` Page 3).
-- **Industrial Lab:** Post-training compute has shifted from ~0.2% of pre-training in DeepSeek-V3 (5K of 2.788M GPU-hours) to **exceeding 10% of pre-training cost** in DeepSeek-V3.2 (`02-deepseek-v3-mla-moe-fp8.md`). NVIDIA's **Nemotron 3 Nano Omni** uses **NeMo RL + NeMo Gym** (GRPO/MPO) to jump OSWorld GUI agent accuracy from **11.1 to 47.4** (`05-nemotron-nemo-rl-posttraining.md`).
-- **Industry Production Reality:** Teams building RL post-training pipelines spend most engineering effort on asynchronous/in-flight weight syncing between inference engines (vLLM/SGLang) and training engines (FSDP/NeMo AutoModel), rollout length capping, and building reliable sandboxed verifiers that cannot be gamed by reward-hacking code.
-- **Gap Diagnosis:** Treating RLVR as a pure loss-function tweak misses the systems reality: throughput is bounded by inference rollout stragglers, and capability is bounded by verifier coverage—domains without fast, cheat-proof verifiers still fall back to noisy preference proxies.
-
-## 4. Disproof & Verification Criteria
-- **Falsification Test:** If all rollouts in a batch had identical short lengths (zero length variance) and inference decode speed matched training prefill throughput, rollout generation would no longer dominate wall-clock RL step time; likewise, 
-
-## Source: `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
-
-# Deep Survey 04: Pre-Training Data Mixtures, Inference-Aware Scaling & Matrix Optimizers
-
-- **Theme Slug:** `pretraining-data-scaling-and-matrix-optimizers`
-- **Fundamental Limit:** `sample_support`
-- **Pinned Local Sources:**
-  - `raw-material/auto-ingested/lecture8.txt` (UC Berkeley EE 290/194 Fall 2026, L8: *Introduction to Pre-Training — Objective, compute budgets, and training stability*, 49 pages)
-  - `raw-material/auto-ingested/lecture9.txt` (L9: *Data for Pre-Training — Sources, filtering, repetition, synthetic data, mixtures, and curation at scale*, 51 pages)
-  - `raw-material/auto-ingested/lecture10.txt` (L10: *Modern Optimizers and Architectures — Muon at scale, stable optimizers, evaluating optimizer claims*, 55 pages)
-  - `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md` (Sardana et al. 2024/2025; $T^2$ Scaling Laws, arXiv:2604.01411, Apr 2026)
-  - `raw-material/frontier-sources/04-mars-muon-optimizers.md` (MARS arXiv:2411.10438; MARS-M arXiv:2510.21800)
-
----
-
-## 1. First-Principles Derivation: Scaling Beyond Training-Only FLOPs
-For a fixed pre-training compute budget $C_{\text{train}} \approx 6ND$, Chinchilla scaling laws (Hoffmann et al., 2022) model cross-entropy loss as:
-$$L(N, D) = E + \frac{A}{N^\alpha} + \frac{B}{D^\beta}$$
-yielding a training-compute-optimal ratio of roughly **$D \approx 20N$** (20 tokens per parameter). However, two physical realities break this training-only optimum (`lecture8.txt`, `03-beyond-chinchilla-t2-scaling.md`):
-1. **Serving Amortization & Test-Time Scaling:** Total lifecycle compute is $C_{\text{total}} = 6ND + 2N \cdot D_{\text{inf}}$. When a model serves billions of requests (Sardana et al.) or uses repeated test-time sampling ($k$ attempts for `pass@k` in $T^2$ Scaling Laws, Apr 2026), inference cost scales linearly with $N$. Training a **smaller model on far more tokens** ($D/N \gg 20$, up to $100\times$–$10{,}000\times$) strictly lowers total cost for a target quality.
-2. **Finite Unique Token Support & Repetition Decay:** Modern pre-training consumes **4–40 trillion tokens** (`lecture9.txt`), mixing web text, code, papers, books, and math, followed by higher-quality mid-training/annealing stages. Repeating identical low-diversity tokens yields rapidly diminishing returns compared to fresh, deduplicated, domain-balanced samples.
-
-## 2. Modern Optimizers: Matrix Geometry & Variance Reduction
-Standard AdamW maintains scalar per-coordinate second moments, ignoring the 2D matrix structure of linear-layer weights (`lecture10.txt`). Two recent advances reshape pre-training optimization (`04-mars-muon-optimizers.md`):
-- **Muon (Matrix Orthogonalization):** Preconditions 2D weight gradients using approximate orthogonalization (Newton-Schulz iterations), equalizing singular values so updates make uniform progress across matrix directions rather than collapsing onto top singular vectors. Scaling Muon across GPUs requires carefully handling weight matrices sharded by FSDP/TP (`lecture10.txt`).
-- **MARS & MARS-M (Variance Reduction):** MARS reduces stochastic minibatch gradient variance during momentum updates; **MARS-M** (Oct 2025) combines MARS variance reduction with Muon matrix preconditioning, proving a tighter convergence rate to first-order stationary points and achieving lower language-modeling loss.
-
-## 3. Three-Lens Frontier Triangulation
-- **Academia:** $T^2$ Scaling Laws (Apr 2026) validate across >100 models and 12 compute levels that Chinchilla-optimal checkpoints exhibit non-monotonic scaling once test-time compute is counted, whereas smaller overtrained models improve monotonically across all 8 tested tasks. Meanwhile, `arXiv:2605.06654` (May 2026) shows full fine-tuning with the *same* optimizer family used in pre-training forgets less.
-- **Industrial Lab:** Frontier labs routinely train compact models far past Chinchilla (e.g., 1T–15T+ tokens on 7B–30B active-parameter models) using multi-stage curation pipelines (deduplication, quality classifiers, synthetic textbooks/math via NeMo Curator) and constant-LR-plus-cooldown schedules instead of fixed-horizon cosine decay.
-- **Industry Production Reality:** Optimizer benchmark claims frequently collapse when learning rates, batch sizes, and weight decay are fairly tuned for the AdamW baseline (`lecture10.txt`). Worse, garbage or duplicated data cannot be rescued by a clever optimizer—data curation and mixture weighting consistently move downstream quality more than optimizer swaps.
-- **Gap Dia
-
-## Source: `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-
-# Deep Survey 01: Roofline Ceilings, FlashAttention Tiling & SonicMoE IO Optimization
-
-- **Theme Slug:** `roofline-io-and-kernel-tiling`
-- **Fundamental Limit:** `waiting_or_movement`
-- **Pinned Local Sources:**
-  - `raw-material/auto-ingested/lecture2.txt` (UC Berkeley EE 290/194 Fall 2026, L2: *All About Performance — Hardware ceilings, roofline thinking, and transformer bottlenecks*, 86 pages)
-  - `raw-material/auto-ingested/lecture3.txt` (L3: *Performance Strikes Back — Profiling, MFU, and bottlenecks*, 48 pages)
-  - `raw-material/auto-ingested/lecture6.txt` (L6: *Attention and MoE Kernels — FlashAttention, Context Parallelism, and SonicMoE*, 23 pages)
-  - `raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md` (Guo, Mishra, Cheng, Stoica, Tri Dao, ICLR 2026 / arXiv:2512.14080)
-
----
-
-## 1. First-Principles Derivation: The Roofline Ridge Point
-Every GPU operation is bounded by two independent physical ceilings: peak arithmetic throughput $\pi$ (FLOP/s on Tensor Cores) and off-chip HBM memory bandwidth $\beta$ (bytes/s). For a kernel performing $F$ floating-point operations while moving $B$ bytes between HBM and on-chip SRAM, its **arithmetic intensity** is:
-$$I = \frac{F}{B} \quad [\text{FLOP/byte}]$$
-The attainable compute throughput is strictly capped by:
-$$P_{\text{attainable}} = \min(\pi,\; \beta \cdot I)$$
-The crossover is the **hardware ridge point** $I^* = \pi / \beta$. Whenever $I < I^*$, the kernel is **memory-bandwidth bound**: Tensor Cores sit idle waiting for bytes to arrive from HBM. For an $M \times K$ by $K \times N$ BF16 GEMM (2 bytes/element), $F = 2MKN$ and $B = 2(MK + KN + MN)$, giving high intensity only when $M, N, K$ are large enough to amortize weight loads across many output elements.
-
-In contrast, naive self-attention computes $S = QK^\top / \sqrt{d}$, $P = \text{softmax}(S)$, and $O = PV$ by writing the $L \times L$ matrices $S$ and $P$ to HBM and reading them back. As shown in `lecture6.txt` (Page 3), at sequence length $L = 32{,}768$, a single BF16 attention score matrix takes **2 GiB** of HBM traffic per head—turning attention into a severe HBM bottleneck despite moderate FLOP count.
-
-## 2. How FlashAttention and SonicMoE Break the Movement Wall
-- **FlashAttention (SRAM Tiling + Online Softmax):** Splits $Q, K, V$ into small tiles that fit inside fast on-chip SRAM, maintains running row-max and normalization statistics so softmax never needs the full $L \times L$ matrix in HBM, and recomputes attention scores in the backward pass rather than storing them. Result: HBM traffic drops from $O(L^2)$ to $O(L^2 d / M_{\text{SRAM}})$ with exact numerical equivalence.
-- **SonicMoE (IO Overlap + Tile-Aware Token Rounding):** Mixture-of-Experts layers suffer from two additional movement/tiling penalties: (1) caching intermediate expert activations blows up memory, and (2) variable token counts routed to each expert force Grouped GEMM kernels to zero-pad partial tiles, wasting Tensor Core cycles. SonicMoE (`01-sonicmoe-io-tile-roofline.md`) solves both by overlapping HBM IO with compute, minimizing backward activation caching, and rounding routed token counts to hardware tile boundaries.
-
-## 3. Three-Lens Frontier Triangulation
-- **Academia:** IO-aware algorithm design establishes that wall-clock runtime on modern accelerators is governed by the memory hierarchy (HBM ↔ SRAM ↔ registers), not asymptotic FLOP count. Recomputing cheap tiles in SRAM beats materializing large intermediates in HBM.
-- **Industrial Lab (SonicMoE, ICLR 2026):** On Hopper (H100), SonicMoE reduces MoE activation memory by **45%** and achieves **1.86x compute throughput** over ScatterMoE's BF16 kernel on a fine-grained 7B MoE—delivering **213B tokens/day on 64 H100s** (matching ScatterMoE's **225B tokens/day on 96 H100s**). On Blackwell, it achieves **25% forward** and **15% backward** speedups over DeepGEMM, and tile-aware token rounding adds an extra **1.16x kernel speedup** under high sparsity.
-- **Industry Production Reality:** Production training and serving stacks routinely measure 20–35% Model FLOPs Utilization (MFU) because un-fused elementwise layers (LayerNorm, RoPE, activations), small batch sizes, and unaligned MoE buckets push kernels far left of the roofline ridge point (`lecture3.txt`).
-- **Gap Diagnosis:** Optimizing FLOPs without raising arithmetic intensity above the ridge point delivers zero speedup—and can even slow a workload down if sparse indexing fragments memory coalescing.
-
-## 4. Disproof & V
