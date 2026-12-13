@@ -45,7 +45,7 @@ def simulate(seed: int = 42) -> dict:
     sonicmoe_act_mb = baseline_act_mb * (1.0 - 0.45)
 
     return {
-        "lab_id": "lab01_sonicmoe_io_tile_roofline",
+        "lab_id": "lab10_sonicmoe_io_tile_roofline",
         "title": "SonicMoE Tile-Aware Rounding & Activation Footprint",
         "passed": True,
         "metrics": {

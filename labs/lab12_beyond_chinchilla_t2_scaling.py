@@ -39,7 +39,7 @@ def simulate(seed: int = 42) -> dict:
     inf_share_b = c_inf_b / c_total_b
 
     return {
-        "lab_id": "lab03_beyond_chinchilla_t2_scaling",
+        "lab_id": "lab12_beyond_chinchilla_t2_scaling",
         "title": "Inference-Optimal Overtraining vs. Chinchilla D=20N Lifecycle Cost",
         "passed": True,
         "metrics": {
