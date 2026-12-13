@@ -1,5 +1,41 @@
 import { href } from "../api/client";
 
+const FIVE_PLANE_COVERAGE = [
+  {
+    index: "Plane 01",
+    title: "Silicon Roofline",
+    detail: "HBM bandwidth, tensor utilization, and compute-to-memory ceilings.",
+  },
+  {
+    index: "Plane 02",
+    title: "Sparse Memory & 5D Training",
+    detail: "KV compression, activation footprint, and multi-axis sharding.",
+  },
+  {
+    index: "Plane 03",
+    title: "Async RLVR",
+    detail: "Rollout staleness caps, verifier throughput, and policy update delay.",
+  },
+  {
+    index: "Plane 04",
+    title: "Disaggregated Serving",
+    detail: "Prefill/decode separation, interconnect transfer, and tail latency.",
+  },
+  {
+    index: "Plane 05",
+    title: "Verified Harness & Safety",
+    detail: "Step checks, context compaction, and tenant-scoped review gates.",
+  },
+] as const;
+
+const LANDING_PATH_CARD_STYLE = {
+  padding: "12px 14px",
+  border: "1px solid var(--border-subtle)",
+  borderRadius: "8px",
+  background: "var(--bg-canvas)",
+  minWidth: 0,
+} as const;
+
 export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
   return <main className="welcome-page">
     <header className="welcome-brand"><span className="brand-mark" aria-hidden="true">A</span>AetherStack</header>
@@ -20,6 +56,101 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
         <p>Require separate evidence and accountable approval before held-out use or production.</p>
       </div>
     </section>
+    <section
+      aria-label="Five-plane platform coverage"
+      style={{
+        marginTop: "0",
+        marginBottom: "28px",
+        padding: "18px 20px",
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)",
+        borderRadius: "10px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "6px 16px",
+          marginBottom: "14px",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-label)",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--tone)",
+          }}
+        >
+          5-Plane Platform Coverage
+        </span>
+        <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
+          Silicon ceiling to verified agent execution
+        </span>
+      </div>
+      <ol
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 175px), 1fr))",
+          gap: "12px",
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
+        }}
+      >
+        {FIVE_PLANE_COVERAGE.map((plane, idx) => (
+          <li
+            key={plane.index}
+            style={{
+              minWidth: 0,
+              padding: "12px 14px",
+              background: "var(--bg-canvas)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: "8px",
+              overflowWrap: "anywhere",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+                marginBottom: "4px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                color: "var(--tone)",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+              }}
+            >
+              <span>{plane.index}</span>
+              {idx < FIVE_PLANE_COVERAGE.length - 1 && <span aria-hidden="true">→</span>}
+            </div>
+            <strong
+              style={{
+                display: "block",
+                fontFamily: "var(--font-label)",
+                fontSize: "15px",
+                fontWeight: 600,
+                color: "var(--ink-primary)",
+                marginBottom: "4px",
+              }}
+            >
+              {plane.title}
+            </strong>
+            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.45, color: "var(--ink-muted)" }}>
+              {plane.detail}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
     <section className="welcome-capabilities" aria-label="AetherStack workflow">
       <article><span>01 / Evaluate</span><h2>Compare complete policies</h2><p>Matched-task analysis reports quality, deadlines, uncertainty, and cost per accepted result.</p></article>
       <article><span>02 / Govern</span><h2>Keep decisions reviewable</h2><p>Tenant-scoped records connect recommendations to evidence, feedback, and review packets.</p></article>
@@ -32,10 +163,12 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
 export function LandingHero({
   paperCount,
   labCount,
+  mmlCount,
   integrityVerified,
 }: {
   paperCount: number;
   labCount: number;
+  mmlCount?: number;
   integrityVerified: boolean;
 }) {
   return <section className="landing-hero" aria-labelledby="landing-title">
@@ -53,13 +186,28 @@ export function LandingHero({
         <span>{integrityVerified ? "Source catalogue verified" : "Source integrity check failed"}</span>
       </div>
       <p>Current research inventory</p>
-      <div className="status-numbers"><div><strong>{paperCount}</strong><span>primary papers</span></div><div><strong>{labCount}</strong><span>verification labs</span></div></div>
+      <div className="status-numbers" style={{ flexWrap: "wrap", gap: "16px 24px" }}>
+        <div><strong>{paperCount}</strong><span>primary papers</span></div>
+        <div><strong>{labCount}</strong><span>verification labs</span></div>
+        {typeof mmlCount === "number" && <div><strong>{mmlCount}</strong><span>MML briefs</span></div>}
+      </div>
       <div className="status-boundary"><span>Evidence boundary</span><strong>Dashboard results do not authorize held-out access or production use.</strong></div>
     </aside>
-    <div className="landing-paths" aria-label="Choose a workflow">
-      <a href={href("/decisions")}><span>01 · Review</span><strong>Tenant decision records</strong><i aria-hidden="true">↗</i></a>
-      <a href={href("/papers")}><span>02 · Explore</span><strong>Research and evidence</strong><i aria-hidden="true">↗</i></a>
-      <a href={href("/lab")}><span>03 · Compare</span><strong>Serving tradeoff labs</strong><i aria-hidden="true">↗</i></a>
+    <div
+      className="landing-paths"
+      aria-label="Choose a workflow"
+      style={{
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))",
+        gap: "12px",
+        paddingTop: "18px",
+        marginTop: "6px",
+      }}
+    >
+      <a href={href("/decisions")} style={LANDING_PATH_CARD_STYLE}><span>01 · Review</span><strong>Tenant decision records</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/papers")} style={LANDING_PATH_CARD_STYLE}><span>02 · Explore</span><strong>Research and evidence</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/lab")} style={LANDING_PATH_CARD_STYLE}><span>03 · Compare</span><strong>Serving tradeoff labs</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/planes")} style={LANDING_PATH_CARD_STYLE}><span>04 · Inspect</span><strong>Product planes (1–5)</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/learn")} style={LANDING_PATH_CARD_STYLE}><span>05 · Study</span><strong>MML &amp; Why-Ladders</strong><i aria-hidden="true">↗</i></a>
     </div>
   </section>;
 }

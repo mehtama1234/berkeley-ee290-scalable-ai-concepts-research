@@ -25,6 +25,22 @@ const toggles = {
   use_async: "Async RLVR cap",
   use_harness: "Step-verified harness",
 };
+
+const WORKSPACE_JUMP_TARGETS = [
+  { id: "section-control-plane", label: "Control Plane" },
+  { id: "section-fleet-atlas", label: "Fleet Atlas" },
+  { id: "section-decision-review", label: "Decision Review" },
+  { id: "section-production-gates", label: "Production Gates" },
+  { id: "section-restore-acceptance", label: "Restore Acceptance" },
+  { id: "section-private-evidence", label: "Private Evidence" },
+  { id: "section-five-plane-flywheel", label: "5-Plane Flywheel" },
+] as const;
+
+const ANCHOR_WRAPPER_STYLE = {
+  scrollMarginTop: "76px",
+  minWidth: 0,
+} as const;
+
 export function VisionaryPage({
   vision,
   health,
@@ -49,10 +65,64 @@ export function VisionaryPage({
     use_harness: false,
   });
   const calc = useResult(() => calculate(params), [params]);
+  const jumpToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <>
-      <LandingHero paperCount={health.papers_count} labCount={health.labs_count} integrityVerified={health.sha256_integrity_ok} />
+      <LandingHero
+        paperCount={health.papers_count}
+        labCount={health.labs_count}
+        mmlCount={health.mml_count}
+        integrityVerified={health.sha256_integrity_ok}
+      />
+      <nav
+        aria-label="Platform jump bar"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "8px",
+          minWidth: 0,
+          margin: "-16px 0 24px",
+          padding: "12px 16px",
+          background: "var(--bg-surface)",
+          border: "1px solid var(--border-subtle)",
+          borderRadius: "10px",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-label)",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--ink-muted)",
+            marginRight: "4px",
+          }}
+        >
+          Jump to
+        </span>
+        {WORKSPACE_JUMP_TARGETS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="sd-chip"
+            onClick={() => jumpToSection(item.id)}
+            style={{
+              minWidth: 0,
+              minHeight: "36px",
+              padding: "5px 12px",
+              fontSize: "13px",
+              background: "var(--bg-canvas)",
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
       <header className="title">
         <small>Coding-agent capacity review</small>
         <h2>Which change delivers acceptable patches on time at lower cost?</h2>
@@ -61,19 +131,31 @@ export function VisionaryPage({
           including the cost of failures and retries.
         </p>
       </header>
-      <ControlPlanePanel />
-      <FleetIntelligencePanel />
+      <div id="section-control-plane" style={ANCHOR_WRAPPER_STYLE}>
+        <ControlPlanePanel />
+      </div>
+      <div id="section-fleet-atlas" style={ANCHOR_WRAPPER_STYLE}>
+        <FleetIntelligencePanel />
+      </div>
       <PublicPatchTrial />
       <HarnessCompaction />
       <RlvrScheduler />
       <CacheRetention />
-      <CodingDecision draftScope={draftScope} trialActionPermissions={trialActionPermissions} />
+      <div id="section-decision-review" style={ANCHOR_WRAPPER_STYLE}>
+        <CodingDecision draftScope={draftScope} trialActionPermissions={trialActionPermissions} />
+      </div>
       <FederatedEvidenceReport />
       <TrialReadiness />
-      <ProductionGatePanel />
-      <RestoreAcceptancePanel />
+      <div id="section-production-gates" style={ANCHOR_WRAPPER_STYLE}>
+        <ProductionGatePanel />
+      </div>
+      <div id="section-restore-acceptance" style={ANCHOR_WRAPPER_STYLE}>
+        <RestoreAcceptancePanel />
+      </div>
       <SignerRotationLifecyclePanel />
-      <PrivateEvidenceWorkspace canVerifyRetention={trialActionPermissions.can_review_provider_packages} />
+      <div id="section-private-evidence" style={ANCHOR_WRAPPER_STYLE}>
+        <PrivateEvidenceWorkspace canVerifyRetention={trialActionPermissions.can_review_provider_packages} />
+      </div>
       <section>
         <h2>Where existing tools help</h2>
         <p>
@@ -110,7 +192,9 @@ export function VisionaryPage({
           </div>
         ))}
       </div>
-      <FlywheelDiagram vision={vision} />
+      <div id="section-five-plane-flywheel" style={ANCHOR_WRAPPER_STYLE}>
+        <FlywheelDiagram vision={vision} />
+      </div>
       <section>
         <h2>Cross-plane what-if</h2>
         <p>
