@@ -1,0 +1,209 @@
+# AetherStack Kubernetes Autoscaling (HPA), High Availability (PDB), and TLS Ingress
+#
+# STATUS: Reference deployment template. Applying these manifests does NOT
+# authorize production deployment, tenant onboarding, or held-out evaluation.
+# Operators must provision a real TLS certificate secret (`aetherstack-tls-cert`),
+# replace `aetherstack.example.internal` with the production hostname, and verify
+# cluster metrics-server + ingress-nginx enforcement before rollout.
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aetherstack-router-go-hpa
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: router-go
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: router-go
+  minReplicas: 2
+  maxReplicas: 16
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aetherstack-workbench-hpa
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: workbench-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: workbench-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aetherstack-guardrails-hpa
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: guardrails
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: guardrails
+  minReplicas: 2
+  maxReplicas: 12
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aetherstack-router-go-pdb
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: router-go
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aetherstack
+      app.kubernetes.io/component: router-go
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aetherstack-workbench-pdb
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: workbench-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aetherstack
+      app.kubernetes.io/component: workbench-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aetherstack-guardrails-pdb
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: guardrails
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aetherstack
+      app.kubernetes.io/component: guardrails
+---
+# Note: Routing `/v1/chat/completions` directly to `router-go` requires an explicit
+# ingress-nginx -> router-go:8090 NetworkPolicy rule and authenticated service/tenant
+# assertion enforcement; default `namespace-and-networkpolicy.yaml` restricts router-go
+# ingress to workbench-api, orchestrator, and Prometheus until gate:isolation sign-off.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aetherstack-workbench-ingress
+  namespace: aetherstack
+  labels:
+    app.kubernetes.io/name: aetherstack
+    app.kubernetes.io/component: workbench-api
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/hsts: "true"
+    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
+    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
+    nginx.ingress.kubernetes.io/hsts-preload: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - aetherstack.example.internal
+      secretName: aetherstack-tls-cert
+  rules:
+    - host: aetherstack.example.internal
+      http:
+        paths:
+          - path: /v1/chat/completions
+            pathType: Prefix
+            backend:
+              service:
+                name: router-go
+                port:
+                  number: 8090
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: workbench-api
+                port:
+                  number: 8000
