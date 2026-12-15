@@ -1,6 +1,6 @@
 # berkeley-ee290-scalable-ai-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 12
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 12
 
 ## Source: `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
 

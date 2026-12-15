@@ -1,6 +1,6 @@
 # berkeley-ee290-scalable-ai-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 2
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 2
 
 ## Source: `analysis/cross-atlas/FLEET-INTELLIGENCE.md`
 

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 05 · Test · AetherStack North Star S2S</title>
+<meta name="description" content="Verification checklist and kill criteria for AetherStack North Star.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>AETHERSTACK NORTH STAR</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html" aria-current="page">Test</a></li>
+        <li><a href="../studio.html">Studio ↗</a></li>
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-test">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 05 · Prototype Verification &amp; Kill Switches</p>
+    <h1 id="h1-test">Test the drawing set and <em>try to falsify every product</em></h1>
+    <p class="lead">Five hands-on verification tasks for reviewers, paired with the explicit kill criteria that stop each product if its first-principles thesis fails.</p>
+
+    <div class="grid g2" style="margin:22px 0" id="test-tasks">
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T1" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T1 · Verification Task</p><h3>Scale Model Audit</h3><p>Open Sheet 00 (Model) and verify that the 4 roofline towers match vision/PRODUCTS-A-B-C-D-SPECS.md and the Meaning Review Gate is highlighted in rust.</p></div></label><label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T2" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T2 · Verification Task</p><h3>SHA-256 Provenance Check</h3><p>Open Sheet 02 (Evidence) and confirm all 0 pinned sources cite real local file paths and 12-char SHA-256 prefixes.</p></div></label><label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T3" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T3 · Verification Task</p><h3>Deterministic Zero-GPU Lab Proof</h3><p>Confirm all 13 labs in Sheet 02 report exact metrics from data/exports/lab-verification-results.json.</p></div></label><label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T4" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T4 · Verification Task</p><h3>Meaning Review Gate Export</h3><p>Open Sheet 03 (Review Queue), grade one packet (Accept / Revise / Reject), and export the JSON review ledger.</p></div></label><label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T5" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T5 · Verification Task</p><h3>Kill-Criteria Falsification</h3><p>Review every Product A–D Kill Criterion below and confirm each names an observable failure threshold that halts rollout.</p></div></label>
+    </div>
+
+    <p class="eyebrow" style="margin-top:32px">Product Kill-Criteria Register</p>
+    <h2 style="margin:6px 0 14px">Observable thresholds that <em>halt rollout</em></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>North-Star Metric</th><th>Kill Criteria (Falsifier)</th></tr></thead>
+        <tbody><tr><td colspan="3"><span class="ghost-tag">— · Kill criteria not wired</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">AetherStack North Star · Sense-to-Silicon Drawing Set</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const KEY = "s2s_test_tasks::berkeley-ee290-scalable-ai-concepts-research";
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+  document.querySelectorAll("[data-task]").forEach(cb => {
+    const id = cb.getAttribute("data-task");
+    cb.checked = Boolean(st[id]);
+    cb.addEventListener("change", () => {
+      st[id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(st));
+    });
+  });
+})();
+</script>
+</body>
+</html>

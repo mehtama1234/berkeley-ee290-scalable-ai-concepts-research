@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 02 · Evidence · AetherStack North Star S2S</title>
+<meta name="description" content="Evidence and SHA-256 provenance register for AetherStack North Star.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>AETHERSTACK NORTH STAR</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html" aria-current="page">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li>
+        <li><a href="../studio.html">Studio ↗</a></li>
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-ev">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
+    <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
+    <p class="lead">Auditable ledger generated directly from <code>papers/findings-ledger.json</code> and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
+
+    <div class="grid g4" style="margin:22px 0">
+      <div class="card"><p class="eyebrow">Pinned Papers</p><div class="kpi-val s2s-num">0</div><p>In findings-ledger.json</p></div>
+      <div class="card"><p class="eyebrow">SHA-256 Verified</p><div class="kpi-val s2s-num">0</div><p>Local file hashes pinned</p></div>
+      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val s2s-num">13</div><p>Deterministic Python PASS</p></div>
+      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust s2s-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
+      <input type="search" id="ev-search" placeholder="Filter papers by title, hash, or mechanism..." style="max-width:360px" aria-label="Filter papers">
+      <div class="btn-row" role="group" aria-label="Filter by lens">
+        <button class="chip" type="button" data-lens-filter="all" aria-pressed="true">All lenses</button>
+        <button class="chip" type="button" data-lens-filter="academia" aria-pressed="false">Academia</button>
+        <button class="chip" type="button" data-lens-filter="industrial_lab" aria-pressed="false">Industrial lab</button>
+        <button class="chip" type="button" data-lens-filter="industry" aria-pressed="false">Industry</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="papers-tbl">
+        <thead><tr><th>Paper ID</th><th>Finding &amp; Measured Delta</th><th>Lens</th><th>Limit</th><th>Pinned Source &amp; Hash</th><th>Unlocks</th></tr></thead>
+        <tbody><tr><td colspan="6"><span class="ghost-tag">— · papers/findings-ledger.json not wired</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="labs" style="padding-top:8px" aria-labelledby="h2-labs">
+  <div class="wrap">
+    <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
+    <h2 id="h2-labs" style="margin:6px 0 16px">Zero-GPU Python labs <em>reproducible in milliseconds</em></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Lab ID</th><th>Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Takeaway</th></tr></thead>
+        <tbody><tr><td class="mono" style="font-size:12px">lab01_roofline_io_and_kernel_tiling</td><td><strong>Roofline Ceilings, FlashAttention Tiling &amp; SonicMoE Token Rounding</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_ridge_point_flop_per_byte=295.2 · gemm_M1_utilization_pct=0.3 · gemm_M1024_utilization_pct=100.0 · naive_single_head_score_matrix_gib_at_32k=2.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">At M=1, a 4096x4096 BF16 GEMM reaches only 0.3% of peak H100 FLOP/s (ridge point 295.2 FLOP/byte). At L=32768, naive attention writes a 2.0 GiB score matrix per head; SRAM tiling cuts HBM traffic by 28.6x, and tile-aware MoE rounding removes 43.3% padding waste.</td></tr><tr><td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td><td><strong>MoE Capacity-Compute Decoupling &amp; KV-Cache Compression (MHA vs GQA vs MLA vs Hybrid)</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">mha_kv_gib_at_128k=240.0 · gqa8_kv_gib_at_128k=30.0 · mla_kv_gib_at_128k=8.44 · hybrid_kv_gib_at_128k=3.05</td><td style="font-size:13.5px;color:var(--s2s-muted)">At 128K context, MHA needs 240.0 GiB/request (0 requests fit in 40 GiB KV budget), whereas MLA cuts KV by 28.4x (4 requests) and Hybrid cuts to 3.05 GiB (13 requests). Meanwhile, a 30B-A3B MoE cuts active FLOPs 10x but still requires 55.9 GiB VRAM and suffers 2.31x straggler slowdown under skewed routing.</td></tr><tr><td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td><td><strong>5D Parallelism Memory Sharding, Interconnect Cliffs &amp; Pipeline Bubbles</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">model_70b_static_state_gib=1043.1 · dp_per_gpu_gib=1043.1 · fsdp64_per_gpu_gib=16.3 · fits_80gib_gpu_with_fsdp64=True</td><td style="font-size:13.5px;color:var(--s2s-muted)">A 70B model requires 1043 GiB of static state (impossible under pure DP on 80 GiB GPUs, reduced to 16.3 GiB/GPU under 64-way FSDP). Running TP=8 across inter-node InfiniBand takes 18.79 ms vs 7.17 ms of layer compute (2.62x stall), while increasing PP=8 microbatches from M=8 to M=64 cuts pipeline bubbles from 46.7% to 9.9%.</td></tr><tr><td class="mono" style="font-size:12px">lab04_pretraining_data_scaling_and_matrix_optimizers</td><td><strong>Inference-Aware Overtraining, Repetition Decay &amp; Matrix-Preconditioned Updates</strong></td><td><span class="badge rust">sample_support</span></td><td class="mono" style="font-size:12px">chinchilla_opt_N_billions=10.0 · chinchilla_opt_D_over_N=69.9 · lifecycle_opt_N_billions_at_20T_inf=3.0 · lifecycle_opt_D_over_N=1560.2</td><td style="font-size:13.5px;color:var(--s2s-muted)">At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x.</td></tr><tr><td class="mono" style="font-size:12px">lab05_posttraining_rlvr_and_reasoning_inference</td><td><strong>Reasoning RL Rollout Stragglers &amp; GRPO Zero-Advantage Batch Waste</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">mean_rollout_tokens=3172.5 · max_straggler_tokens=16000 · sync_rollout_idle_pct=80.2 · capped_4k_rollout_util_pct=55.3</td><td style="font-size:13.5px;color:var(--s2s-muted)">Under heavy-tailed reasoning lengths (mean 3172, max 16000 tokens), synchronous RLVR leaves GPUs 80.2% idle waiting on stragglers, with rollout inference consuming 99.2% of step wall-clock time. On overly hard prompts (p=0.05), 66.3% of G=8 GRPO groups produce zero reward variance vs 1.0% at p=0.45.</td></tr><tr><td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td><td><strong>Disaggregated Prefill-Decode Serving, RDMA KV Transfer &amp; Host-CPU Router Bottleneck</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">colocated_p99_itl_ms=338.0 · disaggregated_p99_itl_ms=18.0 · p99_itl_reduction_x=18.8 · kv_16k_size_gb=4.03</td><td style="font-size:13.5px;color:var(--s2s-muted)">Disaggregating prefill from decode slashes p99 decode ITL by 18.8x (338 ms -&gt; 18 ms) because 400G RDMA transfers a 4.03 GB 16K KV cache in 80.5 ms (&lt; 320 ms prefill), whereas 10G Ethernet (3221 ms) breaks disaggregation. Even with fast GPUs, a single-core Python GIL router leaves 62.5% of GPU serving capacity starved.</td></tr><tr><td class="mono" style="font-size:12px">lab07_context_engineering_and_harness_design</td><td><strong>Open-Loop Error Compounding vs. Verified Harness &amp; Context Compaction</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">steps=20 · single_step_reliability=0.9 · open_loop_success_pct=12.2 · verified_harness_success_pct=88.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">Over 20 steps at 90% per-step reliability, an open-loop agent succeeds only 12.2% of the time, whereas a step-verified harness with local retries lifts end-to-end success to 88.0% (7.24x). Combining verification with state compaction cuts total prompt tokens per successful task by 40.9x.</td></tr><tr><td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td><td><strong>Layered Runtime Guardrails vs. Open-Weight Fine-Tuning Safeguard Decay</strong></td><td><span class="badge rust">incentive_or_proxy_gap</span></td><td class="mono" style="font-size:12px">hosted_base_refusal_avg_bypass_pct=37.5 · hosted_layered_stack_avg_bypass_pct=1.8 · hosted_risk_reduction_x=20.6 · open_weight_rlhf_survival_at_50_ft_steps_pct=3.6</td><td style="font-size:13.5px;color:var(--s2s-muted)">Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost.</td></tr><tr><td class="mono" style="font-size:12px">lab09_horizon3_hardware_testtime_codesign</td><td><strong>Horizon 3 Greenfields: W4A16/FP4 Accelerator Roofline x T2 Test-Time Co-Design</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_bf16_critical_batch=295.2 · w4a16_critical_batch=73.8 · bf16_util_at_interactive_batch_pct=21.7 · w4a16_util_at_interactive_batch_pct=86.7</td><td style="font-size:13.5px;color:var(--s2s-muted)">Weight-only W4A16 cuts interactive critical batch 4x (295.2 -&gt; 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Under the stated independent-sample and relative-cost assumptions, k=8 compact samples yield 92.8% pass probability versus 62.0% for one large-model sample. The modeled cost ratio is 12.90x; these assumptions require workload-specific validation.</td></tr><tr><td class="mono" style="font-size:12px">lab10_sonicmoe_io_tile_roofline</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">useful_routed_tokens=16384 · naive_padded_tokens=18176 · naive_padding_waste_pct=9.86 · tile_rounded_tokens=16640</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">mha_kv_kb_per_token=3904.0 · mla_kv_kb_per_token=68.62 · kv_compression_ratio=56.89 · mha_kv_gib_at_32k=122.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab12_beyond_chinchilla_t2_scaling</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">chinchilla_70b_train_flops=5.880e+23 · chinchilla_70b_inf_flops=2.800e+23 · chinchilla_70b_inf_share=0.3226 · overtrained_8b_train_flops=7.200e+23</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab13_mars_muon_optimizers</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">initial_loss=8.0 · noisy_sgd_final_loss=0.5494 · mars_m_final_loss=0.5361 · loss_ratio_sgd_over_mars_m=1.02</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">AetherStack North Star · Sense-to-Silicon Drawing Set</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const q = document.getElementById("ev-search");
+  const rows = Array.from(document.querySelectorAll("#papers-tbl tbody tr"));
+  const chips = Array.from(document.querySelectorAll("[data-lens-filter]"));
+  let activeLens = "all";
+  function apply(){
+    const term = (q ? q.value : "").trim().toLowerCase();
+    rows.forEach(r => {
+      const lens = r.getAttribute("data-lens") || "";
+      const txt = r.textContent.toLowerCase();
+      const okLens = activeLens === "all" || lens === activeLens;
+      const okTerm = !term || txt.includes(term);
+      r.style.display = (okLens && okTerm) ? "" : "none";
+    });
+  }
+  if (q) q.addEventListener("input", apply);
+  chips.forEach(c => c.addEventListener("click", () => {
+    activeLens = c.getAttribute("data-lens-filter");
+    chips.forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+    apply();
+  }));
+})();
+</script>
+</body>
+</html>

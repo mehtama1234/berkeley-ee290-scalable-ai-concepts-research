@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-aetherstack-north-star-s2s",
+    "source_repo": "berkeley-ee290-scalable-ai-concepts-research",
+    "source_path": "vision/NORTH-STAR-VISION.md",
+    "source_sha256": "bac81b2d8e0dc131281c968f172909d2c088cce452db0f7c479aec3091ca5f30",
+    "target_product": "citedesk",
+    "fundamental_limit": "waiting_or_movement",
+    "objective": "Help the team operating a coding agent choose the change that lowers the cost of getting an acceptable patch to its user by the promised deadline. Explain which workloads benefit, where the choice reverses, and what measurement would change",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "39826982f204dafe71aa436f2efffc4631dd1c210a17484e241c0952c57394fe"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6IndhaXRpbmdfb3JfbW92ZW1lbnQiLCJtYXhfYnVkZ2V0X3VzZCI6MjUuMCwibWF4X2xhdGVuY3lfbXMiOjUwMDAsIm1pc3Npb25faWQiOiJtaXNzaW9uLWFldGhlcnN0YWNrLW5vcnRoLXN0YXItczJzIiwib2JqZWN0aXZlIjoiSGVscCB0aGUgdGVhbSBvcGVyYXRpbmcgYSBjb2RpbmcgYWdlbnQgY2hvb3NlIHRoZSBjaGFuZ2UgdGhhdCBsb3dlcnMgdGhlIGNvc3Qgb2YgZ2V0dGluZyBhbiBhY2NlcHRhYmxlIHBhdGNoIHRvIGl0cyB1c2VyIGJ5IHRoZSBwcm9taXNlZCBkZWFkbGluZS4gRXhwbGFpbiB3aGljaCB3b3JrbG9hZHMgYmVuZWZpdCwgd2hlcmUgdGhlIGNob2ljZSByZXZlcnNlcywgYW5kIHdoYXQgbWVhc3VyZW1lbnQgd291bGQgY2hhbmdlIiwicGF5bG9hZF9zaGEyNTYiOiIzOTgyNjk4MmYyMDRkYWZlNzFhYTQzNmYyZWZmZmM0NjMxZGQxYzIxMGExNzQ4NGUyNDFjMDk1MmM1NzM5NGZlIiwic2NoZW1hX3ZlcnNpb24iOiJtaXNzaW9uLXNwZWMtaGFuZG9mZi52MSIsInNvdXJjZV9wYXRoIjoidmlzaW9uL05PUlRILVNUQVItVklTSU9OLm1kIiwic291cmNlX3JlcG8iOiJiZXJrZWxleS1lZTI5MC1zY2FsYWJsZS1haS1jb25jZXB0cy1yZXNlYXJjaCIsInNvdXJjZV9zaGEyNTYiOiJiYWM4MWIyZDhlMGRjMTMxMjgxYzk2OGYxNzI5MDlkMmMwODhjY2U0NTJkYjBmN2M0NzlhZWMzMDkxY2E1ZjMwIiwidGFyZ2V0X3Byb2R1Y3QiOiJjaXRlZGVzayJ9",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}
