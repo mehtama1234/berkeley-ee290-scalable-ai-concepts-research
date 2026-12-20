@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Deterministic offline validator for EE290 Scalable AI course publishing artifacts.
+
+Validates:
+  1. research/assets/illustrations/:
+     - All 6 expected 2.5D JPEG illustrations exist, start with JPEG magic bytes
+       (0xFF 0xD8 0xFF), and exceed 50,000 bytes.
+  2. whitepaper/:
+     - SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md exists, > 4,000 chars,
+       cliche-free, covers Planes 1-5, includes 5-Whys structure, and carries
+       claims_allowed: false and production_authorized: false gates.
+     - index.html exists, valid HTML5, cliche-free, >= 6 inline <svg> elements,
+       references all 6 illustrations, and all illustration src paths resolve.
+  3. slides/:
+     - SCALABLE-AI-CONFERENCE-DECK.md exists, > 3,000 chars, cliche-free,
+       covers Planes 1-5, and carries claims_allowed: false and
+       production_authorized: false gates.
+     - index.html exists, valid HTML5, cliche-free, >= 16 slides, >= 6 inline
+       <svg> elements, references all 6 illustrations, and all illustration src
+       paths resolve.
+
+Pure Python stdlib (zero third-party dependencies).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+BANNED_CLICHES = (
+    "revolutionary",
+    "paradigm shift",
+    "state-of-the-art",
+    "holistic",
+    "unlocks",
+    "seamless",
+    "game-changer",
+    "synergy",
+)
+
+EXPECTED_ILLUSTRATIONS = (
+    "hero_five_plane_flywheel_25d.jpg",
+    "plane1_silicon_roofline_25d.jpg",
+    "plane2_sparse_parallelism_25d.jpg",
+    "plane3_async_rlvr_25d.jpg",
+    "plane4_disaggregated_serving_25d.jpg",
+    "plane5_harness_safety_25d.jpg",
+)
+
+JPEG_MAGIC_BYTES = b"\xff\xd8\xff"
+MIN_ILLUSTRATION_BYTES = 50_000
+MIN_WHITEPAPER_MD_CHARS = 4_000
+MIN_SLIDES_MD_CHARS = 3_000
+MIN_SVG_COUNT = 6
+MIN_SLIDE_COUNT = 16
+
+ILLUSTRATION_REL_PREFIX = "../research/assets/illustrations/"
+WHITEPAPER_MD_NAME = "SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md"
+SLIDES_MD_NAME = "SCALABLE-AI-CONFERENCE-DECK.md"
+
+_CLICHE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (
+        cliche,
+        re.compile(
+            r"\b" + re.escape(cliche).replace(r"\ ", r"\s+") + r"\b",
+            re.IGNORECASE,
+        ),
+    )
+    for cliche in BANNED_CLICHES
+)
+
+_HTML5_DOCTYPE_RE = re.compile(r"^\s*\ufeff?<!doctype\s+html\s*>", re.IGNORECASE)
+_SVG_TAG_RE = re.compile(r"<svg\b", re.IGNORECASE)
+_HTML_OPEN_TAG_RE = re.compile(r"<[a-zA-Z][a-zA-Z0-9:-]*\b[^>]*>", re.DOTALL)
+_SLIDE_CLASS_RE = re.compile(r"""\bclass\s*=\s*["'][^"']*\bslide\b[^"']*["']""", re.IGNORECASE)
+_DATA_SLIDE_RE = re.compile(r"\bdata-slide(?:\s*=|\b)", re.IGNORECASE)
+_ILLUSTRATION_SRC_RE = re.compile(
+    r"""\bsrc\s*=\s*["'](\.\./research/assets/illustrations/[^"']+)["']""",
+    re.IGNORECASE,
+)
+_CLAIMS_ALLOWED_FALSE_RE = re.compile(r"\bclaims_allowed\s*:\s*false\b", re.IGNORECASE)
+_PRODUCTION_AUTH_FALSE_RE = re.compile(r"\bproduction_authorized\s*:\s*false\b", re.IGNORECASE)
+_FIVE_WHYS_LABEL_RE = re.compile(r"\b5[-\s]Whys\b", re.IGNORECASE)
+
+
+def validate_cliche_free(text: str, label: str) -> list[str]:
+    """Return errors for any banned marketing cliches found in text."""
+    errors: list[str] = []
+    for cliche, pattern in _CLICHE_PATTERNS:
+        if pattern.search(text):
+            errors.append(f"{label}: contains banned marketing cliche '{cliche}'")
+    return errors
+
+
+def validate_illustrations(illustrations_dir: Path) -> list[str]:
+    """Validate that all 6 expected 2.5D JPEG illustrations exist and are valid JPEGs > 50,000 bytes."""
+    errors: list[str] = []
+    if not illustrations_dir.is_dir():
+        return [f"{illustrations_dir}: illustrations directory does not exist"]
+
+    for filename in EXPECTED_ILLUSTRATIONS:
+        path = illustrations_dir / filename
+        if not path.is_file():
+            errors.append(f"{path}: missing required illustration '{filename}'")
+            continue
+
+        size = path.stat().st_size
+        if size <= MIN_ILLUSTRATION_BYTES:
+            errors.append(
+                f"{path}: illustration size {size} bytes must be > {MIN_ILLUSTRATION_BYTES} bytes"
+            )
+
+        with path.open("rb") as fh:
+            header = fh.read(3)
+        if header != JPEG_MAGIC_BYTES:
+            errors.append(
+                f"{path}: invalid JPEG magic bytes {header!r} (expected {JPEG_MAGIC_BYTES!r})"
+            )
+
+    return errors
+
+
+def _validate_planes_and_gates(text: str, label: str) -> list[str]:
+    errors: list[str] = []
+    for plane_num in range(1, 6):
+        if not re.search(rf"\bPlane\s+{plane_num}\b", text, re.IGNORECASE):
+            errors.append(f"{label}: missing required reference to 'Plane {plane_num}'")
+    if not _CLAIMS_ALLOWED_FALSE_RE.search(text):
+        errors.append(f"{label}: missing required gate 'claims_allowed: false'")
+    if not _PRODUCTION_AUTH_FALSE_RE.search(text):
+        errors.append(f"{label}: missing required gate 'production_authorized: false'")
+    return errors
+
+
+def _count_slides(html_text: str) -> int:
+    count = 0
+    for tag in _HTML_OPEN_TAG_RE.findall(html_text):
+        if _SLIDE_CLASS_RE.search(tag) or _DATA_SLIDE_RE.search(tag):
+            count += 1
+    return count
+
+
+def _validate_html_illustrations(
+    html_text: str,
+    illustrations_dir: Path,
+    label: str,
+) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    raw_srcs = _ILLUSTRATION_SRC_RE.findall(html_text)
+    referenced: list[str] = []
+
+    for rel_src in raw_srcs:
+        clean_src = rel_src.split("?", 1)[0].split("#", 1)[0]
+        rel_name = clean_src[len(ILLUSTRATION_REL_PREFIX) :]
+        referenced.append(rel_name)
+        candidate = illustrations_dir / rel_name
+        if not rel_name or ".." in Path(rel_name).parts or not candidate.is_file():
+            errors.append(
+                f"{label}: illustration src '{rel_src}' does not resolve to an existing file in {illustrations_dir}"
+            )
+
+    for expected_name in EXPECTED_ILLUSTRATIONS:
+        expected_ref = f"{ILLUSTRATION_REL_PREFIX}{expected_name}"
+        if expected_ref not in html_text:
+            errors.append(f"{label}: missing required illustration reference '{expected_ref}'")
+
+    return errors, sorted(set(referenced))
+
+
+def validate_whitepaper(whitepaper_dir: Path, illustrations_dir: Path) -> dict[str, Any]:
+    """Validate whitepaper Markdown and HTML artifacts."""
+    errors: list[str] = []
+    md_path = whitepaper_dir / WHITEPAPER_MD_NAME
+    html_path = whitepaper_dir / "index.html"
+
+    md_chars = 0
+    if not md_path.is_file():
+        errors.append(f"{md_path}: whitepaper Markdown file does not exist")
+    else:
+        md_text = md_path.read_text(encoding="utf-8")
+        md_chars = len(md_text)
+        md_label = str(md_path)
+        if md_chars <= MIN_WHITEPAPER_MD_CHARS:
+            errors.append(
+                f"{md_label}: length {md_chars} chars must be > {MIN_WHITEPAPER_MD_CHARS} chars"
+            )
+        errors.extend(validate_cliche_free(md_text, md_label))
+        errors.extend(_validate_planes_and_gates(md_text, md_label))
+
+        has_all_why_steps = all(
+            re.search(rf"\bWhy\s+{idx}\b", md_text, re.IGNORECASE) for idx in range(1, 6)
+        )
+        has_five_whys_label = bool(_FIVE_WHYS_LABEL_RE.search(md_text))
+        if not (has_all_why_steps or has_five_whys_label):
+            errors.append(
+                f"{md_label}: missing explicit 5-Whys structure ('Why 1'..'Why 5' or '5-Whys')"
+            )
+
+    svg_count = 0
+    referenced_illustrations: list[str] = []
+    if not html_path.is_file():
+        errors.append(f"{html_path}: whitepaper HTML file does not exist")
+    else:
+        html_text = html_path.read_text(encoding="utf-8")
+        html_label = str(html_path)
+        if not _HTML5_DOCTYPE_RE.match(html_text):
+            errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
+        errors.extend(validate_cliche_free(html_text, html_label))
+        svg_count = len(_SVG_TAG_RE.findall(html_text))
+        if svg_count < MIN_SVG_COUNT:
+            errors.append(
+                f"{html_label}: must contain at least {MIN_SVG_COUNT} <svg> elements (found {svg_count})"
+            )
+        ill_errors, referenced_illustrations = _validate_html_illustrations(
+            html_text, illustrations_dir, html_label
+        )
+        errors.extend(ill_errors)
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+        "md_path": str(md_path),
+        "html_path": str(html_path),
+        "md_chars": md_chars,
+        "svg_count": svg_count,
+        "referenced_illustrations": referenced_illustrations,
+    }
+
+
+def validate_slides(slides_dir: Path, illustrations_dir: Path) -> dict[str, Any]:
+    """Validate conference slide deck Markdown and HTML artifacts."""
+    errors: list[str] = []
+    md_path = slides_dir / SLIDES_MD_NAME
+    html_path = slides_dir / "index.html"
+
+    md_chars = 0
+    if not md_path.is_file():
+        errors.append(f"{md_path}: conference deck Markdown file does not exist")
+    else:
+        md_text = md_path.read_text(encoding="utf-8")
+        md_chars = len(md_text)
+        md_label = str(md_path)
+        if md_chars <= MIN_SLIDES_MD_CHARS:
+            errors.append(
+                f"{md_label}: length {md_chars} chars must be > {MIN_SLIDES_MD_CHARS} chars"
+            )
+        errors.extend(validate_cliche_free(md_text, md_label))
+        errors.extend(_validate_planes_and_gates(md_text, md_label))
+
+    slide_count = 0
+    svg_count = 0
+    referenced_illustrations: list[str] = []
+    if not html_path.is_file():
+        errors.append(f"{html_path}: conference deck HTML file does not exist")
+    else:
+        html_text = html_path.read_text(encoding="utf-8")
+        html_label = str(html_path)
+        if not _HTML5_DOCTYPE_RE.match(html_text):
+            errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
+        errors.extend(validate_cliche_free(html_text, html_label))
+        slide_count = _count_slides(html_text)
+        if slide_count < MIN_SLIDE_COUNT:
+            errors.append(
+                f"{html_label}: must contain at least {MIN_SLIDE_COUNT} slides (found {slide_count})"
+            )
+        svg_count = len(_SVG_TAG_RE.findall(html_text))
+        if svg_count < MIN_SVG_COUNT:
+            errors.append(
+                f"{html_label}: must contain at least {MIN_SVG_COUNT} <svg> elements (found {svg_count})"
+            )
+        ill_errors, referenced_illustrations = _validate_html_illustrations(
+            html_text, illustrations_dir, html_label
+        )
+        errors.extend(ill_errors)
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+        "md_path": str(md_path),
+        "html_path": str(html_path),
+        "md_chars": md_chars,
+        "slide_count": slide_count,
+        "svg_count": svg_count,
+        "referenced_illustrations": referenced_illustrations,
+    }
+
+
+def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Validate illustrations, whitepaper, and conference slides under repo_root."""
+    illustrations_dir = repo_root / "research" / "assets" / "illustrations"
+    whitepaper_dir = repo_root / "whitepaper"
+    slides_dir = repo_root / "slides"
+
+    illustration_errors = validate_illustrations(illustrations_dir)
+    whitepaper_report = validate_whitepaper(whitepaper_dir, illustrations_dir)
+    slides_report = validate_slides(slides_dir, illustrations_dir)
+
+    errors = (
+        illustration_errors
+        + whitepaper_report["errors"]
+        + slides_report["errors"]
+    )
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+        "illustrations": {
+            "ok": len(illustration_errors) == 0,
+            "dir": str(illustrations_dir),
+            "expected_count": len(EXPECTED_ILLUSTRATIONS),
+            "error_count": len(illustration_errors),
+            "errors": illustration_errors,
+        },
+        "whitepaper": whitepaper_report,
+        "slides": slides_report,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate EE290 Scalable AI illustrations, whitepaper, and conference slide deck."
+    )
+    parser.add_argument(
+        "--repo-root",
+        type=Path,
+        default=REPO_ROOT,
+        help="Repository root path (defaults to parent of scripts/).",
+    )
+    args = parser.parse_args(argv)
+    report = validate_all(args.repo_root.resolve())
+    print(json.dumps(report, indent=2))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
