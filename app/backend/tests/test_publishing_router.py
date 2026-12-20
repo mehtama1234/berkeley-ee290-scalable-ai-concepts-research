@@ -1,0 +1,158 @@
+"""Tests for Wave 9 Slice 1: Course Publishing APIRouter & static serving."""
+from __future__ import annotations
+
+import re
+import warnings
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.backend.main import app
+from app.backend.middleware import reset_middleware_metrics, reset_rate_limiter
+from scripts.check_openapi_contracts import validate_openapi_schema
+from scripts.validate_course_publishing import EXPECTED_ILLUSTRATIONS
+
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+@pytest.fixture(autouse=True)
+def _clean_middleware(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("AETHERSTACK_RATE_LIMIT_RPS", raising=False)
+    monkeypatch.delenv("AETHERSTACK_RATE_LIMIT_BURST", raising=False)
+    reset_rate_limiter()
+    reset_middleware_metrics()
+    yield
+    reset_rate_limiter()
+    reset_middleware_metrics()
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as live:
+        yield live
+
+
+def test_publishing_manifest_endpoint_contract(client: TestClient):
+    response = client.get("/api/v1/publishing/manifest")
+    assert response.status_code == 200
+    assert "no-store" in response.headers["cache-control"].lower()
+
+    data = response.json()
+    assert data["status"] == "ok"
+
+    # Whitepaper metadata
+    wp = data["whitepaper"]
+    assert wp["md_path"] == "whitepaper/SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md"
+    assert wp["html_path"] == "whitepaper/index.html"
+    assert wp["launch_url"] == "/publishing/whitepaper"
+    assert SHA256_RE.match(wp["md_sha256"])
+    assert SHA256_RE.match(wp["html_sha256"])
+    assert wp["md_bytes"] > 4_000
+    assert wp["html_bytes"] > 1_000
+
+    # Slides metadata
+    slides = data["slides"]
+    assert slides["md_path"] == "slides/SCALABLE-AI-CONFERENCE-DECK.md"
+    assert slides["html_path"] == "slides/index.html"
+    assert slides["launch_url"] == "/publishing/slides"
+    assert SHA256_RE.match(slides["md_sha256"])
+    assert SHA256_RE.match(slides["html_sha256"])
+    assert slides["md_bytes"] > 3_000
+    assert slides["html_bytes"] > 1_000
+    assert slides["slide_count"] == 16
+
+    # SOTA Atlas metadata
+    atlas = data["sota_atlas"]
+    assert atlas["path"] == "research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md"
+    assert SHA256_RE.match(atlas["sha256"])
+    assert atlas["bytes"] > 1_000
+
+    # 6 custom 2.5D illustrations
+    illustrations = data["illustrations"]
+    assert len(illustrations) == 6
+    assert [item["filename"] for item in illustrations] == list(EXPECTED_ILLUSTRATIONS)
+    for item in illustrations:
+        assert item["path"] == f"research/assets/illustrations/{item['filename']}"
+        assert item["url"] == f"/publishing/assets/illustrations/{item['filename']}"
+        assert SHA256_RE.match(item["sha256"])
+        assert item["bytes"] > 50_000
+
+    # Live validator summary
+    validation = data["validation"]
+    assert validation["ok"] is True
+    assert validation["error_count"] == 0
+
+    # Governance gates strictly False
+    gates = data["governance_gates"]
+    assert gates == {
+        "claims_allowed": False,
+        "production_authorized": False,
+        "external_idp_verified": False,
+        "external_worm_custody_verified": False,
+        "held_out_workload_executed": False,
+    }
+    assert all(value is False for value in gates.values())
+
+
+def test_publishing_whitepaper_and_slides_html_rewrite_illustration_paths(client: TestClient):
+    for route in ("/publishing/whitepaper", "/publishing/slides"):
+        response = client.get(route)
+        assert response.status_code == 200
+        content_type = response.headers["content-type"].lower()
+        assert "text/html" in content_type
+        assert "utf-8" in content_type
+
+        body = response.text
+        assert "../research/assets/illustrations/" not in body
+        for filename in EXPECTED_ILLUSTRATIONS:
+            assert f"/publishing/assets/illustrations/{filename}" in body
+
+
+def test_publishing_illustration_serves_valid_jpeg(client: TestClient):
+    response = client.get("/publishing/assets/illustrations/hero_five_plane_flywheel_25d.jpg")
+    assert response.status_code == 200
+    assert response.headers["content-type"].lower() == "image/jpeg"
+    assert "public" in response.headers["cache-control"].lower()
+    assert "max-age=3600" in response.headers["cache-control"].lower()
+    assert response.content.startswith(b"\xff\xd8\xff")
+    assert len(response.content) > 50_000
+
+
+@pytest.mark.parametrize(
+    "bad_filename",
+    [
+        "nonexistent.jpg",
+        "..%2Fmain.py",
+        "..%2F..%2Fmain.py",
+        "../main.py",
+        "hero_five_plane_flywheel_25d.png",
+    ],
+)
+def test_publishing_illustration_rejects_traversal_and_unknown_files(
+    client: TestClient, bad_filename: str
+):
+    response = client.get(f"/publishing/assets/illustrations/{bad_filename}")
+    assert response.status_code == 404
+
+
+def test_openapi_schema_has_zero_duplicate_operation_ids_and_passes_contracts():
+    app.openapi_schema = None
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        schema = app.openapi()
+
+    duplicate_warnings = [
+        str(w.message)
+        for w in caught
+        if "duplicate operation id" in str(w.message).lower()
+    ]
+    assert duplicate_warnings == [], f"Unexpected Duplicate Operation ID warnings: {duplicate_warnings}"
+    assert "/api/v1/publishing/manifest" in schema["paths"]
+    assert "/publishing/whitepaper" in schema["paths"]
+    assert "/publishing/slides" in schema["paths"]
+    assert "/publishing/assets/illustrations/{filename}" in schema["paths"]
+
+    report = validate_openapi_schema(schema)
+    assert report["status"] == "pass", report["errors"]
+    assert report["errors"] == []
+    assert report["duplicate_operation_ids"] == []

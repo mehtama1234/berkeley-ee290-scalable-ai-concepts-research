@@ -31,6 +31,7 @@ from .oidc_review_bindings import load_provider_audit_oidc_roster, match_provide
 from .control_plane.router import router as control_plane_router
 from .middleware import TraceAndRateLimitMiddleware
 from .routers.platform import router as platform_router
+from .routers.publishing import router as publishing_router
 from .routers.shadow import router as shadow_router
 from .decision_records import (
     AuditChainIntegrityError, DecisionOutcome, DecisionPreregistrationCreate, DecisionRecordCreate,
@@ -229,6 +230,7 @@ MAX_API_REQUEST_BODY_BYTES = 32 * 1024 * 1024
 app.include_router(control_plane_router)
 app.include_router(shadow_router)
 app.include_router(platform_router)
+app.include_router(publishing_router)
 
 
 @app.exception_handler(AuditChainIntegrityError)
