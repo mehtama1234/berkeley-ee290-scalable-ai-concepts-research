@@ -12,7 +12,8 @@ import { HarnessCompaction } from "../components/HarnessCompaction";
 import { RlvrScheduler } from "../components/RlvrScheduler";
 import { ControlPlanePanel } from "../components/ControlPlanePanel";
 import { FleetIntelligencePanel } from "../components/FleetIntelligencePanel";
-import { useState } from "react";
+import { PlatformDiagnosticsPanel } from "../components/PlatformDiagnosticsPanel";
+import { useEffect, useState } from "react";
 import { calculate } from "../api/client";
 import type { Health, Vision, Findings, Params } from "../api/types";
 import type { TrialActionPermissions } from "../api/client";
@@ -33,6 +34,7 @@ const WORKSPACE_JUMP_TARGETS = [
   { id: "section-production-gates", label: "Production Gates" },
   { id: "section-restore-acceptance", label: "Restore Acceptance" },
   { id: "section-private-evidence", label: "Private Evidence" },
+  { id: "section-diagnostics", label: "Diagnostics & Publishing" },
   { id: "section-five-plane-flywheel", label: "5-Plane Flywheel" },
 ] as const;
 
@@ -68,6 +70,22 @@ export function VisionaryPage({
   const jumpToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  useEffect(() => {
+    const hashQuery = window.location.hash.includes("?")
+      ? window.location.hash.slice(window.location.hash.indexOf("?"))
+      : "";
+    const paramsFromUrl = new URLSearchParams(hashQuery || window.location.search);
+    const targetSection = paramsFromUrl.get("section");
+    if (targetSection) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(targetSection)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
+  }, []);
 
   return (
     <>
@@ -156,6 +174,13 @@ export function VisionaryPage({
       <div id="section-private-evidence" style={ANCHOR_WRAPPER_STYLE}>
         <PrivateEvidenceWorkspace canVerifyRetention={trialActionPermissions.can_review_provider_packages} />
       </div>
+      <section
+        id="section-diagnostics"
+        aria-label="Platform diagnostics and publishing hub"
+        style={ANCHOR_WRAPPER_STYLE}
+      >
+        <PlatformDiagnosticsPanel />
+      </section>
       <section>
         <h2>Where existing tools help</h2>
         <p>
