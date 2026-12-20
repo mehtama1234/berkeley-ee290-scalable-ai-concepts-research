@@ -1,4 +1,4 @@
-import { href } from "../api/client";
+import { base, href, isApiLive } from "../api/client";
 
 const FIVE_PLANE_COVERAGE = [
   {
@@ -28,6 +28,25 @@ const FIVE_PLANE_COVERAGE = [
   },
 ] as const;
 
+const PUBLISHING_SHOWCASE = [
+  {
+    index: "01 · Whitepaper",
+    title: "First-Principles 5-Whys Whitepaper",
+    detail:
+      "8,300+ words across all 5 planes and 12 topics, with 6 custom 2.5D illustrations and 10 inline SVG charts in plain language.",
+    path: "/publishing/whitepaper",
+    cta: "Open Whitepaper",
+  },
+  {
+    index: "02 · Keynote Deck",
+    title: "16-Slide Conference Keynote Deck",
+    detail:
+      "Interactive 16:9 Signal-Desk presentation with speaker notes, overview grid, PDF print mode, and 15 inline SVG charts and boards.",
+    path: "/publishing/slides",
+    cta: "Open Slide Deck",
+  },
+] as const;
+
 const LANDING_PATH_CARD_STYLE = {
   padding: "12px 14px",
   border: "1px solid var(--border-subtle)",
@@ -37,6 +56,7 @@ const LANDING_PATH_CARD_STYLE = {
 } as const;
 
 export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
+  const apiLive = isApiLive();
   return <main className="welcome-page">
     <header className="welcome-brand"><span className="brand-mark" aria-hidden="true">A</span>AetherStack</header>
     <section className="welcome-hero" aria-labelledby="welcome-title">
@@ -150,6 +170,137 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
           </li>
         ))}
       </ol>
+    </section>
+    <section
+      aria-label="Course Whitepaper and Conference Deck"
+      style={{
+        marginTop: "0",
+        marginBottom: "28px",
+        padding: "18px 20px",
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)",
+        borderRadius: "10px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "6px 16px",
+          marginBottom: "14px",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-label)",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--tone)",
+          }}
+        >
+          Course Whitepaper &amp; Conference Deck
+        </span>
+        <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
+          SHA-256 pinned study brief and keynote deck
+        </span>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gap: "12px",
+        }}
+      >
+        {PUBLISHING_SHOWCASE.map((item) => (
+          <article
+            key={item.path}
+            style={{
+              minWidth: 0,
+              padding: "14px 16px",
+              background: "var(--bg-canvas)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: "8px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: "10px",
+              overflowWrap: "anywhere",
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  marginBottom: "4px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "11px",
+                  color: "var(--tone)",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {item.index}
+              </div>
+              <strong
+                style={{
+                  display: "block",
+                  fontFamily: "var(--font-label)",
+                  fontSize: "16px",
+                  fontWeight: 600,
+                  color: "var(--ink-primary)",
+                  marginBottom: "6px",
+                }}
+              >
+                {item.title}
+              </strong>
+              <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.5, color: "var(--ink-muted)" }}>
+                {item.detail}
+              </p>
+            </div>
+            <div>
+              {apiLive ? (
+                <a
+                  href={base + item.path.replace(/^\/+/, "")}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    minHeight: "36px",
+                    padding: "6px 12px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-strong)",
+                    background: "var(--bg-surface)",
+                    color: "var(--ink-primary)",
+                    fontFamily: "var(--font-label)",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    textDecoration: "none",
+                  }}
+                >
+                  {item.cta} <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span
+                  style={{
+                    display: "inline-block",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "12px",
+                    color: "var(--ink-muted)",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {item.path}
+                </span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
     <section className="welcome-capabilities" aria-label="AetherStack workflow">
       <article><span>01 / Evaluate</span><h2>Compare complete policies</h2><p>Matched-task analysis reports quality, deadlines, uncertainty, and cost per accepted result.</p></article>

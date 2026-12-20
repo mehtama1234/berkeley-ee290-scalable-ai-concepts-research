@@ -8,6 +8,7 @@ import {
   type PlatformGovernanceGates,
   type PublishingManifestResponse,
 } from "../api/client";
+import { bearerToken } from "../api/oidc";
 
 type EndpointState<T> =
   | { status: "static" }
@@ -15,6 +16,28 @@ type EndpointState<T> =
   | { status: "unavailable" }
   | { status: "error"; message: string }
   | { status: "ready"; data: T };
+
+type CutoverRepoCheck = {
+  ok: boolean;
+  error_count?: number;
+  summary?: string;
+};
+
+type CutoverExternalPrerequisites = {
+  oidc_idp_configured: boolean;
+  postgres_dsn_configured: boolean;
+  worm_bucket_configured: boolean;
+  kms_key_configured: boolean;
+  held_out_workload_authorized: boolean;
+};
+
+type CutoverReadinessResponse = {
+  repo_checks_all_passed: boolean;
+  repo_checks: Record<string, CutoverRepoCheck>;
+  external_owner_prerequisites: CutoverExternalPrerequisites;
+  external_prerequisites_satisfied: boolean;
+  governance_gates?: PlatformGovernanceGates;
+};
 
 const GOVERNANCE_GATE_ORDER: Array<keyof PlatformGovernanceGates> = [
   "production_authorized",
@@ -30,6 +53,22 @@ const DEPLOY_ARTIFACT_ORDER = [
   "deploy/docker-compose.yml",
   "deploy/db/001_aetherstack_rls_schema.sql",
 ] as const;
+
+const CUTOVER_REPO_CHECK_ORDER = [
+  "postgres_rls_ddl",
+  "deploy_artifacts",
+  "observability_pack",
+  "course_publishing",
+  "k8s_manifests",
+] as const;
+
+const EXTERNAL_PREREQ_ORDER: Array<keyof CutoverExternalPrerequisites> = [
+  "oidc_idp_configured",
+  "postgres_dsn_configured",
+  "worm_bucket_configured",
+  "kms_key_configured",
+  "held_out_workload_authorized",
+];
 
 const cardStyle: CSSProperties = {
   minWidth: 0,
@@ -157,6 +196,36 @@ function resolveLaunchUrl(launchUrl: string | undefined, fallbackPath: string): 
   return base + path.replace(/^\/+/, "");
 }
 
+async function fetchCutoverReadiness(): Promise<CutoverReadinessResponse | undefined> {
+  if (!isApiLive()) return undefined;
+  const token = bearerToken();
+  const headers: HeadersInit | undefined = token
+    ? { Authorization: `Bearer ${token}` }
+    : undefined;
+  let response: Response;
+  try {
+    response = await window.fetch(
+      base + "api/v1/platform/cutover-readiness",
+      headers ? { headers } : undefined,
+    );
+  } catch {
+    throw Error(
+      "Unable to reach Workbench API for platform/cutover-readiness. Check the service and retry.",
+    );
+  }
+  if (response.status === 404) return undefined;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw Error(
+      `Workbench API returned a non-JSON response for platform/cutover-readiness (${response.status}).`,
+    );
+  }
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as { detail?: string };
+    throw Error(payload.detail || `Request rejected (${response.status})`);
+  }
+  return (await response.json()) as CutoverReadinessResponse;
+}
+
 export function PlatformDiagnosticsPanel() {
   const apiLive = isApiLive();
   const [diagState, setDiagState] = useState<EndpointState<PlatformDiagnosticsResponse>>(
@@ -165,18 +234,23 @@ export function PlatformDiagnosticsPanel() {
   const [pubState, setPubState] = useState<EndpointState<PublishingManifestResponse>>(
     () => (apiLive ? { status: "loading" } : { status: "static" }),
   );
+  const [cutoverState, setCutoverState] = useState<EndpointState<CutoverReadinessResponse>>(
+    () => (apiLive ? { status: "loading" } : { status: "static" }),
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!isApiLive()) {
       setDiagState({ status: "static" });
       setPubState({ status: "static" });
+      setCutoverState({ status: "static" });
       return;
     }
     setRefreshing(true);
-    const [diagResult, pubResult] = await Promise.allSettled([
+    const [diagResult, pubResult, cutoverResult] = await Promise.allSettled([
       getPlatformDiagnostics(),
       getPublishingManifest(),
+      fetchCutoverReadiness(),
     ]);
 
     if (diagResult.status === "fulfilled") {
@@ -205,6 +279,20 @@ export function PlatformDiagnosticsPanel() {
           ? pubResult.reason.message
           : "Unable to load publishing manifest.";
       setPubState({ status: "error", message: msg });
+    }
+
+    if (cutoverResult.status === "fulfilled") {
+      if (cutoverResult.value) {
+        setCutoverState({ status: "ready", data: cutoverResult.value });
+      } else {
+        setCutoverState({ status: "unavailable" });
+      }
+    } else {
+      const msg =
+        cutoverResult.reason instanceof Error
+          ? cutoverResult.reason.message
+          : "Unable to load cutover readiness.";
+      setCutoverState({ status: "error", message: msg });
     }
     setRefreshing(false);
   }, []);
@@ -622,6 +710,186 @@ export function PlatformDiagnosticsPanel() {
                   </ul>
                 </details>
               )}
+            </article>
+          </div>
+        )}
+      </div>
+
+      {/* Part 3 — Production Cutover Preflight Matrix */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "14px",
+          minWidth: 0,
+        }}
+      >
+        <h3 style={{ margin: 0 }}>
+          3. Production Cutover Preflight Matrix
+        </h3>
+
+        {cutoverState.status === "static" && (
+          <div style={noticeStyle} role="status">
+            <strong>Static mode (API offline).</strong> Live production cutover
+            preflight checks run only when the Workbench backend is active.
+          </div>
+        )}
+
+        {cutoverState.status === "loading" && (
+          <div style={noticeStyle} role="status">
+            Loading production cutover readiness…
+          </div>
+        )}
+
+        {cutoverState.status === "unavailable" && (
+          <div style={noticeStyle} role="status">
+            Cutover readiness endpoint unavailable on this backend.
+          </div>
+        )}
+
+        {cutoverState.status === "error" && (
+          <div style={errorNoticeStyle} role="alert">
+            <strong>Live cutover readiness request failed:</strong>{" "}
+            {cutoverState.message}
+          </div>
+        )}
+
+        {cutoverState.status === "ready" && (
+          <div style={gridStyle}>
+            {/* Repo-side Automated Checks */}
+            <article style={cardStyle}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                }}
+              >
+                <div style={labelStyle}>Repo-side automated checks</div>
+                <span
+                  style={
+                    cutoverState.data.repo_checks_all_passed
+                      ? passBadgeStyle
+                      : warnBadgeStyle
+                  }
+                >
+                  {cutoverState.data.repo_checks_all_passed
+                    ? "ALL PASSED"
+                    : "NEEDS FIX"}
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                Local schema, deploy files, observability rules, publishing checks,
+                and cluster manifests run inside this repository. Passing them does
+                not authorize production cutover.
+              </p>
+              <div style={pillRowStyle}>
+                {CUTOVER_REPO_CHECK_ORDER.map((checkKey) => {
+                  const check = cutoverState.data.repo_checks?.[checkKey];
+                  const passed = Boolean(check?.ok);
+                  return (
+                    <span
+                      key={checkKey}
+                      title={check?.summary || undefined}
+                      style={passed ? passBadgeStyle : warnBadgeStyle}
+                    >
+                      {checkKey}: {passed ? "PASS" : "FAIL"}
+                    </span>
+                  );
+                })}
+              </div>
+              <details>
+                <summary style={{ fontSize: "13px" }}>
+                  Inspect repo-side check summaries
+                </summary>
+                <ul
+                  style={{
+                    margin: "8px 0 0",
+                    paddingLeft: "18px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  {CUTOVER_REPO_CHECK_ORDER.map((checkKey) => {
+                    const check = cutoverState.data.repo_checks?.[checkKey];
+                    return (
+                      <li key={checkKey} style={monoStyle}>
+                        {checkKey}: {check?.summary || (check?.ok ? "passed" : "failed")}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            </article>
+
+            {/* External Owner-Action Prerequisites */}
+            <article style={cardStyle}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                }}
+              >
+                <div style={labelStyle}>External owner-action prerequisites</div>
+                <span
+                  style={
+                    cutoverState.data.external_prerequisites_satisfied
+                      ? passBadgeStyle
+                      : warnBadgeStyle
+                  }
+                >
+                  {cutoverState.data.external_prerequisites_satisfied
+                    ? "SATISFIED"
+                    : "OWNER ACTION REQUIRED"}
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                Identity provider, managed PostgreSQL, WORM audit bucket, KMS key,
+                and held-out workload sign-off live outside this repository and
+                remain closed until verified by responsible owners.
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  minWidth: 0,
+                }}
+              >
+                {EXTERNAL_PREREQ_ORDER.map((prereqKey) => {
+                  const satisfied = Boolean(
+                    cutoverState.data.external_owner_prerequisites?.[prereqKey],
+                  );
+                  return (
+                    <div
+                      key={prereqKey}
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid var(--border-subtle)",
+                        background: "var(--bg-canvas)",
+                        minWidth: 0,
+                      }}
+                    >
+                      <span style={monoStyle}>{prereqKey}</span>
+                      <span style={satisfied ? passBadgeStyle : warnBadgeStyle}>
+                        {String(satisfied)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </article>
           </div>
         )}
