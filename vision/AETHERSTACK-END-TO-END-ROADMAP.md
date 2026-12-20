@@ -3119,3 +3119,11 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 scripts/preflight_production_cutover.py --include-openapi` (exit 0, 6/6 repo checks passed, 73 OpenAPI paths / 81 operations, all external/production gates `false`), `python3 -m pytest -v app/backend/tests/test_preflight_cutover.py` (5/5 passed), CI YAML parse OK, and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** add the Whitepaper & 16-Slide Conference Deck showcase strip to `WelcomePage.tsx` and the live Cutover Readiness Preflight Matrix to `PlatformDiagnosticsPanel.tsx`.
+
+## 2026-12-20 — Add Course Whitepaper & Conference Deck showcase to WelcomePage and live Cutover Readiness Matrix to PlatformDiagnosticsPanel
+
+- Upgraded `app/frontend/src/pages/WelcomePage.tsx` with a responsive, zero-cliché **"Course Whitepaper & Conference Deck"** showcase strip surfacing direct links to `/publishing/whitepaper` (First-Principles 5-Whys Whitepaper) and `/publishing/slides` (16-Slide Conference Keynote Deck) when live, with honest static-mode path labels when offline.
+- Upgraded `app/frontend/src/components/PlatformDiagnosticsPanel.tsx` with **Part 3 — Production Cutover Preflight Matrix** querying `GET /api/v1/platform/cutover-readiness` and displaying all 5 automated repo-side checks (`postgres_rls_ddl`, `deploy_artifacts`, `observability_pack`, `course_publishing`, `k8s_manifests`) alongside the 5 external owner-action prerequisites (`oidc_idp_configured`, `postgres_dsn_configured`, `worm_bucket_configured`, `kms_key_configured`, `held_out_workload_authorized`) with honest `false` badges.
+- **Validation:** `npm run build` (`tsc --noEmit && vite build`), `npm run verify:ui` (40 live route/viewport/theme checks and 9 offline labs, zero errors or overflow), and `git diff --check` pass locally. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
+
+**Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes/Prometheus rollout, and the permissioned held-out operator workload trial.
