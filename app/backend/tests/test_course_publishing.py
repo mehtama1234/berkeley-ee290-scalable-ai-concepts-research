@@ -202,6 +202,120 @@ def test_cliche_free_respects_word_boundaries() -> None:
     assert pub_val.validate_cliche_free(clean_text, label="clean.md") == []
 
 
+@pytest.mark.parametrize(
+    "vague_phrase",
+    [
+        "more robust",
+        "more efficient",
+        "works better",
+        "better performance",
+        "higher accuracy",
+        "more scalable",
+        "MORE ROBUST",
+        "Works Better",
+        "Better Performance",
+    ],
+)
+def test_injected_vague_phrase_fails_validate_plain_direct_prose(vague_phrase: str) -> None:
+    text = f"This kernel schedule makes decode {vague_phrase} under heavy load."
+    errors = pub_val.validate_plain_direct_prose(text, label="synthetic.md")
+    assert len(errors) == 1
+    assert "synthetic.md" in errors[0]
+    assert "banned vague phrase" in errors[0]
+    assert vague_phrase.lower() in errors[0].lower()
+
+
+@pytest.mark.parametrize(
+    ("analogy_sentence", "expected_matches"),
+    [
+        ("Imagine a commercial kitchen with six prep stations.", ["imagine a", "commercial kitchen"]),
+        ("Think of a master chef plating dishes in parallel.", ["think of a", "master chef"]),
+        ("A GPU acts like a chopping board during decode.", ["like a ", "chopping board"]),
+        ("HBM behaves like a walk-in freezer far from SRAM.", ["like a ", "walk-in freezer"]),
+        ("All-to-all dispatch creates a traffic jam on NVLink.", ["traffic jam"]),
+    ],
+)
+def test_injected_analogy_phrasing_fails_validate_plain_direct_prose(
+    analogy_sentence: str,
+    expected_matches: list[str],
+) -> None:
+    errors = pub_val.validate_plain_direct_prose(analogy_sentence, label="analogy.md")
+    assert len(errors) >= len(expected_matches), errors
+    for expected in expected_matches:
+        assert any(
+            "banned analogy phrase" in e and expected.strip() in e.lower() for e in errors
+        ), (expected, errors)
+
+
+def test_vague_and_analogy_phrases_fail_validate_whitepaper_and_slides(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    wp_dir = bundle / "whitepaper"
+    slides_dir = bundle / "slides"
+    ill_dir = bundle / "research" / "assets" / "illustrations"
+
+    # Inject vague phrases and analogy framing into whitepaper MD and HTML
+    wp_md = _make_valid_whitepaper_md() + "\nThis change makes training more robust and works better.\n"
+    (wp_dir / pub_val.WHITEPAPER_MD_NAME).write_text(wp_md, encoding="utf-8")
+
+    wp_html = _make_valid_whitepaper_html().replace(
+        "</body>",
+        "  <p>Imagine a commercial kitchen serving tokens at better performance.</p>\n</body>",
+    )
+    (wp_dir / "index.html").write_text(wp_html, encoding="utf-8")
+
+    wp_report = pub_val.validate_whitepaper(wp_dir, ill_dir)
+    assert wp_report["ok"] is False
+    assert any("more robust" in e for e in wp_report["errors"]), wp_report["errors"]
+    assert any("works better" in e for e in wp_report["errors"]), wp_report["errors"]
+    assert any("imagine a" in e for e in wp_report["errors"]), wp_report["errors"]
+    assert any("commercial kitchen" in e for e in wp_report["errors"]), wp_report["errors"]
+    assert any("better performance" in e for e in wp_report["errors"]), wp_report["errors"]
+
+    # Inject vague phrases and analogy framing into slides MD and HTML
+    slides_md = _make_valid_slides_md() + "\nThink of a master chef delivering better performance.\n"
+    (slides_dir / pub_val.SLIDES_MD_NAME).write_text(slides_md, encoding="utf-8")
+
+    slides_html = _make_valid_slides_html().replace(
+        "</body>",
+        "  <p>This router is more robust and works better for routing.</p>\n</body>",
+    )
+    (slides_dir / "index.html").write_text(slides_html, encoding="utf-8")
+
+    slides_report = pub_val.validate_slides(slides_dir, ill_dir)
+    assert slides_report["ok"] is False
+    assert any("think of a" in e for e in slides_report["errors"]), slides_report["errors"]
+    assert any("master chef" in e for e in slides_report["errors"]), slides_report["errors"]
+    assert any("better performance" in e for e in slides_report["errors"]), slides_report["errors"]
+    assert any("more robust" in e for e in slides_report["errors"]), slides_report["errors"]
+    assert any("works better" in e for e in slides_report["errors"]), slides_report["errors"]
+
+
+def test_html_style_and_script_blocks_are_stripped_before_prose_scan(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    wp_dir = bundle / "whitepaper"
+    slides_dir = bundle / "slides"
+    ill_dir = bundle / "research" / "assets" / "illustrations"
+
+    style_and_script = (
+        "<style>/* works better like a commercial kitchen */ .seamless { color: #111; }</style>\n"
+        "<script>const note = 'Imagine a master chef with more robust better performance';</script>\n"
+    )
+    (wp_dir / "index.html").write_text(
+        _make_valid_whitepaper_html().replace("</head>", f"{style_and_script}</head>"),
+        encoding="utf-8",
+    )
+    (slides_dir / "index.html").write_text(
+        _make_valid_slides_html().replace("</head>", f"{style_and_script}</head>"),
+        encoding="utf-8",
+    )
+
+    wp_report = pub_val.validate_whitepaper(wp_dir, ill_dir)
+    assert wp_report["ok"] is True, wp_report["errors"]
+
+    slides_report = pub_val.validate_slides(slides_dir, ill_dir)
+    assert slides_report["ok"] is True, slides_report["errors"]
+
+
 def test_missing_or_non_jpeg_or_small_illustration_fails(tmp_path: Path) -> None:
     bundle = _build_synthetic_bundle(tmp_path)
     ill_dir = bundle / "research" / "assets" / "illustrations"

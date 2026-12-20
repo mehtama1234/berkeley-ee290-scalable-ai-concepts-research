@@ -97,6 +97,7 @@
     }
     .topbar-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
@@ -241,6 +242,7 @@
       padding: 12px 16px;
       font-size: 0.88rem;
       color: var(--ink);
+      overflow-wrap: anywhere;
     }
     .gate-banner code {
       font-family: var(--font-mono);
@@ -258,6 +260,7 @@
       padding: 32px 34px;
       box-shadow: var(--shadow);
       margin-bottom: 28px;
+      overflow-wrap: anywhere;
     }
     .plane-header {
       display: flex;
@@ -315,6 +318,7 @@
       padding: 1px 5px;
       border-radius: 4px;
       border: 1px solid var(--border);
+      overflow-wrap: anywhere;
     }
 
     /* Limit Pills */
@@ -564,7 +568,9 @@
       .two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .hero, section.card { padding: 22px 18px; }
+      .topbar { padding: 10px 14px; }
+      .shell { padding: 18px 14px 60px; }
+      .hero, section.card { padding: 20px 16px; }
       .limits-grid, .meta-strip { grid-template-columns: 1fr; }
     }
 
@@ -631,18 +637,18 @@
     <aside class="toc" aria-label="Table of Contents">
       <div class="toc-title">Whitepaper Map</div>
       <ul>
-        <li><a href="#synthesis">Executive Synthesis</a></li>
-        <li><a href="#plane1">Plane 1: Silicon &amp; Tiling</a></li>
-        <li><a href="#plane2">Plane 2: Architecture &amp; Scale</a></li>
-        <li><a class="toc-sub" href="#plane2a">2A. Latent KV &amp; Sparse MoE</a></li>
-        <li><a class="toc-sub" href="#plane2b">2B. 5D Parallelism &amp; Fabrics</a></li>
-        <li><a class="toc-sub" href="#plane2c">2C. Lifecycle, T² &amp; Optimizers</a></li>
+        <li><a href="#synthesis">Executive Summary</a></li>
+        <li><a href="#plane1">Plane 1: Chip Memory &amp; Blocks</a></li>
+        <li><a href="#plane2">Plane 2: Memory, Splitting &amp; Scale</a></li>
+        <li><a class="toc-sub" href="#plane2a">2A. Saved Notes &amp; Sparse Models</a></li>
+        <li><a class="toc-sub" href="#plane2b">2B. Multi-Chip Splitting &amp; Cables</a></li>
+        <li><a class="toc-sub" href="#plane2c">2C. Lifetime Cost &amp; Optimizers</a></li>
         <li><a href="#plane3">Plane 3: Async Reasoning RLVR</a></li>
-        <li><a href="#plane4">Plane 4: Disaggregated Serving</a></li>
-        <li><a href="#plane5">Plane 5: Harness &amp; Safety</a></li>
-        <li><a class="toc-sub" href="#plane5a">5A. Compaction &amp; Verification</a></li>
-        <li><a class="toc-sub" href="#plane5b">5B. Guardrails, TAR &amp; Custody</a></li>
-        <li><a href="#hype-board">Hype vs. Reality Board</a></li>
+        <li><a href="#plane4">Plane 4: Split Serving &amp; Routing</a></li>
+        <li><a href="#plane5">Plane 5: Checked Loops &amp; Safety</a></li>
+        <li><a class="toc-sub" href="#plane5a">5A. Step Checks &amp; Log Trimming</a></li>
+        <li><a class="toc-sub" href="#plane5b">5B. Layered Safety &amp; Custody</a></li>
+        <li><a href="#hype-board">Claims vs. First Principles</a></li>
         <li><a href="#governance">Trust Boundaries &amp; Gates</a></li>
       </ul>
     </aside>
@@ -658,34 +664,34 @@
           Berkeley EE290 Scalable AI · End-to-End 5-Whys Whitepaper
         </div>
         <h1>Scalable AI From First Principles</h1>
-        <p class="subtitle">Why fast chips sit waiting, why smaller models beat larger ones over a serving lifetime, why reasoning post-training stalls on stragglers, and why real reliability requires verified harnesses and layered safety.</p>
+        <p class="subtitle">Why fast chips sit idle, why smaller models cut lifetime compute, why reasoning training stalls on long answers, and why real reliability requires step checks and layered safety.</p>
 
         <div class="meta-strip">
-          <div class="meta-cell"><strong>5 Planes</strong><span>Silicon to Safe Agents</span></div>
+          <div class="meta-cell"><strong>5 Planes</strong><span>Chip Math to Safe Loops</span></div>
           <div class="meta-cell"><strong>12 Topics</strong><span>6 Fundamental Limits</span></div>
           <div class="meta-cell"><strong>13 Labs</strong><span>Deterministic Zero-GPU</span></div>
           <div class="meta-cell"><strong>False</strong><span>All Prod &amp; Claim Gates</span></div>
         </div>
 
         <div class="gate-banner">
-          <strong>Evidence &amp; Governance Boundary:</strong> Every figure below is pinned to local files in <code>berkeley-ee290-scalable-ai-concepts-research</code> (<code>research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md</code> and <code>data/exports/lab-verification-results.json</code>). All 12 MML packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>). Lab metrics are fixed-input Zero-GPU calculations, not live cluster measurements, and <code>production_authorized: false</code> holds across the entire repository.
+          <strong>Evidence &amp; Governance Boundary:</strong> Every number below comes from verified local files in <code>berkeley-ee290-scalable-ai-concepts-research</code> (<code>research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md</code> and <code>data/exports/lab-verification-results.json</code>). All 12 concept packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>). Lab numbers are fixed-input Zero-GPU math models, not live cluster runs, and <code>production_authorized: false</code> holds across the entire repository.
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/hero_five_plane_flywheel_25d.jpg" alt="Isometric 2.5D illustration of the five-plane Scalable AI flywheel linking silicon kernels, sparse training, reasoning RLVR, disaggregated serving, and verified safe agents." />
+          <img src="../research/assets/illustrations/hero_five_plane_flywheel_25d.jpg" alt="Diagram of the five connected layers of a scalable AI system: chip memory and math blocks, sparse architecture and multi-chip splitting, async reasoning training, split serving pools, and verified safe agent loops." />
           <figcaption>
-            <span><strong>Figure 1.</strong> The Five-Plane Scalable AI Flywheel: hardware bottlenecks at the bottom propagate all the way to agent reliability and safety at the top.</span>
+            <span><strong>Figure 1.</strong> The Five Planes of Scalable AI: memory and cable limits at the bottom govern speed, cost, and safety all the way to multi-step agent loops at the top.</span>
             <span><code>hero_five_plane_flywheel_25d.jpg</code></span>
           </figcaption>
         </figure>
       </header>
 
-      <!-- EXECUTIVE SYNTHESIS -->
+      <!-- EXECUTIVE SUMMARY -->
       <section class="card" id="synthesis">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Executive Big-Picture Synthesis</div>
-            <h2>What Is Actually Going On in Scalable AI</h2>
+            <div class="plane-eyebrow">Executive Summary</div>
+            <h2>What Physically Happens Inside Scalable AI</h2>
           </div>
           <div class="limit-pills">
             <span class="pill terracotta">12 Topics</span>
@@ -693,58 +699,56 @@
           </div>
         </div>
 
-        <p>Modern AI systems look like a forest of unrelated acronyms—tiled attention, latent key-value caches, five-dimensional parallelism, asynchronous verifiable reinforcement learning, disaggregated serving, context compaction, and tamper-resistant weights. Strip away the branding, and one physical story connects every plane:</p>
-        <p><strong>Fast arithmetic outran memory bandwidth, network links, feedback loops, and single-layer trust boundaries.</strong></p>
-        <p>A modern accelerator multiplies matrices hundreds of times faster than it can carry bytes from its own main memory. A model that fits inside a training cluster still overflows serving memory when users hold 128k-token conversations. A reasoning model spends over 99% of its reinforcement-learning wall-clock time generating traces while waiting for one slow chain to finish. Mixing prompt reading with live reply writing on one GPU makes every reader stutter. And an agent that is 90% reliable per step still fails almost nine times out of ten across twenty unchecked steps.</p>
+        <p>Large AI systems often appear to be a set of unrelated technical terms. Strip away the labels, and one physical fact drives all five planes:</p>
+        <p><strong>Fast math circuits on modern chips outran memory speed, network cables, step-by-step error checks, and single-layer safety filters.</strong></p>
+        <p>A graphics chip multiplies numbers hundreds of times faster than its main memory can send those numbers. Saving per-word notes for 128k-token conversations fills chip memory faster than model weights. Reasoning training spends 99.2% of step time generating answers while chips wait for the single longest answer to end. Sharing one chip between prompt reading and reply writing stalls every active user. And a 90%-reliable multi-step agent fails 87.8% of the time across 20 unchecked steps.</p>
 
         <div class="limits-grid">
           <div class="limit-item">
             <code>waiting_or_movement</code>
-            <p>Time lost moving bytes across chip memory or cables, or waiting at synchronization barriers while compute units sit cold.</p>
+            <p>Time spent moving bytes across chip memory or network cables, or waiting at group barriers while math circuits sit idle.</p>
           </div>
           <div class="limit-item">
             <code>boundary_constraint</code>
-            <p>Hard physical ceilings such as 80 GiB GPU VRAM, 10G vs. 400G link speed, or fixed hardware tile dimensions.</p>
+            <p>Hard physical caps such as 80 GiB of chip memory, 10G vs. 400G cable speed, or fixed hardware block sizes.</p>
           </div>
           <div class="limit-item">
             <code>sample_support</code>
-            <p>Finite unique training tokens, diminishing returns from epoch repetition, or RL groups with zero pass/fail contrast.</p>
+            <p>Finite unique training text, shrinking value from repeated passes, or attempt groups with zero pass/fail contrast.</p>
           </div>
           <div class="limit-item">
             <code>information</code>
-            <p>Signal drowned out by verbose raw logs, or slow progress along flat curvature directions in scalar optimization.</p>
+            <p>Useful working state buried inside oversized raw logs, or slow progress along flat error slopes during training.</p>
           </div>
           <div class="limit-item">
             <code>feedback_or_delay</code>
-            <p>Errors that compound across unchecked steps, or learning loops stalled by late terminal rewards.</p>
+            <p>Small mistakes multiplying across unchecked steps, or tests that score only after a full multi-thousand-word answer ends.</p>
           </div>
           <div class="limit-item">
             <code>incentive_or_proxy_gap</code>
-            <p>Divergence between surface proxies (polite refusals, noisy verifiers, local hashes) and real adversarial safety or custody.</p>
+            <p>A gap between a cheap surface check (a refusal reply, a noisy grader, or a local file hash) and real safety or external custody.</p>
           </div>
         </div>
 
-        <!-- SVG CHART 1: 5-Plane Flywheel & 6 Fundamental Limits Map -->
+        <!-- SVG CHART 1: 5-Plane Architecture & 6 Fundamental Limits Map -->
         <div class="chart-card">
-          <div class="chart-title">Chart 1 · Five-Plane Architecture &amp; Six Fundamental Limits Map</div>
-          <div class="chart-sub">Each plane relieves a specific physical or statistical ceiling pinned to deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
-          <svg viewBox="0 0 880 280" role="img" aria-label="Five-Plane Flywheel mapping each plane to its verified labs and fundamental limits">
+          <div class="chart-title">Chart 1 · Five-Plane System Map &amp; Six Fundamental Limits</div>
+          <div class="chart-sub">Each plane addresses a physical or mathematical limit measured in deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
+          <svg viewBox="0 0 880 280" role="img" aria-label="Five-Plane map linking each plane to its verified labs and six fundamental limits">
             <rect x="0" y="0" width="880" height="280" rx="8" fill="none" />
-            <!-- Connecting arrows -->
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2522d" />
               </marker>
             </defs>
-            <!-- Plane Boxes -->
             <g font-family="system-ui, sans-serif">
               <!-- Plane 1 -->
               <rect x="14" y="26" width="154" height="148" rx="8" fill="#faeae4" stroke="#c2522d" stroke-width="1.5" />
-              <text x="26" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 1 · SILICON</text>
-              <text x="26" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Roofline &amp; Tiling</text>
-              <text x="26" y="88" font-size="11" fill="#57534e">295.2 FLOP/byte</text>
-              <text x="26" y="104" font-size="11" fill="#57534e">28.6x HBM cut</text>
-              <text x="26" y="120" font-size="11" fill="#57534e">98.46% MoE tiles</text>
+              <text x="26" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 1 · CHIP MATH</text>
+              <text x="26" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Memory &amp; Blocks</text>
+              <text x="26" y="88" font-size="11" fill="#57534e">295.2 steps/byte</text>
+              <text x="26" y="104" font-size="11" fill="#57534e">28.6x less memory IO</text>
+              <text x="26" y="120" font-size="11" fill="#57534e">98.46% block use</text>
               <rect x="24" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#c2522d" stroke-width="1" />
               <text x="91" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab01 · lab10</text>
 
@@ -753,10 +757,10 @@
               <!-- Plane 2 -->
               <rect x="190" y="26" width="154" height="148" rx="8" fill="#e4f2f2" stroke="#1a6b6b" stroke-width="1.5" />
               <text x="202" y="48" font-size="11" font-weight="700" fill="#1a6b6b">PLANE 2 · SCALE</text>
-              <text x="202" y="68" font-size="12.5" font-weight="700" fill="#1c1917">MLA, 5D &amp; T²</text>
-              <text x="202" y="88" font-size="11" fill="#57534e">240 → 3.05 GiB KV</text>
+              <text x="202" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Notes, Split &amp; Life</text>
+              <text x="202" y="88" font-size="11" fill="#57534e">240 → 3.05 GiB notes</text>
               <text x="202" y="104" font-size="11" fill="#57534e">16.3 GiB FSDP64</text>
-              <text x="202" y="120" font-size="11" fill="#57534e">2.16x lifecycle save</text>
+              <text x="202" y="120" font-size="11" fill="#57534e">2.16x lifetime cut</text>
               <rect x="200" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#1a6b6b" stroke-width="1" />
               <text x="267" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab02–04,09,11–13</text>
 
@@ -768,7 +772,7 @@
               <text x="378" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Async Reasoning</text>
               <text x="378" y="88" font-size="11" fill="#57534e">80.2% sync idle</text>
               <text x="378" y="104" font-size="11" fill="#57534e">3.91x async speedup</text>
-              <text x="378" y="120" font-size="11" fill="#57534e">66.3% → 1.0% GRPO</text>
+              <text x="378" y="120" font-size="11" fill="#57534e">66.3% → 1.0% waste</text>
               <rect x="376" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1" />
               <text x="443" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab05</text>
 
@@ -777,9 +781,9 @@
               <!-- Plane 4 -->
               <rect x="542" y="26" width="154" height="148" rx="8" fill="#e4f2f2" stroke="#1a6b6b" stroke-width="1.5" />
               <text x="554" y="48" font-size="11" font-weight="700" fill="#1a6b6b">PLANE 4 · SERVING</text>
-              <text x="554" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Disagg &amp; Go Router</text>
-              <text x="554" y="88" font-size="11" fill="#57534e">338 → 18 ms p99 ITL</text>
-              <text x="554" y="104" font-size="11" fill="#57534e">80.5 ms 400G RDMA</text>
+              <text x="554" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Split &amp; Go Router</text>
+              <text x="554" y="88" font-size="11" fill="#57534e">338 → 18 ms p99</text>
+              <text x="554" y="104" font-size="11" fill="#57534e">80.5 ms 400G link</text>
               <text x="554" y="120" font-size="11" fill="#57534e">2.43x Go vs GIL</text>
               <rect x="552" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#1a6b6b" stroke-width="1" />
               <text x="619" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab06 · router-go</text>
@@ -788,10 +792,10 @@
 
               <!-- Plane 5 -->
               <rect x="718" y="26" width="148" height="148" rx="8" fill="#faeae4" stroke="#c2522d" stroke-width="1.5" />
-              <text x="730" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 5 · AGENTS</text>
-              <text x="730" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Harness &amp; Safety</text>
+              <text x="730" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 5 · LOOPS</text>
+              <text x="730" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Checks &amp; Safety</text>
               <text x="730" y="88" font-size="11" fill="#57534e">12.2% → 88.0% ok</text>
-              <text x="730" y="104" font-size="11" fill="#57534e">40.9x cost/success</text>
+              <text x="730" y="104" font-size="11" fill="#57534e">40.9x lower cost</text>
               <text x="730" y="120" font-size="11" fill="#57534e">37.5% → 1.8% bypass</text>
               <rect x="728" y="138" width="128" height="24" rx="5" fill="#ffffff" stroke="#c2522d" stroke-width="1" />
               <text x="792" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab07 · lab08</text>
@@ -815,104 +819,99 @@
         <div class="plane-header">
           <div>
             <div class="plane-eyebrow">Plane 1 · Unit 1 · lab01 &amp; lab10</div>
-            <h2>Silicon-Aware Runtime &amp; Kernel Tiling</h2>
+            <h2>Chip Memory Speed &amp; Block-Level Math</h2>
           </div>
           <div class="limit-pills">
             <span class="pill terracotta">waiting_or_movement</span>
-            <span class="pill">Roofline · FlashAttention · SonicMoE</span>
+            <span class="pill">Balance Point · Block Attention · Aligned MoE</span>
           </div>
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/plane1_silicon_roofline_25d.jpg" alt="Isometric 2.5D illustration of GPU compute units waiting on narrow HBM memory corridors compared with tiled SRAM execution." />
+          <img src="../research/assets/illustrations/plane1_silicon_roofline_25d.jpg" alt="Diagram showing GPU math circuits waiting on slower main chip memory (HBM) compared with block-by-block math inside tiny fast on-chip memory (SRAM)." />
           <figcaption>
-            <span><strong>Figure 2.</strong> Plane 1: Keeping small working tiles on fast on-chip SRAM avoids repeated trips down the narrow HBM memory hallway.</span>
+            <span><strong>Figure 2.</strong> Plane 1: Keeping small working blocks inside tiny fast on-chip memory (SRAM) avoids repeated round trips to slower main chip memory (HBM).</span>
             <span><code>plane1_silicon_roofline_25d.jpg</code></span>
           </figcaption>
         </figure>
 
         <div class="everyday-box">
-          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-          <p>Imagine a commercial kitchen with twenty high-heat burners, a tiny chopping board right next to the stove, and a pantry down a narrow hallway. If a cook walks down the hallway to fetch one carrot, chops it, walks back to put it in the pantry, and repeats that trip for every slice, the burners sit cold almost the whole shift. On a GPU, the burners are the math units, the tiny chopping board is fast on-chip memory (<strong>SRAM</strong>), and the hallway to the pantry is main GPU memory (<strong>HBM</strong>).</p>
+          <div class="box-label">Direct Plain-English Mechanism</div>
+          <p>A graphics chip has two parts: fast math circuits that multiply numbers, and a slower main memory pool (<strong>HBM</strong>) that stores model weights and working tables. Next to the math circuits sits a tiny, very fast on-chip memory (<strong>SRAM</strong>). On an H100 chip, the math circuits can run <strong>295.2</strong> math steps in the time main memory takes to send one byte (<code>lab01</code>). When the model generates one word for one user, the chip loads billions of weights from main memory just to use each weight once. Because main memory cannot deliver numbers fast enough, <strong>99.7%</strong> of the math circuits sit idle (<strong>0.3%</strong> active in <code>lab01</code>).</p>
         </div>
 
-        <h4>Why Is This a Problem?</h4>
-        <p>Peak hardware sheets advertise raw arithmetic throughput, yet real workloads run far below that ceiling whenever data movement dominates. In <code>lab01</code>, an H100 SXM has a balance point—formalized as the <strong>roofline ridge point</strong>—of <strong>295.2 FLOP/byte</strong> (derived from 989 TFLOP/s dense BF16 math and 3.35 TB/s HBM bandwidth). At batch size <code>M = 1</code>, a <code>4096 × 4096</code> BF16 matrix multiply reaches only <strong>0.3%</strong> of peak math speed. In 32k-token attention, writing a naive single-head score table to HBM moves <strong>2.0 GiB</strong> per head. In sparse Mixture-of-Experts (<strong>MoE</strong>) grouped matrix multiplies, ragged token counts padded to fixed tile sizes waste <strong>43.3%</strong> of compute in <code>lab01</code> (and <strong>9.86%</strong> padded tokens in <code>lab10</code>).</p>
+        <h4>Why This Is a Problem</h4>
+        <p>Chip spec sheets advertise peak math speed (989 trillion 16-bit math steps per second on H100 SXM), yet real workloads stall whenever data delivery is slower than math. The balance point (<strong>roofline ridge point</strong>) is <strong>295.2 FLOP/byte</strong> (<code>lab01</code>). At batch size <code>M = 1</code>, a <code>4096 × 4096</code> 16-bit matrix multiply uses only <strong>0.3%</strong> of peak math speed. In 32,768-token attention, writing a temporary word-by-word score table to main memory moves <strong>2.0 GiB</strong> per attention head. In sparse <strong>Mixture-of-Experts (MoE)</strong> models, uneven token counts per expert force zero-padding up to fixed hardware block sizes, wasting <strong>43.3%</strong> of grouped matrix math in <code>lab01</code> (and <strong>9.86%</strong> padded tokens in <code>lab10</code>).</p>
 
-        <h4>Why Is It Hard? (Why Naive Fixes Fail)</h4>
+        <h4>Why It Is Hard</h4>
         <ul>
-          <li><strong>Faster math units widen the gap.</strong> Doubling peak FLOP/s without widening HBM bandwidth pushes the ridge point higher and leaves small-batch jobs waiting at an even smaller fraction of peak.</li>
-          <li><strong>Naive attention writes intermediate tables to HBM.</strong> Standard softmax normalization needs a full row maximum and sum, tempting naive implementations to materialize the entire <code>N × N</code> score matrix in HBM.</li>
-          <li><strong>Sparse routing breaks rectangular hardware tiles.</strong> GPU matrix units execute fixed-size blocks; uneven expert counts force either tiny underfilled launches or heavy zero-padding.</li>
+          <li><strong>Faster math circuits do not fix slow memory delivery.</strong> Doubling math speed without widening main memory bandwidth raises the balance point and leaves small-batch jobs waiting an even larger share of the time.</li>
+          <li><strong>Basic attention needs a whole row before dividing.</strong> Normalizing word comparison scores (softmax) scans a full row for its maximum and sum, so basic code writes the whole <code>N × N</code> score table to main memory first.</li>
+          <li><strong>Uneven expert routing clashes with fixed hardware blocks.</strong> Matrix math units run fixed-size blocks; uneven token counts across 128 experts force either half-empty blocks or heavy zero-padding.</li>
         </ul>
 
         <h4>Deep 5-Whys Chain</h4>
         <div class="whys-chain">
           <ol>
-            <li><strong>Why does a 989 TFLOP/s GPU run at 0.3% utilization on <code>M = 1</code> decoding?</strong> Because math units finish multiplying each loaded weight block far faster than HBM can deliver the next block.</li>
-            <li><strong>Why is so much traffic crossing HBM?</strong> Single-token decoding reuses each weight once per fetch, naive 32k attention writes a <code>2.0 GiB</code> score matrix per head, and naive MoE grouping reads and multiplies zero-padded rows.</li>
-            <li><strong>Why can't the chip hold the whole model and score table on-chip?</strong> Fast on-chip SRAM holds only tens of megabytes compared to tens of gigabytes of off-chip HBM.</li>
-            <li><strong>Why does off-chip HBM stay orders of magnitude slower than on-chip arithmetic?</strong> Moving signals across package wires and DRAM banks costs far more time and energy per bit than switching local compute transistors.</li>
-            <li><strong>Fundamental Limit — <code>waiting_or_movement</code>:</strong> Byte-transport bandwidth ceilings govern wall-clock speed whenever arithmetic intensity sits below <code>295.2 FLOP/byte</code>.</li>
+            <li><strong>Why 1 — Why does a 989 TFLOP/s chip run at 0.3% use on <code>M = 1</code> generation?</strong> Math circuits finish multiplying each weight block far faster than main memory (3.35 TB/s) can deliver the next block.</li>
+            <li><strong>Why 2 — Why does so much data cross main memory?</strong> Single-word generation uses each loaded weight only once, basic 32k attention writes a <code>2.0 GiB</code> score table per head, and unaligned expert grouping reads and multiplies zero-padded rows.</li>
+            <li><strong>Why 3 — Why can the chip not hold the whole model and score table on-chip?</strong> Fast on-chip memory (SRAM) holds only tens of megabytes, whereas main memory (HBM) holds tens of gigabytes.</li>
+            <li><strong>Why 4 — Why is main memory orders of magnitude slower than local math circuits?</strong> Moving electrical signals across package wires and external memory banks takes far more time and energy per bit than switching local compute transistors.</li>
+            <li><strong>Why 5 (Fundamental Limit — <code>waiting_or_movement</code>):</strong> Physical byte-transport speed caps throughput whenever a job runs fewer than <code>295.2</code> math steps per byte loaded from main memory.</li>
           </ol>
         </div>
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Winning Approach Works</h4>
-            <p><strong>Online-softmax tiled attention (<code>FlashAttention</code>)</strong> keeps small <code>Q/K/V</code> tiles inside SRAM, maintaining running maximum and normalization totals block by block so intermediate scores never touch HBM—cutting HBM traffic <strong>28.6×</strong> (<code>lab01</code>). <strong>Tile-aware token rounding &amp; IO overlap (<code>SonicMoE</code>)</strong> aligns expert token counts to hardware tile boundaries and overlaps memory fetches with math, raising tile utilization from <strong>90.14% → 98.46%</strong>, cutting activation memory <strong>45.0%</strong> (<code>lab10</code>), and reducing grouped-GEMM compute <strong>1.77×</strong> (<code>lab01</code>).</p>
+            <h4>Why the Solution Works</h4>
+            <p><strong>Block-by-block fused attention (<code>FlashAttention</code>)</strong> loads small query, key, and value blocks into fast on-chip memory (SRAM), tracks a running maximum and normalization sum block by block, and writes only the final output to main memory—cutting main memory traffic <strong>28.6×</strong> (<code>lab01</code>) with identical math. <strong>Block-aligned token rounding and transfer overlap (<code>SonicMoE</code>)</strong> aligns expert token counts to hardware block boundaries and overlaps memory loads with math, lifting block use from <strong>90.14% → 98.46%</strong>, cutting saved activation memory <strong>45.0%</strong> (<code>lab10</code>), and reducing grouped matrix math <strong>1.77×</strong> (<code>lab01</code>).</p>
           </div>
           <div class="panel break">
             <h4>Where It Breaks (Disproof Condition)</h4>
-            <p>When batch size is already large enough to saturate compute (<code>M &gt;= 1024</code> reaches <strong>100.0%</strong> utilization in <code>lab01</code>), or when sequences are short enough that score tables already fit in L2/SRAM, extra tiling control yields zero wall-clock gain.</p>
+            <p>When batch size is already large enough to fill the math circuits (<code>M &gt;= 1024</code> hits <strong>100.0%</strong> use in <code>lab01</code>), or when prompts are short enough that score tables already fit in on-chip caches, extra block-tiling code yields zero wall-clock speedup.</p>
           </div>
         </div>
 
-        <!-- SVG CHART 2: Plane 1 Roofline & SonicMoE -->
+        <!-- SVG CHART 2: Plane 1 Balance Point & SonicMoE -->
         <div class="chart-card">
-          <div class="chart-title">Chart 2 · Plane 1: Roofline Utilization Cliff &amp; SonicMoE Tile Alignment (<code>lab01</code>, <code>lab10</code>)</div>
-          <div class="chart-sub">Left: H100 BF16 utilization jumps from 0.3% at <code>M=1</code> to 100% at <code>M=1024</code> (ridge 295.2 FLOP/byte). Right: SonicMoE cuts padding waste and activation memory.</div>
-          <svg viewBox="0 0 860 250" role="img" aria-label="Roofline utilization and SonicMoE tile alignment comparison chart">
+          <div class="chart-title">Chart 2 · Plane 1: Chip Math Use by Batch Size &amp; Block-Aligned Expert Math (<code>lab01</code>, <code>lab10</code>)</div>
+          <div class="chart-sub">Left: H100 16-bit math use rises from 0.3% at <code>M=1</code> to 100% at <code>M=1024</code> (balance point 295.2 steps/byte). Right: Block-aligned rounding cuts zero-padding and activation memory.</div>
+          <svg viewBox="0 0 860 250" role="img" aria-label="H100 math circuit utilization by batch size and SonicMoE block alignment comparison">
             <g font-family="system-ui, sans-serif">
-              <!-- Left Panel: Roofline Bars -->
               <rect x="10" y="10" width="405" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-              <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">H100 BF16 Roofline Utilization (lab01)</text>
-              <text x="26" y="51" font-size="10.5" fill="#57534e">Ridge point: 295.2 FLOP/byte · FlashAttention: 28.6x less HBM traffic</text>
+              <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">H100 16-Bit Math Circuit Use (lab01)</text>
+              <text x="26" y="51" font-size="10.5" fill="#57534e">Balance point: 295.2 steps/byte · FlashAttention: 28.6x less HBM IO</text>
 
-              <!-- Bar 1: M=1 -->
-              <text x="26" y="88" font-size="11.5" fill="#1c1917">GEMM M=1 (Memory-Bound)</text>
+              <text x="26" y="88" font-size="11.5" fill="#1c1917">Batch M=1 (Memory-Limited)</text>
               <rect x="26" y="96" width="320" height="22" rx="4" fill="#f3ede2" />
               <rect x="26" y="96" width="4" height="22" rx="2" fill="#c2522d" />
               <text x="354" y="111" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">0.3%</text>
 
-              <!-- Bar 2: Interactive B=64 BF16 -->
-              <text x="26" y="142" font-size="11.5" fill="#1c1917">Interactive B=64 BF16 (lab09)</text>
+              <text x="26" y="142" font-size="11.5" fill="#1c1917">Interactive B=64 16-Bit (lab09)</text>
               <rect x="26" y="150" width="320" height="22" rx="4" fill="#f3ede2" />
               <rect x="26" y="150" width="69" height="22" rx="4" fill="#b45309" />
               <text x="354" y="165" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">21.7%</text>
 
-              <!-- Bar 3: M=1024 -->
-              <text x="26" y="196" font-size="11.5" fill="#1c1917">GEMM M=1024 (Compute-Bound)</text>
+              <text x="26" y="196" font-size="11.5" fill="#1c1917">Batch M=1024 (Math-Limited)</text>
               <rect x="26" y="204" width="320" height="22" rx="4" fill="#f3ede2" />
               <rect x="26" y="204" width="320" height="22" rx="4" fill="#1a6b6b" />
               <text x="354" y="219" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">100%</text>
 
-              <!-- Right Panel: SonicMoE -->
               <rect x="435" y="10" width="415" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-              <text x="451" y="34" font-size="12.5" font-weight="700" fill="#1c1917">SonicMoE Tile Utilization &amp; Memory (lab10)</text>
-              <text x="451" y="51" font-size="10.5" fill="#57534e">16,384 useful tokens: 18,176 naive padded vs. 16,640 tile-rounded</text>
+              <text x="451" y="34" font-size="12.5" font-weight="700" fill="#1c1917">SonicMoE Block Use &amp; Memory Cut (lab10)</text>
+              <text x="451" y="51" font-size="10.5" fill="#57534e">16,384 useful tokens: 18,176 padded vs. 16,640 block-rounded</text>
 
-              <text x="451" y="88" font-size="11.5" fill="#1c1917">Naive Grouped-GEMM Tile Util</text>
+              <text x="451" y="88" font-size="11.5" fill="#1c1917">Basic Padded Expert Block Use</text>
               <rect x="451" y="96" width="310" height="22" rx="4" fill="#f3ede2" />
               <rect x="451" y="96" width="279" height="22" rx="4" fill="#b45309" />
               <text x="769" y="111" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">90.14%</text>
 
-              <text x="451" y="142" font-size="11.5" fill="#1c1917">SonicMoE Rounded Tile Util</text>
+              <text x="451" y="142" font-size="11.5" fill="#1c1917">SonicMoE Rounded Block Use</text>
               <rect x="451" y="150" width="310" height="22" rx="4" fill="#f3ede2" />
               <rect x="451" y="150" width="305" height="22" rx="4" fill="#1a6b6b" />
               <text x="769" y="165" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">98.46%</text>
 
-              <text x="451" y="196" font-size="11.5" fill="#1c1917">Activation Footprint Saved (IO Overlap)</text>
+              <text x="451" y="196" font-size="11.5" fill="#1c1917">Saved Activation Memory (Overlap)</text>
               <rect x="451" y="204" width="310" height="22" rx="4" fill="#f3ede2" />
               <rect x="451" y="204" width="140" height="22" rx="4" fill="#c2522d" />
               <text x="769" y="219" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">-45.0%</text>
@@ -921,8 +920,8 @@
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Evidence (lab01, lab10)</strong>
-          <code>lab01</code>: H100 ridge = <strong>295.2 FLOP/byte</strong> · <code>M=1</code> util = <strong>0.3%</strong> vs. <code>M=1024</code> = <strong>100.0%</strong> · 32k single-head naive score matrix = <strong>2.0 GiB</strong> · FlashAttention HBM reduction = <strong>28.6×</strong> · MoE padding waste = <strong>43.3%</strong> · tile-aware compute reduction = <strong>1.77×</strong>. <code>lab10</code>: useful tokens = <strong>16,384</strong>, naive padded = <strong>18,176</strong> (<strong>9.86%</strong> waste), rounded = <strong>16,640</strong> · tile util = <strong>90.14% → 98.46%</strong> · activation saving = <strong>45.0%</strong> (<code>550.0 MB/1000</code>).
+          <strong class="ev-title">Pinned Lab Numbers (lab01, lab10)</strong>
+          <code>lab01</code>: H100 balance point = <strong>295.2 FLOP/byte</strong> · <code>M=1</code> use = <strong>0.3%</strong> vs. <code>M=1024</code> = <strong>100.0%</strong> · 32k single-head basic score table = <strong>2.0 GiB</strong> · FlashAttention HBM traffic cut = <strong>28.6×</strong> · MoE padding waste = <strong>43.3%</strong> · aligned rounding math cut = <strong>1.77×</strong>. <code>lab10</code>: useful tokens = <strong>16,384</strong>, basic padded = <strong>18,176</strong> (<strong>9.86%</strong> waste), rounded = <strong>16,640</strong> · block use = <strong>90.14% → 98.46%</strong> · activation cut = <strong>45.0%</strong> (<code>550.0 MB/1000</code>).
         </div>
       </section>
 
@@ -931,7 +930,7 @@
         <div class="plane-header">
           <div>
             <div class="plane-eyebrow">Plane 2 · Units 2, 3, 4 · lab02–04, lab09, lab11–13</div>
-            <h2>Memory-Bounded Sparse Architecture, 5D Parallelism &amp; Lifecycle Scaling</h2>
+            <h2>Compact Memory, Multi-Chip Splitting &amp; Lifetime Scaling</h2>
           </div>
           <div class="limit-pills">
             <span class="pill teal">boundary_constraint</span>
@@ -941,78 +940,73 @@
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/plane2_sparse_parallelism_25d.jpg" alt="Isometric 2.5D illustration of sparse MoE routing, latent KV compression, and topology-matched 5D GPU clusters." />
+          <img src="../research/assets/illustrations/plane2_sparse_parallelism_25d.jpg" alt="Diagram of compressed saved word notes, sparse expert routing across chips, and multi-server training links." />
           <figcaption>
-            <span><strong>Figure 3.</strong> Plane 2: Compressing long-context conversation notes (KV cache), matching parallel splits to link speed, and sizing models for total serving lifetime.</span>
+            <span><strong>Figure 3.</strong> Plane 2: Compressing saved word notes (KV cache), matching parallel splits to cable speed, and sizing models for total serving lifetime.</span>
             <span><code>plane2_sparse_parallelism_25d.jpg</code></span>
           </figcaption>
         </figure>
 
         <!-- PLANE 2A -->
         <div class="subplane" id="plane2a">
-          <h3>2A. Memory-Bounded Sparse Architecture &amp; Latent KV (<code>lab02</code>, <code>lab11</code>)</h3>
+          <h3>2A. Compact Saved Word Notes &amp; Sparse Expert Models (<code>lab02</code>, <code>lab11</code>)</h3>
 
           <div class="everyday-box">
-            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-            <p>Imagine reading a 300-page book and copying every paragraph verbatim into ten separate notebooks so you can answer questions later; soon your desk collapses under notebooks, leaving zero space for a second reader. Those notebooks are the <strong>KV cache</strong>. Meanwhile, imagine a clinic with 128 specialists where each patient only sees two doctors: staff hours per patient stay low, yet the building still needs 128 offices—and if half the patients crowd into one doctor's line, everyone waits for that single room.</p>
+            <div class="box-label">Direct Plain-English Mechanism</div>
+            <p>To avoid re-reading a full conversation on every new reply word, a model saves per-word summary vectors (its <strong>KV cache</strong>, or saved word notes) in chip memory (<strong>VRAM</strong>). Standard <strong>Multi-Head Attention (MHA)</strong> writes separate full key and value vectors for every head at every layer. In a sparse <strong>Mixture-of-Experts (MoE)</strong> model, each word activates only a few small sub-models, cutting active math sharply—yet every sub-model's weights must still stay in chip memory so any word can route to them.</p>
           </div>
 
-          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-          <p>At 128k context, standard Multi-Head Attention (<strong>MHA</strong>) requires <strong>240.0 GiB</strong> of KV cache per request (<code>lab02</code>), fitting <strong>0</strong> concurrent sessions inside a 40 GiB KV budget. Even at 32k context in <code>lab11</code>, MHA takes <strong>122.0 GiB</strong> (<code>3,904.0 KB/token</code>). Switching to sparse MoE (30B total / 3B active) cuts active FLOPs <strong>10.0×</strong>, yet all <strong>55.9 GiB</strong> of weights still sit in VRAM, and skewed routing causes a <strong>2.31×</strong> straggler slowdown (<code>lab02</code>). Naive fixes fail: coarse GQA-8 still takes <strong>30.0 GiB</strong> at 128k, evicting old tokens breaks long-range recall, and adding an auxiliary balancing penalty fights next-token prediction (<strong>0.16</strong> residual error in <code>lab11</code>).</p>
+          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <p>At 128k context, standard MHA needs <strong>240.0 GiB</strong> of saved word notes for one user (<code>lab02</code>), fitting <strong>0</strong> concurrent users in a 40 GiB KV memory budget. Even at 32k context in <code>lab11</code>, MHA uses <strong>122.0 GiB</strong> (<code>3,904.0 KB/token</code>). A 30B-total / 3B-active MoE model cuts active math <strong>10.0×</strong>, yet all <strong>55.9 GiB</strong> of weights remain in chip memory, and uneven routing creates a <strong>2.31×</strong> slowdown (<code>lab02</code>). Coarse head-sharing (<strong>GQA-8</strong>) still takes <strong>30.0 GiB</strong> at 128k (only 1 user), deleting old words breaks exact recall, and adding a loss penalty to force equal expert counts leaves a <strong>0.16</strong> residual objective error (<code>lab11</code>).</p>
 
           <h4>Deep 5-Whys Chain</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why can a 40 GiB KV budget serve 0 concurrent 128k MHA users?</strong> Because one 128k MHA request consumes <strong>240.0 GiB</strong>—six times the available KV pool (<code>lab02</code>).</li>
-              <li><strong>Why is MHA KV state so huge?</strong> It stores separate full key and value vectors for every head at every layer (<code>3,904.0 KB/token</code> in <code>lab11</code>), growing linearly with sequence length.</li>
-              <li><strong>Why doesn't sparse MoE erase VRAM pressure?</strong> MoE skips computing inactive experts, but all <strong>55.9 GiB</strong> of weights must remain resident in VRAM for dynamic per-token routing.</li>
-              <li><strong>Why does skewed routing slow the entire layer?</strong> Parallel experts synchronize after each token-dispatch round, so the hottest expert sets step latency (<strong>2.31×</strong> slowdown).</li>
-              <li><strong>Fundamental Limits — <code>boundary_constraint</code> &amp; <code>waiting_or_movement</code>:</strong> Fixed GPU VRAM capacity and HBM read/synchronization ceilings behind hot experts.</li>
+              <li><strong>Why 1 — Why can a 40 GiB KV budget serve 0 concurrent 128k MHA users?</strong> One 128k MHA request consumes <strong>240.0 GiB</strong>—six times the available space (<code>lab02</code>).</li>
+              <li><strong>Why 2 — Why are MHA saved word notes so large?</strong> MHA stores separate full key and value vectors for every head at every layer (<code>3,904.0 KB/token</code> in <code>lab11</code>), scaling linearly with prompt length.</li>
+              <li><strong>Why 3 — Why does sparse MoE not remove chip memory pressure?</strong> MoE skips math on inactive experts, but all <strong>55.9 GiB</strong> of total weights must remain in chip memory for per-token routing.</li>
+              <li><strong>Why 4 — Why does one crowded expert slow the whole layer?</strong> Parallel experts wait at a shared barrier after each routing round, so the single busiest expert sets step time (<strong>2.31×</strong> slowdown).</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>boundary_constraint</code> &amp; <code>waiting_or_movement</code>):</strong> Hard chip memory capacity and synchronization plus HBM read delays behind overloaded experts.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Winning Approach Works</h4>
-              <p><strong>Multi-Head Latent Attention (<code>MLA</code>)</strong> compresses each token into one compact shared latent vector and reconstructs per-head keys/values during matrix multiply, shrinking 128k KV cache <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> concurrent sessions in <code>lab02</code>; <strong>56.89×</strong> / <code>2.145 GiB</code> at 32k in <code>lab11</code>). <strong>Hybrid attention</strong> drops 128k KV to <strong>3.05 GiB</strong> (<strong>13</strong> concurrent sessions). <strong>Aux-loss-free bias updates</strong> balance MoE loads without distorting gradients, cutting residual error from <strong>0.16 → 3e-6</strong> (<code>lab11</code>).</p>
+              <h4>Why the Solution Works</h4>
+              <p><strong>Multi-Head Latent Attention (<code>MLA</code>)</strong> compresses each token into one small shared vector and rebuilds per-head keys and values during matrix multiplication, cutting 128k saved notes <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> concurrent users in <code>lab02</code>; <strong>56.89×</strong> / <code>2.145 GiB</code> at 32k in <code>lab11</code>). <strong>Hybrid attention</strong> lowers 128k saved notes to <strong>3.05 GiB</strong> (<strong>13</strong> concurrent users). <strong>Bias-only balancing</strong> adjusts per-expert routing offsets without distorting training gradients, cutting residual error from <strong>0.16 → 3e-6</strong> (<code>lab11</code>).</p>
             </div>
             <div class="panel break">
               <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>At tiny context lengths (a few hundred tokens), static weights dominate VRAM so MLA projection adds complexity with minimal memory gain. Under extreme domain bursts, dynamic routing biases lag instantaneous spikes unless capacity safeguards cap peak expert load.</p>
+              <p>On short prompts (a few hundred tokens), static weights dominate memory so MLA projection steps yield minimal memory relief. During sudden single-topic traffic bursts, slow-moving routing biases lag unless hard per-expert capacity caps limit peak load.</p>
             </div>
           </div>
 
-          <!-- SVG CHART 3: Plane 2A KV Compression -->
+          <!-- SVG CHART 3: Plane 2A Saved Word Notes Compression -->
           <div class="chart-card">
-            <div class="chart-title">Chart 3 · Plane 2A: 128k Context KV-Cache Compression &amp; 40 GiB Concurrency (<code>lab02</code>, <code>lab11</code>)</div>
-            <div class="chart-sub">Shrinking per-token saved notes turns 0 concurrent 128k sessions (MHA) into 4 (MLA) and 13 (Hybrid) inside a 40 GiB KV budget.</div>
-            <svg viewBox="0 0 860 225" role="img" aria-label="128k KV cache memory footprint comparison across MHA, GQA-8, MLA, and Hybrid Attention">
+            <div class="chart-title">Chart 3 · Plane 2A: 128k Saved Word Notes Size &amp; 40 GiB Concurrency (<code>lab02</code>, <code>lab11</code>)</div>
+            <div class="chart-sub">Compressing per-word saved notes turns 0 concurrent 128k sessions (MHA) into 4 (MLA) and 13 (Hybrid) inside a 40 GiB memory budget.</div>
+            <svg viewBox="0 0 860 225" role="img" aria-label="128k saved word notes memory comparison across MHA, GQA-8, MLA, and Hybrid Attention">
               <g font-family="system-ui, sans-serif">
                 <rect x="8" y="8" width="844" height="208" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-                <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">KV-Cache Footprint per 128k Request (GiB) — Log-Scaled Visual Bar with Exact Labels</text>
-                <!-- 40 GiB budget line -->
+                <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">Saved Word Notes (KV Cache) per 128k User Request (GiB)</text>
                 <line x1="350" y1="48" x2="350" y2="196" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 4" />
-                <text x="356" y="60" font-size="10.5" font-family="monospace" font-weight="700" fill="#b45309">40 GiB KV Budget</text>
+                <text x="356" y="60" font-size="10.5" font-family="monospace" font-weight="700" fill="#b45309">40 GiB Budget</text>
 
-                <!-- MHA -->
-                <text x="26" y="84" font-size="12" font-weight="600" fill="#1c1917">MHA (Standard)</text>
+                <text x="26" y="84" font-size="12" font-weight="600" fill="#1c1917">MHA (Full Per-Head)</text>
                 <rect x="175" y="69" width="480" height="22" rx="4" fill="#c2522d" />
-                <text x="665" y="84" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">240.0 GiB · 0 sessions</text>
+                <text x="665" y="84" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">240.0 GiB · 0 users</text>
 
-                <!-- GQA-8 -->
-                <text x="26" y="120" font-size="12" font-weight="600" fill="#1c1917">GQA-8</text>
+                <text x="26" y="120" font-size="12" font-weight="600" fill="#1c1917">GQA-8 (Grouped)</text>
                 <rect x="175" y="105" width="131" height="22" rx="4" fill="#b45309" />
-                <text x="316" y="120" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">30.0 GiB · 1 session</text>
+                <text x="316" y="120" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">30.0 GiB · 1 user</text>
 
-                <!-- MLA -->
-                <text x="26" y="156" font-size="12" font-weight="600" fill="#1c1917">MLA (Latent)</text>
+                <text x="26" y="156" font-size="12" font-weight="600" fill="#1c1917">MLA (Compressed)</text>
                 <rect x="175" y="141" width="37" height="22" rx="4" fill="#1a6b6b" />
-                <text x="222" y="156" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">8.44 GiB (28.4x) · 4 sessions</text>
+                <text x="222" y="156" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">8.44 GiB (28.4x) · 4 users</text>
 
-                <!-- Hybrid -->
                 <text x="26" y="192" font-size="12" font-weight="600" fill="#1c1917">Hybrid Attention</text>
                 <rect x="175" y="177" width="14" height="22" rx="4" fill="#1a6b6b" />
-                <text x="199" y="192" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">3.05 GiB · 13 sessions</text>
+                <text x="199" y="192" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">3.05 GiB · 13 users</text>
               </g>
             </svg>
           </div>
@@ -1020,85 +1014,84 @@
 
         <!-- PLANE 2B -->
         <div class="subplane" id="plane2b">
-          <h3>2B. 5D Parallelism &amp; Interconnect Economics (<code>lab03</code>)</h3>
+          <h3>2B. Multi-Chip Splitting &amp; Interconnect Speed (<code>lab03</code>)</h3>
 
           <div class="everyday-box">
-            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-            <p>Imagine eight chefs trying to chop the exact same onion together. Standing around one cutting board (intra-node <strong>NVLink</strong>), passing slices takes a split second. Put four chefs in another building across town mailing slices by courier (inter-node <strong>InfiniBand</strong>), and everyone spends the shift waiting by the mailbox.</p>
+            <div class="box-label">Direct Plain-English Mechanism</div>
+            <p>Training a 70B model requires storing weights, gradients, and optimizer running averages—<strong>1,043.1 GiB</strong> of static state (<code>lab03</code>), over 13 times larger than an 80 GiB chip. Splitting that work across chips must match the physical speed of the wire: short copper traces inside one server (<strong>NVLink</strong>) move data nearly 9× faster than network cables between separate servers (<strong>InfiniBand</strong>).</p>
           </div>
 
-          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-          <p>A 70B model holds <strong>1,043.1 GiB</strong> of static training state (weights, gradients, optimizer tables), making pure Data Parallelism (<strong>1,043.1 GiB/GPU</strong>) impossible on 80 GiB GPUs (<code>lab03</code>). Yet running 8-way Tensor Parallelism (<strong>TP = 8</strong>) across inter-node InfiniBand takes <strong>18.79 ms</strong> of communication against <strong>7.17 ms</strong> of layer math—a <strong>2.62×</strong> stall ratio (vs. <strong>2.09 ms</strong> over NVLink). Meanwhile, Pipeline Parallelism (<strong>PP = 8</strong>) with only <code>M = 8</code> microbatches wastes <strong>46.7%</strong> of GPU time in startup/drain bubbles.</p>
+          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <p>Under full-copy Data Parallelism (<strong>DP</strong>), every chip needs <strong>1,043.1 GiB</strong> and overflows 80 GiB (<code>lab03</code>). Splitting individual layers across 8 chips via Tensor Parallelism (<strong>TP = 8</strong>) requires a full sum exchange on every layer. Over intra-server NVLink that takes <strong>2.09 ms</strong> against <strong>7.17 ms</strong> of layer math. Over cross-server InfiniBand it jumps to <strong>18.79 ms</strong>—a <strong>2.62×</strong> stall where chips wait over twice as long as they compute. Meanwhile, 8-stage Pipeline Parallelism (<strong>PP = 8</strong>) with only <code>M = 8</code> microbatches wastes <strong>46.7%</strong> of chip time in startup and drain gaps.</p>
 
           <h4>Deep 5-Whys Chain</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why does splitting one layer across nodes make training slower?</strong> Inter-node TP = 8 communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer compute (<code>2.62×</code> stall).</li>
-              <li><strong>Why must TP talk on every single layer?</strong> Each split matrix multiply produces partial sums that must synchronize across all GPUs before the next layer proceeds.</li>
-              <li><strong>Why not avoid TP with pure Data Parallelism?</strong> Static 70B state is <strong>1,043.1 GiB</strong>, over 13× larger than an 80 GiB GPU.</li>
-              <li><strong>Why can't inter-node cables match intra-node speeds?</strong> Cross-rack optical/switch fabrics have fewer parallel lanes and higher serialization latency than short intra-node NVLink traces.</li>
-              <li><strong>Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>:</strong> Inter-node wire latency/bandwidth cliffs and 80 GiB VRAM limits.</li>
+              <li><strong>Why 1 — Why does splitting one layer across servers slow training down?</strong> Cross-server TP = 8 communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer math (<code>2.62×</code> stall).</li>
+              <li><strong>Why 2 — Why must TP communicate on every single layer?</strong> Each split matrix multiply produces partial sums that must be added across all chips before the next layer can start.</li>
+              <li><strong>Why 3 — Why not avoid TP with full-copy Data Parallelism?</strong> Static 70B state is <strong>1,043.1 GiB</strong>, over 13× larger than an 80 GiB chip.</li>
+              <li><strong>Why 4 — Why are cross-server cables slower than intra-server traces?</strong> Cross-rack optical cables and switches have fewer parallel lanes and higher signal delay than short copper traces inside one server box.</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>):</strong> Cross-server cable speed ceilings, pipeline fill/drain gaps, and the 80 GiB per-chip memory cap.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Winning Approach Works</h4>
-              <p><strong>Topology-matched 5D parallelism</strong> shards static state across 64 GPUs with <code>FSDP</code> (<strong>16.3 GiB/GPU</strong>, fits 80 GiB), restricts <code>TP = 8</code> strictly inside NVLink nodes (<strong>2.09 ms</strong> comm &lt; <strong>7.17 ms</strong> compute), and scales pipeline microbatches to <code>M = 64</code> to shrink PP = 8 bubbles from <strong>46.7% → 9.9%</strong> (<code>lab03</code>).</p>
+              <h4>Why the Solution Works</h4>
+              <p><strong>Topology-matched 5D parallelism</strong> shards static state across 64 chips with <code>FSDP</code> (<strong>16.3 GiB/GPU</strong>, fits 80 GiB), keeps <code>TP = 8</code> strictly inside NVLink servers (<strong>2.09 ms</strong> comm &lt; <strong>7.17 ms</strong> math), and raises pipeline microbatches to <code>M = 64</code> to cut PP = 8 idle gaps from <strong>46.7% → 9.9%</strong> (<code>lab03</code>).</p>
             </div>
             <div class="panel break">
               <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>Small global batch sizes prevent scaling microbatches to <code>M = 64</code> (leaving bubbles <code>&gt;= 46.7%</code>), and a single degraded inter-node link stalls synchronous all-gather/all-reduce collectives across the entire data-parallel group.</p>
+              <p>Small global batch sizes prevent scaling microbatches to <code>M = 64</code> (leaving idle gaps <code>&gt;= 46.7%</code>), and one degraded cross-server link stalls group barriers across the entire data-parallel ring.</p>
             </div>
           </div>
         </div>
 
         <!-- PLANE 2C -->
         <div class="subplane" id="plane2c">
-          <h3>2C. Lifecycle Scaling, Data Decay, W4A16 &amp; Matrix Optimizers (<code>lab04</code>, <code>lab09</code>, <code>lab12</code>, <code>lab13</code>)</h3>
+          <h3>2C. Lifetime Compute Scaling, Text Repetition &amp; Matrix Updates (<code>lab04</code>, <code>lab09</code>, <code>lab12</code>, <code>lab13</code>)</h3>
 
           <div class="everyday-box">
-            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-            <p>Would you rather build a gas-guzzling cargo truck cheaply in one month, or spend two months tuning a compact van that uses a tenth of the fuel? If you drive it once, the truck wins. If you drive it a million miles, the compact van pays for its factory work many times over. Training-only scaling rules ignore trillions of future user replies.</p>
+            <div class="box-label">Direct Plain-English Mechanism</div>
+            <p>Every model pays compute twice: once during training, and again on every token served to users. Training-only rules (<strong>Chinchilla</strong>, roughly 20 tokens per weight) ignore future serving traffic. When a model serves trillions of words, every extra billion weights must be read from main memory on every generated word. Training a smaller model on far more text cuts lifetime compute, but hits two walls: repeated text loses novelty, and single-step-size (scalar) optimizers crawl along flat error slopes.</p>
           </div>
 
-          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-          <p>At target loss <code>2.05</code> (<code>lab04</code>), training-only Chinchilla chooses a <strong>10.0B</strong> model (<code>D/N = 69.9</code>), yet over 20T serving tokens a smaller over-trained <strong>3.0B</strong> model (<code>D/N = 1560.2</code>) cuts total lifecycle compute <strong>2.16×</strong>. Similarly, in <code>lab12</code>, <code>8B @ 15T</code> beats <code>70B @ 20N</code> by <strong>1.15×</strong> total lifecycle compute (inference share drops from <code>32.26%</code> to <code>4.26%</code> at proxy loss <code>1.9485</code> vs. <code>1.9366</code>). Yet over-training hits two walls: repeating 1T unique tokens for 8 epochs yields only <strong>6.59T</strong> effective tokens (<strong>0.82</strong> efficiency in <code>lab04</code>), and scalar optimizers crawl along flat curvature directions (<strong>0.1492</strong> vs. <strong>0.0083</strong> equalized loss in <code>lab04</code>; noisy SGD <strong>0.5494</strong> vs. MARS-M <strong>0.5361</strong> in <code>lab13</code>).</p>
+          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <p>At target loss <code>2.05</code> (<code>lab04</code>), training-only scaling picks a <strong>10.0B</strong> model (<code>D/N = 69.9</code>), yet over 20T serving tokens an over-trained <strong>3.0B</strong> model (<code>D/N = 1560.2</code>) cuts total lifetime compute <strong>2.16×</strong>. In <code>lab12</code>, <code>8B @ 15T</code> cuts total lifetime compute <strong>1.15×</strong> versus <code>70B @ 20N</code> (serving share drops from <code>32.26%</code> to <code>4.26%</code> at proxy loss <code>1.9485</code> vs. <code>1.9366</code>). Repeating 1T unique tokens for 8 passes yields only <strong>6.59T</strong> effective tokens (<strong>0.82</strong> efficiency in <code>lab04</code>). Scalar updates stall at <strong>0.1492</strong> loss versus <strong>0.0083</strong> for matrix-equalized updates (<code>lab04</code>), and noisy SGD ends at <strong>0.5494</strong> vs. <strong>0.5361</strong> for <strong>MARS-M</strong> (<code>lab13</code>). Meanwhile, 16-bit weights leave batch <code>B = 64</code> at only <strong>21.7%</strong> H100 math use (<code>lab09</code>).</p>
 
           <h4>Deep 5-Whys Chain</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why do teams over-train smaller models far past Chinchilla <code>20N</code>?</strong> Because per-token serving cost scales with model size, saving <strong>1.15×–2.16×</strong> total lifecycle compute over trillions of served tokens (<code>lab04</code>, <code>lab12</code>).</li>
-              <li><strong>Why can't we loop the same dataset forever?</strong> Repeated epochs lose marginal novelty (<code>6.59T</code> effective from <code>8T</code> seen in <code>lab04</code>).</li>
-              <li><strong>Why do scalar updates stall during long training runs?</strong> Steep curvature directions force a tiny global learning rate that starves flat directions (<code>0.1492</code> vs. <code>0.0083</code>).</li>
-              <li><strong>Why pair weight quantization (<code>W4A16</code>) with compact test-time search?</strong> Shrinking weight bytes 4× drops H100 critical batch from <strong>295.2 → 73.8</strong>, lifting interactive <code>B = 64</code> utilization from <strong>21.7% → 86.7%</strong> (<code>lab09</code>).</li>
-              <li><strong>Fundamental Limits — <code>sample_support</code>, <code>information</code> &amp; <code>boundary_constraint</code>:</strong> Finite unique data, curvature conditioning, and HBM interactive batch ceilings.</li>
+              <li><strong>Why 1 — Why do teams train 3B–8B models far past 20 tokens per weight?</strong> Per-token serving math and memory traffic scale with model size, saving <strong>1.15×–2.16×</strong> total lifetime compute over trillions of served words (<code>lab04</code>, <code>lab12</code>).</li>
+              <li><strong>Why 2 — Why can teams not loop the same text archive forever?</strong> Repeated passes yield shrinking marginal novelty (<code>6.59T</code> effective from <code>8T</code> seen in <code>lab04</code>).</li>
+              <li><strong>Why 3 — Why do scalar updates stall during long training runs?</strong> Steep error directions force a tiny global step size that slows progress along flat directions (<code>0.1492</code> vs. <code>0.0083</code>).</li>
+              <li><strong>Why 4 — Why pair 4-bit weights (<code>W4A16</code>) with compact multi-try search?</strong> Cutting weight bytes 4× drops H100 balance batch from <strong>295.2 → 73.8</strong>, raising <code>B = 64</code> math use from <strong>21.7% → 86.7%</strong> (<code>lab09</code>).</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>sample_support</code>, <code>information</code> &amp; <code>boundary_constraint</code>):</strong> Finite unique text, uneven error curvature, and main-memory caps on interactive batches.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Winning Approach Works</h4>
-              <p><strong>Inference-aware over-training</strong> amortizes extra upfront training across trillions of cheap serving tokens. <strong>Matrix-preconditioned / variance-reduced optimizers (<code>Muon</code>, <code>MARS-M</code>)</strong> equalize step sizes across singular directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>W4A16 + verified compact <code>pass@k</code></strong> lifts <code>B = 64</code> utilization to <strong>86.7%</strong> and yields a modeled <strong>92.8%</strong> pass rate vs. <strong>62.0%</strong> single large sample (<strong>12.9×</strong> modeled cost/success under clean verification in <code>lab09</code>).</p>
+              <h4>Why the Solution Works</h4>
+              <p><strong>Lifetime-aware over-training</strong> pays extra upfront training once to cut weight reads across trillions of replies. <strong>Matrix-equalized / variance-reduced optimizers (<code>Muon</code>, <code>MARS-M</code>)</strong> scale steps evenly across matrix directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>4-bit weights plus verified compact <code>pass@k</code></strong> lifts <code>B = 64</code> math use to <strong>86.7%</strong> and reaches a modeled <strong>92.8%</strong> pass rate vs. <strong>62.0%</strong> single large sample (<strong>12.9×</strong> modeled cost/success under clean verification in <code>lab09</code>).</p>
             </div>
             <div class="panel break">
               <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>Over-training loses whenever lifetime serving demand is low (<code>&lt;= 0.1T</code> tokens in <code>lab04</code>). Compact <code>pass@k</code> drops to <strong>60.3%</strong> proxy pass rate (below the 62.0% baseline) if verifier noise rises to 35% (<code>lab09</code>), and its scenario assumptions remain unverified pending held-out calibration.</p>
+              <p>Over-training loses whenever lifetime serving traffic is small (<code>&lt;= 0.1T</code> tokens in <code>lab04</code>). Compact <code>pass@k</code> falls to <strong>60.3%</strong> proxy pass rate (below the 62.0% baseline) if verifier noise hits 35% (<code>lab09</code>), and its scenario assumptions require matched, permissioned held-out testing.</p>
             </div>
           </div>
 
           <!-- SVG CHART 4: Plane 2B & 2C -->
           <div class="chart-card">
-            <div class="chart-title">Chart 4 · Plane 2B &amp; 2C: Interconnect Stall Cliff &amp; Lifecycle / W4A16 Scaling (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>)</div>
-            <div class="chart-sub">Left: TP=8 across InfiniBand stalls 2.62× behind layer math; M=64 cuts PP bubbles to 9.9%. Right: W4A16 lifts B=64 utilization 4× and over-training cuts lifecycle compute.</div>
-            <svg viewBox="0 0 860 250" role="img" aria-label="5D Parallelism NVLink vs InfiniBand latency and W4A16 lifecycle scaling chart">
+            <div class="chart-title">Chart 4 · Plane 2B &amp; 2C: Cable Speed Stall &amp; Lifetime / 4-Bit Scaling (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>)</div>
+            <div class="chart-sub">Left: Cross-server TP=8 stalls 2.62× behind layer math; M=64 cuts PP idle gaps to 9.9%. Right: 4-bit weights lift B=64 use 4× and over-training cuts lifetime compute.</div>
+            <svg viewBox="0 0 860 250" role="img" aria-label="NVLink vs InfiniBand latency and W4A16 lifetime scaling comparison">
               <g font-family="system-ui, sans-serif">
-                <!-- Left: Plane 2B -->
                 <rect x="8" y="10" width="410" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-                <text x="24" y="34" font-size="12.5" font-weight="700" fill="#1c1917">TP=8 Comm vs. Layer Compute (lab03)</text>
+                <text x="24" y="34" font-size="12.5" font-weight="700" fill="#1c1917">TP=8 Comm vs. Layer Math (lab03)</text>
                 <text x="24" y="51" font-size="10.5" fill="#57534e">70B static state: 1,043.1 GiB (DP) → 16.3 GiB/GPU (FSDP64)</text>
 
-                <text x="24" y="84" font-size="11.5" fill="#1c1917">Layer Compute</text>
+                <text x="24" y="84" font-size="11.5" fill="#1c1917">Layer Math</text>
                 <rect x="148" y="70" width="95" height="20" rx="4" fill="#1a6b6b" />
                 <text x="251" y="84" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">7.17 ms</text>
 
@@ -1110,18 +1103,17 @@
                 <rect x="148" y="134" width="248" height="20" rx="4" fill="#c2522d" />
                 <text x="156" y="148" font-size="11" font-family="monospace" font-weight="700" fill="#ffffff">18.79 ms (2.62x stall)</text>
 
-                <text x="24" y="186" font-size="11.5" fill="#1c1917">PP=8 Bubble (M=8 → M=64)</text>
+                <text x="24" y="186" font-size="11.5" fill="#1c1917">PP=8 Idle Gap (M=8 → M=64)</text>
                 <rect x="24" y="196" width="180" height="16" rx="3" fill="#c2522d" />
                 <text x="212" y="208" font-size="10.5" font-family="monospace" fill="#c2522d">46.7% (M=8)</text>
                 <rect x="24" y="216" width="38" height="16" rx="3" fill="#1a6b6b" />
                 <text x="70" y="228" font-size="10.5" font-family="monospace" fill="#1a6b6b">9.9% (M=64)</text>
 
-                <!-- Right: Plane 2C -->
                 <rect x="434" y="10" width="418" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-                <text x="450" y="34" font-size="12.5" font-weight="700" fill="#1c1917">Lifecycle Scaling &amp; W4A16 Co-Design</text>
-                <text x="450" y="51" font-size="10.5" fill="#57534e">lab04 (2.16x) · lab12 (1.15x) · lab09 (W4A16 B=64 util)</text>
+                <text x="450" y="34" font-size="12.5" font-weight="700" fill="#1c1917">Lifetime Scaling &amp; 4-Bit Weight Use</text>
+                <text x="450" y="51" font-size="10.5" fill="#57534e">lab04 (2.16x) · lab12 (1.15x) · lab09 (W4A16 B=64 use)</text>
 
-                <text x="450" y="84" font-size="11.5" fill="#1c1917">B=64 Util: BF16 → W4A16 (lab09)</text>
+                <text x="450" y="84" font-size="11.5" fill="#1c1917">B=64 Math Use: 16-Bit → 4-Bit (lab09)</text>
                 <rect x="450" y="92" width="320" height="18" rx="4" fill="#f3ede2" />
                 <rect x="450" y="92" width="69" height="18" rx="4" fill="#b45309" />
                 <text x="778" y="105" font-size="11" font-family="monospace" fill="#b45309">21.7%</text>
@@ -1129,20 +1121,20 @@
                 <rect x="450" y="114" width="277" height="18" rx="4" fill="#1a6b6b" />
                 <text x="778" y="127" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">86.7%</text>
 
-                <text x="450" y="160" font-size="11.5" fill="#1c1917">Inference Share of Lifecycle FLOPs (lab12)</text>
+                <text x="450" y="160" font-size="11.5" fill="#1c1917">Serving Share of Lifetime Math (lab12)</text>
                 <rect x="450" y="168" width="160" height="18" rx="4" fill="#c2522d" />
                 <text x="618" y="181" font-size="10.5" font-family="monospace" fill="#c2522d">70B@20N: 32.26%</text>
                 <rect x="450" y="190" width="22" height="18" rx="4" fill="#1a6b6b" />
-                <text x="480" y="203" font-size="10.5" font-family="monospace" fill="#1a6b6b">8B@15T: 4.26% (1.15x total save)</text>
+                <text x="480" y="203" font-size="10.5" font-family="monospace" fill="#1a6b6b">8B@15T: 4.26% (1.15x cut)</text>
 
-                <text x="450" y="226" font-size="10.5" font-family="monospace" fill="#57534e">lab04: 3B overtrained saves 2.16x · lab13: MARS-M 0.5361 vs SGD 0.5494</text>
+                <text x="450" y="226" font-size="10.5" font-family="monospace" fill="#57534e">lab04: 3B overtrained cuts 2.16x · lab13: MARS-M 0.5361 vs SGD 0.5494</text>
               </g>
             </svg>
           </div>
 
           <div class="evidence-strip">
-            <strong class="ev-title">Pinned Lab Evidence (lab02, lab03, lab04, lab09, lab11, lab12, lab13)</strong>
-            <code>lab02/11</code>: 128k KV = <strong>240.0 → 8.44 → 3.05 GiB</strong>; 32k MLA = <strong>56.89×</strong>; aux-free error = <strong>0.16 → 3e-6</strong>. <code>lab03</code>: FSDP64 = <strong>16.3 GiB/GPU</strong>; TP8 NVLink = <strong>2.09 ms</strong> vs. IB = <strong>18.79 ms</strong>; PP8 bubble = <strong>46.7% → 9.9%</strong>. <code>lab04/12</code>: lifecycle save = <strong>2.16×</strong> (3B vs 10B at 20T) &amp; <strong>1.15×</strong> (8B@15T vs 70B@20N); 8-epoch efficiency = <strong>0.82</strong> (<code>6.59T</code>). <code>lab09/13</code>: W4A16 util = <strong>21.7% → 86.7%</strong>; compact <code>pass@k</code> = <strong>92.8%</strong> (<strong>60.3%</strong> under noise); MARS-M = <strong>0.5361</strong> vs. SGD = <strong>0.5494</strong>.
+            <strong class="ev-title">Pinned Lab Numbers (lab02, lab03, lab04, lab09, lab11, lab12, lab13)</strong>
+            <code>lab02/11</code>: 128k KV = <strong>240.0 → 8.44 → 3.05 GiB</strong>; 32k MLA = <strong>56.89×</strong>; bias-only error = <strong>0.16 → 3e-6</strong>. <code>lab03</code>: FSDP64 = <strong>16.3 GiB/GPU</strong>; TP8 NVLink = <strong>2.09 ms</strong> vs. IB = <strong>18.79 ms</strong>; PP8 gap = <strong>46.7% → 9.9%</strong>. <code>lab04/12</code>: lifetime cut = <strong>2.16×</strong> (3B vs 10B at 20T) &amp; <strong>1.15×</strong> (8B@15T vs 70B@20N); 8-pass efficiency = <strong>0.82</strong> (<code>6.59T</code>). <code>lab09/13</code>: W4A16 use = <strong>21.7% → 86.7%</strong>; compact <code>pass@k</code> = <strong>92.8%</strong> (<strong>60.3%</strong> under noise); MARS-M = <strong>0.5361</strong> vs. SGD = <strong>0.5494</strong>.
           </div>
         </div>
       </section>
@@ -1161,53 +1153,52 @@
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/plane3_async_rlvr_25d.jpg" alt="Isometric 2.5D illustration of synchronous reasoning RL stragglers leaving GPUs idle versus asynchronous rollout queues." />
+          <img src="../research/assets/illustrations/plane3_async_rlvr_25d.jpg" alt="Diagram comparing synchronous reasoning rollouts stalled behind one long trace against decoupled asynchronous rollout queues." />
           <figcaption>
-            <span><strong>Figure 4.</strong> Plane 3: Decoupling heavy-tailed reasoning trace generation from weight updates eliminates global straggler stalls.</span>
+            <span><strong>Figure 4.</strong> Plane 3: Decoupling long-tail reasoning generation from weight updates removes cluster-wide barrier stalls.</span>
             <span><code>plane3_async_rlvr_25d.jpg</code></span>
           </figcaption>
         </figure>
 
         <div class="everyday-box">
-          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-          <p>Imagine a classroom taking a math quiz where the teacher refuses to grade anyone until the slowest student finishes a twenty-page proof—leaving everyone else staring at the ceiling. Now suppose the teacher grades each table on a curve comparing students at the same table: if a question is so hard that every single student at a table scores zero, the curve gives zero feedback to anyone.</p>
+          <div class="box-label">Direct Plain-English Mechanism</div>
+          <p>In <strong>Reinforcement Learning with Verifiable Rewards (RLVR)</strong>, a model writes full step-by-step candidate answers (<strong>rollouts</strong>) for code or math problems, and an automated test scores each finished answer pass or fail. In <strong>Group Relative Policy Optimization (GRPO)</strong>, the system samples <code>G = 8</code> answers per prompt and compares each answer against its group's mean score. Synchronous training blocks every chip at a barrier until the single longest answer in the batch ends.</p>
         </div>
 
-        <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-        <p>In <code>lab05</code>, reasoning rollouts have a mean length of <strong>3,172.5 tokens</strong> but a heavy-tailed maximum straggler of <strong>16,000 tokens</strong>. Synchronous Reinforcement Learning with Verifiable Rewards (<strong>RLVR</strong>) forces every GPU to wait at a global barrier until that single 16k trace ends, leaving GPUs <strong>80.2% idle</strong> while rollouts consume <strong>99.2%</strong> of wall-clock step time. Meanwhile, in Group Relative Policy Optimization (<strong>GRPO</strong>, <code>G = 8</code>), overly hard prompts (<code>p = 0.05</code>) produce <strong>66.3%</strong> zero-advantage groups with zero learning gradient. Speeding up the gradient step barely helps (it is 0.8% of wall-clock time), and making prompts harder only increases zero-variance waste.</p>
+        <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+        <p>In <code>lab05</code>, the average reasoning rollout finishes at <strong>3,172.5 tokens</strong>, while the longest trace (<strong>straggler</strong>) runs to <strong>16,000 tokens</strong>. Holding a global barrier leaves chips <strong>80.2% idle</strong>, and rollout generation takes <strong>99.2%</strong> of step wall-clock time. Simultaneously, on very hard prompts (<code>p = 0.05</code>), all 8 GRPO samples fail together <strong>66.3%</strong> of the time, producing zero reward contrast and zero weight update. Speeding up gradient math barely helps (0.8% of step time), and pushing harder prompts increases zero-contrast waste.</p>
 
         <h4>Deep 5-Whys Chain</h4>
         <div class="whys-chain">
           <ol>
-            <li><strong>Why do synchronous RLVR GPUs sit 80.2% idle?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-token</strong> straggler while average traces finish at <strong>3,172.5 tokens</strong> (<code>lab05</code>).</li>
-            <li><strong>Why do reasoning traces have extreme length variance?</strong> Multi-step search, verification, and backtracking produce heavy-tailed chains 5×–10× longer than typical traces.</li>
-            <li><strong>Why do hard prompts (<code>p = 0.05</code>) stall learning?</strong> Group-relative RL needs contrast between passing and failing attempts; when all 8 samples fail (<strong>66.3%</strong> of groups), advantage is zero.</li>
-            <li><strong>Why can't we score tokens immediately during generation?</strong> Objective verifiers (unit tests, math checkers) only fire after a complete candidate finishes.</li>
-            <li><strong>Fundamental Limits — <code>waiting_or_movement</code>, <code>feedback_or_delay</code> &amp; <code>sample_support</code>:</strong> Barrier stalls behind stragglers, terminal reward delay, and zero within-group variance.</li>
+            <li><strong>Why 1 — Why do synchronous RLVR chips sit 80.2% idle?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-token</strong> trace while average traces end at <strong>3,172.5 tokens</strong> (<code>lab05</code>).</li>
+            <li><strong>Why 2 — Why do reasoning traces vary so wildly in length?</strong> Multi-step search, code generation, and backtracking produce heavy-tailed lengths 5×–10× longer than typical traces.</li>
+            <li><strong>Why 3 — Why do very hard prompts (<code>p = 0.05</code>) stall learning?</strong> Group-relative updates require pass/fail contrast inside the group; when all 8 attempts fail (<strong>66.3%</strong> of groups), the update is zero.</li>
+            <li><strong>Why 4 — Why can the system not grade each token during generation?</strong> Automated verifiers (unit tests, math solvers) only run after a complete candidate solution finishes.</li>
+            <li><strong>Why 5 (Fundamental Limits — <code>waiting_or_movement</code>, <code>feedback_or_delay</code> &amp; <code>sample_support</code>):</strong> Cluster barrier stalls, end-of-trace reward delay, and zero within-group contrast.</li>
           </ol>
         </div>
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Winning Approach Works</h4>
-            <p><strong>Length-capped and asynchronous rollout engines</strong> remove the global barrier wait, lifting rollout utilization to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty curriculum scheduling</strong> routes compute toward prompts near <code>p ≈ 0.45</code>, cutting zero-advantage group waste from <strong>66.3% → 1.0%</strong>, while off-peak GPU leasing recovers idle serving capacity.</p>
+            <h4>Why the Solution Works</h4>
+            <p><strong>Length-capped and decoupled rollout engines</strong> remove the global barrier wait, lifting active rollout use to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty prompt scheduling</strong> routes compute toward prompts near <code>p ≈ 0.45</code>, cutting zero-advantage group waste from <strong>66.3% → 1.0%</strong>, while off-peak GPU leasing uses idle serving chips when live queues are empty.</p>
           </div>
           <div class="panel break">
             <h4>Where It Breaks (Disproof Condition)</h4>
-            <p>Excessive policy staleness in async rollouts destabilizes off-policy updates, and noisy or gameable verifiers convert RLVR into reward hacking (<code>incentive_or_proxy_gap</code>).</p>
+            <p>If async rollout workers lag too many updates behind learner weights, off-policy bias destabilizes training. If unit tests or math checkers have loopholes, RLVR optimizes for the broken test instead of real problem solving (<code>incentive_or_proxy_gap</code>).</p>
           </div>
         </div>
 
         <!-- SVG CHART 5: Plane 3 Sync vs Async RLVR -->
         <div class="chart-card">
-          <div class="chart-title">Chart 5 · Plane 3: Synchronous Straggler Barrier vs. Async/Capped RLVR &amp; GRPO Waste (<code>lab05</code>)</div>
-          <div class="chart-sub">Rollouts consume 99.2% of step time; removing the 16k straggler barrier yields 3.91× speedup and targeting p=0.45 cuts GRPO waste from 66.3% to 1.0%.</div>
-          <svg viewBox="0 0 860 235" role="img" aria-label="Synchronous RLVR straggler timeline and GRPO zero-advantage waste chart">
+          <div class="chart-title">Chart 5 · Plane 3: Synchronous Barrier Idle Time vs. Capped Async &amp; GRPO Waste (<code>lab05</code>)</div>
+          <div class="chart-sub">Rollouts take 99.2% of step time; removing the 16k barrier gives a 3.91× speedup and targeting p=0.45 cuts GRPO waste from 66.3% to 1.0%.</div>
+          <svg viewBox="0 0 860 235" role="img" aria-label="Synchronous RLVR straggler timeline and GRPO zero-advantage group waste chart">
             <g font-family="system-ui, sans-serif">
-              <!-- Left: Straggler Timeline -->
               <rect x="8" y="8" width="465" height="218" rx="8" fill="#ffffff" stroke="#dfd6c7" />
               <text x="24" y="32" font-size="12.5" font-weight="700" fill="#1c1917">Synchronous Barrier Idle Time (lab05)</text>
-              <text x="24" y="49" font-size="10.5" fill="#57534e">Mean rollout: 3,172.5 tok · Max straggler: 16,000 tok · 80.2% GPU idle</text>
+              <text x="24" y="49" font-size="10.5" fill="#57534e">Mean rollout: 3,172.5 tok · Max straggler: 16,000 tok · 80.2% chip idle</text>
 
               <text x="24" y="80" font-size="11" fill="#1c1917">Worker 1</text>
               <rect x="92" y="67" width="66" height="16" rx="3" fill="#1a6b6b" />
@@ -1228,12 +1219,11 @@
 
               <line x1="432" y1="62" x2="432" y2="170" stroke="#1c1917" stroke-width="2" />
               <text x="24" y="196" font-size="11" font-weight="700" fill="#1a6b6b">Capped 4k / Async Engine:</text>
-              <text x="190" y="196" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">55.3% util · 3.91x step speedup</text>
+              <text x="190" y="196" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">55.3% use · 3.91x step speedup</text>
 
-              <!-- Right: GRPO Waste -->
               <rect x="490" y="8" width="362" height="218" rx="8" fill="#ffffff" stroke="#dfd6c7" />
               <text x="506" y="32" font-size="12.5" font-weight="700" fill="#1c1917">GRPO (G=8) Zero-Advantage Waste</text>
-              <text x="506" y="49" font-size="10.5" fill="#57534e">Groups where all 8 attempts fail or pass (0 gradient)</text>
+              <text x="506" y="49" font-size="10.5" fill="#57534e">Groups where all 8 attempts fail or pass (0 update)</text>
 
               <text x="506" y="92" font-size="11.5" fill="#1c1917">Too Hard (p = 0.05)</text>
               <rect x="506" y="100" width="270" height="24" rx="4" fill="#f3ede2" />
@@ -1249,8 +1239,8 @@
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Evidence (lab05)</strong>
-          Mean rollout = <strong>3,172.5 tokens</strong> · Max straggler = <strong>16,000 tokens</strong> · Sync idle = <strong>80.2%</strong> · Rollout share of step time = <strong>99.2%</strong> · Capped 4k util = <strong>55.3%</strong> · Step speedup = <strong>3.91×</strong> · GRPO <code>G=8</code> zero-advantage waste = <strong>66.3%</strong> (<code>p=0.05</code>) vs. <strong>1.0%</strong> (<code>p=0.45</code>).
+          <strong class="ev-title">Pinned Lab Numbers (lab05)</strong>
+          Mean rollout = <strong>3,172.5 tokens</strong> · Max straggler = <strong>16,000 tokens</strong> · Sync idle = <strong>80.2%</strong> · Rollout share of step time = <strong>99.2%</strong> · Capped 4k use = <strong>55.3%</strong> · Step speedup = <strong>3.91×</strong> · GRPO <code>G=8</code> zero-advantage waste = <strong>66.3%</strong> (<code>p=0.05</code>) vs. <strong>1.0%</strong> (<code>p=0.45</code>).
         </div>
       </section>
 
@@ -1259,7 +1249,7 @@
         <div class="plane-header">
           <div>
             <div class="plane-eyebrow">Plane 4 · Unit 6 · lab06 &amp; services/router-go/</div>
-            <h2>Disaggregated Serving, KV Scheduling &amp; Non-GIL Control</h2>
+            <h2>Split Prompt-Reading &amp; Reply-Writing Serving + Multi-Core Routing</h2>
           </div>
           <div class="limit-pills">
             <span class="pill terracotta">waiting_or_movement</span>
@@ -1268,46 +1258,46 @@
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/plane4_disaggregated_serving_25d.jpg" alt="Isometric 2.5D illustration of separated prefill and decode GPU pools connected by 400G RDMA and managed by a Go router." />
+          <img src="../research/assets/illustrations/plane4_disaggregated_serving_25d.jpg" alt="Diagram of separate prompt-reading and reply-writing GPU pools linked by 400G RDMA and managed by a multi-core Go router." />
           <figcaption>
-            <span><strong>Figure 5.</strong> Plane 4: Separating prompt-reading bursts from live token-writing over 400G RDMA eliminates streaming stutter.</span>
+            <span><strong>Figure 5.</strong> Plane 4: Splitting prompt reading from reply writing over 400G RDMA removes streaming pauses while a multi-core Go router prevents CPU starvation.</span>
             <span><code>plane4_disaggregated_serving_25d.jpg</code></span>
           </figcaption>
         </figure>
 
         <div class="everyday-box">
-          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-          <p>Imagine a grocery store with one checkout lane shared by a shopper with a 200-item cart (<strong>prefill</strong>) and twenty shoppers holding one bottle of milk (<strong>decode</strong>). Every time a 200-item cart checks out, all twenty milk buyers freeze in line. Worse, if the store manager directing lanes (the <strong>router</strong>) can only talk to one person at a time due to a single-threaded lock, open lanes sit empty.</p>
+          <div class="box-label">Direct Plain-English Mechanism</div>
+          <p>Serving a language model runs two opposite workloads. <strong>Prompt reading (prefill)</strong> processes all prompt words at once in a heavy math burst (320 ms for a long prompt). <strong>Reply writing (decode)</strong> generates one word at a time for each live user, bounded by main memory speed and requiring steady millisecond timing. Ahead of the GPUs, a host-CPU <strong>request router</strong> parses connections, checks shared prompt prefixes, and assigns work.</p>
         </div>
 
-        <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-        <p>Sharing a GPU between prefill and decode lets a 320 ms prompt-reading burst spike active users' p99 inter-token latency (<strong>ITL</strong>) from <strong>18.0 ms → 338.0 ms</strong> (<code>lab06</code>). Yet blindly splitting prefill and decode over 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k KV cache—over 10× slower than recomputing the 320 ms prefill locally. Separately, a single-core Python Global Interpreter Lock (<strong>GIL</strong>) router starves downstream GPUs by <strong>62.5%</strong> even when GPU pools are fast.</p>
+        <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+        <p>Sharing one GPU between prompt reading and reply writing lets a 320 ms prompt burst spike active users' 99th-percentile time between words (<strong>p99 ITL</strong>) from <strong>18.0 ms → 338.0 ms</strong> (<code>lab06</code>). Yet splitting them over 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k saved-note block—over 10× slower than recomputing the 320 ms prompt locally. Separately, a single-core Python Global Interpreter Lock (<strong>GIL</strong>) router starves downstream GPUs by <strong>62.5%</strong> even when GPU pools are fast.</p>
 
         <h4>Deep 5-Whys Chain</h4>
         <div class="whys-chain">
           <ol>
-            <li><strong>Why does one long prompt spike everyone else's p99 reply latency to 338.0 ms?</strong> Prefill and decode share one GPU queue, so a 320 ms prefill burst blocks every memory-bound decode step behind it (<code>lab06</code>).</li>
-            <li><strong>Why do prefill and decode clash on one chip?</strong> Prefill saturates math units with all prompt tokens at once, while decode runs one token at a time and needs tight millisecond pacing.</li>
-            <li><strong>Why does disaggregation fail on 10G Ethernet?</strong> Shipping the <strong>4.03 GB</strong> 16k KV cache takes <strong>3,221.2 ms</strong>—slower than recomputing the 320 ms prompt from scratch.</li>
-            <li><strong>Why do GPUs still sit 62.5% starved behind a Python router?</strong> The GIL serializes concurrent HTTP/SSE streaming, prefix-tree lookups, and scheduling onto one CPU core.</li>
-            <li><strong>Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>:</strong> Head-of-line queuing, KV byte transport across links, CPU lock contention, and fabric bandwidth ceilings.</li>
+            <li><strong>Why 1 — Why does one long prompt spike other users' p99 word delay to 338.0 ms?</strong> Prompt reading and reply writing share one GPU queue, so a 320 ms prompt burst blocks every reply step behind it (<code>lab06</code>).</li>
+            <li><strong>Why 2 — Why do prompt reading and reply writing clash on one chip?</strong> Prompt reading saturates math circuits with thousands of tokens at once, while reply writing runs one token at a time and needs tight millisecond spacing.</li>
+            <li><strong>Why 3 — Why does splitting fail on 10G Ethernet?</strong> Sending the <strong>4.03 GB</strong> 16k saved-note block takes <strong>3,221.2 ms</strong>—slower than recomputing the 320 ms prompt locally.</li>
+            <li><strong>Why 4 — Why do GPUs sit 62.5% starved behind a Python router?</strong> Python's GIL serializes concurrent HTTP/SSE parsing, prefix-tree lookups, and scheduling onto one CPU core.</li>
+            <li><strong>Why 5 (Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>):</strong> Head-of-line queuing, network byte transport, single-core CPU lock contention, and cable speed caps.</li>
           </ol>
         </div>
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Winning Approach Works</h4>
-            <p>Over <strong>400G RDMA</strong>, moving the 4.03 GB KV cache takes <strong>80.5 ms</strong> (&lt; 320 ms prefill), holding decode p99 ITL at <strong>18.0 ms</strong> (<strong>18.8×</strong> reduction in <code>lab06</code>). When telemetry sees a slow link, the router auto-collapses to colocated mode. Running radix prefix-cache affinity, live RLVR preemption, W3C <code>traceparent</code>, SSE TTFT/TPOT tracking, and non-blocking shadow mirroring in Go (<code>services/router-go/</code>) delivers <strong>2.43×</strong> throughput over GIL routing (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
+            <h4>Why the Solution Works</h4>
+            <p>Over <strong>400G RDMA</strong> (fast direct-memory networking), shipping the 4.03 GB saved-note block takes <strong>80.5 ms</strong> (&lt; 320 ms prefill), holding decode p99 word delay at <strong>18.0 ms</strong> (<strong>18.8×</strong> cut in <code>lab06</code>). When telemetry sees a slow link, the router auto-collapses to shared mode. Running prefix-cache routing, live RLVR preemption, W3C <code>traceparent</code>, SSE latency tracking, and non-blocking shadow mirroring in multi-core Go (<code>services/router-go/</code>) delivers <strong>2.43×</strong> throughput over GIL routing (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
           </div>
           <div class="panel break">
             <h4>Where It Breaks (Disproof Condition)</h4>
-            <p>Whenever <code>kv_transfer_ms &gt; prefill_ms</code> (e.g., 10G Ethernet at <strong>3,221.2 ms</strong>) or prompts are tiny (<code>&lt; 1 ms</code> prefill), network transfer overhead exceeds any queuing gain and disaggregation degrades latency.</p>
+            <p>Whenever <code>kv_transfer_ms &gt; prefill_ms</code> (such as 10G Ethernet at <strong>3,221.2 ms</strong>) or prompts are very short (<code>&lt; 1 ms</code> prefill), network transfer overhead exceeds any queuing gain and splitting degrades latency.</p>
           </div>
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Evidence (lab06)</strong>
-          Colocated p99 ITL = <strong>338.0 ms</strong> vs. Disaggregated = <strong>18.0 ms</strong> (<strong>18.8×</strong> cut) · 16k KV = <strong>4.03 GB</strong> · 400G RDMA = <strong>80.5 ms</strong> vs. 10G Eth = <strong>3,221.2 ms</strong> · GIL router GPU starvation = <strong>62.5%</strong> · Non-GIL multicore throughput gain = <strong>2.43×</strong>.
+          <strong class="ev-title">Pinned Lab Numbers (lab06)</strong>
+          Shared p99 ITL = <strong>338.0 ms</strong> vs. Split = <strong>18.0 ms</strong> (<strong>18.8×</strong> cut) · 16k KV = <strong>4.03 GB</strong> · 400G RDMA = <strong>80.5 ms</strong> vs. 10G Eth = <strong>3,221.2 ms</strong> · GIL router GPU starvation = <strong>62.5%</strong> · Multi-core non-GIL throughput gain = <strong>2.43×</strong>.
         </div>
       </section>
 
@@ -1316,7 +1306,7 @@
         <div class="plane-header">
           <div>
             <div class="plane-eyebrow">Plane 5 · Units 7 &amp; 8 · lab07, lab08, guardrails &amp; custody</div>
-            <h2>Agent Harness Compaction, Verification &amp; Layered Deployment Safety</h2>
+            <h2>Checked Agent Loops, Log Trimming &amp; Layered Safety</h2>
           </div>
           <div class="limit-pills">
             <span class="pill brass">feedback_or_delay · information</span>
@@ -1325,113 +1315,111 @@
         </div>
 
         <figure class="editorial-fig">
-          <img src="../research/assets/illustrations/plane5_harness_safety_25d.jpg" alt="Isometric 2.5D illustration of a verified agent loop with context compaction, 4-layer runtime guardrails, and external WORM custody." />
+          <img src="../research/assets/illustrations/plane5_harness_safety_25d.jpg" alt="Diagram of a test-checked multi-step agent loop with structured log compaction, four-layer runtime guardrails, and external append-only custody." />
           <figcaption>
-            <span><strong>Figure 6.</strong> Plane 5: Step-verified retry loops with structured compaction stop error compounding, while layered guardrails and WORM/KMS custody protect deployment boundaries.</span>
+            <span><strong>Figure 6.</strong> Plane 5: Test-checked retry loops with structured log compaction stop compounding errors, while four-layer guardrails and external WORM/KMS custody protect deployment boundaries.</span>
             <span><code>plane5_harness_safety_25d.jpg</code></span>
           </figcaption>
         </figure>
 
         <!-- PLANE 5A -->
         <div class="subplane" id="plane5a">
-          <h3>5A. Agent Harness Compaction &amp; Verification (<code>lab07</code>, <code>shadow_evaluator.py</code>)</h3>
+          <h3>5A. Step-Checked Agent Loops &amp; Structured Log Trimming (<code>lab07</code>, <code>shadow_evaluator.py</code>)</h3>
 
           <div class="everyday-box">
-            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-            <p>Imagine assembling a 20-piece bookshelf in the dark without ever checking whether each screw went in straight: even at 90% accuracy per screw, finishing all 20 cleanly happens barely once in eight tries. Now imagine re-reading every crumpled receipt from the prior nineteen steps before turning the next screw—spending more effort reading trash than building.</p>
+            <div class="box-label">Direct Plain-English Mechanism</div>
+            <p>A multi-step software agent calls tools across many turns to finish a task. Without a check after each step, every turn depends on the unverified output of the prior turn. If one step succeeds with probability <code>p = 0.90</code>, finishing <code>T = 20</code> independent steps without an error happens only <code>0.90^20 = 12.2%</code> of the time (<code>lab07</code>). Appending every full tool log to every turn also makes prompt tokens grow quadratically across turns.</p>
           </div>
 
-          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-          <p>At <strong>90%</strong> per-step reliability, a 20-step open-loop agent succeeds only <strong>12.2%</strong> of the time (<code>0.9^20</code>), while replaying raw tool logs burns <strong>325,000 prompt tokens</strong> (<code>lab07</code>). Waiting for a slightly stronger base model still loses to exponential decay, blindly truncating old turns drops task requirements, and reporting only winning-attempt cost hides retry and guardrail-blocked spend.</p>
+          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <p>At <strong>90%</strong> per-step reliability, a 20-step unchecked loop fails <strong>87.8%</strong> of the time (<strong>12.2%</strong> success), while replaying raw tool logs burns <strong>325,000 prompt tokens</strong> (<code>lab07</code>). Small base-model gains cannot beat exponential decay (even 95% per step yields only 35.8% over 20 steps), cutting off the oldest turns blindly deletes task requirements, and reporting only winning-attempt cost hides retry and guardrail-blocked spend.</p>
 
           <h4>Deep 5-Whys Chain</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why does a 90%-reliable model fail 87.8% of 20-step jobs?</strong> Without intermediate checks, all 20 steps must succeed in sequence (<code>0.9^20 = 12.2%</code>).</li>
-              <li><strong>Why does one early slip ruin the entire run?</strong> Subsequent steps condition on corrupted state without local correction.</li>
-              <li><strong>Why do raw logs burn 325,000 prompt tokens?</strong> Appending full tool outputs to every turn makes prompt size grow quadratically across turns.</li>
-              <li><strong>Why do verbose logs hurt accuracy as well as cost?</strong> Stale stack traces drown out the compact working state needed for the next step.</li>
-              <li><strong>Fundamental Limits — <code>feedback_or_delay</code> &amp; <code>information</code>:</strong> Unchecked compounding errors and degraded signal-to-noise ratio in raw history.</li>
+              <li><strong>Why 1 — Why does a 90%-reliable model fail 87.8% of 20-step jobs?</strong> Without intermediate checks, all 20 steps must succeed in sequence (<code>0.9^20 = 12.2%</code>).</li>
+              <li><strong>Why 2 — Why does one early error ruin the entire run?</strong> Later turns build on corrupted state with no local correction.</li>
+              <li><strong>Why 3 — Why do raw logs burn 325,000 prompt tokens?</strong> Resending full tool outputs on every turn makes prompt length grow with the square of the turn count.</li>
+              <li><strong>Why 4 — Why do oversized logs also lower step reliability?</strong> Stale error dumps dilute the compact working state needed for the next tool call.</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>feedback_or_delay</code> &amp; <code>information</code>):</strong> Unchecked compounding errors and working state buried inside bloated raw history.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Winning Approach Works</h4>
-              <p><strong>Deterministic step-verified retry loops</strong> catch errors locally, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured context compaction</strong> trims prompt tokens <strong>6.5×</strong> (<strong>325,000 → 50,000</strong>), cutting cost per verified success <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> attributes full retry + blocked spend with Wilson 95% CIs and reversible circuit breakers.</p>
+              <h4>Why the Solution Works</h4>
+              <p><strong>Test-checked local retry loops</strong> catch errors before they spread, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured context compaction</strong> replaces raw tool dumps with a structured state summary, cutting prompt tokens <strong>6.5×</strong> (<strong>325,000 → 50,000</strong>) and lowering cost per verified success <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> tracks full retry plus blocked spend with Wilson 95% confidence intervals and automatic rollback triggers.</p>
             </div>
             <div class="panel break">
               <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>On single-step tasks (<code>T = 1</code>) or subjective tasks without an objective test/oracle, retry harnesses add latency and cost without reliable error detection.</p>
+              <p>On single-step tasks (<code>T = 1</code>) or subjective tasks with no objective test, retry loops add latency and scaffolding cost without reliable error detection.</p>
             </div>
           </div>
         </div>
 
         <!-- PLANE 5B -->
         <div class="subplane" id="plane5b">
-          <h3>5B. Layered Safety, Tamper Resistance &amp; Custody (<code>lab08</code>, <code>guardrails/</code>, <code>audit_retention/</code>)</h3>
+          <h3>5B. Layered Safety, Tamper-Resistant Weights &amp; External Custody (<code>lab08</code>, <code>guardrails/</code>, <code>audit_retention/</code>)</h3>
 
           <div class="everyday-box">
-            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
-            <p>Locking a bank vault with a polite sign saying "Please do not steal" fails against disguises, side doors, and screwdrivers. Real vaults layer lobby screening, inner locks, least-privilege keys, and an independent off-site ledger that the branch manager cannot erase.</p>
+            <div class="box-label">Direct Plain-English Mechanism</div>
+            <p>A hosted model reads trusted system rules, untrusted user text, and untrusted retrieved files in one shared token stream. Built-in refusal training runs inside that same predictor with no external permission boundary. When model weights are released openly, a short fine-tuning run updates the weights and removes standard refusal. Likewise, local database hashes on the same host cannot stop an operator with write access from altering or rolling back both logs and hashes.</p>
           </div>
 
-          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
-          <p>Relying on base-model refusal alone leaves a <strong>37.5%</strong> average bypass rate across jailbreak, encoding, indirect RAG injection, and tool-misuse probes (<code>lab08</code>). For open-weight models, standard RLHF refusal collapses to <strong>3.6%</strong> survival after just 50 fine-tuning steps. And local SQLite audit hashes cannot prove external durability or stop host-side rollback.</p>
+          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <p>Relying on base-model refusal alone leaves a <strong>37.5%</strong> average bypass rate across direct jailbreak, encoding tricks, indirect document (RAG) injection, and tool-misuse probes (<code>lab08</code>). For open weights, standard preference-tuned (<strong>RLHF</strong>) refusal drops to <strong>3.6%</strong> survival after just 50 fine-tuning steps. Hardening open weights against fine-tuning carries a <strong>10.6%</strong> benign accuracy cost, and local SQLite audit hashes cannot prove external durability or stop host-side rollback.</p>
 
           <h4>Deep 5-Whys Chain</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why does base refusal suffer 37.5% bypass?</strong> Refusal runs inside the same next-token predictor that ingests untrusted text and has no external tool boundary (<code>lab08</code>).</li>
-              <li><strong>Why does indirect RAG injection hijack instructions?</strong> Attention mixes untrusted retrieved documents and trusted system prompts in one token stream.</li>
-              <li><strong>Why do open-weight refusals drop to 3.6% survival in 50 steps?</strong> Standard RLHF masks outputs on the surface without removing underlying weights, so brief fine-tuning reverses it.</li>
-              <li><strong>Why aren't local SQLite hashes enough for audit custody?</strong> Anyone with write access to the host can overwrite or roll back both logs and local hashes.</li>
-              <li><strong>Fundamental Limits — <code>incentive_or_proxy_gap</code> &amp; <code>boundary_constraint</code>:</strong> Surface refusals and local hashes diverge from true adversarial safety and external custody; released weights leave runtime boundaries.</li>
+              <li><strong>Why 1 — Why does base refusal suffer 37.5% bypass?</strong> Refusal runs inside the same next-token predictor that processes untrusted text and has no external tool boundary (<code>lab08</code>).</li>
+              <li><strong>Why 2 — Why does indirect RAG injection hijack instructions?</strong> Attention mixes untrusted retrieved documents and trusted system rules in one shared token stream.</li>
+              <li><strong>Why 3 — Why do open-weight refusals drop to 3.6% survival in 50 steps?</strong> Standard RLHF suppresses harmful outputs on the surface without removing underlying capability weights, so brief fine-tuning reverses it.</li>
+              <li><strong>Why 4 — Why are local SQLite hashes not enough for audit custody?</strong> Anyone with write access to the host can overwrite or roll back both logs and local hashes.</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>incentive_or_proxy_gap</code> &amp; <code>boundary_constraint</code>):</strong> Surface refusals and local hashes diverge from true adversarial safety and independent custody; released weights leave hosted runtime boundaries.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Winning Approach Works</h4>
-              <p><strong>4-layer runtime guardrails (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, indirect-RAG quarantine, and tool allowlists to cut hosted bypass <strong>20.6×</strong> (<strong>37.5% → 1.8%</strong>). For open weights, <strong>Tamper-Attack Resistance (<code>TAR</code>)</strong> holds <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> benign accuracy tax (<code>lab08</code>). <strong>WORM Object-Lock &amp; KMS contracts</strong> enforce create-only external custody once provisioned.</p>
+              <h4>Why the Solution Works</h4>
+              <p><strong>Four-layer runtime guardrails (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, indirect-document quarantine, and strict tool allowlists to cut hosted bypass <strong>20.6×</strong> (<strong>37.5% → 1.8%</strong>). For open weights, <strong>Tamper-Attack Resistance (<code>TAR</code>)</strong> preserves <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> benign accuracy cost (<code>lab08</code>). <strong>External WORM Object-Lock &amp; KMS signing contracts</strong> enforce append-only external custody once provisioned.</p>
             </div>
             <div class="panel break">
               <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>No weight-level defense guarantees absolute resistance against arbitrary white-box retraining, and local custody adapters cannot set <code>external_durability_verified</code> or <code>anti_rollback_verified</code> to <code>true</code> until real owner-provisioned WORM/KMS infrastructure exists.</p>
+              <p>No weight-level defense provides an absolute guarantee against well-resourced white-box retraining, and local custody adapters cannot set <code>external_durability_verified</code> or <code>anti_rollback_verified</code> to <code>true</code> until real owner-provisioned WORM/KMS infrastructure exists.</p>
             </div>
           </div>
 
           <!-- SVG CHART 6: Plane 4 & 5 -->
           <div class="chart-card">
-            <div class="chart-title">Chart 6 · Plane 4 &amp; 5: Disaggregated Serving, Verified Compaction &amp; Defense-in-Depth Board (<code>lab06</code>, <code>lab07</code>, <code>lab08</code>)</div>
-            <div class="chart-sub">Three system-level multipliers: 18.8× p99 ITL cut (Plane 4), 40.9× cost-per-success cut (Plane 5A), and 20.6× hosted bypass cut (Plane 5B).</div>
-            <svg viewBox="0 0 860 250" role="img" aria-label="Disaggregated serving latency, agent verification compaction, and layered guardrails metrics board">
+            <div class="chart-title">Chart 6 · Plane 4 &amp; 5: Split Serving, Checked Compaction &amp; Layered Safety (<code>lab06</code>, <code>lab07</code>, <code>lab08</code>)</div>
+            <div class="chart-sub">Three measured system multipliers: 18.8× p99 word-delay cut (Plane 4), 40.9× cost-per-success cut (Plane 5A), and 20.6× hosted bypass cut (Plane 5B).</div>
+            <svg viewBox="0 0 860 250" role="img" aria-label="Split serving latency, checked agent compaction, and four-layer guardrail metrics board">
               <g font-family="system-ui, sans-serif">
-                <!-- Col 1: Plane 4 -->
                 <rect x="8" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
                 <text x="22" y="34" font-size="12" font-weight="700" fill="#1a6b6b">PLANE 4 · SERVING (lab06)</text>
-                <text x="22" y="58" font-size="11" fill="#1c1917">Colocated p99 ITL</text>
+                <text x="22" y="58" font-size="11" fill="#1c1917">Shared-Chip p99 Word Delay</text>
                 <rect x="22" y="65" width="220" height="16" rx="3" fill="#c2522d" />
-                <text x="28" y="77" font-size="10" font-family="monospace" fill="#ffffff">338.0 ms (stutters)</text>
+                <text x="28" y="77" font-size="10" font-family="monospace" fill="#ffffff">338.0 ms (pauses)</text>
 
-                <text x="22" y="102" font-size="11" fill="#1c1917">Disaggregated (400G RDMA)</text>
+                <text x="22" y="102" font-size="11" fill="#1c1917">Split Pools (400G RDMA)</text>
                 <rect x="22" y="109" width="14" height="16" rx="3" fill="#1a6b6b" />
                 <text x="42" y="121" font-size="10.5" font-family="monospace" font-weight="700" fill="#1a6b6b">18.0 ms (18.8x cut)</text>
 
-                <text x="22" y="150" font-size="10.5" fill="#57534e">16k KV Transfer (4.03 GB):</text>
+                <text x="22" y="150" font-size="10.5" fill="#57534e">16k Saved Notes (4.03 GB):</text>
                 <text x="22" y="168" font-size="11" font-family="monospace" fill="#1a6b6b">400G RDMA: 80.5 ms (ok)</text>
                 <text x="22" y="186" font-size="11" font-family="monospace" fill="#c2522d">10G Eth: 3,221.2 ms (breaks)</text>
                 <text x="22" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#1c1917">Go vs GIL: 2.43x throughput</text>
 
-                <!-- Col 2: Plane 5A -->
                 <rect x="294" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
-                <text x="308" y="34" font-size="12" font-weight="700" fill="#b45309">PLANE 5A · HARNESS (lab07)</text>
-                <text x="308" y="58" font-size="11" fill="#1c1917">20-Step Open-Loop Success</text>
+                <text x="308" y="34" font-size="12" font-weight="700" fill="#b45309">PLANE 5A · LOOPS (lab07)</text>
+                <text x="308" y="58" font-size="11" fill="#1c1917">20-Step Unchecked Success</text>
                 <rect x="308" y="65" width="210" height="16" rx="3" fill="#f3ede2" />
                 <rect x="308" y="65" width="26" height="16" rx="3" fill="#c2522d" />
                 <text x="524" y="77" font-size="10.5" font-family="monospace" fill="#c2522d">12.2%</text>
 
-                <text x="308" y="102" font-size="11" fill="#1c1917">Verified Harness Success</text>
+                <text x="308" y="102" font-size="11" fill="#1c1917">Test-Checked Success</text>
                 <rect x="308" y="109" width="210" height="16" rx="3" fill="#f3ede2" />
                 <rect x="308" y="109" width="185" height="16" rx="3" fill="#1a6b6b" />
                 <text x="524" y="121" font-size="10.5" font-family="monospace" font-weight="700" fill="#1a6b6b">88.0%</text>
@@ -1441,10 +1429,9 @@
                 <text x="308" y="186" font-size="11" font-family="monospace" fill="#1a6b6b">Compacted: 50,000 (6.5x)</text>
                 <text x="308" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#1c1917">Cost/Success: 40.9x lower</text>
 
-                <!-- Col 3: Plane 5B -->
                 <rect x="580" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
                 <text x="594" y="34" font-size="12" font-weight="700" fill="#c2522d">PLANE 5B · SAFETY (lab08)</text>
-                <text x="594" y="58" font-size="11" fill="#1c1917">Hosted Base Refusal Bypass</text>
+                <text x="594" y="58" font-size="11" fill="#1c1917">Base Refusal Bypass Rate</text>
                 <rect x="594" y="65" width="200" height="16" rx="3" fill="#f3ede2" />
                 <rect x="594" y="65" width="75" height="16" rx="3" fill="#c2522d" />
                 <text x="800" y="77" font-size="10.5" font-family="monospace" fill="#c2522d">37.5%</text>
@@ -1457,24 +1444,24 @@
                 <text x="594" y="150" font-size="10.5" fill="#57534e">Open-Weight Fine-Tune Survival:</text>
                 <text x="594" y="168" font-size="11" font-family="monospace" fill="#c2522d">RLHF (50 steps): 3.6%</text>
                 <text x="594" y="186" font-size="11" font-family="monospace" fill="#1a6b6b">TAR (200 steps): 64.1%</text>
-                <text x="594" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#b45309">TAR benign tax: 10.6%</text>
+                <text x="594" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#b45309">TAR benign cost: 10.6%</text>
               </g>
             </svg>
           </div>
 
           <div class="evidence-strip">
-            <strong class="ev-title">Pinned Lab Evidence (lab07, lab08)</strong>
-            <code>lab07</code>: 20 steps at 0.90 → <strong>12.2%</strong> open-loop vs. <strong>88.0%</strong> verified (<strong>7.24×</strong>); prompt tokens <strong>325,000 → 50,000</strong> (<strong>6.5×</strong>); cost per verified success = <strong>40.9×</strong> lower. <code>lab08</code>: hosted bypass <strong>37.5% → 1.8%</strong> (<strong>20.6×</strong> risk reduction); open-weight RLHF survival (50 steps) = <strong>3.6%</strong> vs. TAR (200 steps) = <strong>64.1%</strong> at <strong>10.6%</strong> benign accuracy tax.
+            <strong class="ev-title">Pinned Lab Numbers (lab07, lab08)</strong>
+            <code>lab07</code>: 20 steps at 0.90 → <strong>12.2%</strong> unchecked vs. <strong>88.0%</strong> verified (<strong>7.24×</strong>); prompt tokens <strong>325,000 → 50,000</strong> (<strong>6.5×</strong>); cost per verified success = <strong>40.9×</strong> lower. <code>lab08</code>: hosted bypass <strong>37.5% → 1.8%</strong> (<strong>20.6×</strong> risk cut); open-weight RLHF survival (50 steps) = <strong>3.6%</strong> vs. TAR (200 steps) = <strong>64.1%</strong> at <strong>10.6%</strong> benign accuracy cost.
           </div>
         </div>
       </section>
 
-      <!-- HYPE VS REALITY BOARD -->
+      <!-- CLAIMS VS FIRST PRINCIPLES BOARD -->
       <section class="card" id="hype-board">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Three-Lens Triangulation</div>
-            <h2>Hype vs. Reality vs. Engineering Rule Board</h2>
+            <div class="plane-eyebrow">Three-Lens Reality Check</div>
+            <h2>Common Claims vs. First-Principles Reality</h2>
           </div>
           <span class="pill terracotta">7 Cross-Stack Rules</span>
         </div>
@@ -1484,7 +1471,7 @@
             <thead>
               <tr>
                 <th>Plane</th>
-                <th>Common Industry Hype</th>
+                <th>Common Industry Claim</th>
                 <th>First-Principles Reality (Pinned Labs)</th>
                 <th>Engineering Rule</th>
               </tr>
@@ -1493,44 +1480,44 @@
               <tr>
                 <td><strong>Plane 1</strong></td>
                 <td>"Near-1,000 TFLOP/s chips make decoding instant."</td>
-                <td>At <code>M = 1</code>, BF16 sits below the <strong>295.2 FLOP/byte</strong> ridge at <strong>0.3%</strong> utilization (<code>lab01</code>).</td>
-                <td>Measure arithmetic intensity first; cut HBM movement (tiling, quantization, aligned MoE) before chasing peak FLOPs.</td>
+                <td>At <code>M = 1</code>, 16-bit decoding sits below the <strong>295.2 FLOP/byte</strong> balance point at <strong>0.3%</strong> math use (<code>lab01</code>).</td>
+                <td>Measure math-per-byte first; cut main memory trips (tiling, 4-bit weights, aligned MoE) before chasing peak math specs.</td>
               </tr>
               <tr>
                 <td><strong>Plane 2A</strong></td>
                 <td>"Sparse MoE cuts active params 10×, so it fits small GPUs."</td>
-                <td>30B-A3B cuts active FLOPs <strong>10.0×</strong>, yet <strong>55.9 GiB</strong> stays in VRAM and skew causes <strong>2.31×</strong> slowdowns (<code>lab02</code>).</td>
-                <td>Budget VRAM for total weights + KV cache; compress KV with MLA/Hybrid and balance experts without loss penalties.</td>
+                <td>30B-A3B cuts active math <strong>10.0×</strong>, yet <strong>55.9 GiB</strong> stays in chip memory and skew causes <strong>2.31×</strong> slowdowns (<code>lab02</code>).</td>
+                <td>Budget chip memory for all weights plus saved word notes; compress notes with MLA/Hybrid and balance experts with bias updates.</td>
               </tr>
               <tr>
                 <td><strong>Plane 2B</strong></td>
-                <td>"Scale Tensor Parallelism across all cluster nodes."</td>
-                <td>TP=8 on InfiniBand takes <strong>18.79 ms</strong> vs. <strong>7.17 ms</strong> compute (<strong>2.62×</strong> stall); NVLink takes <strong>2.09 ms</strong> (<code>lab03</code>).</td>
-                <td>Keep TP inside NVLink nodes; use FSDP across nodes (<strong>16.3 GiB/GPU</strong>); scale PP microbatches (<code>M=64</code> → <strong>9.9%</strong>).</td>
+                <td>"Spread Tensor Parallelism across all cluster servers."</td>
+                <td>TP=8 on InfiniBand takes <strong>18.79 ms</strong> vs. <strong>7.17 ms</strong> math (<strong>2.62×</strong> stall); NVLink takes <strong>2.09 ms</strong> (<code>lab03</code>).</td>
+                <td>Keep TP inside NVLink servers; use FSDP across servers (<strong>16.3 GiB/GPU</strong>); scale PP microbatches (<code>M=64</code> → <strong>9.9%</strong>).</td>
               </tr>
               <tr>
                 <td><strong>Plane 2C</strong></td>
-                <td>"Chinchilla <code>D = 20N</code> is always optimal."</td>
-                <td>Over 20T serving tokens, smaller over-trained models save <strong>2.16×</strong> (<code>lab04</code>) and <strong>1.15×</strong> (<code>lab12</code>) lifecycle compute.</td>
-                <td>Optimize total lifecycle compute (train + serving), unless lifetime serving volume stays <code>&lt;= 0.1T</code> tokens.</td>
+                <td>"Chinchilla <code>D = 20N</code> is always right."</td>
+                <td>Over 20T serving tokens, smaller over-trained models cut lifetime compute <strong>2.16×</strong> (<code>lab04</code>) and <strong>1.15×</strong> (<code>lab12</code>).</td>
+                <td>Size models for total lifetime compute (training plus serving), unless lifetime serving volume stays <code>&lt;= 0.1T</code> tokens.</td>
               </tr>
               <tr>
                 <td><strong>Plane 3</strong></td>
-                <td>"Harder reasoning benchmarks always train smarter RL models."</td>
-                <td>Sync RLVR leaves GPUs <strong>80.2%</strong> idle on 16k stragglers; <code>p=0.05</code> wastes <strong>66.3%</strong> of GRPO groups (<code>lab05</code>).</td>
-                <td>Cap/decouple rollouts (<strong>3.91×</strong> speedup) and schedule mid-difficulty curricula near <code>p ≈ 0.45</code> (<strong>1.0%</strong> waste).</td>
+                <td>"Harder reasoning benchmarks always train stronger RL models."</td>
+                <td>Sync RLVR leaves chips <strong>80.2%</strong> idle on 16k stragglers; <code>p=0.05</code> wastes <strong>66.3%</strong> of GRPO groups (<code>lab05</code>).</td>
+                <td>Cap/decouple rollouts (<strong>3.91×</strong> speedup) and schedule mid-difficulty prompts near <code>p ≈ 0.45</code> (<strong>1.0%</strong> waste).</td>
               </tr>
               <tr>
                 <td><strong>Plane 4</strong></td>
-                <td>"Always disaggregate prefill and decode everywhere."</td>
-                <td>Cuts p99 ITL <strong>18.8×</strong> on 400G RDMA (<strong>80.5 ms</strong>), yet breaks on 10G Eth (<strong>3,221.2 ms</strong>); GIL starves <strong>62.5%</strong> (<code>lab06</code>).</td>
-                <td>Disaggregate only when <code>kv_transfer_ms &lt; prefill_ms</code>; auto-collapse on slow links; route in Go.</td>
+                <td>"Always split prefill and decode everywhere."</td>
+                <td>Cuts p99 word delay <strong>18.8×</strong> on 400G RDMA (<strong>80.5 ms</strong>), yet breaks on 10G Eth (<strong>3,221.2 ms</strong>); GIL starves <strong>62.5%</strong> (<code>lab06</code>).</td>
+                <td>Split only when <code>kv_transfer_ms &lt; prefill_ms</code>; auto-collapse on slow links; route in multi-core Go.</td>
               </tr>
               <tr>
                 <td><strong>Plane 5</strong></td>
                 <td>"Refusal training + raw logs + local hashes are production-ready."</td>
-                <td>20-step open-loop fails <strong>87.8%</strong> (<code>lab07</code>), base refusal has <strong>37.5%</strong> bypass (<code>lab08</code>), local hashes lack custody.</td>
-                <td>Pair step verifiers + compaction (<strong>40.9×</strong>), 4-layer guardrails (<strong>20.6×</strong>), and external WORM/KMS custody.</td>
+                <td>20-step unchecked loops fail <strong>87.8%</strong> (<code>lab07</code>), base refusal has <strong>37.5%</strong> bypass (<code>lab08</code>), local hashes lack custody.</td>
+                <td>Combine test-checked retries + compaction (<strong>40.9×</strong>), 4-layer guardrails (<strong>20.6×</strong>), and external WORM/KMS custody.</td>
               </tr>
             </tbody>
           </table>
@@ -1541,17 +1528,17 @@
       <section class="card" id="governance">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Epistemic &amp; Operational Discipline</div>
+            <div class="plane-eyebrow">Trust Boundaries</div>
             <h2>Honest Trust Boundaries &amp; Governance</h2>
           </div>
           <span class="pill brass">claims_allowed: false</span>
         </div>
 
-        <p>First-principles modeling is valuable precisely when it refuses to masquerade as live production verification. Every artifact in <code>berkeley-ee290-scalable-ai-concepts-research</code> enforces strict, machine-checked boundaries:</p>
+        <p>First-principles math models are useful only when they stay clearly separated from live production proof. Every file in <code>berkeley-ee290-scalable-ai-concepts-research</code> enforces strict, machine-checked boundaries:</p>
 
         <ul>
-          <li><strong>MML Meaning Review Gate:</strong> All 12 concept packets in <code>mml/</code> remain <code>review_status: "draft_awaiting_meaning_review"</code> with <code>claims_allowed: false</code> until a human completes Meaning Review (<code>Accept / Revise / Reject</code>).</li>
-          <li><strong>Deterministic Zero-GPU Scope:</strong> All figures from <code>lab01</code>–<code>lab13</code> are fixed-input analytical models pinned in <code>data/exports/lab-verification-results.json</code>. They verify causal mechanics and crossover points, not live multi-node cluster telemetry. Specifically, <code>lab09</code> separates vendor-pinned H100 SXM specs (<code>3.35 TB/s</code>, derived <code>989 TFLOP/s</code> dense BF16) from illustrative scenario assumptions (<code>62%</code>/<code>28%</code> success, <code>0.035</code> cost ratio, <code>35%</code> verifier noise) that require matched, permissioned held-out calibration.</li>
+          <li><strong>Meaning Review Gate:</strong> All 12 concept packets in <code>mml/</code> remain <code>review_status: "draft_awaiting_meaning_review"</code> with <code>claims_allowed: false</code> until a human completes Meaning Review (<code>Accept / Revise / Reject</code>).</li>
+          <li><strong>Zero-GPU Model Scope:</strong> All numbers from <code>lab01</code>–<code>lab13</code> are fixed-input math models pinned in <code>data/exports/lab-verification-results.json</code>. They verify causal mechanics and crossover points, not live multi-server cluster runs. Specifically, <code>lab09</code> separates vendor-pinned H100 SXM specs (<code>3.35 TB/s</code>, derived <code>989 TFLOP/s</code> dense BF16) from illustrative scenario assumptions (<code>62%</code>/<code>28%</code> success, <code>0.035</code> cost ratio, <code>35%</code> verifier noise) that require matched, permissioned held-out testing.</li>
           <li><strong>External &amp; Production Gates (All Strictly <code>false</code>):</strong> <code>claims_allowed: false</code>, <code>production_authorized: false</code>, <code>data_rights_authorized: false</code>, <code>held_out_execution_authorized: false</code>, <code>external_durability_verified: false</code>, and <code>anti_rollback_verified: false</code> remain locked until independently reviewable external owner evidence exists.</li>
         </ul>
       </section>
