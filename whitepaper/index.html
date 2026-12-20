@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scalable AI From First Principles — 5-Whys Engineering Whitepaper</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --surface-warm: #f3ede2;
+      --surface-tint: #ece4d5;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --terracotta: #c2522d;
+      --terracotta-soft: #faeae4;
+      --teal: #1a6b6b;
+      --teal-soft: #e4f2f2;
+      --brass: #b45309;
+      --brass-soft: #fef3e2;
+      --border: #dfd6c7;
+      --border-strong: #b6a893;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --font-serif: Georgia, "Times New Roman", Cambria, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #1e1916;
+      --surface: #28211d;
+      --surface-warm: #322924;
+      --surface-tint: #3a3029;
+      --ink: #f5efe6;
+      --ink-muted: #c8bdb0;
+      --terracotta: #e67e5a;
+      --terracotta-soft: #3d251d;
+      --teal: #4db6b6;
+      --teal-soft: #1b3434;
+      --brass: #e8a44a;
+      --brass-soft: #3b2d18;
+      --border: #4a3f37;
+      --border-strong: #7c6b5d;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--border);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-warm);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { background: var(--surface-tint); border-color: var(--terracotta); }
+
+    /* Layout Shell */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracotta);
+      margin: 0 0 12px;
+    }
+    .toc ul { list-style: none; margin: 0; padding: 0; }
+    .toc li { margin: 4px 0; }
+    .toc a {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 6px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+    }
+    .toc a:hover {
+      background: var(--surface-warm);
+      color: var(--ink);
+      border-left-color: var(--terracotta);
+    }
+    .toc .toc-sub {
+      padding-left: 16px;
+      font-size: 0.81rem;
+    }
+
+    /* Main Editorial Column */
+    .content { min-width: 0; }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 36px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracotta);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.8vw, 2.95rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 68ch;
+      margin: 0 0 22px;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+    .meta-cell strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--terracotta);
+    }
+    .meta-cell span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .gate-banner {
+      background: var(--brass-soft);
+      border: 1px solid var(--brass);
+      border-left: 4px solid var(--brass);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .gate-banner code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: rgba(180, 83, 9, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Sections & Cards */
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 34px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .plane-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .plane-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--ink);
+    }
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      margin: 26px 0 10px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    h4 {
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--terracotta);
+      margin: 20px 0 8px;
+    }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--surface-warm);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Limit Pills */
+    .limit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+    .pill.teal { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .pill.terracotta { background: var(--terracotta-soft); border-color: var(--terracotta); color: var(--terracotta); }
+    .pill.brass { background: var(--brass-soft); border-color: var(--brass); color: var(--brass); }
+
+    /* Callout Boxes */
+    .everyday-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .everyday-box .box-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .whys-chain {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .whys-chain ol {
+      list-style: none;
+      counter-reset: why;
+      margin: 0;
+      padding: 0;
+    }
+    .whys-chain li {
+      counter-increment: why;
+      position: relative;
+      padding: 10px 0 10px 44px;
+      border-bottom: 1px dashed var(--border);
+      margin: 0;
+    }
+    .whys-chain li:last-child { border-bottom: none; padding-bottom: 2px; }
+    .whys-chain li::before {
+      content: "W" counter(why);
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 30px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta);
+    }
+    .whys-chain li:last-child::before {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .panel.break {
+      border-left: 4px solid var(--terracotta);
+    }
+    .panel.mechanism {
+      border-left: 4px solid var(--teal);
+    }
+    .panel h4 { margin-top: 0; }
+
+    .evidence-strip {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+    .evidence-strip strong.ev-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Figures & Charts */
+    figure.editorial-fig {
+      margin: 22px 0;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    figure.editorial-fig img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+    figure.editorial-fig figcaption {
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    figure.editorial-fig figcaption strong { color: var(--ink); }
+
+    .chart-card {
+      margin: 22px 0;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .chart-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+    .chart-sub {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0 0 14px;
+    }
+    .chart-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-warm);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Six Limits Grid */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .limit-item {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .limit-item code {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--terracotta);
+      font-weight: 700;
+    }
+    .limit-item p { font-size: 0.86rem; margin: 0; color: var(--ink-muted); }
+
+    /* Sub-divider inside Plane 2 & Plane 5 */
+    .subplane {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 2px solid var(--border);
+    }
+    .subplane:first-of-type { margin-top: 12px; padding-top: 0; border-top: none; }
+
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      padding: 20px 0 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; }
+      .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero, section.card { padding: 22px 18px; }
+      .limits-grid, .meta-strip { grid-template-columns: 1fr; }
+    }
+
+    /* Print Handout Styles */
+    @media print {
+      :root, :root[data-theme="dark"] {
+        --paper: #ffffff;
+        --surface: #ffffff;
+        --surface-warm: #f7f5f0;
+        --surface-tint: #f0ece3;
+        --ink: #111111;
+        --ink-muted: #444444;
+        --terracotta: #9a3412;
+        --teal: #115e59;
+        --brass: #92400e;
+        --border: #d4d4d4;
+        --border-strong: #999999;
+      }
+      body { background: #ffffff; color: #111111; font-size: 11pt; line-height: 1.5; }
+      .topbar, .toc { display: none !important; }
+      .shell { display: block; max-width: 100%; padding: 0; }
+      .hero, section.card { box-shadow: none; border: 1px solid #cccccc; page-break-inside: avoid; margin-bottom: 16pt; }
+      figure.editorial-fig, .chart-card, .whys-chain, .two-col, .evidence-strip { break-inside: avoid; page-break-inside: avoid; }
+      figure.editorial-fig img { max-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 12 12 17 22 12"></polyline>
+        <polyline points="2 17 12 22 22 17"></polyline>
+      </svg>
+      <span>Signal-Desk Whitepaper</span>
+      <span class="brand-tag">EE290 First-Principles</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="btn" type="button" onclick="window.print()" aria-label="Print or export PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Print / PDF
+      </button>
+      <button class="btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Toggle light and dark theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+        </svg>
+        <span id="themeLabel">Dark Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <aside class="toc" aria-label="Table of Contents">
+      <div class="toc-title">Whitepaper Map</div>
+      <ul>
+        <li><a href="#synthesis">Executive Synthesis</a></li>
+        <li><a href="#plane1">Plane 1: Silicon &amp; Tiling</a></li>
+        <li><a href="#plane2">Plane 2: Architecture &amp; Scale</a></li>
+        <li><a class="toc-sub" href="#plane2a">2A. Latent KV &amp; Sparse MoE</a></li>
+        <li><a class="toc-sub" href="#plane2b">2B. 5D Parallelism &amp; Fabrics</a></li>
+        <li><a class="toc-sub" href="#plane2c">2C. Lifecycle, T² &amp; Optimizers</a></li>
+        <li><a href="#plane3">Plane 3: Async Reasoning RLVR</a></li>
+        <li><a href="#plane4">Plane 4: Disaggregated Serving</a></li>
+        <li><a href="#plane5">Plane 5: Harness &amp; Safety</a></li>
+        <li><a class="toc-sub" href="#plane5a">5A. Compaction &amp; Verification</a></li>
+        <li><a class="toc-sub" href="#plane5b">5B. Guardrails, TAR &amp; Custody</a></li>
+        <li><a href="#hype-board">Hype vs. Reality Board</a></li>
+        <li><a href="#governance">Trust Boundaries &amp; Gates</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <!-- HERO -->
+      <header class="hero">
+        <div class="kicker">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Berkeley EE290 Scalable AI · End-to-End 5-Whys Whitepaper
+        </div>
+        <h1>Scalable AI From First Principles</h1>
+        <p class="subtitle">Why fast chips sit waiting, why smaller models beat larger ones over a serving lifetime, why reasoning post-training stalls on stragglers, and why real reliability requires verified harnesses and layered safety.</p>
+
+        <div class="meta-strip">
+          <div class="meta-cell"><strong>5 Planes</strong><span>Silicon to Safe Agents</span></div>
+          <div class="meta-cell"><strong>12 Topics</strong><span>6 Fundamental Limits</span></div>
+          <div class="meta-cell"><strong>13 Labs</strong><span>Deterministic Zero-GPU</span></div>
+          <div class="meta-cell"><strong>False</strong><span>All Prod &amp; Claim Gates</span></div>
+        </div>
+
+        <div class="gate-banner">
+          <strong>Evidence &amp; Governance Boundary:</strong> Every figure below is pinned to local files in <code>berkeley-ee290-scalable-ai-concepts-research</code> (<code>research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md</code> and <code>data/exports/lab-verification-results.json</code>). All 12 MML packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>). Lab metrics are fixed-input Zero-GPU calculations, not live cluster measurements, and <code>production_authorized: false</code> holds across the entire repository.
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/hero_five_plane_flywheel_25d.jpg" alt="Isometric 2.5D illustration of the five-plane Scalable AI flywheel linking silicon kernels, sparse training, reasoning RLVR, disaggregated serving, and verified safe agents." />
+          <figcaption>
+            <span><strong>Figure 1.</strong> The Five-Plane Scalable AI Flywheel: hardware bottlenecks at the bottom propagate all the way to agent reliability and safety at the top.</span>
+            <span><code>hero_five_plane_flywheel_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+      </header>
+
+      <!-- EXECUTIVE SYNTHESIS -->
+      <section class="card" id="synthesis">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Executive Big-Picture Synthesis</div>
+            <h2>What Is Actually Going On in Scalable AI</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill terracotta">12 Topics</span>
+            <span class="pill teal">6 Fundamental Limits</span>
+          </div>
+        </div>
+
+        <p>Modern AI systems look like a forest of unrelated acronyms—tiled attention, latent key-value caches, five-dimensional parallelism, asynchronous verifiable reinforcement learning, disaggregated serving, context compaction, and tamper-resistant weights. Strip away the branding, and one physical story connects every plane:</p>
+        <p><strong>Fast arithmetic outran memory bandwidth, network links, feedback loops, and single-layer trust boundaries.</strong></p>
+        <p>A modern accelerator multiplies matrices hundreds of times faster than it can carry bytes from its own main memory. A model that fits inside a training cluster still overflows serving memory when users hold 128k-token conversations. A reasoning model spends over 99% of its reinforcement-learning wall-clock time generating traces while waiting for one slow chain to finish. Mixing prompt reading with live reply writing on one GPU makes every reader stutter. And an agent that is 90% reliable per step still fails almost nine times out of ten across twenty unchecked steps.</p>
+
+        <div class="limits-grid">
+          <div class="limit-item">
+            <code>waiting_or_movement</code>
+            <p>Time lost moving bytes across chip memory or cables, or waiting at synchronization barriers while compute units sit cold.</p>
+          </div>
+          <div class="limit-item">
+            <code>boundary_constraint</code>
+            <p>Hard physical ceilings such as 80 GiB GPU VRAM, 10G vs. 400G link speed, or fixed hardware tile dimensions.</p>
+          </div>
+          <div class="limit-item">
+            <code>sample_support</code>
+            <p>Finite unique training tokens, diminishing returns from epoch repetition, or RL groups with zero pass/fail contrast.</p>
+          </div>
+          <div class="limit-item">
+            <code>information</code>
+            <p>Signal drowned out by verbose raw logs, or slow progress along flat curvature directions in scalar optimization.</p>
+          </div>
+          <div class="limit-item">
+            <code>feedback_or_delay</code>
+            <p>Errors that compound across unchecked steps, or learning loops stalled by late terminal rewards.</p>
+          </div>
+          <div class="limit-item">
+            <code>incentive_or_proxy_gap</code>
+            <p>Divergence between surface proxies (polite refusals, noisy verifiers, local hashes) and real adversarial safety or custody.</p>
+          </div>
+        </div>
+
+        <!-- SVG CHART 1: 5-Plane Flywheel & 6 Fundamental Limits Map -->
+        <div class="chart-card">
+          <div class="chart-title">Chart 1 · Five-Plane Architecture &amp; Six Fundamental Limits Map</div>
+          <div class="chart-sub">Each plane relieves a specific physical or statistical ceiling pinned to deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
+          <svg viewBox="0 0 880 280" role="img" aria-label="Five-Plane Flywheel mapping each plane to its verified labs and fundamental limits">
+            <rect x="0" y="0" width="880" height="280" rx="8" fill="none" />
+            <!-- Connecting arrows -->
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2522d" />
+              </marker>
+            </defs>
+            <!-- Plane Boxes -->
+            <g font-family="system-ui, sans-serif">
+              <!-- Plane 1 -->
+              <rect x="14" y="26" width="154" height="148" rx="8" fill="#faeae4" stroke="#c2522d" stroke-width="1.5" />
+              <text x="26" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 1 · SILICON</text>
+              <text x="26" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Roofline &amp; Tiling</text>
+              <text x="26" y="88" font-size="11" fill="#57534e">295.2 FLOP/byte</text>
+              <text x="26" y="104" font-size="11" fill="#57534e">28.6x HBM cut</text>
+              <text x="26" y="120" font-size="11" fill="#57534e">98.46% MoE tiles</text>
+              <rect x="24" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#c2522d" stroke-width="1" />
+              <text x="91" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab01 · lab10</text>
+
+              <line x1="168" y1="100" x2="188" y2="100" stroke="#c2522d" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Plane 2 -->
+              <rect x="190" y="26" width="154" height="148" rx="8" fill="#e4f2f2" stroke="#1a6b6b" stroke-width="1.5" />
+              <text x="202" y="48" font-size="11" font-weight="700" fill="#1a6b6b">PLANE 2 · SCALE</text>
+              <text x="202" y="68" font-size="12.5" font-weight="700" fill="#1c1917">MLA, 5D &amp; T²</text>
+              <text x="202" y="88" font-size="11" fill="#57534e">240 → 3.05 GiB KV</text>
+              <text x="202" y="104" font-size="11" fill="#57534e">16.3 GiB FSDP64</text>
+              <text x="202" y="120" font-size="11" fill="#57534e">2.16x lifecycle save</text>
+              <rect x="200" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#1a6b6b" stroke-width="1" />
+              <text x="267" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab02–04,09,11–13</text>
+
+              <line x1="344" y1="100" x2="364" y2="100" stroke="#c2522d" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Plane 3 -->
+              <rect x="366" y="26" width="154" height="148" rx="8" fill="#fef3e2" stroke="#b45309" stroke-width="1.5" />
+              <text x="378" y="48" font-size="11" font-weight="700" fill="#b45309">PLANE 3 · RLVR</text>
+              <text x="378" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Async Reasoning</text>
+              <text x="378" y="88" font-size="11" fill="#57534e">80.2% sync idle</text>
+              <text x="378" y="104" font-size="11" fill="#57534e">3.91x async speedup</text>
+              <text x="378" y="120" font-size="11" fill="#57534e">66.3% → 1.0% GRPO</text>
+              <rect x="376" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1" />
+              <text x="443" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab05</text>
+
+              <line x1="520" y1="100" x2="540" y2="100" stroke="#c2522d" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Plane 4 -->
+              <rect x="542" y="26" width="154" height="148" rx="8" fill="#e4f2f2" stroke="#1a6b6b" stroke-width="1.5" />
+              <text x="554" y="48" font-size="11" font-weight="700" fill="#1a6b6b">PLANE 4 · SERVING</text>
+              <text x="554" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Disagg &amp; Go Router</text>
+              <text x="554" y="88" font-size="11" fill="#57534e">338 → 18 ms p99 ITL</text>
+              <text x="554" y="104" font-size="11" fill="#57534e">80.5 ms 400G RDMA</text>
+              <text x="554" y="120" font-size="11" fill="#57534e">2.43x Go vs GIL</text>
+              <rect x="552" y="138" width="134" height="24" rx="5" fill="#ffffff" stroke="#1a6b6b" stroke-width="1" />
+              <text x="619" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab06 · router-go</text>
+
+              <line x1="696" y1="100" x2="716" y2="100" stroke="#c2522d" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Plane 5 -->
+              <rect x="718" y="26" width="148" height="148" rx="8" fill="#faeae4" stroke="#c2522d" stroke-width="1.5" />
+              <text x="730" y="48" font-size="11" font-weight="700" fill="#c2522d">PLANE 5 · AGENTS</text>
+              <text x="730" y="68" font-size="12.5" font-weight="700" fill="#1c1917">Harness &amp; Safety</text>
+              <text x="730" y="88" font-size="11" fill="#57534e">12.2% → 88.0% ok</text>
+              <text x="730" y="104" font-size="11" fill="#57534e">40.9x cost/success</text>
+              <text x="730" y="120" font-size="11" fill="#57534e">37.5% → 1.8% bypass</text>
+              <rect x="728" y="138" width="128" height="24" rx="5" fill="#ffffff" stroke="#c2522d" stroke-width="1" />
+              <text x="792" y="154" text-anchor="middle" font-size="10" font-family="monospace" fill="#1c1917">lab07 · lab08</text>
+
+              <!-- Fundamental Limit Floor Bar -->
+              <rect x="14" y="198" width="852" height="66" rx="8" fill="#f3ede2" stroke="#b6a893" stroke-width="1.2" />
+              <text x="30" y="220" font-size="11" font-weight="700" fill="#1c1917">SIX FUNDAMENTAL LIMITS (WHERE EVERY 5-WHYS CHAIN BOTTOMS OUT)</text>
+              <text x="30" y="244" font-size="11" font-family="monospace" fill="#c2522d">waiting_or_movement</text>
+              <text x="180" y="244" font-size="11" font-family="monospace" fill="#1a6b6b">boundary_constraint</text>
+              <text x="330" y="244" font-size="11" font-family="monospace" fill="#b45309">sample_support</text>
+              <text x="450" y="244" font-size="11" font-family="monospace" fill="#1a6b6b">information</text>
+              <text x="552" y="244" font-size="11" font-family="monospace" fill="#c2522d">feedback_or_delay</text>
+              <text x="692" y="244" font-size="11" font-family="monospace" fill="#b45309">incentive_or_proxy_gap</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- PLANE 1 -->
+      <section class="card" id="plane1">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Plane 1 · Unit 1 · lab01 &amp; lab10</div>
+            <h2>Silicon-Aware Runtime &amp; Kernel Tiling</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill terracotta">waiting_or_movement</span>
+            <span class="pill">Roofline · FlashAttention · SonicMoE</span>
+          </div>
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/plane1_silicon_roofline_25d.jpg" alt="Isometric 2.5D illustration of GPU compute units waiting on narrow HBM memory corridors compared with tiled SRAM execution." />
+          <figcaption>
+            <span><strong>Figure 2.</strong> Plane 1: Keeping small working tiles on fast on-chip SRAM avoids repeated trips down the narrow HBM memory hallway.</span>
+            <span><code>plane1_silicon_roofline_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+
+        <div class="everyday-box">
+          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+          <p>Imagine a commercial kitchen with twenty high-heat burners, a tiny chopping board right next to the stove, and a pantry down a narrow hallway. If a cook walks down the hallway to fetch one carrot, chops it, walks back to put it in the pantry, and repeats that trip for every slice, the burners sit cold almost the whole shift. On a GPU, the burners are the math units, the tiny chopping board is fast on-chip memory (<strong>SRAM</strong>), and the hallway to the pantry is main GPU memory (<strong>HBM</strong>).</p>
+        </div>
+
+        <h4>Why Is This a Problem?</h4>
+        <p>Peak hardware sheets advertise raw arithmetic throughput, yet real workloads run far below that ceiling whenever data movement dominates. In <code>lab01</code>, an H100 SXM has a balance point—formalized as the <strong>roofline ridge point</strong>—of <strong>295.2 FLOP/byte</strong> (derived from 989 TFLOP/s dense BF16 math and 3.35 TB/s HBM bandwidth). At batch size <code>M = 1</code>, a <code>4096 × 4096</code> BF16 matrix multiply reaches only <strong>0.3%</strong> of peak math speed. In 32k-token attention, writing a naive single-head score table to HBM moves <strong>2.0 GiB</strong> per head. In sparse Mixture-of-Experts (<strong>MoE</strong>) grouped matrix multiplies, ragged token counts padded to fixed tile sizes waste <strong>43.3%</strong> of compute in <code>lab01</code> (and <strong>9.86%</strong> padded tokens in <code>lab10</code>).</p>
+
+        <h4>Why Is It Hard? (Why Naive Fixes Fail)</h4>
+        <ul>
+          <li><strong>Faster math units widen the gap.</strong> Doubling peak FLOP/s without widening HBM bandwidth pushes the ridge point higher and leaves small-batch jobs waiting at an even smaller fraction of peak.</li>
+          <li><strong>Naive attention writes intermediate tables to HBM.</strong> Standard softmax normalization needs a full row maximum and sum, tempting naive implementations to materialize the entire <code>N × N</code> score matrix in HBM.</li>
+          <li><strong>Sparse routing breaks rectangular hardware tiles.</strong> GPU matrix units execute fixed-size blocks; uneven expert counts force either tiny underfilled launches or heavy zero-padding.</li>
+        </ul>
+
+        <h4>Deep 5-Whys Chain</h4>
+        <div class="whys-chain">
+          <ol>
+            <li><strong>Why does a 989 TFLOP/s GPU run at 0.3% utilization on <code>M = 1</code> decoding?</strong> Because math units finish multiplying each loaded weight block far faster than HBM can deliver the next block.</li>
+            <li><strong>Why is so much traffic crossing HBM?</strong> Single-token decoding reuses each weight once per fetch, naive 32k attention writes a <code>2.0 GiB</code> score matrix per head, and naive MoE grouping reads and multiplies zero-padded rows.</li>
+            <li><strong>Why can't the chip hold the whole model and score table on-chip?</strong> Fast on-chip SRAM holds only tens of megabytes compared to tens of gigabytes of off-chip HBM.</li>
+            <li><strong>Why does off-chip HBM stay orders of magnitude slower than on-chip arithmetic?</strong> Moving signals across package wires and DRAM banks costs far more time and energy per bit than switching local compute transistors.</li>
+            <li><strong>Fundamental Limit — <code>waiting_or_movement</code>:</strong> Byte-transport bandwidth ceilings govern wall-clock speed whenever arithmetic intensity sits below <code>295.2 FLOP/byte</code>.</li>
+          </ol>
+        </div>
+
+        <div class="two-col">
+          <div class="panel mechanism">
+            <h4>Why the Winning Approach Works</h4>
+            <p><strong>Online-softmax tiled attention (<code>FlashAttention</code>)</strong> keeps small <code>Q/K/V</code> tiles inside SRAM, maintaining running maximum and normalization totals block by block so intermediate scores never touch HBM—cutting HBM traffic <strong>28.6×</strong> (<code>lab01</code>). <strong>Tile-aware token rounding &amp; IO overlap (<code>SonicMoE</code>)</strong> aligns expert token counts to hardware tile boundaries and overlaps memory fetches with math, raising tile utilization from <strong>90.14% → 98.46%</strong>, cutting activation memory <strong>45.0%</strong> (<code>lab10</code>), and reducing grouped-GEMM compute <strong>1.77×</strong> (<code>lab01</code>).</p>
+          </div>
+          <div class="panel break">
+            <h4>Where It Breaks (Disproof Condition)</h4>
+            <p>When batch size is already large enough to saturate compute (<code>M &gt;= 1024</code> reaches <strong>100.0%</strong> utilization in <code>lab01</code>), or when sequences are short enough that score tables already fit in L2/SRAM, extra tiling control yields zero wall-clock gain.</p>
+          </div>
+        </div>
+
+        <!-- SVG CHART 2: Plane 1 Roofline & SonicMoE -->
+        <div class="chart-card">
+          <div class="chart-title">Chart 2 · Plane 1: Roofline Utilization Cliff &amp; SonicMoE Tile Alignment (<code>lab01</code>, <code>lab10</code>)</div>
+          <div class="chart-sub">Left: H100 BF16 utilization jumps from 0.3% at <code>M=1</code> to 100% at <code>M=1024</code> (ridge 295.2 FLOP/byte). Right: SonicMoE cuts padding waste and activation memory.</div>
+          <svg viewBox="0 0 860 250" role="img" aria-label="Roofline utilization and SonicMoE tile alignment comparison chart">
+            <g font-family="system-ui, sans-serif">
+              <!-- Left Panel: Roofline Bars -->
+              <rect x="10" y="10" width="405" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+              <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">H100 BF16 Roofline Utilization (lab01)</text>
+              <text x="26" y="51" font-size="10.5" fill="#57534e">Ridge point: 295.2 FLOP/byte · FlashAttention: 28.6x less HBM traffic</text>
+
+              <!-- Bar 1: M=1 -->
+              <text x="26" y="88" font-size="11.5" fill="#1c1917">GEMM M=1 (Memory-Bound)</text>
+              <rect x="26" y="96" width="320" height="22" rx="4" fill="#f3ede2" />
+              <rect x="26" y="96" width="4" height="22" rx="2" fill="#c2522d" />
+              <text x="354" y="111" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">0.3%</text>
+
+              <!-- Bar 2: Interactive B=64 BF16 -->
+              <text x="26" y="142" font-size="11.5" fill="#1c1917">Interactive B=64 BF16 (lab09)</text>
+              <rect x="26" y="150" width="320" height="22" rx="4" fill="#f3ede2" />
+              <rect x="26" y="150" width="69" height="22" rx="4" fill="#b45309" />
+              <text x="354" y="165" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">21.7%</text>
+
+              <!-- Bar 3: M=1024 -->
+              <text x="26" y="196" font-size="11.5" fill="#1c1917">GEMM M=1024 (Compute-Bound)</text>
+              <rect x="26" y="204" width="320" height="22" rx="4" fill="#f3ede2" />
+              <rect x="26" y="204" width="320" height="22" rx="4" fill="#1a6b6b" />
+              <text x="354" y="219" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">100%</text>
+
+              <!-- Right Panel: SonicMoE -->
+              <rect x="435" y="10" width="415" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+              <text x="451" y="34" font-size="12.5" font-weight="700" fill="#1c1917">SonicMoE Tile Utilization &amp; Memory (lab10)</text>
+              <text x="451" y="51" font-size="10.5" fill="#57534e">16,384 useful tokens: 18,176 naive padded vs. 16,640 tile-rounded</text>
+
+              <text x="451" y="88" font-size="11.5" fill="#1c1917">Naive Grouped-GEMM Tile Util</text>
+              <rect x="451" y="96" width="310" height="22" rx="4" fill="#f3ede2" />
+              <rect x="451" y="96" width="279" height="22" rx="4" fill="#b45309" />
+              <text x="769" y="111" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">90.14%</text>
+
+              <text x="451" y="142" font-size="11.5" fill="#1c1917">SonicMoE Rounded Tile Util</text>
+              <rect x="451" y="150" width="310" height="22" rx="4" fill="#f3ede2" />
+              <rect x="451" y="150" width="305" height="22" rx="4" fill="#1a6b6b" />
+              <text x="769" y="165" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">98.46%</text>
+
+              <text x="451" y="196" font-size="11.5" fill="#1c1917">Activation Footprint Saved (IO Overlap)</text>
+              <rect x="451" y="204" width="310" height="22" rx="4" fill="#f3ede2" />
+              <rect x="451" y="204" width="140" height="22" rx="4" fill="#c2522d" />
+              <text x="769" y="219" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">-45.0%</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="evidence-strip">
+          <strong class="ev-title">Pinned Lab Evidence (lab01, lab10)</strong>
+          <code>lab01</code>: H100 ridge = <strong>295.2 FLOP/byte</strong> · <code>M=1</code> util = <strong>0.3%</strong> vs. <code>M=1024</code> = <strong>100.0%</strong> · 32k single-head naive score matrix = <strong>2.0 GiB</strong> · FlashAttention HBM reduction = <strong>28.6×</strong> · MoE padding waste = <strong>43.3%</strong> · tile-aware compute reduction = <strong>1.77×</strong>. <code>lab10</code>: useful tokens = <strong>16,384</strong>, naive padded = <strong>18,176</strong> (<strong>9.86%</strong> waste), rounded = <strong>16,640</strong> · tile util = <strong>90.14% → 98.46%</strong> · activation saving = <strong>45.0%</strong> (<code>550.0 MB/1000</code>).
+        </div>
+      </section>
+
+      <!-- PLANE 2 -->
+      <section class="card" id="plane2">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Plane 2 · Units 2, 3, 4 · lab02–04, lab09, lab11–13</div>
+            <h2>Memory-Bounded Sparse Architecture, 5D Parallelism &amp; Lifecycle Scaling</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill teal">boundary_constraint</span>
+            <span class="pill terracotta">waiting_or_movement</span>
+            <span class="pill brass">sample_support · information</span>
+          </div>
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/plane2_sparse_parallelism_25d.jpg" alt="Isometric 2.5D illustration of sparse MoE routing, latent KV compression, and topology-matched 5D GPU clusters." />
+          <figcaption>
+            <span><strong>Figure 3.</strong> Plane 2: Compressing long-context conversation notes (KV cache), matching parallel splits to link speed, and sizing models for total serving lifetime.</span>
+            <span><code>plane2_sparse_parallelism_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+
+        <!-- PLANE 2A -->
+        <div class="subplane" id="plane2a">
+          <h3>2A. Memory-Bounded Sparse Architecture &amp; Latent KV (<code>lab02</code>, <code>lab11</code>)</h3>
+
+          <div class="everyday-box">
+            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+            <p>Imagine reading a 300-page book and copying every paragraph verbatim into ten separate notebooks so you can answer questions later; soon your desk collapses under notebooks, leaving zero space for a second reader. Those notebooks are the <strong>KV cache</strong>. Meanwhile, imagine a clinic with 128 specialists where each patient only sees two doctors: staff hours per patient stay low, yet the building still needs 128 offices—and if half the patients crowd into one doctor's line, everyone waits for that single room.</p>
+          </div>
+
+          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+          <p>At 128k context, standard Multi-Head Attention (<strong>MHA</strong>) requires <strong>240.0 GiB</strong> of KV cache per request (<code>lab02</code>), fitting <strong>0</strong> concurrent sessions inside a 40 GiB KV budget. Even at 32k context in <code>lab11</code>, MHA takes <strong>122.0 GiB</strong> (<code>3,904.0 KB/token</code>). Switching to sparse MoE (30B total / 3B active) cuts active FLOPs <strong>10.0×</strong>, yet all <strong>55.9 GiB</strong> of weights still sit in VRAM, and skewed routing causes a <strong>2.31×</strong> straggler slowdown (<code>lab02</code>). Naive fixes fail: coarse GQA-8 still takes <strong>30.0 GiB</strong> at 128k, evicting old tokens breaks long-range recall, and adding an auxiliary balancing penalty fights next-token prediction (<strong>0.16</strong> residual error in <code>lab11</code>).</p>
+
+          <h4>Deep 5-Whys Chain</h4>
+          <div class="whys-chain">
+            <ol>
+              <li><strong>Why can a 40 GiB KV budget serve 0 concurrent 128k MHA users?</strong> Because one 128k MHA request consumes <strong>240.0 GiB</strong>—six times the available KV pool (<code>lab02</code>).</li>
+              <li><strong>Why is MHA KV state so huge?</strong> It stores separate full key and value vectors for every head at every layer (<code>3,904.0 KB/token</code> in <code>lab11</code>), growing linearly with sequence length.</li>
+              <li><strong>Why doesn't sparse MoE erase VRAM pressure?</strong> MoE skips computing inactive experts, but all <strong>55.9 GiB</strong> of weights must remain resident in VRAM for dynamic per-token routing.</li>
+              <li><strong>Why does skewed routing slow the entire layer?</strong> Parallel experts synchronize after each token-dispatch round, so the hottest expert sets step latency (<strong>2.31×</strong> slowdown).</li>
+              <li><strong>Fundamental Limits — <code>boundary_constraint</code> &amp; <code>waiting_or_movement</code>:</strong> Fixed GPU VRAM capacity and HBM read/synchronization ceilings behind hot experts.</li>
+            </ol>
+          </div>
+
+          <div class="two-col">
+            <div class="panel mechanism">
+              <h4>Why the Winning Approach Works</h4>
+              <p><strong>Multi-Head Latent Attention (<code>MLA</code>)</strong> compresses each token into one compact shared latent vector and reconstructs per-head keys/values during matrix multiply, shrinking 128k KV cache <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> concurrent sessions in <code>lab02</code>; <strong>56.89×</strong> / <code>2.145 GiB</code> at 32k in <code>lab11</code>). <strong>Hybrid attention</strong> drops 128k KV to <strong>3.05 GiB</strong> (<strong>13</strong> concurrent sessions). <strong>Aux-loss-free bias updates</strong> balance MoE loads without distorting gradients, cutting residual error from <strong>0.16 → 3e-6</strong> (<code>lab11</code>).</p>
+            </div>
+            <div class="panel break">
+              <h4>Where It Breaks (Disproof Condition)</h4>
+              <p>At tiny context lengths (a few hundred tokens), static weights dominate VRAM so MLA projection adds complexity with minimal memory gain. Under extreme domain bursts, dynamic routing biases lag instantaneous spikes unless capacity safeguards cap peak expert load.</p>
+            </div>
+          </div>
+
+          <!-- SVG CHART 3: Plane 2A KV Compression -->
+          <div class="chart-card">
+            <div class="chart-title">Chart 3 · Plane 2A: 128k Context KV-Cache Compression &amp; 40 GiB Concurrency (<code>lab02</code>, <code>lab11</code>)</div>
+            <div class="chart-sub">Shrinking per-token saved notes turns 0 concurrent 128k sessions (MHA) into 4 (MLA) and 13 (Hybrid) inside a 40 GiB KV budget.</div>
+            <svg viewBox="0 0 860 225" role="img" aria-label="128k KV cache memory footprint comparison across MHA, GQA-8, MLA, and Hybrid Attention">
+              <g font-family="system-ui, sans-serif">
+                <rect x="8" y="8" width="844" height="208" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1c1917">KV-Cache Footprint per 128k Request (GiB) — Log-Scaled Visual Bar with Exact Labels</text>
+                <!-- 40 GiB budget line -->
+                <line x1="350" y1="48" x2="350" y2="196" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 4" />
+                <text x="356" y="60" font-size="10.5" font-family="monospace" font-weight="700" fill="#b45309">40 GiB KV Budget</text>
+
+                <!-- MHA -->
+                <text x="26" y="84" font-size="12" font-weight="600" fill="#1c1917">MHA (Standard)</text>
+                <rect x="175" y="69" width="480" height="22" rx="4" fill="#c2522d" />
+                <text x="665" y="84" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">240.0 GiB · 0 sessions</text>
+
+                <!-- GQA-8 -->
+                <text x="26" y="120" font-size="12" font-weight="600" fill="#1c1917">GQA-8</text>
+                <rect x="175" y="105" width="131" height="22" rx="4" fill="#b45309" />
+                <text x="316" y="120" font-size="11.5" font-family="monospace" font-weight="700" fill="#b45309">30.0 GiB · 1 session</text>
+
+                <!-- MLA -->
+                <text x="26" y="156" font-size="12" font-weight="600" fill="#1c1917">MLA (Latent)</text>
+                <rect x="175" y="141" width="37" height="22" rx="4" fill="#1a6b6b" />
+                <text x="222" y="156" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">8.44 GiB (28.4x) · 4 sessions</text>
+
+                <!-- Hybrid -->
+                <text x="26" y="192" font-size="12" font-weight="600" fill="#1c1917">Hybrid Attention</text>
+                <rect x="175" y="177" width="14" height="22" rx="4" fill="#1a6b6b" />
+                <text x="199" y="192" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">3.05 GiB · 13 sessions</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- PLANE 2B -->
+        <div class="subplane" id="plane2b">
+          <h3>2B. 5D Parallelism &amp; Interconnect Economics (<code>lab03</code>)</h3>
+
+          <div class="everyday-box">
+            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+            <p>Imagine eight chefs trying to chop the exact same onion together. Standing around one cutting board (intra-node <strong>NVLink</strong>), passing slices takes a split second. Put four chefs in another building across town mailing slices by courier (inter-node <strong>InfiniBand</strong>), and everyone spends the shift waiting by the mailbox.</p>
+          </div>
+
+          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+          <p>A 70B model holds <strong>1,043.1 GiB</strong> of static training state (weights, gradients, optimizer tables), making pure Data Parallelism (<strong>1,043.1 GiB/GPU</strong>) impossible on 80 GiB GPUs (<code>lab03</code>). Yet running 8-way Tensor Parallelism (<strong>TP = 8</strong>) across inter-node InfiniBand takes <strong>18.79 ms</strong> of communication against <strong>7.17 ms</strong> of layer math—a <strong>2.62×</strong> stall ratio (vs. <strong>2.09 ms</strong> over NVLink). Meanwhile, Pipeline Parallelism (<strong>PP = 8</strong>) with only <code>M = 8</code> microbatches wastes <strong>46.7%</strong> of GPU time in startup/drain bubbles.</p>
+
+          <h4>Deep 5-Whys Chain</h4>
+          <div class="whys-chain">
+            <ol>
+              <li><strong>Why does splitting one layer across nodes make training slower?</strong> Inter-node TP = 8 communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer compute (<code>2.62×</code> stall).</li>
+              <li><strong>Why must TP talk on every single layer?</strong> Each split matrix multiply produces partial sums that must synchronize across all GPUs before the next layer proceeds.</li>
+              <li><strong>Why not avoid TP with pure Data Parallelism?</strong> Static 70B state is <strong>1,043.1 GiB</strong>, over 13× larger than an 80 GiB GPU.</li>
+              <li><strong>Why can't inter-node cables match intra-node speeds?</strong> Cross-rack optical/switch fabrics have fewer parallel lanes and higher serialization latency than short intra-node NVLink traces.</li>
+              <li><strong>Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>:</strong> Inter-node wire latency/bandwidth cliffs and 80 GiB VRAM limits.</li>
+            </ol>
+          </div>
+
+          <div class="two-col">
+            <div class="panel mechanism">
+              <h4>Why the Winning Approach Works</h4>
+              <p><strong>Topology-matched 5D parallelism</strong> shards static state across 64 GPUs with <code>FSDP</code> (<strong>16.3 GiB/GPU</strong>, fits 80 GiB), restricts <code>TP = 8</code> strictly inside NVLink nodes (<strong>2.09 ms</strong> comm &lt; <strong>7.17 ms</strong> compute), and scales pipeline microbatches to <code>M = 64</code> to shrink PP = 8 bubbles from <strong>46.7% → 9.9%</strong> (<code>lab03</code>).</p>
+            </div>
+            <div class="panel break">
+              <h4>Where It Breaks (Disproof Condition)</h4>
+              <p>Small global batch sizes prevent scaling microbatches to <code>M = 64</code> (leaving bubbles <code>&gt;= 46.7%</code>), and a single degraded inter-node link stalls synchronous all-gather/all-reduce collectives across the entire data-parallel group.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLANE 2C -->
+        <div class="subplane" id="plane2c">
+          <h3>2C. Lifecycle Scaling, Data Decay, W4A16 &amp; Matrix Optimizers (<code>lab04</code>, <code>lab09</code>, <code>lab12</code>, <code>lab13</code>)</h3>
+
+          <div class="everyday-box">
+            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+            <p>Would you rather build a gas-guzzling cargo truck cheaply in one month, or spend two months tuning a compact van that uses a tenth of the fuel? If you drive it once, the truck wins. If you drive it a million miles, the compact van pays for its factory work many times over. Training-only scaling rules ignore trillions of future user replies.</p>
+          </div>
+
+          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+          <p>At target loss <code>2.05</code> (<code>lab04</code>), training-only Chinchilla chooses a <strong>10.0B</strong> model (<code>D/N = 69.9</code>), yet over 20T serving tokens a smaller over-trained <strong>3.0B</strong> model (<code>D/N = 1560.2</code>) cuts total lifecycle compute <strong>2.16×</strong>. Similarly, in <code>lab12</code>, <code>8B @ 15T</code> beats <code>70B @ 20N</code> by <strong>1.15×</strong> total lifecycle compute (inference share drops from <code>32.26%</code> to <code>4.26%</code> at proxy loss <code>1.9485</code> vs. <code>1.9366</code>). Yet over-training hits two walls: repeating 1T unique tokens for 8 epochs yields only <strong>6.59T</strong> effective tokens (<strong>0.82</strong> efficiency in <code>lab04</code>), and scalar optimizers crawl along flat curvature directions (<strong>0.1492</strong> vs. <strong>0.0083</strong> equalized loss in <code>lab04</code>; noisy SGD <strong>0.5494</strong> vs. MARS-M <strong>0.5361</strong> in <code>lab13</code>).</p>
+
+          <h4>Deep 5-Whys Chain</h4>
+          <div class="whys-chain">
+            <ol>
+              <li><strong>Why do teams over-train smaller models far past Chinchilla <code>20N</code>?</strong> Because per-token serving cost scales with model size, saving <strong>1.15×–2.16×</strong> total lifecycle compute over trillions of served tokens (<code>lab04</code>, <code>lab12</code>).</li>
+              <li><strong>Why can't we loop the same dataset forever?</strong> Repeated epochs lose marginal novelty (<code>6.59T</code> effective from <code>8T</code> seen in <code>lab04</code>).</li>
+              <li><strong>Why do scalar updates stall during long training runs?</strong> Steep curvature directions force a tiny global learning rate that starves flat directions (<code>0.1492</code> vs. <code>0.0083</code>).</li>
+              <li><strong>Why pair weight quantization (<code>W4A16</code>) with compact test-time search?</strong> Shrinking weight bytes 4× drops H100 critical batch from <strong>295.2 → 73.8</strong>, lifting interactive <code>B = 64</code> utilization from <strong>21.7% → 86.7%</strong> (<code>lab09</code>).</li>
+              <li><strong>Fundamental Limits — <code>sample_support</code>, <code>information</code> &amp; <code>boundary_constraint</code>:</strong> Finite unique data, curvature conditioning, and HBM interactive batch ceilings.</li>
+            </ol>
+          </div>
+
+          <div class="two-col">
+            <div class="panel mechanism">
+              <h4>Why the Winning Approach Works</h4>
+              <p><strong>Inference-aware over-training</strong> amortizes extra upfront training across trillions of cheap serving tokens. <strong>Matrix-preconditioned / variance-reduced optimizers (<code>Muon</code>, <code>MARS-M</code>)</strong> equalize step sizes across singular directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>W4A16 + verified compact <code>pass@k</code></strong> lifts <code>B = 64</code> utilization to <strong>86.7%</strong> and yields a modeled <strong>92.8%</strong> pass rate vs. <strong>62.0%</strong> single large sample (<strong>12.9×</strong> modeled cost/success under clean verification in <code>lab09</code>).</p>
+            </div>
+            <div class="panel break">
+              <h4>Where It Breaks (Disproof Condition)</h4>
+              <p>Over-training loses whenever lifetime serving demand is low (<code>&lt;= 0.1T</code> tokens in <code>lab04</code>). Compact <code>pass@k</code> drops to <strong>60.3%</strong> proxy pass rate (below the 62.0% baseline) if verifier noise rises to 35% (<code>lab09</code>), and its scenario assumptions remain unverified pending held-out calibration.</p>
+            </div>
+          </div>
+
+          <!-- SVG CHART 4: Plane 2B & 2C -->
+          <div class="chart-card">
+            <div class="chart-title">Chart 4 · Plane 2B &amp; 2C: Interconnect Stall Cliff &amp; Lifecycle / W4A16 Scaling (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>)</div>
+            <div class="chart-sub">Left: TP=8 across InfiniBand stalls 2.62× behind layer math; M=64 cuts PP bubbles to 9.9%. Right: W4A16 lifts B=64 utilization 4× and over-training cuts lifecycle compute.</div>
+            <svg viewBox="0 0 860 250" role="img" aria-label="5D Parallelism NVLink vs InfiniBand latency and W4A16 lifecycle scaling chart">
+              <g font-family="system-ui, sans-serif">
+                <!-- Left: Plane 2B -->
+                <rect x="8" y="10" width="410" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="24" y="34" font-size="12.5" font-weight="700" fill="#1c1917">TP=8 Comm vs. Layer Compute (lab03)</text>
+                <text x="24" y="51" font-size="10.5" fill="#57534e">70B static state: 1,043.1 GiB (DP) → 16.3 GiB/GPU (FSDP64)</text>
+
+                <text x="24" y="84" font-size="11.5" fill="#1c1917">Layer Compute</text>
+                <rect x="148" y="70" width="95" height="20" rx="4" fill="#1a6b6b" />
+                <text x="251" y="84" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">7.17 ms</text>
+
+                <text x="24" y="116" font-size="11.5" fill="#1c1917">TP=8 NVLink</text>
+                <rect x="148" y="102" width="28" height="20" rx="4" fill="#1a6b6b" />
+                <text x="184" y="116" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">2.09 ms (fits)</text>
+
+                <text x="24" y="148" font-size="11.5" fill="#1c1917">TP=8 InfiniBand</text>
+                <rect x="148" y="134" width="248" height="20" rx="4" fill="#c2522d" />
+                <text x="156" y="148" font-size="11" font-family="monospace" font-weight="700" fill="#ffffff">18.79 ms (2.62x stall)</text>
+
+                <text x="24" y="186" font-size="11.5" fill="#1c1917">PP=8 Bubble (M=8 → M=64)</text>
+                <rect x="24" y="196" width="180" height="16" rx="3" fill="#c2522d" />
+                <text x="212" y="208" font-size="10.5" font-family="monospace" fill="#c2522d">46.7% (M=8)</text>
+                <rect x="24" y="216" width="38" height="16" rx="3" fill="#1a6b6b" />
+                <text x="70" y="228" font-size="10.5" font-family="monospace" fill="#1a6b6b">9.9% (M=64)</text>
+
+                <!-- Right: Plane 2C -->
+                <rect x="434" y="10" width="418" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="450" y="34" font-size="12.5" font-weight="700" fill="#1c1917">Lifecycle Scaling &amp; W4A16 Co-Design</text>
+                <text x="450" y="51" font-size="10.5" fill="#57534e">lab04 (2.16x) · lab12 (1.15x) · lab09 (W4A16 B=64 util)</text>
+
+                <text x="450" y="84" font-size="11.5" fill="#1c1917">B=64 Util: BF16 → W4A16 (lab09)</text>
+                <rect x="450" y="92" width="320" height="18" rx="4" fill="#f3ede2" />
+                <rect x="450" y="92" width="69" height="18" rx="4" fill="#b45309" />
+                <text x="778" y="105" font-size="11" font-family="monospace" fill="#b45309">21.7%</text>
+                <rect x="450" y="114" width="320" height="18" rx="4" fill="#f3ede2" />
+                <rect x="450" y="114" width="277" height="18" rx="4" fill="#1a6b6b" />
+                <text x="778" y="127" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">86.7%</text>
+
+                <text x="450" y="160" font-size="11.5" fill="#1c1917">Inference Share of Lifecycle FLOPs (lab12)</text>
+                <rect x="450" y="168" width="160" height="18" rx="4" fill="#c2522d" />
+                <text x="618" y="181" font-size="10.5" font-family="monospace" fill="#c2522d">70B@20N: 32.26%</text>
+                <rect x="450" y="190" width="22" height="18" rx="4" fill="#1a6b6b" />
+                <text x="480" y="203" font-size="10.5" font-family="monospace" fill="#1a6b6b">8B@15T: 4.26% (1.15x total save)</text>
+
+                <text x="450" y="226" font-size="10.5" font-family="monospace" fill="#57534e">lab04: 3B overtrained saves 2.16x · lab13: MARS-M 0.5361 vs SGD 0.5494</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="evidence-strip">
+            <strong class="ev-title">Pinned Lab Evidence (lab02, lab03, lab04, lab09, lab11, lab12, lab13)</strong>
+            <code>lab02/11</code>: 128k KV = <strong>240.0 → 8.44 → 3.05 GiB</strong>; 32k MLA = <strong>56.89×</strong>; aux-free error = <strong>0.16 → 3e-6</strong>. <code>lab03</code>: FSDP64 = <strong>16.3 GiB/GPU</strong>; TP8 NVLink = <strong>2.09 ms</strong> vs. IB = <strong>18.79 ms</strong>; PP8 bubble = <strong>46.7% → 9.9%</strong>. <code>lab04/12</code>: lifecycle save = <strong>2.16×</strong> (3B vs 10B at 20T) &amp; <strong>1.15×</strong> (8B@15T vs 70B@20N); 8-epoch efficiency = <strong>0.82</strong> (<code>6.59T</code>). <code>lab09/13</code>: W4A16 util = <strong>21.7% → 86.7%</strong>; compact <code>pass@k</code> = <strong>92.8%</strong> (<strong>60.3%</strong> under noise); MARS-M = <strong>0.5361</strong> vs. SGD = <strong>0.5494</strong>.
+          </div>
+        </div>
+      </section>
+
+      <!-- PLANE 3 -->
+      <section class="card" id="plane3">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Plane 3 · Unit 5 · lab05</div>
+            <h2>Asynchronous Reasoning Post-Training (RLVR)</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill terracotta">waiting_or_movement</span>
+            <span class="pill brass">feedback_or_delay · sample_support</span>
+          </div>
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/plane3_async_rlvr_25d.jpg" alt="Isometric 2.5D illustration of synchronous reasoning RL stragglers leaving GPUs idle versus asynchronous rollout queues." />
+          <figcaption>
+            <span><strong>Figure 4.</strong> Plane 3: Decoupling heavy-tailed reasoning trace generation from weight updates eliminates global straggler stalls.</span>
+            <span><code>plane3_async_rlvr_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+
+        <div class="everyday-box">
+          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+          <p>Imagine a classroom taking a math quiz where the teacher refuses to grade anyone until the slowest student finishes a twenty-page proof—leaving everyone else staring at the ceiling. Now suppose the teacher grades each table on a curve comparing students at the same table: if a question is so hard that every single student at a table scores zero, the curve gives zero feedback to anyone.</p>
+        </div>
+
+        <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+        <p>In <code>lab05</code>, reasoning rollouts have a mean length of <strong>3,172.5 tokens</strong> but a heavy-tailed maximum straggler of <strong>16,000 tokens</strong>. Synchronous Reinforcement Learning with Verifiable Rewards (<strong>RLVR</strong>) forces every GPU to wait at a global barrier until that single 16k trace ends, leaving GPUs <strong>80.2% idle</strong> while rollouts consume <strong>99.2%</strong> of wall-clock step time. Meanwhile, in Group Relative Policy Optimization (<strong>GRPO</strong>, <code>G = 8</code>), overly hard prompts (<code>p = 0.05</code>) produce <strong>66.3%</strong> zero-advantage groups with zero learning gradient. Speeding up the gradient step barely helps (it is 0.8% of wall-clock time), and making prompts harder only increases zero-variance waste.</p>
+
+        <h4>Deep 5-Whys Chain</h4>
+        <div class="whys-chain">
+          <ol>
+            <li><strong>Why do synchronous RLVR GPUs sit 80.2% idle?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-token</strong> straggler while average traces finish at <strong>3,172.5 tokens</strong> (<code>lab05</code>).</li>
+            <li><strong>Why do reasoning traces have extreme length variance?</strong> Multi-step search, verification, and backtracking produce heavy-tailed chains 5×–10× longer than typical traces.</li>
+            <li><strong>Why do hard prompts (<code>p = 0.05</code>) stall learning?</strong> Group-relative RL needs contrast between passing and failing attempts; when all 8 samples fail (<strong>66.3%</strong> of groups), advantage is zero.</li>
+            <li><strong>Why can't we score tokens immediately during generation?</strong> Objective verifiers (unit tests, math checkers) only fire after a complete candidate finishes.</li>
+            <li><strong>Fundamental Limits — <code>waiting_or_movement</code>, <code>feedback_or_delay</code> &amp; <code>sample_support</code>:</strong> Barrier stalls behind stragglers, terminal reward delay, and zero within-group variance.</li>
+          </ol>
+        </div>
+
+        <div class="two-col">
+          <div class="panel mechanism">
+            <h4>Why the Winning Approach Works</h4>
+            <p><strong>Length-capped and asynchronous rollout engines</strong> remove the global barrier wait, lifting rollout utilization to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty curriculum scheduling</strong> routes compute toward prompts near <code>p ≈ 0.45</code>, cutting zero-advantage group waste from <strong>66.3% → 1.0%</strong>, while off-peak GPU leasing recovers idle serving capacity.</p>
+          </div>
+          <div class="panel break">
+            <h4>Where It Breaks (Disproof Condition)</h4>
+            <p>Excessive policy staleness in async rollouts destabilizes off-policy updates, and noisy or gameable verifiers convert RLVR into reward hacking (<code>incentive_or_proxy_gap</code>).</p>
+          </div>
+        </div>
+
+        <!-- SVG CHART 5: Plane 3 Sync vs Async RLVR -->
+        <div class="chart-card">
+          <div class="chart-title">Chart 5 · Plane 3: Synchronous Straggler Barrier vs. Async/Capped RLVR &amp; GRPO Waste (<code>lab05</code>)</div>
+          <div class="chart-sub">Rollouts consume 99.2% of step time; removing the 16k straggler barrier yields 3.91× speedup and targeting p=0.45 cuts GRPO waste from 66.3% to 1.0%.</div>
+          <svg viewBox="0 0 860 235" role="img" aria-label="Synchronous RLVR straggler timeline and GRPO zero-advantage waste chart">
+            <g font-family="system-ui, sans-serif">
+              <!-- Left: Straggler Timeline -->
+              <rect x="8" y="8" width="465" height="218" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+              <text x="24" y="32" font-size="12.5" font-weight="700" fill="#1c1917">Synchronous Barrier Idle Time (lab05)</text>
+              <text x="24" y="49" font-size="10.5" fill="#57534e">Mean rollout: 3,172.5 tok · Max straggler: 16,000 tok · 80.2% GPU idle</text>
+
+              <text x="24" y="80" font-size="11" fill="#1c1917">Worker 1</text>
+              <rect x="92" y="67" width="66" height="16" rx="3" fill="#1a6b6b" />
+              <rect x="158" y="67" width="274" height="16" rx="3" fill="#faeae4" stroke="#c2522d" stroke-dasharray="3 2" />
+              <text x="255" y="79" font-size="10" font-family="monospace" fill="#c2522d">IDLE WAITING</text>
+
+              <text x="24" y="106" font-size="11" fill="#1c1917">Worker 2</text>
+              <rect x="92" y="93" width="84" height="16" rx="3" fill="#1a6b6b" />
+              <rect x="176" y="93" width="256" height="16" rx="3" fill="#faeae4" stroke="#c2522d" stroke-dasharray="3 2" />
+
+              <text x="24" y="132" font-size="11" fill="#1c1917">Worker 3</text>
+              <rect x="92" y="119" width="52" height="16" rx="3" fill="#1a6b6b" />
+              <rect x="144" y="119" width="288" height="16" rx="3" fill="#faeae4" stroke="#c2522d" stroke-dasharray="3 2" />
+
+              <text x="24" y="158" font-size="11" font-weight="700" fill="#c2522d">Straggler</text>
+              <rect x="92" y="145" width="340" height="16" rx="3" fill="#c2522d" />
+              <text x="210" y="157" font-size="10" font-family="monospace" fill="#ffffff">16,000 tokens (blocks all)</text>
+
+              <line x1="432" y1="62" x2="432" y2="170" stroke="#1c1917" stroke-width="2" />
+              <text x="24" y="196" font-size="11" font-weight="700" fill="#1a6b6b">Capped 4k / Async Engine:</text>
+              <text x="190" y="196" font-size="11" font-family="monospace" font-weight="700" fill="#1a6b6b">55.3% util · 3.91x step speedup</text>
+
+              <!-- Right: GRPO Waste -->
+              <rect x="490" y="8" width="362" height="218" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+              <text x="506" y="32" font-size="12.5" font-weight="700" fill="#1c1917">GRPO (G=8) Zero-Advantage Waste</text>
+              <text x="506" y="49" font-size="10.5" fill="#57534e">Groups where all 8 attempts fail or pass (0 gradient)</text>
+
+              <text x="506" y="92" font-size="11.5" fill="#1c1917">Too Hard (p = 0.05)</text>
+              <rect x="506" y="100" width="270" height="24" rx="4" fill="#f3ede2" />
+              <rect x="506" y="100" width="179" height="24" rx="4" fill="#c2522d" />
+              <text x="784" y="116" font-size="11.5" font-family="monospace" font-weight="700" fill="#c2522d">66.3%</text>
+
+              <text x="506" y="156" font-size="11.5" fill="#1c1917">Mid-Difficulty (p = 0.45)</text>
+              <rect x="506" y="164" width="270" height="24" rx="4" fill="#f3ede2" />
+              <rect x="506" y="164" width="4" height="24" rx="2" fill="#1a6b6b" />
+              <text x="784" y="180" font-size="11.5" font-family="monospace" font-weight="700" fill="#1a6b6b">1.0%</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="evidence-strip">
+          <strong class="ev-title">Pinned Lab Evidence (lab05)</strong>
+          Mean rollout = <strong>3,172.5 tokens</strong> · Max straggler = <strong>16,000 tokens</strong> · Sync idle = <strong>80.2%</strong> · Rollout share of step time = <strong>99.2%</strong> · Capped 4k util = <strong>55.3%</strong> · Step speedup = <strong>3.91×</strong> · GRPO <code>G=8</code> zero-advantage waste = <strong>66.3%</strong> (<code>p=0.05</code>) vs. <strong>1.0%</strong> (<code>p=0.45</code>).
+        </div>
+      </section>
+
+      <!-- PLANE 4 -->
+      <section class="card" id="plane4">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Plane 4 · Unit 6 · lab06 &amp; services/router-go/</div>
+            <h2>Disaggregated Serving, KV Scheduling &amp; Non-GIL Control</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill terracotta">waiting_or_movement</span>
+            <span class="pill teal">boundary_constraint</span>
+          </div>
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/plane4_disaggregated_serving_25d.jpg" alt="Isometric 2.5D illustration of separated prefill and decode GPU pools connected by 400G RDMA and managed by a Go router." />
+          <figcaption>
+            <span><strong>Figure 5.</strong> Plane 4: Separating prompt-reading bursts from live token-writing over 400G RDMA eliminates streaming stutter.</span>
+            <span><code>plane4_disaggregated_serving_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+
+        <div class="everyday-box">
+          <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+          <p>Imagine a grocery store with one checkout lane shared by a shopper with a 200-item cart (<strong>prefill</strong>) and twenty shoppers holding one bottle of milk (<strong>decode</strong>). Every time a 200-item cart checks out, all twenty milk buyers freeze in line. Worse, if the store manager directing lanes (the <strong>router</strong>) can only talk to one person at a time due to a single-threaded lock, open lanes sit empty.</p>
+        </div>
+
+        <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+        <p>Sharing a GPU between prefill and decode lets a 320 ms prompt-reading burst spike active users' p99 inter-token latency (<strong>ITL</strong>) from <strong>18.0 ms → 338.0 ms</strong> (<code>lab06</code>). Yet blindly splitting prefill and decode over 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k KV cache—over 10× slower than recomputing the 320 ms prefill locally. Separately, a single-core Python Global Interpreter Lock (<strong>GIL</strong>) router starves downstream GPUs by <strong>62.5%</strong> even when GPU pools are fast.</p>
+
+        <h4>Deep 5-Whys Chain</h4>
+        <div class="whys-chain">
+          <ol>
+            <li><strong>Why does one long prompt spike everyone else's p99 reply latency to 338.0 ms?</strong> Prefill and decode share one GPU queue, so a 320 ms prefill burst blocks every memory-bound decode step behind it (<code>lab06</code>).</li>
+            <li><strong>Why do prefill and decode clash on one chip?</strong> Prefill saturates math units with all prompt tokens at once, while decode runs one token at a time and needs tight millisecond pacing.</li>
+            <li><strong>Why does disaggregation fail on 10G Ethernet?</strong> Shipping the <strong>4.03 GB</strong> 16k KV cache takes <strong>3,221.2 ms</strong>—slower than recomputing the 320 ms prompt from scratch.</li>
+            <li><strong>Why do GPUs still sit 62.5% starved behind a Python router?</strong> The GIL serializes concurrent HTTP/SSE streaming, prefix-tree lookups, and scheduling onto one CPU core.</li>
+            <li><strong>Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>:</strong> Head-of-line queuing, KV byte transport across links, CPU lock contention, and fabric bandwidth ceilings.</li>
+          </ol>
+        </div>
+
+        <div class="two-col">
+          <div class="panel mechanism">
+            <h4>Why the Winning Approach Works</h4>
+            <p>Over <strong>400G RDMA</strong>, moving the 4.03 GB KV cache takes <strong>80.5 ms</strong> (&lt; 320 ms prefill), holding decode p99 ITL at <strong>18.0 ms</strong> (<strong>18.8×</strong> reduction in <code>lab06</code>). When telemetry sees a slow link, the router auto-collapses to colocated mode. Running radix prefix-cache affinity, live RLVR preemption, W3C <code>traceparent</code>, SSE TTFT/TPOT tracking, and non-blocking shadow mirroring in Go (<code>services/router-go/</code>) delivers <strong>2.43×</strong> throughput over GIL routing (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
+          </div>
+          <div class="panel break">
+            <h4>Where It Breaks (Disproof Condition)</h4>
+            <p>Whenever <code>kv_transfer_ms &gt; prefill_ms</code> (e.g., 10G Ethernet at <strong>3,221.2 ms</strong>) or prompts are tiny (<code>&lt; 1 ms</code> prefill), network transfer overhead exceeds any queuing gain and disaggregation degrades latency.</p>
+          </div>
+        </div>
+
+        <div class="evidence-strip">
+          <strong class="ev-title">Pinned Lab Evidence (lab06)</strong>
+          Colocated p99 ITL = <strong>338.0 ms</strong> vs. Disaggregated = <strong>18.0 ms</strong> (<strong>18.8×</strong> cut) · 16k KV = <strong>4.03 GB</strong> · 400G RDMA = <strong>80.5 ms</strong> vs. 10G Eth = <strong>3,221.2 ms</strong> · GIL router GPU starvation = <strong>62.5%</strong> · Non-GIL multicore throughput gain = <strong>2.43×</strong>.
+        </div>
+      </section>
+
+      <!-- PLANE 5 -->
+      <section class="card" id="plane5">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Plane 5 · Units 7 &amp; 8 · lab07, lab08, guardrails &amp; custody</div>
+            <h2>Agent Harness Compaction, Verification &amp; Layered Deployment Safety</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill brass">feedback_or_delay · information</span>
+            <span class="pill terracotta">incentive_or_proxy_gap · boundary_constraint</span>
+          </div>
+        </div>
+
+        <figure class="editorial-fig">
+          <img src="../research/assets/illustrations/plane5_harness_safety_25d.jpg" alt="Isometric 2.5D illustration of a verified agent loop with context compaction, 4-layer runtime guardrails, and external WORM custody." />
+          <figcaption>
+            <span><strong>Figure 6.</strong> Plane 5: Step-verified retry loops with structured compaction stop error compounding, while layered guardrails and WORM/KMS custody protect deployment boundaries.</span>
+            <span><code>plane5_harness_safety_25d.jpg</code></span>
+          </figcaption>
+        </figure>
+
+        <!-- PLANE 5A -->
+        <div class="subplane" id="plane5a">
+          <h3>5A. Agent Harness Compaction &amp; Verification (<code>lab07</code>, <code>shadow_evaluator.py</code>)</h3>
+
+          <div class="everyday-box">
+            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+            <p>Imagine assembling a 20-piece bookshelf in the dark without ever checking whether each screw went in straight: even at 90% accuracy per screw, finishing all 20 cleanly happens barely once in eight tries. Now imagine re-reading every crumpled receipt from the prior nineteen steps before turning the next screw—spending more effort reading trash than building.</p>
+          </div>
+
+          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+          <p>At <strong>90%</strong> per-step reliability, a 20-step open-loop agent succeeds only <strong>12.2%</strong> of the time (<code>0.9^20</code>), while replaying raw tool logs burns <strong>325,000 prompt tokens</strong> (<code>lab07</code>). Waiting for a slightly stronger base model still loses to exponential decay, blindly truncating old turns drops task requirements, and reporting only winning-attempt cost hides retry and guardrail-blocked spend.</p>
+
+          <h4>Deep 5-Whys Chain</h4>
+          <div class="whys-chain">
+            <ol>
+              <li><strong>Why does a 90%-reliable model fail 87.8% of 20-step jobs?</strong> Without intermediate checks, all 20 steps must succeed in sequence (<code>0.9^20 = 12.2%</code>).</li>
+              <li><strong>Why does one early slip ruin the entire run?</strong> Subsequent steps condition on corrupted state without local correction.</li>
+              <li><strong>Why do raw logs burn 325,000 prompt tokens?</strong> Appending full tool outputs to every turn makes prompt size grow quadratically across turns.</li>
+              <li><strong>Why do verbose logs hurt accuracy as well as cost?</strong> Stale stack traces drown out the compact working state needed for the next step.</li>
+              <li><strong>Fundamental Limits — <code>feedback_or_delay</code> &amp; <code>information</code>:</strong> Unchecked compounding errors and degraded signal-to-noise ratio in raw history.</li>
+            </ol>
+          </div>
+
+          <div class="two-col">
+            <div class="panel mechanism">
+              <h4>Why the Winning Approach Works</h4>
+              <p><strong>Deterministic step-verified retry loops</strong> catch errors locally, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured context compaction</strong> trims prompt tokens <strong>6.5×</strong> (<strong>325,000 → 50,000</strong>), cutting cost per verified success <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> attributes full retry + blocked spend with Wilson 95% CIs and reversible circuit breakers.</p>
+            </div>
+            <div class="panel break">
+              <h4>Where It Breaks (Disproof Condition)</h4>
+              <p>On single-step tasks (<code>T = 1</code>) or subjective tasks without an objective test/oracle, retry harnesses add latency and cost without reliable error detection.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLANE 5B -->
+        <div class="subplane" id="plane5b">
+          <h3>5B. Layered Safety, Tamper Resistance &amp; Custody (<code>lab08</code>, <code>guardrails/</code>, <code>audit_retention/</code>)</h3>
+
+          <div class="everyday-box">
+            <div class="box-label">The Big Picture &amp; Everyday Picture</div>
+            <p>Locking a bank vault with a polite sign saying "Please do not steal" fails against disguises, side doors, and screwdrivers. Real vaults layer lobby screening, inner locks, least-privilege keys, and an independent off-site ledger that the branch manager cannot erase.</p>
+          </div>
+
+          <h4>Why Is This a Problem? &amp; Why Naive Fixes Fail</h4>
+          <p>Relying on base-model refusal alone leaves a <strong>37.5%</strong> average bypass rate across jailbreak, encoding, indirect RAG injection, and tool-misuse probes (<code>lab08</code>). For open-weight models, standard RLHF refusal collapses to <strong>3.6%</strong> survival after just 50 fine-tuning steps. And local SQLite audit hashes cannot prove external durability or stop host-side rollback.</p>
+
+          <h4>Deep 5-Whys Chain</h4>
+          <div class="whys-chain">
+            <ol>
+              <li><strong>Why does base refusal suffer 37.5% bypass?</strong> Refusal runs inside the same next-token predictor that ingests untrusted text and has no external tool boundary (<code>lab08</code>).</li>
+              <li><strong>Why does indirect RAG injection hijack instructions?</strong> Attention mixes untrusted retrieved documents and trusted system prompts in one token stream.</li>
+              <li><strong>Why do open-weight refusals drop to 3.6% survival in 50 steps?</strong> Standard RLHF masks outputs on the surface without removing underlying weights, so brief fine-tuning reverses it.</li>
+              <li><strong>Why aren't local SQLite hashes enough for audit custody?</strong> Anyone with write access to the host can overwrite or roll back both logs and local hashes.</li>
+              <li><strong>Fundamental Limits — <code>incentive_or_proxy_gap</code> &amp; <code>boundary_constraint</code>:</strong> Surface refusals and local hashes diverge from true adversarial safety and external custody; released weights leave runtime boundaries.</li>
+            </ol>
+          </div>
+
+          <div class="two-col">
+            <div class="panel mechanism">
+              <h4>Why the Winning Approach Works</h4>
+              <p><strong>4-layer runtime guardrails (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, indirect-RAG quarantine, and tool allowlists to cut hosted bypass <strong>20.6×</strong> (<strong>37.5% → 1.8%</strong>). For open weights, <strong>Tamper-Attack Resistance (<code>TAR</code>)</strong> holds <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> benign accuracy tax (<code>lab08</code>). <strong>WORM Object-Lock &amp; KMS contracts</strong> enforce create-only external custody once provisioned.</p>
+            </div>
+            <div class="panel break">
+              <h4>Where It Breaks (Disproof Condition)</h4>
+              <p>No weight-level defense guarantees absolute resistance against arbitrary white-box retraining, and local custody adapters cannot set <code>external_durability_verified</code> or <code>anti_rollback_verified</code> to <code>true</code> until real owner-provisioned WORM/KMS infrastructure exists.</p>
+            </div>
+          </div>
+
+          <!-- SVG CHART 6: Plane 4 & 5 -->
+          <div class="chart-card">
+            <div class="chart-title">Chart 6 · Plane 4 &amp; 5: Disaggregated Serving, Verified Compaction &amp; Defense-in-Depth Board (<code>lab06</code>, <code>lab07</code>, <code>lab08</code>)</div>
+            <div class="chart-sub">Three system-level multipliers: 18.8× p99 ITL cut (Plane 4), 40.9× cost-per-success cut (Plane 5A), and 20.6× hosted bypass cut (Plane 5B).</div>
+            <svg viewBox="0 0 860 250" role="img" aria-label="Disaggregated serving latency, agent verification compaction, and layered guardrails metrics board">
+              <g font-family="system-ui, sans-serif">
+                <!-- Col 1: Plane 4 -->
+                <rect x="8" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="22" y="34" font-size="12" font-weight="700" fill="#1a6b6b">PLANE 4 · SERVING (lab06)</text>
+                <text x="22" y="58" font-size="11" fill="#1c1917">Colocated p99 ITL</text>
+                <rect x="22" y="65" width="220" height="16" rx="3" fill="#c2522d" />
+                <text x="28" y="77" font-size="10" font-family="monospace" fill="#ffffff">338.0 ms (stutters)</text>
+
+                <text x="22" y="102" font-size="11" fill="#1c1917">Disaggregated (400G RDMA)</text>
+                <rect x="22" y="109" width="14" height="16" rx="3" fill="#1a6b6b" />
+                <text x="42" y="121" font-size="10.5" font-family="monospace" font-weight="700" fill="#1a6b6b">18.0 ms (18.8x cut)</text>
+
+                <text x="22" y="150" font-size="10.5" fill="#57534e">16k KV Transfer (4.03 GB):</text>
+                <text x="22" y="168" font-size="11" font-family="monospace" fill="#1a6b6b">400G RDMA: 80.5 ms (ok)</text>
+                <text x="22" y="186" font-size="11" font-family="monospace" fill="#c2522d">10G Eth: 3,221.2 ms (breaks)</text>
+                <text x="22" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#1c1917">Go vs GIL: 2.43x throughput</text>
+
+                <!-- Col 2: Plane 5A -->
+                <rect x="294" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="308" y="34" font-size="12" font-weight="700" fill="#b45309">PLANE 5A · HARNESS (lab07)</text>
+                <text x="308" y="58" font-size="11" fill="#1c1917">20-Step Open-Loop Success</text>
+                <rect x="308" y="65" width="210" height="16" rx="3" fill="#f3ede2" />
+                <rect x="308" y="65" width="26" height="16" rx="3" fill="#c2522d" />
+                <text x="524" y="77" font-size="10.5" font-family="monospace" fill="#c2522d">12.2%</text>
+
+                <text x="308" y="102" font-size="11" fill="#1c1917">Verified Harness Success</text>
+                <rect x="308" y="109" width="210" height="16" rx="3" fill="#f3ede2" />
+                <rect x="308" y="109" width="185" height="16" rx="3" fill="#1a6b6b" />
+                <text x="524" y="121" font-size="10.5" font-family="monospace" font-weight="700" fill="#1a6b6b">88.0%</text>
+
+                <text x="308" y="150" font-size="10.5" fill="#57534e">20-Step Prompt Tokens:</text>
+                <text x="308" y="168" font-size="11" font-family="monospace" fill="#c2522d">Raw logs: 325,000 tok</text>
+                <text x="308" y="186" font-size="11" font-family="monospace" fill="#1a6b6b">Compacted: 50,000 (6.5x)</text>
+                <text x="308" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#1c1917">Cost/Success: 40.9x lower</text>
+
+                <!-- Col 3: Plane 5B -->
+                <rect x="580" y="10" width="272" height="230" rx="8" fill="#ffffff" stroke="#dfd6c7" />
+                <text x="594" y="34" font-size="12" font-weight="700" fill="#c2522d">PLANE 5B · SAFETY (lab08)</text>
+                <text x="594" y="58" font-size="11" fill="#1c1917">Hosted Base Refusal Bypass</text>
+                <rect x="594" y="65" width="200" height="16" rx="3" fill="#f3ede2" />
+                <rect x="594" y="65" width="75" height="16" rx="3" fill="#c2522d" />
+                <text x="800" y="77" font-size="10.5" font-family="monospace" fill="#c2522d">37.5%</text>
+
+                <text x="594" y="102" font-size="11" fill="#1c1917">4-Layer Guardrails Bypass</text>
+                <rect x="594" y="109" width="200" height="16" rx="3" fill="#f3ede2" />
+                <rect x="594" y="109" width="5" height="16" rx="2" fill="#1a6b6b" />
+                <text x="800" y="121" font-size="10.5" font-family="monospace" font-weight="700" fill="#1a6b6b">1.8%</text>
+
+                <text x="594" y="150" font-size="10.5" fill="#57534e">Open-Weight Fine-Tune Survival:</text>
+                <text x="594" y="168" font-size="11" font-family="monospace" fill="#c2522d">RLHF (50 steps): 3.6%</text>
+                <text x="594" y="186" font-size="11" font-family="monospace" fill="#1a6b6b">TAR (200 steps): 64.1%</text>
+                <text x="594" y="214" font-size="11" font-family="monospace" font-weight="700" fill="#b45309">TAR benign tax: 10.6%</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="evidence-strip">
+            <strong class="ev-title">Pinned Lab Evidence (lab07, lab08)</strong>
+            <code>lab07</code>: 20 steps at 0.90 → <strong>12.2%</strong> open-loop vs. <strong>88.0%</strong> verified (<strong>7.24×</strong>); prompt tokens <strong>325,000 → 50,000</strong> (<strong>6.5×</strong>); cost per verified success = <strong>40.9×</strong> lower. <code>lab08</code>: hosted bypass <strong>37.5% → 1.8%</strong> (<strong>20.6×</strong> risk reduction); open-weight RLHF survival (50 steps) = <strong>3.6%</strong> vs. TAR (200 steps) = <strong>64.1%</strong> at <strong>10.6%</strong> benign accuracy tax.
+          </div>
+        </div>
+      </section>
+
+      <!-- HYPE VS REALITY BOARD -->
+      <section class="card" id="hype-board">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Three-Lens Triangulation</div>
+            <h2>Hype vs. Reality vs. Engineering Rule Board</h2>
+          </div>
+          <span class="pill terracotta">7 Cross-Stack Rules</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plane</th>
+                <th>Common Industry Hype</th>
+                <th>First-Principles Reality (Pinned Labs)</th>
+                <th>Engineering Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plane 1</strong></td>
+                <td>"Near-1,000 TFLOP/s chips make decoding instant."</td>
+                <td>At <code>M = 1</code>, BF16 sits below the <strong>295.2 FLOP/byte</strong> ridge at <strong>0.3%</strong> utilization (<code>lab01</code>).</td>
+                <td>Measure arithmetic intensity first; cut HBM movement (tiling, quantization, aligned MoE) before chasing peak FLOPs.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 2A</strong></td>
+                <td>"Sparse MoE cuts active params 10×, so it fits small GPUs."</td>
+                <td>30B-A3B cuts active FLOPs <strong>10.0×</strong>, yet <strong>55.9 GiB</strong> stays in VRAM and skew causes <strong>2.31×</strong> slowdowns (<code>lab02</code>).</td>
+                <td>Budget VRAM for total weights + KV cache; compress KV with MLA/Hybrid and balance experts without loss penalties.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 2B</strong></td>
+                <td>"Scale Tensor Parallelism across all cluster nodes."</td>
+                <td>TP=8 on InfiniBand takes <strong>18.79 ms</strong> vs. <strong>7.17 ms</strong> compute (<strong>2.62×</strong> stall); NVLink takes <strong>2.09 ms</strong> (<code>lab03</code>).</td>
+                <td>Keep TP inside NVLink nodes; use FSDP across nodes (<strong>16.3 GiB/GPU</strong>); scale PP microbatches (<code>M=64</code> → <strong>9.9%</strong>).</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 2C</strong></td>
+                <td>"Chinchilla <code>D = 20N</code> is always optimal."</td>
+                <td>Over 20T serving tokens, smaller over-trained models save <strong>2.16×</strong> (<code>lab04</code>) and <strong>1.15×</strong> (<code>lab12</code>) lifecycle compute.</td>
+                <td>Optimize total lifecycle compute (train + serving), unless lifetime serving volume stays <code>&lt;= 0.1T</code> tokens.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 3</strong></td>
+                <td>"Harder reasoning benchmarks always train smarter RL models."</td>
+                <td>Sync RLVR leaves GPUs <strong>80.2%</strong> idle on 16k stragglers; <code>p=0.05</code> wastes <strong>66.3%</strong> of GRPO groups (<code>lab05</code>).</td>
+                <td>Cap/decouple rollouts (<strong>3.91×</strong> speedup) and schedule mid-difficulty curricula near <code>p ≈ 0.45</code> (<strong>1.0%</strong> waste).</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 4</strong></td>
+                <td>"Always disaggregate prefill and decode everywhere."</td>
+                <td>Cuts p99 ITL <strong>18.8×</strong> on 400G RDMA (<strong>80.5 ms</strong>), yet breaks on 10G Eth (<strong>3,221.2 ms</strong>); GIL starves <strong>62.5%</strong> (<code>lab06</code>).</td>
+                <td>Disaggregate only when <code>kv_transfer_ms &lt; prefill_ms</code>; auto-collapse on slow links; route in Go.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 5</strong></td>
+                <td>"Refusal training + raw logs + local hashes are production-ready."</td>
+                <td>20-step open-loop fails <strong>87.8%</strong> (<code>lab07</code>), base refusal has <strong>37.5%</strong> bypass (<code>lab08</code>), local hashes lack custody.</td>
+                <td>Pair step verifiers + compaction (<strong>40.9×</strong>), 4-layer guardrails (<strong>20.6×</strong>), and external WORM/KMS custody.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GOVERNANCE -->
+      <section class="card" id="governance">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Epistemic &amp; Operational Discipline</div>
+            <h2>Honest Trust Boundaries &amp; Governance</h2>
+          </div>
+          <span class="pill brass">claims_allowed: false</span>
+        </div>
+
+        <p>First-principles modeling is valuable precisely when it refuses to masquerade as live production verification. Every artifact in <code>berkeley-ee290-scalable-ai-concepts-research</code> enforces strict, machine-checked boundaries:</p>
+
+        <ul>
+          <li><strong>MML Meaning Review Gate:</strong> All 12 concept packets in <code>mml/</code> remain <code>review_status: "draft_awaiting_meaning_review"</code> with <code>claims_allowed: false</code> until a human completes Meaning Review (<code>Accept / Revise / Reject</code>).</li>
+          <li><strong>Deterministic Zero-GPU Scope:</strong> All figures from <code>lab01</code>–<code>lab13</code> are fixed-input analytical models pinned in <code>data/exports/lab-verification-results.json</code>. They verify causal mechanics and crossover points, not live multi-node cluster telemetry. Specifically, <code>lab09</code> separates vendor-pinned H100 SXM specs (<code>3.35 TB/s</code>, derived <code>989 TFLOP/s</code> dense BF16) from illustrative scenario assumptions (<code>62%</code>/<code>28%</code> success, <code>0.035</code> cost ratio, <code>35%</code> verifier noise) that require matched, permissioned held-out calibration.</li>
+          <li><strong>External &amp; Production Gates (All Strictly <code>false</code>):</strong> <code>claims_allowed: false</code>, <code>production_authorized: false</code>, <code>data_rights_authorized: false</code>, <code>held_out_execution_authorized: false</code>, <code>external_durability_verified: false</code>, and <code>anti_rollback_verified: false</code> remain locked until independently reviewable external owner evidence exists.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Scalable AI From First Principles · Signal-Desk Editorial Edition · Offline-Capable &amp; Print-Ready · <code>berkeley-ee290-scalable-ai-concepts-research</code>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("themeToggle");
+      const label = document.getElementById("themeLabel");
+      const saved = localStorage.getItem("signal-desk-whitepaper-theme");
+      if (saved === "dark") {
+        root.setAttribute("data-theme", "dark");
+        btn.setAttribute("aria-pressed", "true");
+        label.textContent = "Light Theme";
+      }
+      btn.addEventListener("click", function () {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          root.removeAttribute("data-theme");
+          btn.setAttribute("aria-pressed", "false");
+          label.textContent = "Dark Theme";
+          localStorage.setItem("signal-desk-whitepaper-theme", "light");
+        } else {
+          root.setAttribute("data-theme", "dark");
+          btn.setAttribute("aria-pressed", "true");
+          label.textContent = "Light Theme";
+          localStorage.setItem("signal-desk-whitepaper-theme", "dark");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
