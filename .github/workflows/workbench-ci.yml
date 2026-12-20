@@ -63,3 +63,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run full isolated Workbench browser journeys
         run: python scripts/e2e_workbench_browser_smoke.py
+      - name: Verify Whitepaper & Conference Slide Deck in Headless Chromium
+        run: node scripts/verify_publishing_browser.mjs
