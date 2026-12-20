@@ -104,7 +104,13 @@ func main() {
 		log.Fatal("AETHERSTACK_ROUTER_TOKEN must contain at least 32 non-whitespace characters")
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	drainTimeoutSec := envFloatOr("AETHERSTACK_DRAIN_TIMEOUT_S", 10.0)
+	if drainTimeoutSec <= 0 {
+		drainTimeoutSec = 10.0
+	}
+	drainTimeout := time.Duration(drainTimeoutSec * float64(time.Second))
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	router := NewRouter(Config{
 		PrefillWorkers:          *prefillWorkers,
@@ -155,8 +161,9 @@ func main() {
 	}()
 
 	<-ctx.Done()
-	log.Printf("shutting down gracefully...")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	router.SetDraining(true)
+	log.Printf("graceful drain started: /readyz now returning 503; shutting down HTTP server (timeout=%s)...", drainTimeout)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), drainTimeout)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Fatalf("graceful shutdown failed: %v", err)

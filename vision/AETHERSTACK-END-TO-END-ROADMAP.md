@@ -3101,3 +3101,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `node scripts/verify_publishing_browser.mjs` (exit 0, `ok: true`, `failures: []`), `python3 scripts/validate_course_publishing.py` (exit 0), PyYAML check on both CI workflows OK, and `git diff --check` clean. Local/synthetic verification only; `raw-material/` and `mml/` remain unchanged, and all external authorization/production gates remain `false`.
 
 **Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes/Prometheus rollout, and the permissioned held-out operator workload trial.
+
+## 2026-12-20 — Add Kubernetes graceful-drain `/readyz` probe and `SIGTERM`/`SIGINT` shutdown drain to Plane 4 Go Router
+
+- Added atomic `draining` state (`SetDraining(bool)` / `IsDraining() bool`) and `GET /readyz` to `services/router-go/router.go`: returns `200 OK` (`{"status":"ready","draining":false}`) while serving and `503 Service Unavailable` (`{"status":"draining","draining":true}`) during graceful drain, while keeping `/healthz` alive so in-flight SSE/proxy streams complete without premature pod termination.
+- Wired `signal.NotifyContext(os.Interrupt, syscall.SIGTERM)` with configurable `AETHERSTACK_DRAIN_TIMEOUT_S` (default `10s`) in `services/router-go/main.go`.
+- Added 4 race-tested readiness tests in `services/router-go/readiness_test.go`.
+- **Validation:** `go test -v -race -count=1 -run TestReadyz ./...` (4/4 passed, 0 races), `go vet ./...` (clean), and `git diff --check` clean. Local/synthetic tests only; `raw-material/` and `mml/` remain unchanged, and all external authorization/production gates remain `false`.
+
+**Next slice:** add the unified Production Cutover Preflight Engine (`scripts/preflight_production_cutover.py` + `GET /api/v1/platform/cutover-readiness`), followed by the WelcomePage Whitepaper & Conference Deck showcase and live Cutover Readiness UI in `PlatformDiagnosticsPanel.tsx`.
