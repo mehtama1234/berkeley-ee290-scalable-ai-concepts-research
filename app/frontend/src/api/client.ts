@@ -1334,3 +1334,129 @@ export function evaluateShadowPolicy(
 ): Promise<ShadowDecisionPacket | undefined> {
   return live<ShadowDecisionPacket>("shadow/evaluate", payload);
 }
+
+export type PlatformStorageDiagnostics = {
+  active_backend: "sqlite_local" | "postgres_rls";
+  postgres_dsn_configured: boolean;
+  rls_ddl_path: string;
+  rls_ddl_exists: boolean;
+  rls_ddl_valid: boolean;
+  passed: boolean;
+  checked_tables: string[];
+  missing_invariants: string[];
+};
+
+export type PlatformMiddlewareDiagnostics = {
+  w3c_traceparent_enabled: boolean;
+  rate_limit_rps: number;
+  counters: {
+    requests_total: number;
+    errors_total: number;
+    client_errors_total: number;
+    rate_limited_total: number;
+    traceparent_propagated_total: number;
+    traceparent_generated_total: number;
+    rate_limit_rps: number;
+  };
+};
+
+export type PlatformPlaneSummary = {
+  plane: number;
+  id: string;
+  name: string;
+  local_port: number | null;
+  artifacts: Record<string, boolean>;
+};
+
+export type PlatformGovernanceGates = {
+  production_authorized: false;
+  claims_allowed: false;
+  external_idp_verified: false;
+  external_worm_custody_verified: false;
+  held_out_workload_executed: false;
+};
+
+export type PlatformDiagnosticsResponse = {
+  status: string;
+  storage: PlatformStorageDiagnostics;
+  middleware: PlatformMiddlewareDiagnostics;
+  planes: PlatformPlaneSummary[];
+  deploy_artifacts: Record<string, boolean>;
+  governance_gates: PlatformGovernanceGates;
+  response_traceparent: string | null;
+  response_trace_id: string | null;
+};
+
+export async function getPlatformDiagnostics(): Promise<PlatformDiagnosticsResponse | undefined> {
+  if (offline) return undefined;
+  let response: Response;
+  try {
+    response = await apiFetch(base + "api/v1/platform/diagnostics");
+  } catch {
+    throw Error("Unable to reach Workbench API for platform/diagnostics. Check the service and retry.");
+  }
+  if (response.status === 404) return undefined;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw Error(
+      "Workbench API returned a non-JSON response for platform/diagnostics (" + response.status + ").",
+    );
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw Error(payload.detail || "Request rejected (" + response.status + ")");
+  }
+  const data = (await response.json()) as Omit<
+    PlatformDiagnosticsResponse,
+    "response_traceparent" | "response_trace_id"
+  >;
+  return {
+    ...data,
+    response_traceparent: response.headers.get("traceparent"),
+    response_trace_id: response.headers.get("x-aetherstack-trace-id"),
+  };
+}
+
+export type PublishingDocumentArtifact = {
+  md_path: string;
+  html_path: string;
+  launch_url: string;
+  md_sha256: string;
+  html_sha256: string;
+  md_bytes: number;
+  html_bytes: number;
+};
+
+export type PublishingSlidesArtifact = PublishingDocumentArtifact & {
+  slide_count: number;
+};
+
+export type PublishingAtlasArtifact = {
+  path: string;
+  sha256: string;
+  bytes: number;
+};
+
+export type PublishingIllustrationArtifact = {
+  filename: string;
+  path: string;
+  url: string;
+  sha256: string;
+  bytes: number;
+};
+
+export type PublishingManifestResponse = {
+  status: string;
+  whitepaper: PublishingDocumentArtifact;
+  slides: PublishingSlidesArtifact;
+  sota_atlas: PublishingAtlasArtifact;
+  illustrations: PublishingIllustrationArtifact[];
+  validation: {
+    ok: boolean;
+    error_count: number;
+  };
+  governance_gates: PlatformGovernanceGates;
+};
+
+export function getPublishingManifest(): Promise<PublishingManifestResponse | undefined> {
+  return live<PublishingManifestResponse>("publishing/manifest");
+}

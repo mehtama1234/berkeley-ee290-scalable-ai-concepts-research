@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { href } from "../api/client";
+import { base, href } from "../api/client";
 
-type PaletteGroup = "Routes" | "Product Planes" | "Interactive Labs" | "Actions";
+type PaletteGroup =
+  | "Routes"
+  | "Publishing"
+  | "Product Planes"
+  | "Interactive Labs"
+  | "Actions";
 
 type PaletteItem = {
   id: string;
@@ -11,11 +16,14 @@ type PaletteItem = {
   badge: string;
   keywords: string;
   target?: string;
+  scrollTarget?: string;
+  directPath?: string;
   action?: "toggle-theme";
 };
 
 const GROUP_ORDER: PaletteGroup[] = [
   "Routes",
+  "Publishing",
   "Product Planes",
   "Interactive Labs",
   "Actions",
@@ -31,6 +39,16 @@ const STATIC_ITEMS: PaletteItem[] = [
     badge: "/",
     keywords: "home overview coding agent decisions flywheel",
     target: "/",
+  },
+  {
+    id: "route-diagnostics",
+    group: "Routes",
+    label: "Platform Diagnostics & Publishing Hub",
+    detail: "Storage readiness, W3C traceparent middleware, Plane 1–5 deploy artifacts, and governance gates",
+    badge: "#diagnostics",
+    keywords: "platform diagnostics storage postgres rls sqlite traceparent middleware publishing hub overview governance gates",
+    target: "/?section=section-diagnostics",
+    scrollTarget: "section-diagnostics",
   },
   {
     id: "route-decisions",
@@ -76,6 +94,26 @@ const STATIC_ITEMS: PaletteItem[] = [
     badge: "/learn",
     keywords: "learn mml podcasts why ladder notebooklm study",
     target: "/learn",
+  },
+
+  // Publishing
+  {
+    id: "publishing-whitepaper",
+    group: "Publishing",
+    label: "First-Principles 5-Whys Whitepaper",
+    detail: "SHA-256 pinned long-form synthesis tracing system limits from silicon to agent harnesses",
+    badge: "/publishing/whitepaper",
+    keywords: "whitepaper 5 whys first principles publishing document html",
+    directPath: "/publishing/whitepaper",
+  },
+  {
+    id: "publishing-slides",
+    group: "Publishing",
+    label: "16-Slide Conference Keynote Deck",
+    detail: "SHA-256 pinned conference and course keynote deck with custom 2.5D illustrations",
+    badge: "/publishing/slides",
+    keywords: "slides keynote deck 16 slide conference presentation publishing",
+    directPath: "/publishing/slides",
   },
 
   // 5 Product Planes
@@ -248,7 +286,7 @@ export function CommandPalette({
     if (terms.length === 0) return allItems;
     return allItems.filter((item) => {
       const haystack =
-        `${item.group} ${item.label} ${item.detail} ${item.badge} ${item.keywords} ${item.target ?? ""}`.toLowerCase();
+        `${item.group} ${item.label} ${item.detail} ${item.badge} ${item.keywords} ${item.target ?? ""} ${item.directPath ?? ""}`.toLowerCase();
       return terms.every((term) => haystack.includes(term));
     });
   }, [allItems, query]);
@@ -318,6 +356,19 @@ export function CommandPalette({
     if (item.action === "toggle-theme") {
       onToggleTheme();
       onClose();
+      return;
+    }
+    if (item.scrollTarget) {
+      onClose();
+      const targetEl = document.getElementById(item.scrollTarget);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    if (item.directPath) {
+      onClose();
+      window.location.assign(base + item.directPath.replace(/^\/+/, ""));
       return;
     }
     if (item.target) {
