@@ -225,6 +225,7 @@ type Router struct {
 
 	interactiveQueueDepth atomic.Int64
 	inFlightInteractive   atomic.Int64
+	draining              atomic.Bool
 
 	// Prometheus counters
 	requestsTotal      atomic.Uint64
@@ -366,6 +367,16 @@ func (r *Router) InteractiveQueueDepth() int64 {
 // InFlightInteractive returns the current number of active in-flight interactive proxy requests.
 func (r *Router) InFlightInteractive() int64 {
 	return r.inFlightInteractive.Load()
+}
+
+// SetDraining toggles the graceful-drain readiness state surfaced by GET /readyz.
+func (r *Router) SetDraining(draining bool) {
+	r.draining.Store(draining)
+}
+
+// IsDraining reports whether the router is currently draining for graceful shutdown.
+func (r *Router) IsDraining() bool {
+	return r.draining.Load()
 }
 
 func (r *Router) preemptActiveRLVR() {
@@ -670,11 +681,12 @@ func (r *Router) MetricsText() string {
 	return b.String()
 }
 
-// Handler returns the http.Handler wiring /healthz, /metrics, /v1/route, /v1/rlvr/lease,
+// Handler returns the http.Handler wiring /healthz, /readyz, /metrics, /v1/route, /v1/rlvr/lease,
 // /v1/chat/completions, and /v1/shadow/summary with W3C traceparent propagation.
 func (r *Router) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", r.handleHealthz)
+	mux.HandleFunc("GET /readyz", r.handleReadyz)
 	mux.HandleFunc("GET /metrics", r.handleMetrics)
 	mux.HandleFunc("POST /v1/route", r.handleRoute)
 	mux.HandleFunc("POST /v1/rlvr/lease", r.handleRLVRLease)
@@ -736,6 +748,30 @@ func (r *Router) handleHealthz(w http.ResponseWriter, _ *http.Request) {
 		"chat_proxy_configured": r.chatProxy.configuredWorkers() > 0,
 		"chat_proxy_workers":    r.chatProxy.configuredWorkers(),
 		"chat_healthy_workers":  r.chatProxy.healthyWorkers(),
+	})
+}
+
+func (r *Router) handleReadyz(w http.ResponseWriter, _ *http.Request) {
+	type readyzResponse struct {
+		Status   string `json:"status"`
+		Draining bool   `json:"draining"`
+		Service  string `json:"service"`
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if r.IsDraining() {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_ = json.NewEncoder(w).Encode(readyzResponse{
+			Status:   "draining",
+			Draining: true,
+			Service:  "aetherstack-router-go",
+		})
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(readyzResponse{
+		Status:   "ready",
+		Draining: false,
+		Service:  "aetherstack-router-go",
 	})
 }
 
