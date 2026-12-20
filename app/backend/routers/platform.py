@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -18,6 +19,11 @@ from ..storage.postgres_rls import (
 router = APIRouter(prefix="/api/v1", tags=["platform-diagnostics"])
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.preflight_production_cutover import run_preflight
+
 RLS_DDL_REL_PATH = "deploy/db/001_aetherstack_rls_schema.sql"
 
 
@@ -149,6 +155,18 @@ def platform_diagnostics(request: Request) -> JSONResponse:
             "held_out_workload_executed": False,
         },
     }
+    return JSONResponse(
+        status_code=200,
+        content=payload,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/platform/cutover-readiness")
+def platform_cutover_readiness(request: Request) -> JSONResponse:
+    """Return read-only production cutover preflight report with fail-closed governance gates."""
+    _resolve_tenant_id(request)
+    payload = run_preflight(REPO_ROOT, include_openapi=False)
     return JSONResponse(
         status_code=200,
         content=payload,
