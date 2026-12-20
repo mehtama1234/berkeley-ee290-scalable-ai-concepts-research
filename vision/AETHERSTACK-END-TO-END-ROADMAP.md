@@ -3110,3 +3110,12 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `go test -v -race -count=1 -run TestReadyz ./...` (4/4 passed, 0 races), `go vet ./...` (clean), and `git diff --check` clean. Local/synthetic tests only; `raw-material/` and `mml/` remain unchanged, and all external authorization/production gates remain `false`.
 
 **Next slice:** add the unified Production Cutover Preflight Engine (`scripts/preflight_production_cutover.py` + `GET /api/v1/platform/cutover-readiness`), followed by the WelcomePage Whitepaper & Conference Deck showcase and live Cutover Readiness UI in `PlatformDiagnosticsPanel.tsx`.
+
+## 2026-12-20 — Add unified Production Cutover Preflight Engine, `/api/v1/platform/cutover-readiness` endpoint, and CI gate
+
+- Added `scripts/preflight_production_cutover.py` aggregating all 6 deterministic repo-side checks (`postgres_rls_ddl`, `deploy_artifacts`, `observability_pack`, `course_publishing`, `k8s_manifests`, `openapi_contracts`) alongside a non-secret `external_owner_prerequisites` matrix (`oidc_idp_configured`, `postgres_dsn_configured`, `worm_bucket_configured`, `kms_key_configured`, `held_out_workload_authorized: False`) and fail-closed `governance_gates` (all 5 strictly `False`).
+- Exposed `GET /api/v1/platform/cutover-readiness` (`Cache-Control: no-store`) in `app/backend/routers/platform.py`.
+- Added 5 tests in `app/backend/tests/test_preflight_cutover.py` and wired both `test_preflight_cutover.py` and `scripts/preflight_production_cutover.py --include-openapi` into `.github/workflows/multi-plane-ci.yml`.
+- **Validation:** `python3 scripts/preflight_production_cutover.py --include-openapi` (exit 0, 6/6 repo checks passed, 73 OpenAPI paths / 81 operations, all external/production gates `false`), `python3 -m pytest -v app/backend/tests/test_preflight_cutover.py` (5/5 passed), CI YAML parse OK, and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged.
+
+**Next slice:** add the Whitepaper & 16-Slide Conference Deck showcase strip to `WelcomePage.tsx` and the live Cutover Readiness Preflight Matrix to `PlatformDiagnosticsPanel.tsx`.
