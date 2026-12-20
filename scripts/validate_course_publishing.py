@@ -42,6 +42,26 @@ BANNED_CLICHES = (
     "synergy",
 )
 
+BANNED_VAGUE_PHRASES = (
+    "more robust",
+    "more efficient",
+    "works better",
+    "better performance",
+    "higher accuracy",
+    "more scalable",
+)
+
+BANNED_ANALOGY_PATTERNS = (
+    "imagine a",
+    "think of a",
+    "like a ",
+    "commercial kitchen",
+    "master chef",
+    "chopping board",
+    "walk-in freezer",
+    "traffic jam",
+)
+
 EXPECTED_ILLUSTRATIONS = (
     "hero_five_plane_flywheel_25d.jpg",
     "plane1_silicon_roofline_25d.jpg",
@@ -62,18 +82,29 @@ ILLUSTRATION_REL_PREFIX = "../research/assets/illustrations/"
 WHITEPAPER_MD_NAME = "SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md"
 SLIDES_MD_NAME = "SCALABLE-AI-CONFERENCE-DECK.md"
 
-_CLICHE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
-    (
-        cliche,
-        re.compile(
-            r"\b" + re.escape(cliche).replace(r"\ ", r"\s+") + r"\b",
-            re.IGNORECASE,
-        ),
-    )
-    for cliche in BANNED_CLICHES
-)
+
+def _compile_phrase_patterns(
+    phrases: tuple[str, ...],
+) -> tuple[tuple[str, re.Pattern[str]], ...]:
+    compiled: list[tuple[str, re.Pattern[str]]] = []
+    for phrase in phrases:
+        if phrase.endswith(" "):
+            body = re.escape(phrase.rstrip()).replace(r"\ ", r"\s+")
+            regex = r"\b" + body + r"\s+"
+        else:
+            body = re.escape(phrase).replace(r"\ ", r"\s+")
+            regex = r"\b" + body + r"\b"
+        compiled.append((phrase, re.compile(regex, re.IGNORECASE)))
+    return tuple(compiled)
+
+
+_CLICHE_PATTERNS = _compile_phrase_patterns(BANNED_CLICHES)
+_VAGUE_PHRASE_PATTERNS = _compile_phrase_patterns(BANNED_VAGUE_PHRASES)
+_ANALOGY_PATTERNS = _compile_phrase_patterns(BANNED_ANALOGY_PATTERNS)
 
 _HTML5_DOCTYPE_RE = re.compile(r"^\s*\ufeff?<!doctype\s+html\s*>", re.IGNORECASE)
+_HTML_STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.IGNORECASE | re.DOTALL)
+_HTML_SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.IGNORECASE | re.DOTALL)
 _SVG_TAG_RE = re.compile(r"<svg\b", re.IGNORECASE)
 _HTML_OPEN_TAG_RE = re.compile(r"<[a-zA-Z][a-zA-Z0-9:-]*\b[^>]*>", re.DOTALL)
 _SLIDE_CLASS_RE = re.compile(r"""\bclass\s*=\s*["'][^"']*\bslide\b[^"']*["']""", re.IGNORECASE)
@@ -87,12 +118,31 @@ _PRODUCTION_AUTH_FALSE_RE = re.compile(r"\bproduction_authorized\s*:\s*false\b",
 _FIVE_WHYS_LABEL_RE = re.compile(r"\b5[-\s]Whys\b", re.IGNORECASE)
 
 
+def _strip_html_style_and_script(html_text: str) -> str:
+    """Strip <style> and <script> blocks from HTML before scanning prose."""
+    cleaned = _HTML_STYLE_BLOCK_RE.sub(" ", html_text)
+    cleaned = _HTML_SCRIPT_BLOCK_RE.sub(" ", cleaned)
+    return cleaned
+
+
 def validate_cliche_free(text: str, label: str) -> list[str]:
     """Return errors for any banned marketing cliches found in text."""
     errors: list[str] = []
     for cliche, pattern in _CLICHE_PATTERNS:
         if pattern.search(text):
             errors.append(f"{label}: contains banned marketing cliche '{cliche}'")
+    return errors
+
+
+def validate_plain_direct_prose(text: str, label: str) -> list[str]:
+    """Return errors for banned marketing cliches, circular vague phrases, or analogy framing."""
+    errors = validate_cliche_free(text, label)
+    for phrase, pattern in _VAGUE_PHRASE_PATTERNS:
+        if pattern.search(text):
+            errors.append(f"{label}: contains banned vague phrase '{phrase}'")
+    for phrase, pattern in _ANALOGY_PATTERNS:
+        if pattern.search(text):
+            errors.append(f"{label}: contains banned analogy phrase '{phrase}'")
     return errors
 
 
@@ -188,7 +238,7 @@ def validate_whitepaper(whitepaper_dir: Path, illustrations_dir: Path) -> dict[s
             errors.append(
                 f"{md_label}: length {md_chars} chars must be > {MIN_WHITEPAPER_MD_CHARS} chars"
             )
-        errors.extend(validate_cliche_free(md_text, md_label))
+        errors.extend(validate_plain_direct_prose(md_text, md_label))
         errors.extend(_validate_planes_and_gates(md_text, md_label))
 
         has_all_why_steps = all(
@@ -209,7 +259,9 @@ def validate_whitepaper(whitepaper_dir: Path, illustrations_dir: Path) -> dict[s
         html_label = str(html_path)
         if not _HTML5_DOCTYPE_RE.match(html_text):
             errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
-        errors.extend(validate_cliche_free(html_text, html_label))
+        errors.extend(
+            validate_plain_direct_prose(_strip_html_style_and_script(html_text), html_label)
+        )
         svg_count = len(_SVG_TAG_RE.findall(html_text))
         if svg_count < MIN_SVG_COUNT:
             errors.append(
@@ -249,7 +301,7 @@ def validate_slides(slides_dir: Path, illustrations_dir: Path) -> dict[str, Any]
             errors.append(
                 f"{md_label}: length {md_chars} chars must be > {MIN_SLIDES_MD_CHARS} chars"
             )
-        errors.extend(validate_cliche_free(md_text, md_label))
+        errors.extend(validate_plain_direct_prose(md_text, md_label))
         errors.extend(_validate_planes_and_gates(md_text, md_label))
 
     slide_count = 0
@@ -262,7 +314,9 @@ def validate_slides(slides_dir: Path, illustrations_dir: Path) -> dict[str, Any]
         html_label = str(html_path)
         if not _HTML5_DOCTYPE_RE.match(html_text):
             errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
-        errors.extend(validate_cliche_free(html_text, html_label))
+        errors.extend(
+            validate_plain_direct_prose(_strip_html_style_and_script(html_text), html_label)
+        )
         slide_count = _count_slides(html_text)
         if slide_count < MIN_SLIDE_COUNT:
             errors.append(
