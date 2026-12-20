@@ -3073,3 +3073,13 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 scripts/validate_course_publishing.py` (exit 0, 0 errors), `python3 -m pytest -v app/backend/tests/test_course_publishing.py` (18/18 passed), CI YAML parse OK, and `git diff --check` clean. All lab figures remain deterministic local simulations (`claims_allowed: false`, `production_authorized: false`); `raw-material/` and `mml/` remain unchanged.
 
 **Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes/Prometheus rollout, and the permissioned held-out operator workload trial.
+
+## 2026-12-20 — Add backend publishing manifest router & allowlisted static serving for Whitepaper, Slides, and 2.5D illustrations
+
+- Added `app/backend/routers/publishing.py` (exported in `app/backend/routers/__init__.py` and mounted in `app/backend/main.py`) exposing:
+  - `GET /api/v1/publishing/manifest` (`Cache-Control: no-store`) returning live SHA-256 digests and byte sizes for `whitepaper/`, `slides/`, `research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md`, all 6 custom 2.5D illustrations, live `validate_course_publishing.validate_all()` status, and explicit false governance gates (`claims_allowed: False`, `production_authorized: False`, `external_idp_verified: False`, `external_worm_custody_verified: False`, `held_out_workload_executed: False`).
+  - Read-only routes `GET /publishing/whitepaper`, `GET /publishing/slides` (rewriting `../research/assets/illustrations/` to `/publishing/assets/illustrations/`), and `GET /publishing/assets/illustrations/{filename:path}` enforced by a strict 6-file allowlist + `GET /publishing/{path:path}` 404 guard against path traversal.
+- Added 9 tests in `app/backend/tests/test_publishing_router.py`.
+- **Validation:** `python3 -m pytest -v app/backend/tests/test_publishing_router.py app/backend/tests/test_platform_diagnostics.py app/backend/tests/test_openapi_contracts.py` (25/25 passed), `python3 scripts/check_openapi_contracts.py` (exit 0, 72 paths / 80 operations, 0 duplicate IDs, 0 warnings), and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
+
+**Next slice:** wire `GET /api/v1/platform/diagnostics` and `GET /api/v1/publishing/manifest` into `PlatformDiagnosticsPanel.tsx` on `VisionaryPage.tsx` and `CommandPalette.tsx`, followed by Playwright Headless Chromium E2E browser verification of `whitepaper/index.html` and `slides/index.html` (plus fixing the mobile `.topbar` overflow caught at `390×844`).
