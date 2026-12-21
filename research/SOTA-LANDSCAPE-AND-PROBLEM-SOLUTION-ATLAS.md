@@ -1,100 +1,208 @@
-# Scalable AI Research Landscape & Problem-Solution Atlas
+# Scalable AI Systems: Plain-Language Research & Problem-Solution Atlas
 
-> **Evidence boundary:** Every topic, subtopic, equation, and quantitative figure below is pinned to local files in this repository (`research/deep-surveys/`, `mml/`, `labs/lab01`–`lab13`, `site/unit-1.html`–`unit-8.html`, and `data/exports/lab-verification-results.json`). All 12 MML packets remain `draft_awaiting_meaning_review` (`claims_allowed: false`). Lab numbers are fixed-input Zero-GPU model calculations, not live multi-node cluster measurements. All external identity, data-rights, custody, held-out execution, and production authorization gates remain `false`.
+> **Evidence and governance boundary:** Every topic, equation, and number below is pinned to local files in this repository. Those files are `research/deep-surveys/`, `mml/`, `labs/lab01`–`lab13`, `site/unit-1.html`–`unit-8.html`, and `data/exports/lab-verification-results.json`. All 12 plain-language concept packets (`mml/`) remain `draft_awaiting_meaning_review` with `claims_allowed: false`. All lab numbers come from fixed-input Zero-GPU math scripts, not live multi-server runs. All external identity, data-rights, custody, held-out test, and production approval gates remain `false`.
 
 ---
 
-## 1. Master Taxonomy: 5 Planes, 8 Course Units, 12 Surveys, 13 Deterministic Labs
+## Start Here: How an AI Text System Works (No Background Needed)
 
-| Plane | Illustrated Course Unit (Static Site) | Deep Research Question ("Why?") | Core Topics & Subtopics | Fundamental Limit | Verified Surveys (`sha256` prefix) & Labs |
+An AI text system predicts the next piece of text from the text it already read. Four plain physical facts explain almost every problem in this field.
+
+1. **Word pieces (tokens):** The system splits text into short chunks of characters or whole words. Every input prompt and every output reply is a list of these word pieces.
+2. **Stored learned numbers (weights):** During training, the system adjusts billions of numbers stored in chip memory. To predict one word piece, the chip multiplies your input numbers by those stored numbers.
+3. **Reading a prompt vs. writing a reply:** Reading your input prompt happens all at once. The chip multiplies many word pieces together and stays busy. Writing a reply happens one word piece at a time. Each new word piece reads billions of stored numbers from main chip memory. It also reads a saved summary of every earlier word piece (the key-value or `KV` cache).
+4. **Six physical and design limits govern every trade-off:**
+   - **Waiting or data movement (`waiting_or_movement`):** Chips finish math far faster than memory wires and cables deliver bytes.
+   - **Fixed memory or capacity walls (`boundary_constraint`):** Chip memory fills up with stored weights, training state, or saved chat history.
+   - **Limited fresh examples (`sample_support`):** Repeating the same training text loses value. Prompts that always fail teach nothing.
+   - **Missing or blurred signal (`information`):** Long raw logs bury useful facts. Plain update steps miss flat directions in the math.
+   - **Delayed or missing checks (`feedback_or_delay`):** Unchecked multi-step jobs multiply errors. Slow workers delay learning updates.
+   - **Proxy checks that diverge from the real goal (`incentive_or_proxy_gap`):** A single refusal rule or noisy grader can be tricked while real risk stays.
+
+---
+
+## 1. Master Map: 5 Planes, 8 Course Units, 12 Surveys, 13 Verified Labs
+
+| Plane | Illustrated Course Unit | Core Question ("Why?") | Plain-Language Topics (Engineering Names) | Fundamental Limit | Pinned Surveys (`sha256` prefix) & Labs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Plane 1: Silicon-Aware Runtime & Kernel Tiling** | `site/unit-1.html` — *Why does a fast chip sit waiting?* | Why do fast GPUs run at under 1% of peak math speed on small batches, and why do fused tiled kernels cut memory traffic without changing math? | Roofline ridge point, HBM vs. SRAM bandwidth, FlashAttention tiling, grouped-GEMM padding waste, SonicMoE tile-aware rounding & IO overlap | `waiting_or_movement` | `roofline-io-and-kernel-tiling.md` (`af0f6422`), `sonicmoe-io-tile-roofline.md` (`41b515df`); `lab01`, `lab10` |
-| **Plane 2: Memory-Bounded Sparse Architecture & 5D Training** | `site/unit-2.html` — *Why can a smaller model still fill the memory?* | Why does long-context KV cache exhaust VRAM faster than weights, and how do latent KV compression and sparse experts decouple compute from memory? | MHA vs. GQA vs. Multi-Head Latent Attention (MLA), hybrid sliding-window/linear attention, fine-grained MoE, auxiliary-loss-free load balancing, FP8 scaling | `boundary_constraint`, `waiting_or_movement` | `moe-latent-kv-and-sparse-long-context.md` (`2feb0cfb`), `deepseek-v3-mla-moe-fp8.md` (`8517f0f9`); `lab02`, `lab11` |
-| **Plane 2: 5D Parallelism & Interconnect Economics** | `site/unit-3.html` — *Why can more machines make training slower?* | Why does splitting one layer across nodes stall on network latency, and how do sharding and microbatching trade memory against bubbles? | Static optimizer/weight state, Data Parallel vs. FSDP/ZeRO sharding, Tensor Parallelism (NVLink vs. InfiniBand), Pipeline Parallelism bubbles, Expert Parallelism | `waiting_or_movement`, `boundary_constraint` | `multi-dimensional-parallelism-and-communication.md` (`cde78e98`); `lab03` |
-| **Plane 2: Pre-Training Scaling, Data & Matrix Optimizers** | `site/unit-4.html` — *Why do teams train smaller models for longer?* | Why does training-only scaling (Chinchilla) misprice models served trillions of times, why does repeated data lose value, and why do matrix optimizers beat scalar updates? | Inference-aware lifecycle scaling, Beyond-Chinchilla T² test-time trade-offs, epoch repetition decay, matrix preconditioning (Muon, MARS / MARS-M variance reduction), W4A16 quantization vs. test-time search | `sample_support`, `information`, `boundary_constraint` | `pretraining-data-scaling-and-matrix-optimizers.md` (`4d3ffa9f`), `beyond-chinchilla-t2-scaling.md` (`bdc0830f`), `mars-muon-optimizers.md` (`b4372df8`); `lab04`, `lab09`, `lab12`, `lab13` |
-| **Plane 3: Asynchronous Reasoning Post-Training (RLVR)** | `site/unit-5.html` — *Why is teaching a model to reason mostly a waiting problem?* | Why do synchronous RL rollouts leave 80%+ of GPUs idle waiting for the longest trace, and why do extreme prompts produce zero learning signal in group-relative RL? | Verifiable-reward RL (RLVR), rollout tail-latency stragglers, sync vs. async/capped rollouts, GRPO zero-advantage collapse, mid-difficulty curriculum scheduling, off-peak GPU leasing | `waiting_or_movement`, `feedback_or_delay`, `sample_support` | `posttraining-rlvr-and-reasoning-inference.md` (`69de355e`); `lab05` |
-| **Plane 4: Disaggregated Serving & Non-GIL Control** | `site/unit-6.html` — *Why does one long prompt make everyone else's chat stutter?* | Why does prompt-reading stall every active reply on a shared GPU, when does KV-transfer bandwidth break disaggregation, and why does a single-threaded Python router starve GPUs? | Prefill-Decode disaggregation, inter-token latency (ITL) tail spikes, 400G RDMA vs. 10G Ethernet KV transfer, radix prefix-cache affinity, non-GIL Go routing, interactive preemption, shadow mirroring | `waiting_or_movement`, `boundary_constraint` | `disaggregated-inference-and-kv-serving.md` (`f1d559bb`); `lab06`; `services/router-go/` |
-| **Plane 5: Agent Harness Compaction & Verification** | `site/unit-7.html` — *Why does a long agent job fail when each step is usually right?* | Why does 90% per-step reliability drop to 12.2% over 20 open-loop steps, and why does feeding raw tool logs into every turn multiply cost and distraction? | Compounding error math ($p^T$), test-verified retry loops, structured context compaction, full retry-attributed cost accounting, shadow circuit breakers | `feedback_or_delay`, `information` | `context-engineering-and-harness-design.md` (`d874ea5f`); `lab07`; `app/backend/shadow_evaluator.py` |
-| **Plane 5: Layered Safety, Tamper Resistance & Custody** | `site/unit-8.html` — *Why is a model's refusal not enough to keep it safe?* | Why does a single refusal layer fail against encoding, indirect prompt injection, and open-weight fine-tuning, and why do local hashes not prove external audit custody? | Layered runtime guardrails (jailbreak, encoding, indirect RAG quarantine, tool allowlists), Tamper-Attack Resistance (TAR) vs. benign accuracy tax, WORM Object-Lock & KMS custody contracts | `incentive_or_proxy_gap`, `boundary_constraint` | `deployment-guardrails-and-open-weight-safety.md` (`d40f3ec5`); `lab08`; `services/guardrails/`, `services/audit_retention/` |
+| **Plane 1: Chip Memory Movement & Block-by-Block Math** | `site/unit-1.html` — *Why does a fast chip sit waiting?* | Why do fast chips use under 1% of their math speed on small batches, and why do fused block calculations cut memory traffic without changing the answer? | Math-to-byte balance point (roofline ridge point), main chip memory (`HBM`) vs. fast on-chip memory (`SRAM`), block-by-block attention (FlashAttention), wasted zero-padding in grouped matrix multiplies (`GEMM`), tile-aligned rounding and overlap (SonicMoE) | `waiting_or_movement` | `roofline-io-and-kernel-tiling.md` (`af0f6422`), `sonicmoe-io-tile-roofline.md` (`41b515df`); `lab01`, `lab10` |
+| **Plane 2A: Shrinking Saved History & Sparse Experts** | `site/unit-2.html` — *Why can a smaller model still fill the memory?* | Why does long conversation history fill chip memory faster than stored weights, and how do compressed history and selective sub-networks separate math from memory? | Standard vs. grouped vs. compressed shared history (`MHA`, `GQA`, `MLA`), mixed short-window and summary attention (hybrid attention), selective sub-networks (fine-grained `MoE`), bias-only load balancing, 8-bit floating-point training (`FP8`) | `boundary_constraint`, `waiting_or_movement` | `moe-latent-kv-and-sparse-long-context.md` (`2feb0cfb`), `deepseek-v3-mla-moe-fp8.md` (`8517f0f9`); `lab02`, `lab11` |
+| **Plane 2B: Multi-Machine Splitting & Network Links** | `site/unit-3.html` — *Why can more machines make training slower?* | Why does splitting one layer across servers stall on cable delay, and how do memory splitting and small batch pipelines trade memory against idle gaps? | Fixed training state, data splitting (`DP`), sharded state splitting (`FSDP`/`ZeRO`), layer-width splitting (`TP` on direct chip links `NVLink` vs. server cables `InfiniBand`), stage-by-stage splitting (`PP`), expert splitting (`EP`) | `waiting_or_movement`, `boundary_constraint` | `multi-dimensional-parallelism-and-communication.md` (`cde78e98`); `lab03` |
+| **Plane 2C: Model Size, Training Length & Update Rules** | `site/unit-4.html` — *Why do teams train smaller models for longer?* | Why does training-only sizing misprice models served trillions of times, why does repeated text lose value, and why do matrix update rules beat single-number steps? | Train-plus-serve sizing (inference-aware scaling), test-time search trade-offs (Beyond-Chinchilla `T²`), repeated-pass decay (epochs), matrix-equalized update rules (Muon, `MARS`/`MARS-M`), 4-bit stored weights (`W4A16`) vs. checked retries (`pass@k`) | `sample_support`, `information`, `boundary_constraint` | `pretraining-data-scaling-and-matrix-optimizers.md` (`4d3ffa9f`), `beyond-chinchilla-t2-scaling.md` (`bdc0830f`), `mars-muon-optimizers.md` (`b4372df8`); `lab04`, `lab09`, `lab12`, `lab13` |
+| **Plane 3: Teaching Models to Reason From Checked Answers** | `site/unit-5.html` — *Why is teaching a model to reason mostly a waiting problem?* | Why do lockstep reasoning runs leave over 80% of chips idle waiting for one slow answer, and why do extreme prompts produce zero learning signal? | Learning from automatic checks (`RLVR`), slow-answer stragglers, lockstep vs. decoupled length-capped runs, all-tied group collapse (`GRPO`), medium-difficulty prompt selection, off-peak chip leasing | `waiting_or_movement`, `feedback_or_delay`, `sample_support` | `posttraining-rlvr-and-reasoning-inference.md` (`69de355e`); `lab05` |
+| **Plane 4: Splitting Prompt Reading From Word Writing** | `site/unit-6.html` — *Why does one long prompt make everyone else's chat stutter?* | Why does reading one long prompt pause every active reply on a shared chip, when does slow cabling break the split, and why does a single-threaded Python router starve chips? | Splitting prompt reading (prefill) from word writing (decode), tail pauses between words (`ITL`), fast 400G direct memory links (`RDMA`) vs. 10G Ethernet, shared-prefix routing, multi-threaded Go routing (no `GIL`), live priority preemption, shadow copies | `waiting_or_movement`, `boundary_constraint` | `disaggregated-inference-and-kv-serving.md` (`f1d559bb`); `lab06`; `services/router-go/` |
+| **Plane 5A: Multi-Step Tool Loops & Cost Tracking** | `site/unit-7.html` — *Why does a long agent job fail when each step is usually right?* | Why does 90% per-step reliability drop to 12.2% over 20 unchecked steps, and why does pasting raw tool logs into every turn multiply cost? | Multiplying step error rates ($p^T$), test-checked retry loops, rolling summary compression (context compaction), full retry-inclusive cost tracking, automatic rollback switches (circuit breakers) | `feedback_or_delay`, `information` | `context-engineering-and-harness-design.md` (`d874ea5f`); `lab07`; `app/backend/shadow_evaluator.py` |
+| **Plane 5B: Layered Safety, Tamper Resistance & Audit Custody** | `site/unit-8.html` — *Why is a model's refusal not enough to keep it safe?* | Why does a single refusal habit fail against encoded text, hidden instructions, and retraining, and why do local hashes not prove external audit custody? | Four-layer runtime checks (trick-prompt, encoding, retrieved-text isolation, tool allowlists), tamper-resistant weights (`TAR`) vs. normal-task cost, write-once storage (`WORM` Object-Lock) and signed key envelopes (`KMS`) | `incentive_or_proxy_gap`, `boundary_constraint` | `deployment-guardrails-and-open-weight-safety.md` (`d40f3ec5`); `lab08`; `services/guardrails/`, `services/audit_retention/` |
 
 ---
 
-## 2. Plane-by-Plane Research Problems, Solution Approaches & Breakpoints
+## 2. Plane-by-Plane Breakdown: Mechanism, Problem, Difficulty, Solution, Breakpoint & Lab Numbers
 
-### Plane 1 — Silicon-Aware Runtime & Kernel Tiling
-- **Subtopics:** Roofline arithmetic intensity, HBM-to-SRAM data movement, FlashAttention online-softmax tiling, MoE grouped-GEMM padding waste, SonicMoE tile-aware token rounding and memory-compute overlap.
-- **Core research problem:** Modern accelerators execute math orders of magnitude faster than they can move bytes from main GPU memory (HBM). In `lab01`, an H100's ridge point is **295.2 FLOP/byte**: at batch size `M = 1`, GEMM utilization drops to **0.3%** because the chip sits waiting for weights; naive single-head attention at 32k tokens materializes a **2.0 GiB** score matrix in HBM; and MoE grouped GEMMs waste **43.3%** of tile compute on zero-padding (`lab01`) or **9.86%** padded tokens (`lab10`).
-- **Solution approaches:**
-  1. **Tiled fused attention (FlashAttention):** Keep `Q/K/V` blocks in fast on-chip SRAM and maintain running softmax statistics instead of writing the full $N \times N$ score matrix to HBM (**28.6×** HBM traffic reduction in `lab01`).
-  2. **Tile-aware token rounding & IO overlap (SonicMoE):** Round expert token counts to hardware tile boundaries and overlap weight/activation movement with compute, raising tile utilization from **90.14% → 98.46%** and cutting activation memory by **45.0%** (`lab10`, **1.77×** grouped-GEMM compute reduction in `lab01`).
-- **Where the solution breaks (disproof condition):** If a workload is already compute-bound at large batch (`M >= 1024`, 100% utilization in `lab01`) or sequence length is short enough that score matrices fit in L2/SRAM, extra tiling complexity yields zero wall-clock gain.
+### Plane 1 — Chip Memory Movement & Block-by-Block Math (Silicon-Aware Runtime & Kernel Tiling)
 
----
-
-### Plane 2 — Memory-Bounded Sparse Architecture, 5D Parallelism & Training Scaling
-- **Subtopics:**
-  - *Memory & sparsity:* Multi-Head Attention (MHA) vs. Grouped-Query Attention (GQA) vs. Multi-Head Latent Attention (MLA), hybrid attention, fine-grained MoE routing skew, auxiliary-loss-free expert balancing, FP8 training.
-  - *Distributed execution:* Data Parallelism (DP), FSDP/ZeRO sharding, Tensor Parallelism (TP), Pipeline Parallelism (PP), Expert Parallelism (EP).
-  - *Scaling laws & optimizers:* Chinchilla compute-optimal scaling, inference-aware lifecycle scaling, Beyond-Chinchilla T² test-time scaling, multi-epoch repetition decay, matrix-preconditioned optimizers (Muon, MARS / MARS-M), W4A16 quantization vs. test-time pass@k co-design.
-- **Core research problems:**
-  1. **Long-context KV explosion & MoE memory/skew:** At 128k context, standard MHA KV cache consumes **240.0 GiB** (`lab02`, **0** concurrent sessions in 40 GiB KV budget). Sparse MoE cuts active FLOPs **10.0×** (30B total / 3B active), but all **55.9 GiB** of weights still sit in VRAM, and imbalanced routing creates a **2.31×** straggler slowdown (`lab02`). Auxiliary balancing penalties fight the language-modeling objective (`0.16` residual error in `lab11`).
-  2. **Interconnect & pipeline stalls:** A 70B model holds **1,043.1 GiB** of static training state (`lab03`). Running 8-way TP over InfiniBand takes **18.79 ms** of communication against **7.17 ms** of layer compute (**2.62×** stall ratio), whereas NVLink takes **2.09 ms**. Small microbatch counts (`M = 8` on PP=8) waste **46.7%** of time in pipeline bubbles.
-  3. **Training-only scaling blindness & optimizer ill-conditioning:** Optimizing only pre-training FLOPs (Chinchilla `D/N ≈ 69.9` at 10B in `lab04`) ignores 20T+ serving tokens. Repeating 1T unique tokens for 8 epochs yields only **6.59T** effective tokens (`0.82` efficiency in `lab04`). Scalar step sizes stall along flat curvature directions (`0.1492` vs. `0.0083` loss in `lab04`).
-- **Solution approaches:**
-  1. **Latent KV & hybrid sparsity:** MLA compresses KV cache **28.4×** (`8.44 GiB` at 128k in `lab02`; **56.89×** / `2.145 GiB` at 32k in `lab11`), and hybrid attention reaches `3.05 GiB` (**13** concurrent 128k sessions). Auxiliary-loss-free bias updates cut residual objective error from `0.16` to `3e-6` (`lab11`).
-  2. **Topology-matched 5D parallelism:** Keep TP strictly inside NVLink nodes, shard static state across 64 GPUs with FSDP (**16.3 GiB/GPU**, fits 80 GiB in `lab03`), and scale microbatches (`M = 64`) to shrink PP bubbles to **9.9%**.
-  3. **Inference-aware & test-time scaling + matrix optimizers:** Over-train smaller models (`3B` at `D/N = 1560.2` saves **2.16×** total lifecycle compute in `lab04`; `8B @ 15T` beats `70B @ 20N` by **1.15×** total lifecycle compute in `lab12`). Pair W4A16 quantization (raising interactive batch utilization from **21.7% → 86.7%**) with compact-model pass@k verification (**12.9×** lower cost per verified success in `lab09`, dropping to **60.3%** proxy pass rate if verifier noise rises). Use variance-reduced / matrix-equalized updates (MARS-M, Muon: `lab04`, `lab13`).
-- **Where the solutions break:** Over-training loses its advantage if total lifetime serving demand is low (`<= 0.1T` tokens in `lab04`); TP across slow inter-node links stalls immediately; compact pass@k loses its cost edge if attempt cost ratio exceeds the verifier's precision gain (`lab09`).
+- **What is physically happening:** A modern graphics chip (`GPU`) has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
+- **Why this is a problem:** Math units finish calculations hundreds of times faster than main memory delivers bytes. Serving one user loads billions of weights for a tiny bit of math. Almost all math units sit idle. Standard attention also writes a giant score table to main memory. Sparse expert layers waste math blocks on empty zero-padding.
+- **Why it is hard:** You cannot drop math steps without changing the final answer. Simple software writes every intermediate table back to slow main memory. Uneven token counts across experts also fail to match fixed hardware block sizes.
+- **Why the solution works:**
+  1. **Block-by-block fused attention (FlashAttention):** Load small query, key, and value blocks into fast on-chip memory (`SRAM`). Track running normalization totals on chip. The full score table never touches main memory, and the math stays exact.
+  2. **Tile-aligned rounding and overlap (SonicMoE):** Round each expert's token count to match hardware block sizes. Fetch the next block of weights while computing the current block. Fewer math cycles go to zero-padding, and fewer intermediate values need storage.
+- **Where it breaks (disproof condition):** Large batches (`M >= 1024`) already hit **100%** chip math use (`lab01`). Very short prompts already fit inside fast on-chip memory. In both cases, extra block-splitting adds code complexity with zero time saved.
+- **Verified local lab numbers (`lab01`, `lab10`):**
+  - H100 balance point (ridge point): **295.2** math operations per byte (`FLOP/byte`) (`lab01`).
+  - Small-batch matrix multiply (`M = 1`): chip math use drops to **0.3%** (`lab01`).
+  - Standard single-head attention at 32k word pieces: writes a **2.0 GiB** score table (`lab01`).
+  - Block-by-block fused attention (FlashAttention): cuts main-memory byte traffic by **28.6×** (`lab01`).
+  - Sparse expert grouped matrix multiplies: waste **43.3%** of tile math (`lab01`) and **9.86%** padded word pieces (`lab10`).
+  - Tile-aligned rounding and overlap (SonicMoE): raises tile use from **90.14% to 98.46%** (`lab10`). It cuts stored intermediate values (activation memory) by **45.0%** (`lab10`) and cuts grouped math by **1.77×** (`lab01`).
 
 ---
 
-### Plane 3 — Asynchronous Reasoning Post-Training (RLVR)
-- **Subtopics:** Verifiable-reward RL (code/math tests), long-tail reasoning rollouts, synchronous barrier stalls, GRPO zero-advantage collapse, mid-difficulty curriculum filtering, off-peak GPU leasing.
-- **Core research problem:** In synchronous RLVR, every GPU in a batch waits for the single longest chain-of-thought trace before the gradient step begins. In `lab05`, a `16,000`-token straggler against a `3,172.5`-token mean leaves GPUs **80.2% idle**, with rollouts consuming **99.2%** of wall-clock step time. Meanwhile, in group-relative RL (`G = 8`), prompts that almost always fail (`p = 0.05`) produce **66.3%** zero-advantage groups with zero learning signal.
-- **Solution approaches:**
-  1. **Length-capped & asynchronous rollout engines:** Cap or decouple rollout generation from weight updates, raising utilization to **55.3%** and delivering a **3.91×** step speedup (`lab05`).
-  2. **Mid-difficulty curriculum prioritization:** Route RLVR compute toward prompts near `p ≈ 0.45`, cutting zero-advantage group waste from **66.3% → 1.0%** (`lab05`), and lease spare serving GPUs only when interactive queues are empty (`services/orchestrator/` + `services/router-go/`).
-- **Where the solution breaks:** Excessive policy staleness in async rollouts destabilizes updates, and missing/noisy verifiers turn RLVR into reward hacking (`incentive_or_proxy_gap`).
+### Plane 2 — Memory-Bounded Sparse Models, Multi-Machine Training & Scaling Economics
+
+#### Plane 2A — Shrinking Saved History & Using Selective Sub-Networks (Sparse Architecture)
+
+- **What is physically happening:** While writing a reply, the model stores a numeric summary for every earlier word piece (the `KV` cache). That avoids re-reading the whole chat on every new word. In selective-expert models (Mixture of Experts, or `MoE`), a router sends each word piece to only a few sub-networks.
+- **Why this is a problem:** On long chats, saved history grows with length and fills chip memory faster than weights. Selective-expert models still hold every expert's weights in chip memory. If too many words route to one expert, other workers wait for that slow expert.
+- **Why it is hard:** Deleting old history loses facts from earlier in the prompt. Adding penalty terms to force even expert usage fights the main text-prediction goal and leaves leftover error.
+- **Why the solution works:**
+  1. **Compressed shared history and mixed attention (`MLA` and hybrid attention):** Project history into a smaller shared vector before saving it (Multi-Head Latent Attention, `MLA`). Or pair short local windows with compact running summaries (hybrid attention). Both shrink stored bytes per word piece so many long chats fit on one chip.
+  2. **Bias-only load balancing and 8-bit math (`FP8`):** Adjust small routing bias offsets between steps instead of adding a competing loss penalty. Load evens out without distorting text predictions. Using 8-bit floating-point math (`FP8`) further shrinks memory traffic during training.
+- **Where it breaks (disproof condition):** Sparse experts cannot save memory if all stored weights do not fit on the chip. Heavy history compression fails when a task needs exact recall of every fine detail in a long prompt.
+- **Verified local lab numbers (`lab02`, `lab11`):**
+  - Standard full attention (`MHA`) at 128k word pieces: **240.0 GiB** of saved history (`lab02`). That leaves **0** concurrent sessions in a 40 GiB budget.
+  - Compressed shared history (`MLA`): shrinks history **28.4×** to **8.44 GiB** at 128k word pieces (`lab02`). At 32k word pieces, it shrinks history **56.89×** to **2.145 GiB** (`lab11`).
+  - Mixed short-window and summary attention (hybrid attention): drops saved history to **3.05 GiB** (`lab02`). That fits **13** concurrent 128k sessions.
+  - Selective experts (`MoE`, 30B total / 3B active): cuts active math **10.0×** (`lab02`). All **55.9 GiB** of weights stay in chip memory, and skewed routing causes a **2.31×** slow-worker wait (`lab02`).
+  - Bias-only load balancing (auxiliary-loss-free): cuts leftover objective error from **0.16** to **3e-6** (`lab11`).
+
+#### Plane 2B — Splitting Training Across Many Chips & Network Links (5D Parallelism)
+
+- **What is physically happening:** Training stores weights, gradients, and optimizer running states—far more bytes than one chip holds. Teams split work across five axes. They copy the model across data (`DP`), split stored state across chips (`FSDP`/`ZeRO`), slice single layers (`TP`), chain layers in stages (`PP`), and place experts on separate chips (`EP`).
+- **Why this is a problem:** Splitting one layer across separate servers forces chips to send partial sums over cables on every layer. When sending takes longer than math, adding machines slows training down. Stage-by-stage pipelines also leave chips idle at batch start and end (pipeline bubbles).
+- **Why it is hard:** Direct links inside one server (`NVLink`) move bytes far faster than cables between servers (`InfiniBand`). Every split lowers memory per chip but adds waiting time or cable traffic.
+- **Why the solution works:** Match each split to physical cable speed. Keep layer-width splitting (`TP`) strictly inside one server over direct links (`NVLink`). Split fixed training state across many chips (`FSDP`) to stay under chip memory limits. Feed many small sub-batches (microbatches) into stage pipelines (`PP`) to shrink idle gaps.
+- **Where it breaks (disproof condition):** Layer-width splitting (`TP`) across slow inter-server cables stalls right away. Stage-by-stage splitting (`PP`) wastes nearly half of chip time when batch counts stay small.
+- **Verified local lab numbers (`lab03`):**
+  - Fixed training state for a 70B model: **1,043.1 GiB** total (`lab03`).
+  - Splitting state across 64 chips (`FSDP`): **16.3 GiB per chip**, fitting inside 80 GiB (`lab03`).
+  - 8-way layer-width split (`TP`) over server cables (`InfiniBand`): **18.79 ms** sending vs. **7.17 ms** math (**2.62×** stall ratio) (`lab03`). Direct intra-server links (`NVLink`) take **2.09 ms**.
+  - 8-stage pipeline (`PP = 8`): small sub-batches (`M = 8`) waste **46.7%** of time in idle gaps (`lab03`). Raising to `M = 64` shrinks idle gaps to **9.9%**.
+
+#### Plane 2C — Choosing Model Size, Training Length, Data Freshness & Update Rules
+
+- **What is physically happening:** Teams pick a model size, a training word-piece count, a pass count over text (epochs), and a weight update rule. After training, the model may serve trillions of word pieces. Teams can also compress stored weights to 4 bits (`W4A16`) or run checked retries (`pass@k`).
+- **Why this is a problem:** Sizing a model only to minimize training math (Chinchilla balance) creates a costly model for daily serving. Repeating the same text across many passes yields shrinking gains. Plain per-number update rules stall along flat directions in weight space.
+- **Why it is hard:** Total lifetime cost depends on future user traffic, not just training math. Fresh high-quality text is finite. Checking multiple answers only pays off when the checker reliably separates right from wrong.
+- **Why the solution works:**
+  1. **Train smaller models longer:** Spend extra training math on a smaller model. Every future user reply then reads fewer stored weights from chip memory.
+  2. **Compress weights and verify compact attempts:** Store weights in 4 bits while keeping active math in 16 bits (`W4A16`). That cuts memory-read waits. Pair a smaller model with checked retries (`pass@k`) when an accurate verifier exists.
+  3. **Equalize update directions:** Use matrix-level preconditioning and variance reduction (`Muon`, `MARS` / `MARS-M`). Weight updates then move steadily across both steep and flat directions.
+- **Where it breaks (disproof condition):** Training a smaller model longer loses its advantage when lifetime serving volume is low (`<= 0.1T` word pieces in `lab04`). Compact checked retries (`pass@k`) fail when attempt cost exceeds checker precision or when noisy checkers approve wrong answers (`lab09`).
+- **Verified local lab numbers (`lab04`, `lab09`, `lab12`, `lab13`):**
+  - Training-only balance (Chinchilla): `D/N ≈ 69.9` at 10B weights ignores 20T+ serving word pieces (`lab04`).
+  - Training a smaller **3B** model longer (`D/N = 1560.2`): cuts total train-plus-serve math by **2.16×** (`lab04`).
+  - Training an **8B** model on **15T** word pieces vs. **70B** at `20N`: saves **1.15×** total lifecycle math (`lab12`).
+  - Repeating 1T unique word pieces for 8 passes (epochs): yields **6.59T** effective word pieces (**0.82** efficiency) (`lab04`).
+  - Matrix-equalized updates vs. scalar step sizes: **0.0083** loss vs. **0.1492** loss (`lab04`). Variance-reduced matrix updates (`MARS-M`, `Muon`) are verified in `lab04` and `lab13`.
+  - 4-bit stored weights (`W4A16`): raises interactive batch chip use from **21.7% to 86.7%** (`lab09`).
+  - Compact checked retries (`pass@k`): cuts cost per verified success by **12.9×** (`lab09`). Under rising verifier noise, proxy pass rate drops to **60.3%** (`lab09`).
 
 ---
 
-### Plane 4 — Disaggregated Serving, KV-Cache Scheduling & Non-GIL Control
-- **Subtopics:** Prefill vs. decode compute profiles, head-of-line blocking, 400G RDMA vs. 10G Ethernet KV handoff, radix prefix-cache affinity, non-GIL Go data-plane routing, W3C `traceparent` tracing, real SSE TTFT/TPOT accounting, non-blocking shadow mirroring, vLLM/SGLang telemetry adaptation.
-- **Core research problem:** Prompt-reading (prefill) is compute-heavy and runs in one burst, while token-writing (decode) is memory-bandwidth-bound and latency-sensitive. Sharing one GPU causes a 320 ms prefill burst to spike active users' p99 inter-token latency from **18.0 ms → 338.0 ms** (`lab06`). Separately, a single-core Python GIL router starves downstream GPUs by **62.5%** (`lab06`).
-- **Solution approaches:**
-  1. **Prefill-Decode disaggregation over fast fabrics:** Split prefill and decode pools over 400G RDMA (**80.5 ms** KV transfer for 16k tokens, cutting p99 ITL **18.8×** to **18.0 ms** in `lab06`).
-  2. **Auto-collapse on slow links + non-GIL Go router:** Automatically collapse back to colocated mode when link bandwidth drops (10G Ethernet takes **3,221.2 ms**, breaking disaggregation in `lab06`). Run radix prefix-cache routing, live atomic interactive preemption of RLVR leases, W3C `traceparent` propagation, SSE token/TTFT/TPOT accounting, and non-blocking shadow mirroring in Go (`services/router-go/`, **2.43×** throughput over GIL routing in `lab06`, >97k–100k local mock routes/sec in `go test -race`).
-- **Where the solution breaks:** Disaggregation hurts latency whenever prompts are tiny (<1 ms prefill) or interconnect bandwidth cannot move the KV cache faster than recomputing prefill (`kv_transfer_ms > prefill_ms`).
+### Plane 3 — Teaching Models to Reason From Checked Answers (Asynchronous RLVR)
+
+- **What is physically happening:** To improve math and code reasoning, the model writes several step-by-step answers per prompt. An automated test or math checker grades each answer as right or wrong (Reinforcement Learning with Verifiable Rewards, or `RLVR`). The update raises the odds of winning traces and lowers the odds of failing ones.
+- **Why this is a problem:** Some prompts trigger very long reasoning chains while most finish fast. In lockstep training, every chip waits for the single longest trace before updating weights. In group-comparison training (`GRPO`), if every attempt fails or succeeds together, all scores tie and yield zero learning signal.
+- **Why it is hard:** Reasoning length cannot be known before generation ends. Removing the lockstep wait lets older workers submit traces made by outdated weights, which can destabilize updates.
+- **Why the solution works:**
+  1. **Length caps and decoupled rollout workers:** Cap runaway traces and decouple answer generation from weight updates. Fast workers start the next prompt right away instead of sitting idle.
+  2. **Medium-difficulty prompt filtering and spare-chip leasing:** Route compute to prompts the model solves roughly half the time. Groups then contain both right and wrong answers. Lease idle serving chips only when live user queues are empty (`services/orchestrator/` + `services/router-go/`).
+- **Where it breaks (disproof condition):** Large version gaps in decoupled workers make traces too stale and destabilize learning. Missing or noisy checkers turn training into reward gaming (`incentive_or_proxy_gap`).
+- **Verified local lab numbers (`lab05`):**
+  - Lockstep straggler wait: one **16,000**-word-piece trace against a **3,172.5**-word-piece mean leaves chips **80.2% idle** (`lab05`). Answer generation consumes **99.2%** of wall-clock step time.
+  - Capped decoupled rollouts: raises chip use to **55.3%** and speeds up each step by **3.91×** (`lab05`).
+  - Group-relative zero-signal collapse (`G = 8`): prompts with a **5%** pass rate (`p = 0.05`) produce **66.3%** all-tied groups (`lab05`).
+  - Medium-difficulty selection (`p ≈ 0.45`): cuts zero-signal group waste from **66.3% to 1.0%** (`lab05`).
 
 ---
 
-### Plane 5 — Agent Harness Compaction, Verification & Layered Deployment Safety
-- **Subtopics:** Multi-step error compounding, deterministic test-verified retry loops, context compaction, full retry-attributed cost evaluation with Wilson 95% CIs & reversible circuit breakers, 4-layer runtime guardrails, open-weight tamper resistance (TAR), tenant-scoped OIDC review, WORM Object-Lock & KMS custody contracts.
-- **Core research problems:**
-  1. **Compounding failures & context bloat:** At 90% per-step reliability, a 20-step open-loop agent succeeds only **12.2%** of the time ($0.9^{20}$), while replaying raw logs burns **325,000** prompt tokens (`lab07`).
-  2. **Single-layer refusal bypasses & open-weight fragility:** Base refusal alone suffers **37.5%** average bypass across jailbreak, encoding, indirect RAG injection, and tool-misuse probes (`lab08`). For open-weight releases, standard RLHF refusal collapses to **3.6%** survival after just 50 fine-tuning steps (`lab08`).
-  3. **Unattributed retries & local-only audit logs:** Reporting only winning-attempt token cost hides retry and guardrail-blocked spend; local SQLite hashes alone cannot prove external durability or prevent rollback.
-- **Solution approaches:**
-  1. **Verified retry harnesses + structured compaction:** Pair deterministic test verifiers with rolling state compaction, lifting 20-step task success **7.24×** (**12.2% → 88.0%**), cutting prompt tokens **6.5×** (`325k → 50k`), and reducing cost per verified success **40.9×** (`lab07`).
-  2. **Retry-attributed shadow evaluation & reversible circuit breakers:** Attribute full retry + blocked-attempt cost with Wilson 95% confidence intervals and trip automatic rollback recommendations when TTFT, cost multiplier, guardrail block rate, or error budgets breach (`app/backend/shadow_evaluator.py`).
-  3. **Layered runtime guardrails + TAR + WORM/KMS custody contracts:** Stack input, encoding, indirect-RAG quarantine, and tool-allowlist checks to cut hosted bypass **20.6×** (**37.5% → 1.8%** in `lab08`; `services/guardrails/`). For open weights, Tamper-Attack Resistance preserves **64.1%** survival at 200 fine-tuning steps at a **10.6%** benign accuracy tax (`lab08`). Enforce monotonic create-only checkpoint publication and KMS-signed envelopes via `services/audit_retention/custody_adapters.py` while keeping all external durability/production gates `false` until real owner-provisioned custody exists.
-- **Where the solutions break:** If tasks are single-step (`T = 1`) or lack an objective verifier, retry loops add cost without reliable error detection; for open weights, no weight-level defense provides an absolute guarantee against arbitrary white-box retraining.
+### Plane 4 — Separating Prompt Reading From Word Writing & Fast Request Routing (Disaggregated Serving)
+
+- **What is physically happening:** Live serving runs two different physical jobs. Reading a new prompt (prefill) runs heavy math across thousands of word pieces in one burst. Writing a reply (decode) outputs one word piece at a time and needs steady spacing between words (inter-token latency, or `ITL`). A router directs incoming requests to chips and streams replies back.
+- **Why this is a problem:** When prompt reading and word writing share one chip, a long prompt pauses every active user's reply. Separately, a single-threaded Python router locked by the Global Interpreter Lock (`GIL`) cannot dispatch requests fast enough. Downstream chips then sit starved of work.
+- **Why it is hard:** Splitting prompt reading and word writing across chip pools requires sending saved conversation history (`KV` cache) over the network. On slow cables, copying that history takes far longer than simply re-reading the prompt locally.
+- **Why the solution works:**
+  1. **Split pools over fast direct memory links (`400G RDMA`) with automatic fallback:** Run prompt reading and word writing on separate pools when **400G RDMA** ships saved history in tens of milliseconds. Automatically collapse back to shared mode whenever link speed drops.
+  2. **Multi-threaded Go routing (`services/router-go/`):** Replace single-threaded Python routing with Go to remove the `GIL` ceiling. Route repeated prompts to chips holding matching prefixes (radix prefix-cache affinity). Immediately reclaim leased reasoning chips when live users arrive (atomic preemption). Carry W3C `traceparent` IDs, measure real streaming timing (`SSE`, `TTFT`, `TPOT`), and mirror test traffic without blocking live replies.
+- **Where it breaks (disproof condition):** Splitting pools hurts delay on tiny prompts (under **1 ms** to read). It also breaks whenever network transfer takes longer than local reading (`kv_transfer_ms > prefill_ms`), as on 10G Ethernet.
+- **Verified local lab numbers (`lab06` and `services/router-go/`):**
+  - Shared-chip stall: a **320 ms** prompt burst pushes 99th-percentile wait between words (`p99 ITL`) from **18.0 ms to 338.0 ms** (`lab06`).
+  - Split pools over **400G RDMA**: transfers 16k word pieces of saved history in **80.5 ms** (`lab06`). That cuts `p99 ITL` **18.8×** back to **18.0 ms**.
+  - Split pools over **10G Ethernet**: transfer takes **3,221.2 ms**, breaking the split and forcing auto-collapse (`lab06`).
+  - Single-threaded Python `GIL` router: starves downstream chips by **62.5%** (`lab06`).
+  - Multi-threaded Go router (`services/router-go/`): delivers **2.43×** higher routing rate than the `GIL` router (`lab06`). Local tests exceed **97k–100k** mock routes per second under `go test -race`.
 
 ---
 
-## 3. Three-Lens Reality Check (Where Hype Diverges From First Principles)
+### Plane 5 — Multi-Step Tool Loops, Cost Tracking, Layered Safety & Tamper Resistance
 
-Full contradiction entries are maintained in `findings/CONTRADICTIONS-AND-GAPS.md` and `findings/BY-LIMIT.md`. Five recurring gaps span the stack:
-1. **Peak TFLOPS vs. Memory Roofline:** Lab headlines quote peak dense FLOPs, but small-batch interactive decoding sits deep in the memory-bound regime (`0.3%` utilization at `M = 1`).
-2. **Active MoE FLOPs vs. Total VRAM & Routing Skew:** Cutting active FLOPs 10× does not cut static weight VRAM, and skewed expert loads create straggler ceilings.
-3. **Training-Only Chinchilla vs. Serving-Lifetime Compute:** A model that looks optimal at training end can cost >2× more over a 20T-token serving lifetime than a smaller over-trained model.
-4. **Disaggregation Everywhere vs. Fabric Bandwidth:** Splitting prefill and decode speeds up serving 18.8× on 400G RDMA, yet fails catastrophically on 10G Ethernet.
-5. **Model Refusal & Local Hashes vs. System-Level Safety & Custody:** Refusal alone is bypassed 37.5% of the time in synthetic probes, and local self-signed hashes never substitute for independently administered WORM custody, real enterprise OIDC, and owner-reviewed held-out trials.
+#### Plane 5A — Multi-Step Tool Loops & Full Cost Accounting (Agent Harness)
+
+- **What is physically happening:** An automated agent runs a chain of steps—reading files, calling tools, and editing outputs—to finish a job. Each turn passes prior context back into the model. Failed steps trigger retries or safety blocks.
+- **Why this is a problem:** Small per-step errors multiply over long chains. At 90% per-step reliability, 20 unchecked steps succeed only **12.2%** of the time ($0.9^{20}$). Pasting full raw tool logs on every turn balloons prompt length and spend. Counting only the winning attempt hides retry and blocked-attempt cost.
+- **Why it is hard:** Blindly trimming history can delete needed error messages or rules. Retrying without an objective check simply repeats guesses while burning tokens.
+- **Why the solution works:**
+  1. **Test-checked retry loops and rolling summaries:** Run a deterministic test check after each step and retry only failed steps. Compact older tool logs into short structured state summaries.
+  2. **Retry-inclusive shadow checks and rollback switches (`app/backend/shadow_evaluator.py`):** Count every retry and blocked attempt in total cost with Wilson 95% confidence intervals. Automatically recommend rollback when `TTFT`, cost multiplier, guardrail block rate, or error rate crosses its budget.
+- **Where it breaks (disproof condition):** On single-step jobs (`T = 1`) or tasks without an objective check, retry loops add cost without reliable error detection.
+- **Verified local lab numbers (`lab07`):**
+  - 20-step unchecked loop at 90% per-step reliability: **12.2%** task success and **325,000** prompt word pieces burned (`lab07`).
+  - Test-checked retry loop with rolling compaction: lifts 20-step task success **7.24×** (**12.2% to 88.0%**) (`lab07`). It cuts prompt word pieces **6.5×** (**325k to 50k**) and lowers cost per verified success **40.9×** (`lab07`).
+
+#### Plane 5B — Layered Runtime Safety, Tamper Resistance & External Audit Custody
+
+- **What is physically happening:** Deployed models face deliberate attacks: trick prompts (jailbreaks), encoded text, hidden instructions inside retrieved documents (indirect `RAG` injection), and unsafe tool calls. When stored weights are released publicly (open weights), an attacker can retrain them directly. Operators also keep audit logs to prove what ran and when.
+- **Why this is a problem:** Relying on built-in model refusal alone leaves wide bypass gaps. For open-weight models, a few dozen retraining steps strip away standard refusal training. For audit logs, hashes kept only in local SQLite can be altered or rolled back by anyone controlling that machine.
+- **Why it is hard:** Extra safety filters and tamper-resistant weight updates can reject harmless user requests. Software running inside one server cannot by itself prove independent external custody.
+- **Why the solution works:**
+  1. **Four-layer runtime checks (`services/guardrails/`):** Stack separate checks for input trick prompts, encoded payloads, isolated retrieved text, and strict tool allowlists. No single bypass reaches a dangerous tool call.
+  2. **Tamper-resistant weight training (`TAR`):** Train open weights so harmful retraining degrades refusal slowly instead of collapsing right away, accepting a measured drop on normal tasks.
+  3. **Write-once custody contracts (`services/audit_retention/custody_adapters.py`):** Enforce create-only write-once storage (`WORM` Object-Lock), key-signed envelopes (`KMS`), and tenant-scoped identity review (`OIDC`). Keep all external durability and production gates `false` until real external owner systems are connected.
+- **Where it breaks (disproof condition):** For publicly released weights, no weight-level defense gives an absolute guarantee against unlimited white-box retraining. Local self-signed logs never prove external tamper resistance.
+- **Verified local lab numbers (`lab08`):**
+  - Base refusal alone: **37.5%** average bypass rate across jailbreak, encoding, indirect `RAG` injection, and tool-misuse probes (`lab08`).
+  - Four-layer runtime guardrails (`services/guardrails/`): cuts hosted bypass **20.6×**, from **37.5% to 1.8%** (`lab08`).
+  - Standard open-weight refusal training (`RLHF`): drops to **3.6%** survival after **50** retraining steps (`lab08`).
+  - Tamper-resistant weight training (`TAR`): preserves **64.1%** survival after **200** retraining steps, at a **10.6%** normal-task accuracy cost (`lab08`).
 
 ---
 
-## 4. Verification & Gate Status
+## 3. Hype vs. Reality: Five Recurring Gaps Across the Stack
 
-- **Static Course Site (`site/`):** All 8 illustrated, plain-language units (`site/unit-1.html`–`unit-8.html`), `site/index.html`, and `site/sources.html` rebuilt from `signal-desk-ui` (`cca78029`), passing 65/65 kit quality/plain-language/visual/axe tests and 40/40 Playwright checks.
-- **Live Operator Workbench (`app/frontend/` + `app/backend/`):** Surfaces all 13 papers, 13 deterministic Zero-GPU labs (`lab01`–`lab13`), 12 MML packets (`draft_awaiting_meaning_review`, `claims_allowed: false`), 36 NotebookLM files, interactive Flywheel/Tradeoff/Learning/Atlas views, and tenant-scoped review workflows.
-- **Production & External Gates:** `data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized` remain strictly `false` pending real external owner evidence.
+Full contradiction records live in `findings/CONTRADICTIONS-AND-GAPS.md` and `findings/BY-LIMIT.md`. Five recurring gaps appear across academic theory, research labs, and live production:
+
+1. **Peak chip math speed vs. memory-wire limit:** Spec sheets headline peak dense math speed (`TFLOPS`). Single-user word writing still sits deep in the memory-bound zone (**0.3%** chip math use at `M = 1` in `lab01`).
+2. **Active expert math vs. total chip memory and uneven load:** Cutting active math **10×** with selective experts does not cut stored weight memory (**55.9 GiB** stays loaded). Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
+3. **Training-only sizing vs. lifetime serving cost:** A model sized only for training math (Chinchilla) can cost over **2×** more across 20T serving word pieces than a smaller model trained longer (**2.16×** savings in `lab04`).
+4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing cuts tail pauses **18.8×** over **400G RDMA**. It breaks completely over **10G Ethernet** (**3,221.2 ms** transfer in `lab06`).
+5. **Model refusal and local hashes vs. system safety and external custody:** Built-in refusal fails **37.5%** of synthetic probes (`lab08`). Local self-signed hashes never replace independent write-once storage (`WORM`), real enterprise identity (`OIDC`), and owner-reviewed held-out trials.
+
+---
+
+## 4. Open Frontier Problems Still Unsolved
+
+Across all five planes, five hard problems remain open at the research frontier:
+
+1. **Single-user chip underuse (`Plane 1`):** Even with fused block attention and 4-bit weights, reading billions of stored numbers per word keeps interactive serving bound by memory wires.
+2. **Total memory vs. active math in sparse models (`Plane 2`):** Selective experts cut active math per word, yet inactive experts still fill chip memory and stay sensitive to shifting user topics.
+3. **Policy staleness and noisy checkers in reasoning training (`Plane 3`):** Decoupled reasoning loops recover idle chip time, but large version gaps destabilize updates and flawed checkers reward shortcuts.
+4. **Cable-speed thresholds for split serving (`Plane 4`):** Splitting prompt reading from word writing requires fast direct memory fabrics (`400G RDMA`), leaving clusters on slower links exposed to prompt-burst stalls.
+5. **White-box retraining of open weights and real external custody (`Plane 5`):** Tamper-resistant training slows harmful fine-tuning at a **10.6%** normal-task tax, yet no weight-only defense survives unlimited white-box retraining. Real production safety still requires independent external custody and held-out human review.
+
+---
+
+## 5. Verification & Governance Gate Status
+
+- **Static Course Site (`site/`):** All 8 illustrated plain-language units (`site/unit-1.html`–`unit-8.html`), `site/index.html`, and `site/sources.html` were rebuilt from `signal-desk-ui` (`cca78029`). They pass **65/65** kit quality, plain-language, visual, and accessibility (axe) tests plus **40/40** Playwright checks.
+- **Live Operator Workbench (`app/frontend/` + `app/backend/`):** Surfaces all **13** papers, **13** deterministic Zero-GPU labs (`lab01`–`lab13`), and **12** plain-language concept packets (`mml/`, `draft_awaiting_meaning_review`, `claims_allowed: false`). It also includes **36** NotebookLM files, interactive Flywheel/Tradeoff/Learning/Atlas views, and tenant-scoped review workflows.
+- **Production and External Gates:** `data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized` remain strictly `false` pending real external owner evidence.
