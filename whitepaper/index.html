@@ -366,6 +366,51 @@
     }
     .start-card p { font-size: 0.92rem; margin: 0; color: var(--ink-muted); }
 
+    /* Plain-English Word Key Grid */
+    .word-key-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 4px;
+    }
+    .word-key-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--terracotta);
+      border-radius: 8px;
+      padding: 13px 16px;
+      min-width: 0;
+    }
+    .word-key-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      margin-bottom: 6px;
+    }
+    .word-key-term {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      background: var(--terracotta-soft);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 7px;
+    }
+    .word-key-plain {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .word-key-card p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+      color: var(--ink-muted);
+    }
+
     /* Limit Pills */
     .limit-pills {
       display: flex;
@@ -637,7 +682,7 @@
       .toc { position: static; max-height: none; }
       .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col, .start-grid { grid-template-columns: 1fr; }
+      .two-col, .start-grid, .word-key-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
       .topbar { padding: 10px 14px; }
@@ -669,7 +714,7 @@
       .topbar, .toc { display: none !important; }
       .shell { display: block; max-width: 100%; padding: 0; }
       .hero, section.card { box-shadow: none; border: 1px solid #cccccc; page-break-inside: avoid; margin-bottom: 16pt; }
-      figure.editorial-fig, .chart-card, .whys-chain, .two-col, .evidence-strip, .start-grid { break-inside: avoid; page-break-inside: avoid; }
+      figure.editorial-fig, .chart-card, .whys-chain, .two-col, .evidence-strip, .start-grid, .word-key-grid { break-inside: avoid; page-break-inside: avoid; }
       figure.editorial-fig img { max-height: 280px; }
     }
   </style>
@@ -714,6 +759,7 @@
       <div class="toc-title">Whitepaper Map</div>
       <ul>
         <li><a href="#synthesis">Executive Summary</a></li>
+        <li><a href="#word-key">Before You Read: Word Key</a></li>
         <li><a href="#start-here">Start Here: No Background Needed</a></li>
         <li><a class="toc-sub" href="#glossary">Plain Words → Engineering Terms</a></li>
         <li><a href="#plane1">Plane 1: Chip Memory &amp; Blocks</a></li>
@@ -919,6 +965,123 @@
               <text x="786" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">incentive_or_proxy_gap</text>
             </g>
           </svg>
+        </div>
+      </section>
+
+      <!-- BEFORE YOU READ: PLAIN-ENGLISH WORD KEY -->
+      <section class="card" id="word-key">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Before You Read · Zero Background Needed</div>
+            <h2>Before You Read: Plain-English Word Key (Zero Background Needed)</h2>
+          </div>
+          <div class="limit-pills">
+            <span class="pill terracotta">14 Core Terms</span>
+            <span class="pill teal">One-Sentence Definitions</span>
+          </div>
+        </div>
+
+        <p>New to AI chips, distributed training, or serving? Read these 14 short definitions once and every page below stays clear.</p>
+
+        <div class="word-key-grid">
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">Token</span>
+              <span class="word-key-plain">word piece</span>
+            </div>
+            <p>Software splits text into short word pieces and assigns each piece a number before the model reads or writes.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">HBM</span>
+              <span class="word-key-plain">main chip memory</span>
+            </div>
+            <p>Main chip memory holds model weights and saved history, but delivers bytes much more slowly than math circuits run.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">SRAM</span>
+              <span class="word-key-plain">fast on-chip scratch memory</span>
+            </div>
+            <p>Tiny on-chip scratch memory sits beside math circuits and feeds active numbers at very high speed.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">FLOP / Arithmetic Intensity</span>
+              <span class="word-key-plain">math work done per byte moved</span>
+            </div>
+            <p>One FLOP is a single math step, and arithmetic intensity counts how many math steps run per byte loaded.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">KV Cache</span>
+              <span class="word-key-plain">saved conversation history</span>
+            </div>
+            <p>The chip saves per-word summary numbers from earlier turns so it avoids re-reading the entire prompt for every reply word.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">MoE</span>
+              <span class="word-key-plain">sparse specialist layers</span>
+            </div>
+            <p>A layer holds many small specialist sub-models, and a router activates only a few specialists for each word piece.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">MLA</span>
+              <span class="word-key-plain">compressed history memory</span>
+            </div>
+            <p>The model shrinks each word's saved history into a compact shared vector so long conversations fit inside chip memory.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">FSDP / TP / PP</span>
+              <span class="word-key-plain">splitting model memory and layers across chips</span>
+            </div>
+            <p>Three parallel methods split training tables, single-layer math, or sequential layer stages across multiple chips to fit large models.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">NVLink / RDMA</span>
+              <span class="word-key-plain">fast chip-to-chip and server-to-server cables</span>
+            </div>
+            <p>NVLink connects chips inside one server at high speed, while RDMA moves chip memory directly between separate servers.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">RLVR / GRPO</span>
+              <span class="word-key-plain">training with automated answer checks and group comparison</span>
+            </div>
+            <p>The model writes several candidate answers, checks them with automated tests, and reinforces answers that beat the group average.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">Prefill / Decode</span>
+              <span class="word-key-plain">reading the whole prompt vs. writing one word at a time</span>
+            </div>
+            <p>Prefill reads all prompt words together in one math-heavy burst, whereas decode writes reply words one by one.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">p99 Latency</span>
+              <span class="word-key-plain">slowest 1% of response times</span>
+            </div>
+            <p>The response time that 99% of requests finish within, measuring how long users wait during the slowest 1% of replies.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">SHA-256 Pin</span>
+              <span class="word-key-plain">exact file fingerprint that detects any edit</span>
+            </div>
+            <p>A fixed-length cryptographic hash computed from a file's exact bytes so even a one-character change produces a different fingerprint.</p>
+          </div>
+          <div class="word-key-card">
+            <div class="word-key-head">
+              <span class="word-key-term">RLS / WORM / KMS</span>
+              <span class="word-key-plain">tenant row isolation, append-only logs, and key management</span>
+            </div>
+            <p>Database rules isolate each tenant's rows, append-only storage blocks log edits, and external key services control encryption keys.</p>
+          </div>
         </div>
       </section>
 

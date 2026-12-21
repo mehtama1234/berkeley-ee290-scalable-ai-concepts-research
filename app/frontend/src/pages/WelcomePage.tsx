@@ -3,28 +3,66 @@ import { base, href, isApiLive } from "../api/client";
 const FIVE_PLANE_COVERAGE = [
   {
     index: "Plane 01",
-    title: "Silicon Roofline",
-    detail: "HBM bandwidth, tensor utilization, and compute-to-memory ceilings.",
+    title: "Chip Math & Memory Speed",
+    detail:
+      "Fast math cores wait on slower main chip memory (HBM) unless data is reused on-chip.",
   },
   {
     index: "Plane 02",
-    title: "Sparse Memory & 5D Training",
-    detail: "KV compression, activation footprint, and multi-axis sharding.",
+    title: "Sparse Models & Multi-Chip Training",
+    detail:
+      "Activate only a small slice of model weights per word and compress saved conversation history (KV cache).",
   },
   {
     index: "Plane 03",
-    title: "Async RLVR",
-    detail: "Rollout staleness caps, verifier throughput, and policy update delay.",
+    title: "Checkable-Answer Training",
+    detail:
+      "Grade model answers with automated tests (RLVR) and cap slow runs so chips do not sit idle.",
   },
   {
     index: "Plane 04",
-    title: "Disaggregated Serving",
-    detail: "Prefill/decode separation, interconnect transfer, and tail latency.",
+    title: "Split-Phase Serving",
+    detail:
+      "Separate prompt reading from word-by-word writing onto different chip pools to stop sudden response freezes.",
   },
   {
     index: "Plane 05",
-    title: "Verified Harness & Safety",
-    detail: "Step checks, context compaction, and tenant-scoped review gates.",
+    title: "Step-Checked Harness & Safety",
+    detail:
+      "Verify each coding step, trim old context, and require human sign-off before rollout.",
+  },
+] as const;
+
+const PLAIN_ENGLISH_BASICS = [
+  {
+    term: "Tokens (Word Pieces)",
+    summary:
+      "AI models read and write text in small word pieces called tokens.",
+  },
+  {
+    term: "Chip Memory vs. Chip Math",
+    summary:
+      "Main chip memory feeds numbers much slower than math cores can multiply them.",
+  },
+  {
+    term: "Saved Conversation Memory (KV Cache)",
+    summary:
+      "Storing past word math avoids recomputing the whole prompt on every new word.",
+  },
+  {
+    term: "Sparse Experts (MoE)",
+    summary:
+      "Routing each word to a few specialist layers cuts math cost while keeping full model knowledge.",
+  },
+  {
+    term: "Checkable-Answer Training (RLVR)",
+    summary:
+      "Training on math and code tasks lets automated tests grade each attempt objectively.",
+  },
+  {
+    term: "Human Review Gates",
+    summary:
+      "Offline tests never authorize production; accountable human owners must sign off first.",
   },
 ] as const;
 
@@ -33,7 +71,7 @@ const PUBLISHING_SHOWCASE = [
     index: "01 · Whitepaper",
     title: "First-Principles 5-Whys Whitepaper",
     detail:
-      "8,300+ words across all 5 planes and 12 topics, with 6 custom 2.5D illustrations and 10 inline SVG charts in plain language.",
+      "Plain-English study brief covering all 5 planes and 12 plain-English topic guides, with 6 custom illustrations and 11 inline SVG charts. Assumes zero prior background.",
     path: "/publishing/whitepaper",
     cta: "Open Whitepaper",
   },
@@ -41,7 +79,7 @@ const PUBLISHING_SHOWCASE = [
     index: "02 · Keynote Deck",
     title: "16-Slide Conference Keynote Deck",
     detail:
-      "Interactive 16:9 Signal-Desk presentation with speaker notes, overview grid, PDF print mode, and 15 inline SVG charts and boards.",
+      "Interactive 16:9 slide deck with speaker notes, overview grid, print mode, and 26 inline SVG charts and diagrams across 16 slides. Assumes zero prior background.",
     path: "/publishing/slides",
     cta: "Open Slide Deck",
   },
@@ -110,7 +148,7 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
           5-Plane Platform Coverage
         </span>
         <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
-          Silicon ceiling to verified agent execution
+          From chip memory limits to human-reviewed agent rollouts
         </span>
       </div>
       <ol
@@ -172,6 +210,81 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
       </ol>
     </section>
     <section
+      aria-label="New to AI Systems? Plain-English Guide"
+      style={{
+        marginTop: "0",
+        marginBottom: "28px",
+        padding: "18px 20px",
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)",
+        borderRadius: "10px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "6px 16px",
+          marginBottom: "14px",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-label)",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--tone)",
+          }}
+        >
+          New to AI Systems? Plain-English Guide (No Background Needed)
+        </span>
+        <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
+          Six core terms explained in one sentence each
+        </span>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+          gap: "12px",
+        }}
+      >
+        {PLAIN_ENGLISH_BASICS.map((item) => (
+          <article
+            key={item.term}
+            style={{
+              minWidth: 0,
+              padding: "12px 14px",
+              background: "var(--bg-canvas)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: "8px",
+              overflowWrap: "anywhere",
+            }}
+          >
+            <strong
+              style={{
+                display: "block",
+                fontFamily: "var(--font-label)",
+                fontSize: "14px",
+                fontWeight: 600,
+                color: "var(--ink-primary)",
+                marginBottom: "4px",
+              }}
+            >
+              {item.term}
+            </strong>
+            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.45, color: "var(--ink-muted)" }}>
+              {item.summary}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section
       aria-label="Course Whitepaper and Conference Deck"
       style={{
         marginTop: "0",
@@ -205,7 +318,7 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
           Course Whitepaper &amp; Conference Deck
         </span>
         <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
-          SHA-256 pinned study brief and keynote deck
+          Source-verified plain-English study brief and slide deck
         </span>
       </div>
       <div
@@ -326,7 +439,7 @@ export function LandingHero({
     <div className="landing-copy">
       <p className="eyebrow">AetherStack · Operator workbench</p>
       <h1 id="landing-title">Make the next coding-agent decision with evidence you can review.</h1>
-      <p>Evaluate policies on matched tasks, account for failed attempts and retries, then give operators a clear path to review the recommendation and its limits.</p>
+      <p>Compare coding-agent setups on the same tasks, count the full cost of failed attempts and retries, and inspect every limit before anyone approves a rollout.</p>
       <div className="landing-actions">
         <a className="button-primary" href={href("/decisions")}>Review tenant decisions <span aria-hidden="true">→</span></a>
         <a className="button-secondary" href={href("/lab")}>Explore tradeoff labs</a>
@@ -336,11 +449,11 @@ export function LandingHero({
       <div className="status-heading"><span className={integrityVerified ? "status-dot" : "status-dot status-dot-bad"}></span>
         <span>{integrityVerified ? "Source catalogue verified" : "Source integrity check failed"}</span>
       </div>
-      <p>Current research inventory</p>
+      <p>Verified study inventory</p>
       <div className="status-numbers" style={{ flexWrap: "wrap", gap: "16px 24px" }}>
         <div><strong>{paperCount}</strong><span>primary papers</span></div>
         <div><strong>{labCount}</strong><span>verification labs</span></div>
-        {typeof mmlCount === "number" && <div><strong>{mmlCount}</strong><span>MML briefs</span></div>}
+        {typeof mmlCount === "number" && <div><strong>{mmlCount}</strong><span>plain-English guides</span></div>}
       </div>
       <div className="status-boundary"><span>Evidence boundary</span><strong>Dashboard results do not authorize held-out access or production use.</strong></div>
     </aside>
@@ -356,9 +469,9 @@ export function LandingHero({
     >
       <a href={href("/decisions")} style={LANDING_PATH_CARD_STYLE}><span>01 · Review</span><strong>Tenant decision records</strong><i aria-hidden="true">↗</i></a>
       <a href={href("/papers")} style={LANDING_PATH_CARD_STYLE}><span>02 · Explore</span><strong>Research and evidence</strong><i aria-hidden="true">↗</i></a>
-      <a href={href("/lab")} style={LANDING_PATH_CARD_STYLE}><span>03 · Compare</span><strong>Serving tradeoff labs</strong><i aria-hidden="true">↗</i></a>
-      <a href={href("/planes")} style={LANDING_PATH_CARD_STYLE}><span>04 · Inspect</span><strong>Product planes (1–5)</strong><i aria-hidden="true">↗</i></a>
-      <a href={href("/learn")} style={LANDING_PATH_CARD_STYLE}><span>05 · Study</span><strong>MML &amp; Why-Ladders</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/lab")} style={LANDING_PATH_CARD_STYLE}><span>03 · Compare</span><strong>Speed &amp; cost tradeoff labs</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/planes")} style={LANDING_PATH_CARD_STYLE}><span>04 · Inspect</span><strong>Five system planes (1–5)</strong><i aria-hidden="true">↗</i></a>
+      <a href={href("/learn")} style={LANDING_PATH_CARD_STYLE}><span>05 · Study</span><strong>Plain-English guides (MML)</strong><i aria-hidden="true">↗</i></a>
     </div>
   </section>;
 }
