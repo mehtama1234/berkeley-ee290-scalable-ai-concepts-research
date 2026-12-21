@@ -1,6 +1,7 @@
 """Tests for EE290 Scalable AI course publishing validator (illustrations, whitepaper, slides)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -116,13 +117,51 @@ def _make_valid_slides_html(slide_count: int = 16, svg_count: int = 6, extra_img
     )
 
 
+def _make_valid_plain_guide_md(source_sha256: str) -> str:
+    return (
+        "# Plain Guide: Sample Topic\n\n"
+        f"- source_sha256: `{source_sha256}`\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "## Plain Summary\n"
+        "Memory speed limits chip output when batch sizes stay small. "
+        "Keeping intermediate scores in fast on-chip memory cuts slow reads by 28.6x.\n\n"
+        "## 5-Whys Chain\n"
+        "1. Why does decoding stall at batch size one? Chips read full weights for each token.\n"
+        "2. Why do weight reads dominate runtime? Memory links carry fewer bytes than math units need.\n"
+        "3. Why does tiling help long prompts? Fast on-chip memory avoids repeated slow writes.\n"
+        "4. Why do slow writes hurt throughput? Slow memory bandwidth fills before math units saturate.\n"
+        "5. Why is this a physical limit? Moving bytes across copper wires costs time and energy.\n"
+    )
+
+
+def _make_valid_s2s_deck_html() -> str:
+    slides = "\n".join(
+        f'  <article class="deck-slide" data-slide="{i}"><h2>Slide {i + 1}</h2>'
+        f"<p>Short plain sentence for slide {i + 1}.</p></article>"
+        for i in range(pub_val.EXPECTED_S2S_DECK_SLIDES)
+    )
+    return (
+        "<!doctype html>\n"
+        "<html lang=\"en\">\n"
+        "<head><meta charset=\"utf-8\"><title>S2S Deck</title></head>\n"
+        "<body>\n"
+        f"{slides}\n"
+        "  <p>Gate: claims_allowed: false and production_authorized: false.</p>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
 def _build_synthetic_bundle(root: Path) -> Path:
     ill_dir = root / "research" / "assets" / "illustrations"
     wp_dir = root / "whitepaper"
     slides_dir = root / "slides"
-    ill_dir.mkdir(parents=True, exist_ok=True)
-    wp_dir.mkdir(parents=True, exist_ok=True)
-    slides_dir.mkdir(parents=True, exist_ok=True)
+    surveys_dir = root / "research" / "deep-surveys"
+    guides_dir = root / "research" / "plain-guides"
+    s2s_dir = root / "site" / "s2s"
+    for directory in (ill_dir, wp_dir, slides_dir, surveys_dir, guides_dir, s2s_dir):
+        directory.mkdir(parents=True, exist_ok=True)
 
     jpeg_payload = _make_valid_jpeg_bytes()
     for name in pub_val.EXPECTED_ILLUSTRATIONS:
@@ -133,6 +172,20 @@ def _build_synthetic_bundle(root: Path) -> Path:
 
     (slides_dir / pub_val.SLIDES_MD_NAME).write_text(_make_valid_slides_md(), encoding="utf-8")
     (slides_dir / "index.html").write_text(_make_valid_slides_html(), encoding="utf-8")
+
+    survey_bytes = b"# Sample Deep Survey\n\nMeasured roofline numbers.\n"
+    (surveys_dir / "sample-topic.md").write_bytes(survey_bytes)
+    survey_sha = hashlib.sha256(survey_bytes).hexdigest()
+    (guides_dir / "INDEX.md").write_text(
+        "# Plain Guides Index\n\nEvery plain guide pins its source survey hash.\n",
+        encoding="utf-8",
+    )
+    (guides_dir / "sample-topic.md").write_text(
+        _make_valid_plain_guide_md(survey_sha),
+        encoding="utf-8",
+    )
+
+    (s2s_dir / "deck.html").write_text(_make_valid_s2s_deck_html(), encoding="utf-8")
     return root
 
 
@@ -148,6 +201,8 @@ def test_valid_synthetic_bundle_passes_validate_all(tmp_path: Path) -> None:
     assert report["slides"]["ok"] is True
     assert report["slides"]["slide_count"] == 16
     assert report["slides"]["svg_count"] == 6
+    assert report["plain_guides"]["ok"] is True
+    assert report["s2s_deck"]["ok"] is True
 
 
 def test_cli_exits_zero_on_valid_synthetic_bundle_and_one_on_failure(tmp_path: Path) -> None:
@@ -414,6 +469,94 @@ def test_real_repo_illustrations_pass() -> None:
     assert errors == [], errors
 
 
+def test_real_repo_s2s_deck_passes() -> None:
+    errors = pub_val.validate_s2s_deck(REPO_ROOT)
+    assert errors == [], errors
+
+
+def test_s2s_deck_rejects_placeholders_cliches_analogies_and_long_sentences(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    deck_path = bundle / "site" / "s2s" / "deck.html"
+
+    # Baseline passes
+    assert pub_val.validate_s2s_deck(bundle) == []
+
+    # Inject placeholders, banned cliche, analogy, long sentence, and drop slide 5
+    broken = _make_valid_s2s_deck_html()
+    broken = broken.replace('data-slide="5"', 'data-slide="9"')
+    broken = broken.replace(
+        "</body>",
+        "  <ul><li>No product specifications wired yet.</li><li>No kill criteria wired yet.</li></ul>\n"
+        "  <p>This revolutionary router acts like a commercial kitchen and makes serving more robust.</p>\n"
+        "  <p>One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words.</p>\n"
+        "</body>",
+    )
+    deck_path.write_text(broken, encoding="utf-8")
+
+    errors = pub_val.validate_s2s_deck(bundle)
+    assert any("data-slide='0'..'5'" in e for e in errors), errors
+    assert any("No product specifications wired yet" in e for e in errors), errors
+    assert any("No kill criteria wired yet" in e for e in errors), errors
+    assert any("revolutionary" in e for e in errors), errors
+    assert any("commercial kitchen" in e for e in errors), errors
+    assert any("more robust" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
+def test_plain_guides_valid_synthetic_passes(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    errors = pub_val.validate_plain_guides(bundle)
+    assert errors == [], errors
+
+
+def test_plain_guides_detects_sha256_mismatch_and_missing_guide(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    surveys_dir = bundle / "research" / "deep-surveys"
+    guides_dir = bundle / "research" / "plain-guides"
+
+    # 1. Add a second deep survey without a matching plain guide
+    (surveys_dir / "missing-topic.md").write_text("# Uncovered survey\n", encoding="utf-8")
+
+    # 2. Mutate the first deep survey so its SHA-256 no longer matches the pinned guide
+    (surveys_dir / "sample-topic.md").write_text("# Mutated survey content\n", encoding="utf-8")
+
+    # 3. Remove INDEX.md
+    (guides_dir / "INDEX.md").unlink()
+
+    errors = pub_val.validate_plain_guides(bundle)
+    assert any("INDEX.md" in e for e in errors), errors
+    assert any("missing required plain guide" in e and "missing-topic.md" in e for e in errors), errors
+    assert any("missing exact SHA-256" in e and "sample-topic.md" in e for e in errors), errors
+
+
+def test_plain_guides_rejects_cliche_analogy_missing_five_whys_and_long_sentence(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    surveys_dir = bundle / "research" / "deep-surveys"
+    guides_dir = bundle / "research" / "plain-guides"
+
+    survey_sha = hashlib.sha256((surveys_dir / "sample-topic.md").read_bytes()).hexdigest()
+    bad_guide = (
+        "# Broken Plain Guide\n\n"
+        f"- source_sha256: `{survey_sha}`\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "This seamless design works better and acts like a master chef in production.\n\n"
+        "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words in one sentence.\n"
+    )
+    (guides_dir / "sample-topic.md").write_text(bad_guide, encoding="utf-8")
+
+    errors = pub_val.validate_plain_guides(bundle)
+    assert any("5-Whys" in e for e in errors), errors
+    assert any("seamless" in e for e in errors), errors
+    assert any("works better" in e for e in errors), errors
+    assert any("master chef" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
 def test_real_repo_course_publishing_passes() -> None:
     report = pub_val.validate_all(REPO_ROOT)
     assert report["ok"] is True, report["errors"]
@@ -421,3 +564,5 @@ def test_real_repo_course_publishing_passes() -> None:
     assert report["illustrations"]["ok"] is True
     assert report["whitepaper"]["ok"] is True
     assert report["slides"]["ok"] is True
+    assert report["plain_guides"]["ok"] is True
+    assert report["s2s_deck"]["ok"] is True
