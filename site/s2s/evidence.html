@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sheet 02 · Evidence · AetherStack North Star S2S</title>
-<meta name="description" content="Evidence and SHA-256 provenance register for AetherStack North Star.">
+<meta name="description" content="Plain-language evidence and SHA-256 provenance register for AetherStack North Star.">
 <meta name="theme-color" content="#3a2e26">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,17 +36,17 @@
   <div class="wrap">
     <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
     <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
-    <p class="lead">Auditable ledger generated directly from <code>papers/findings-ledger.json</code> and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
+    <p class="lead">Every row below links a local survey file, its SHA-256 file fingerprint, its plain-language guide, and an offline Python test. No invented numbers appear here.</p>
 
     <div class="grid g4" style="margin:22px 0">
-      <div class="card"><p class="eyebrow">Pinned Papers</p><div class="kpi-val s2s-num">0</div><p>In findings-ledger.json</p></div>
-      <div class="card"><p class="eyebrow">SHA-256 Verified</p><div class="kpi-val s2s-num">0</div><p>Local file hashes pinned</p></div>
+      <div class="card"><p class="eyebrow">Pinned Source Surveys</p><div class="kpi-val s2s-num">12</div><p>In research/deep-surveys/</p></div>
+      <div class="card"><p class="eyebrow">SHA-256 Plain Guides</p><div class="kpi-val s2s-num">12</div><p>Exact file hashes pinned</p></div>
       <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val s2s-num">13</div><p>Deterministic Python PASS</p></div>
       <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust s2s-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
-      <input type="search" id="ev-search" placeholder="Filter papers by title, hash, or mechanism..." style="max-width:360px" aria-label="Filter papers">
+      <input type="search" id="ev-search" placeholder="Filter surveys by topic, hash, limit, or service..." style="max-width:360px" aria-label="Filter surveys">
       <div class="btn-row" role="group" aria-label="Filter by lens">
         <button class="chip" type="button" data-lens-filter="all" aria-pressed="true">All lenses</button>
         <button class="chip" type="button" data-lens-filter="academia" aria-pressed="false">Academia</button>
@@ -57,8 +57,105 @@
 
     <div class="tbl-wrap">
       <table id="papers-tbl">
-        <thead><tr><th>Paper ID</th><th>Finding &amp; Measured Delta</th><th>Lens</th><th>Limit</th><th>Pinned Source &amp; Hash</th><th>Unlocks</th></tr></thead>
-        <tbody><tr><td colspan="6"><span class="ghost-tag">— · papers/findings-ledger.json not wired</span></td></tr></tbody>
+        <thead><tr><th>Source ID</th><th>Plain-English Finding &amp; Measured Result</th><th>Lens</th><th>Fundamental Limit</th><th>Pinned Survey &amp; SHA-256</th><th>Target Service</th></tr></thead>
+        <tbody>
+          <tr data-lens="academia">
+            <td class="mono" style="font-size:12px">SRC-01</td>
+            <td><strong>Chip Memory Ceilings &amp; On-Chip Tiling</strong> — Keeping attention scores in fast on-chip memory cuts slow chip main memory traffic by 28.6x.</td>
+            <td><span class="badge">academia</span></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:11.5px">roofline-io-and-kernel-tiling.md<br>sha256: af0f642261fa · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="industrial_lab">
+            <td class="mono" style="font-size:12px">SRC-02</td>
+            <td><strong>Sparse Model Tile Rounding</strong> — Rounding expert word counts to clean hardware blocks cuts wasted padding and lowers activation memory by 45.0%.</td>
+            <td><span class="badge">industrial_lab</span></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:11.5px">sonicmoe-io-tile-roofline.md<br>sha256: 41b515df63c9 · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="industrial_lab">
+            <td class="mono" style="font-size:12px">SRC-03</td>
+            <td><strong>Sparse Models &amp; Compressed Chat History</strong> — Compressing saved chat history cuts 128K-word memory from 240.0 GiB to 8.44 GiB, fitting 4 chats in 40 GiB.</td>
+            <td><span class="badge">industrial_lab</span></td>
+            <td><span class="badge rust">boundary_constraint</span></td>
+            <td class="mono" style="font-size:11.5px">moe-latent-kv-and-sparse-long-context.md<br>sha256: 2feb0cfb74be · plain guide pinned</td>
+            <td>Serving Router</td>
+          </tr>
+          <tr data-lens="industrial_lab">
+            <td class="mono" style="font-size:12px">SRC-04</td>
+            <td><strong>Compressed History &amp; Penalty-Free Routing</strong> — DeepSeek-style compressed history shrinks per-word memory 56.89x, and bias balancing keeps experts even without hurting quality.</td>
+            <td><span class="badge">industrial_lab</span></td>
+            <td><span class="badge rust">incentive_or_proxy_gap</span></td>
+            <td class="mono" style="font-size:11.5px">deepseek-v3-mla-moe-fp8.md<br>sha256: 8517f0f90810 · plain guide pinned</td>
+            <td>Serving Router</td>
+          </tr>
+          <tr data-lens="academia">
+            <td class="mono" style="font-size:12px">SRC-05</td>
+            <td><strong>Multi-Chip Sharding &amp; Cable Cliffs</strong> — Splitting a 70B model across 64 chips drops state to 16.3 GiB per chip, while slow cross-server splits stall 2.62x.</td>
+            <td><span class="badge">academia</span></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:11.5px">multi-dimensional-parallelism-and-communication.md<br>sha256: cde78e982f71 · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="academia">
+            <td class="mono" style="font-size:12px">SRC-06</td>
+            <td><strong>Overtraining Smaller Models &amp; Data Reuse</strong> — Training a 3.0B model on extra text cuts combined training plus serving work by 2.16x at heavy serving volume.</td>
+            <td><span class="badge">academia</span></td>
+            <td><span class="badge rust">sample_support</span></td>
+            <td class="mono" style="font-size:11.5px">pretraining-data-scaling-and-matrix-optimizers.md<br>sha256: 4d3ffa9f7443 · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="academia">
+            <td class="mono" style="font-size:12px">SRC-07</td>
+            <td><strong>Lifecycle &amp; Test-Time Scaling</strong> — Counting serving traffic shifts the optimal model from 70B to an overtrained 8B model, cutting serving share from 32.3% to 4.3%.</td>
+            <td><span class="badge">academia</span></td>
+            <td><span class="badge rust">boundary_constraint</span></td>
+            <td class="mono" style="font-size:11.5px">beyond-chinchilla-t2-scaling.md<br>sha256: bdc0830fb886 · plain guide pinned</td>
+            <td>Control Plane</td>
+          </tr>
+          <tr data-lens="academia">
+            <td class="mono" style="font-size:12px">SRC-08</td>
+            <td><strong>Variance-Reduced Matrix Optimizers</strong> — Removing gradient noise and balancing step sizes across matrix rows reaches lower training loss than plain noisy updates.</td>
+            <td><span class="badge">academia</span></td>
+            <td><span class="badge rust">information</span></td>
+            <td class="mono" style="font-size:11.5px">mars-muon-optimizers.md<br>sha256: b4372df8983f · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="industrial_lab">
+            <td class="mono" style="font-size:12px">SRC-09</td>
+            <td><strong>Checkable-Answer Reasoning Training</strong> — Waiting for one 16K-word slow answer leaves chips 80.2% idle; capping runs at 4K words speeds each training step by 3.91x.</td>
+            <td><span class="badge">industrial_lab</span></td>
+            <td><span class="badge rust">feedback_or_delay</span></td>
+            <td class="mono" style="font-size:11.5px">posttraining-rlvr-and-reasoning-inference.md<br>sha256: 69de355e12dc · plain guide pinned</td>
+            <td>Orchestrator</td>
+          </tr>
+          <tr data-lens="industry">
+            <td class="mono" style="font-size:12px">SRC-10</td>
+            <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong> — Putting reading and writing on separate chip pools cuts slowest 1% reply lag 18.8x over fast 400G links.</td>
+            <td><span class="badge">industry</span></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:11.5px">disaggregated-inference-and-kv-serving.md<br>sha256: f1d559bb632b · plain guide pinned</td>
+            <td>Serving Router</td>
+          </tr>
+          <tr data-lens="industry">
+            <td class="mono" style="font-size:12px">SRC-11</td>
+            <td><strong>Step-Checked Agent Harnesses &amp; Compaction</strong> — Checking each step and shrinking old notes lifts 20-step task success from 12.2% to 88.0% and cuts solve cost 40.9x.</td>
+            <td><span class="badge">industry</span></td>
+            <td><span class="badge rust">feedback_or_delay</span></td>
+            <td class="mono" style="font-size:11.5px">context-engineering-and-harness-design.md<br>sha256: d874ea5fff95 · plain guide pinned</td>
+            <td>Control Plane</td>
+          </tr>
+          <tr data-lens="industry">
+            <td class="mono" style="font-size:12px">SRC-12</td>
+            <td><strong>Layered Runtime Safety Checks</strong> — Adding external prompt checks and tool sandboxes cuts attack bypass rates from 37.5% to 1.8% without relying on weights alone.</td>
+            <td><span class="badge">industry</span></td>
+            <td><span class="badge rust">incentive_or_proxy_gap</span></td>
+            <td class="mono" style="font-size:11.5px">deployment-guardrails-and-open-weight-safety.md<br>sha256: d40f3ec57d04 · plain guide pinned</td>
+            <td>Safety Sidecar</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
@@ -67,11 +164,104 @@
 <section class="sec" id="labs" style="padding-top:8px" aria-labelledby="h2-labs">
   <div class="wrap">
     <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
-    <h2 id="h2-labs" style="margin:6px 0 16px">Zero-GPU Python labs <em>reproducible in milliseconds</em></h2>
+    <h2 id="h2-labs" style="margin:6px 0 16px">All 13 Zero-GPU Python labs <em>explained in everyday English</em></h2>
+    <p style="margin:0 0 16px;max-width:74ch;color:var(--s2s-muted)">Every row below runs offline in milliseconds via <code>python3 labs/run_all_labs.py</code>. Short technical names are defined in plain words beside each result.</p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Lab ID</th><th>Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Takeaway</th></tr></thead>
-        <tbody><tr><td class="mono" style="font-size:12px">lab01_roofline_io_and_kernel_tiling</td><td><strong>Roofline Ceilings, FlashAttention Tiling &amp; SonicMoE Token Rounding</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_ridge_point_flop_per_byte=295.2 · gemm_M1_utilization_pct=0.3 · gemm_M1024_utilization_pct=100.0 · naive_single_head_score_matrix_gib_at_32k=2.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">At M=1, a 4096x4096 BF16 GEMM reaches only 0.3% of peak H100 FLOP/s (ridge point 295.2 FLOP/byte). At L=32768, naive attention writes a 2.0 GiB score matrix per head; SRAM tiling cuts HBM traffic by 28.6x, and tile-aware MoE rounding removes 43.3% padding waste.</td></tr><tr><td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td><td><strong>MoE Capacity-Compute Decoupling &amp; KV-Cache Compression (MHA vs GQA vs MLA vs Hybrid)</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">mha_kv_gib_at_128k=240.0 · gqa8_kv_gib_at_128k=30.0 · mla_kv_gib_at_128k=8.44 · hybrid_kv_gib_at_128k=3.05</td><td style="font-size:13.5px;color:var(--s2s-muted)">At 128K context, MHA needs 240.0 GiB/request (0 requests fit in 40 GiB KV budget), whereas MLA cuts KV by 28.4x (4 requests) and Hybrid cuts to 3.05 GiB (13 requests). Meanwhile, a 30B-A3B MoE cuts active FLOPs 10x but still requires 55.9 GiB VRAM and suffers 2.31x straggler slowdown under skewed routing.</td></tr><tr><td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td><td><strong>5D Parallelism Memory Sharding, Interconnect Cliffs &amp; Pipeline Bubbles</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">model_70b_static_state_gib=1043.1 · dp_per_gpu_gib=1043.1 · fsdp64_per_gpu_gib=16.3 · fits_80gib_gpu_with_fsdp64=True</td><td style="font-size:13.5px;color:var(--s2s-muted)">A 70B model requires 1043 GiB of static state (impossible under pure DP on 80 GiB GPUs, reduced to 16.3 GiB/GPU under 64-way FSDP). Running TP=8 across inter-node InfiniBand takes 18.79 ms vs 7.17 ms of layer compute (2.62x stall), while increasing PP=8 microbatches from M=8 to M=64 cuts pipeline bubbles from 46.7% to 9.9%.</td></tr><tr><td class="mono" style="font-size:12px">lab04_pretraining_data_scaling_and_matrix_optimizers</td><td><strong>Inference-Aware Overtraining, Repetition Decay &amp; Matrix-Preconditioned Updates</strong></td><td><span class="badge rust">sample_support</span></td><td class="mono" style="font-size:12px">chinchilla_opt_N_billions=10.0 · chinchilla_opt_D_over_N=69.9 · lifecycle_opt_N_billions_at_20T_inf=3.0 · lifecycle_opt_D_over_N=1560.2</td><td style="font-size:13.5px;color:var(--s2s-muted)">At target loss 2.05, training-only Chinchilla picks a 10.0B model (69.9 tok/param), whereas accounting for 20T serving tokens shifts the optimum to a 3.0B model overtrained to 1560.2 tok/param—cutting total lifecycle compute by 2.16x.</td></tr><tr><td class="mono" style="font-size:12px">lab05_posttraining_rlvr_and_reasoning_inference</td><td><strong>Reasoning RL Rollout Stragglers &amp; GRPO Zero-Advantage Batch Waste</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">mean_rollout_tokens=3172.5 · max_straggler_tokens=16000 · sync_rollout_idle_pct=80.2 · capped_4k_rollout_util_pct=55.3</td><td style="font-size:13.5px;color:var(--s2s-muted)">Under heavy-tailed reasoning lengths (mean 3172, max 16000 tokens), synchronous RLVR leaves GPUs 80.2% idle waiting on stragglers, with rollout inference consuming 99.2% of step wall-clock time. On overly hard prompts (p=0.05), 66.3% of G=8 GRPO groups produce zero reward variance vs 1.0% at p=0.45.</td></tr><tr><td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td><td><strong>Disaggregated Prefill-Decode Serving, RDMA KV Transfer &amp; Host-CPU Router Bottleneck</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">colocated_p99_itl_ms=338.0 · disaggregated_p99_itl_ms=18.0 · p99_itl_reduction_x=18.8 · kv_16k_size_gb=4.03</td><td style="font-size:13.5px;color:var(--s2s-muted)">Disaggregating prefill from decode slashes p99 decode ITL by 18.8x (338 ms -&gt; 18 ms) because 400G RDMA transfers a 4.03 GB 16K KV cache in 80.5 ms (&lt; 320 ms prefill), whereas 10G Ethernet (3221 ms) breaks disaggregation. Even with fast GPUs, a single-core Python GIL router leaves 62.5% of GPU serving capacity starved.</td></tr><tr><td class="mono" style="font-size:12px">lab07_context_engineering_and_harness_design</td><td><strong>Open-Loop Error Compounding vs. Verified Harness &amp; Context Compaction</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">steps=20 · single_step_reliability=0.9 · open_loop_success_pct=12.2 · verified_harness_success_pct=88.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">Over 20 steps at 90% per-step reliability, an open-loop agent succeeds only 12.2% of the time, whereas a step-verified harness with local retries lifts end-to-end success to 88.0% (7.24x). Combining verification with state compaction cuts total prompt tokens per successful task by 40.9x.</td></tr><tr><td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td><td><strong>Layered Runtime Guardrails vs. Open-Weight Fine-Tuning Safeguard Decay</strong></td><td><span class="badge rust">incentive_or_proxy_gap</span></td><td class="mono" style="font-size:12px">hosted_base_refusal_avg_bypass_pct=37.5 · hosted_layered_stack_avg_bypass_pct=1.8 · hosted_risk_reduction_x=20.6 · open_weight_rlhf_survival_at_50_ft_steps_pct=3.6</td><td style="font-size:13.5px;color:var(--s2s-muted)">Across 4 attack vectors, relying on base-model refusal alone leaves a 37.5% average bypass rate, whereas layering runtime guardrails and tool sandboxing cuts residual bypass by 20.6x to 1.8%. For open weights, standard refusal drops to 3.6% survival after 50 fine-tuning steps; tamper-resistant training (TAR) holds 64.1% at 200 steps at a 10.6% benign retain-accuracy cost.</td></tr><tr><td class="mono" style="font-size:12px">lab09_horizon3_hardware_testtime_codesign</td><td><strong>Horizon 3 Greenfields: W4A16/FP4 Accelerator Roofline x T2 Test-Time Co-Design</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_bf16_critical_batch=295.2 · w4a16_critical_batch=73.8 · bf16_util_at_interactive_batch_pct=21.7 · w4a16_util_at_interactive_batch_pct=86.7</td><td style="font-size:13.5px;color:var(--s2s-muted)">Weight-only W4A16 cuts interactive critical batch 4x (295.2 -&gt; 73.8 tokens), lifting B=64 utilization from 21.7% to 86.7%. Under the stated independent-sample and relative-cost assumptions, k=8 compact samples yield 92.8% pass probability versus 62.0% for one large-model sample. The modeled cost ratio is 12.90x; these assumptions require workload-specific validation.</td></tr><tr><td class="mono" style="font-size:12px">lab10_sonicmoe_io_tile_roofline</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">useful_routed_tokens=16384 · naive_padded_tokens=18176 · naive_padding_waste_pct=9.86 · tile_rounded_tokens=16640</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">mha_kv_kb_per_token=3904.0 · mla_kv_kb_per_token=68.62 · kv_compression_ratio=56.89 · mha_kv_gib_at_32k=122.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab12_beyond_chinchilla_t2_scaling</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">chinchilla_70b_train_flops=5.880e+23 · chinchilla_70b_inf_flops=2.800e+23 · chinchilla_70b_inf_share=0.3226 · overtrained_8b_train_flops=7.200e+23</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr><tr><td class="mono" style="font-size:12px">lab13_mars_muon_optimizers</td><td><strong>—</strong></td><td><span class="badge rust">—</span></td><td class="mono" style="font-size:12px">initial_loss=8.0 · noisy_sgd_final_loss=0.5494 · mars_m_final_loss=0.5361 · loss_ratio_sgd_over_mars_m=1.02</td><td style="font-size:13.5px;color:var(--s2s-muted)">—</td></tr></tbody>
+        <thead><tr><th>Lab ID</th><th>Plain-English Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Plain-English Takeaway</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="font-size:12px">lab01_roofline_io_and_kernel_tiling</td>
+            <td><strong>Chip Memory Speed Limits &amp; On-Chip Tiling</strong></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:12px">ridge_point=295.2 ops/byte · batch1_util=0.3% · hbm_cut=28.6x · pad_waste=43.3%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because HBM (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip SRAM cuts HBM traffic by 28.6x and removes 43.3% padding waste.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td>
+            <td><strong>Sparse Models &amp; Compressed Saved Chat History</strong></td>
+            <td><span class="badge rust">boundary_constraint</span></td>
+            <td class="mono" style="font-size:12px">mha_128k=240.0 GiB · mla_128k=8.44 GiB · hybrid_128k=3.05 GiB · skew_slowdown=2.31x</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">For 128K words, standard KV (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse MoE (expert model) still needs 55.9 GiB for weights.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td>
+            <td><strong>Splitting Models Across Chips &amp; Cable Delays</strong></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:12px">state_70b=1043.1 GiB · fsdp64=16.3 GiB/chip · ib_stall=2.62x · pp_bubble=46.7% -&gt; 9.9%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">A 70B model needs 1,043.1 GiB of training state, so FSDP (splitting weights across 64 chips) drops each chip to 16.3 GiB. Splitting one layer across slow server cables stalls 2.62x, while adding microbatches cuts pipeline wait from 46.7% to 9.9%.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab04_pretraining_data_scaling_and_matrix_optimizers</td>
+            <td><strong>Training Smaller Models Longer for Heavy Serving</strong></td>
+            <td><span class="badge rust">sample_support</span></td>
+            <td class="mono" style="font-size:12px">train_opt=10.0B · lifecycle_opt=3.0B · total_saving=2.16x · eff_8epochs=6.59T</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Training-only rules pick a 10.0B model, but counting 20 trillion served words shifts the best choice to a 3.0B model trained longer. That shift cuts total training plus serving work by 2.16x.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab05_posttraining_rlvr_and_reasoning_inference</td>
+            <td><strong>Slow Stragglers in Checkable-Answer Training</strong></td>
+            <td><span class="badge rust">feedback_or_delay</span></td>
+            <td class="mono" style="font-size:12px">max_straggler=16000 tok · sync_idle=80.2% · capped_speedup=3.91x · zero_var=66.3%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">In RLVR (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td>
+            <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:12px">p99_lag=338.0 -&gt; 18.0 ms · cut=18.8x · rdma_400g=80.5 ms · eth_10g=3221.2 ms</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Separating reading and writing pools cuts p99 (slowest 1%) word lag 18.8x, from 338.0 ms to 18.0 ms. Fast 400G RDMA (direct network link) moves 4.03 GB of saved history in 80.5 ms, while 10G Ethernet (3,221 ms) breaks the split.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab07_context_engineering_and_harness_design</td>
+            <td><strong>Step-Checked Agent Harnesses &amp; Note Compaction</strong></td>
+            <td><span class="badge rust">feedback_or_delay</span></td>
+            <td class="mono" style="font-size:12px">open_loop=12.2% · verified_harness=88.0% · token_cut=6.5x · cost_cut=40.9x</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total token cost per solved task by 40.9x.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td>
+            <td><strong>Layered Runtime Safety vs. Open-Weight Tuning</strong></td>
+            <td><span class="badge rust">incentive_or_proxy_gap</span></td>
+            <td class="mono" style="font-size:12px">base_bypass=37.5% · layered_bypass=1.8% · risk_cut=20.6x · ft50_survival=3.6%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Relying on model refusals alone leaves a 37.5% bypass rate, while adding external checks and tool sandboxes cuts bypasses 20.6x to 1.8%. For open weights, 50 tuning steps drop standard refusal survival to 3.6%, while TAR (tamper-resistant training) holds 64.1% at 200 steps.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab09_horizon3_hardware_testtime_codesign</td>
+            <td><strong>4-Bit Weights &amp; Multi-Try Compact Models</strong></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:12px">bf16_batch=295.2 · w4a16_batch=73.8 · util_at_64=21.7% -&gt; 86.7% · pass_k=92.8%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Using W4A16 (4-bit stored weights) cuts the chip memory break-even batch 4x, lifting batch-64 chip use from 21.7% to 86.7%. Under independent-sample assumptions, 8 tries from a compact model reach 92.8% pass rate versus 62.0% for one large-model try.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab10_sonicmoe_io_tile_roofline</td>
+            <td><strong>Sparse Model Tile Rounding &amp; Activation Memory</strong></td>
+            <td><span class="badge rust">waiting_or_movement</span></td>
+            <td class="mono" style="font-size:12px">useful_tokens=16384 · naive_waste=9.86% · rounded_util=98.46% · act_mem_saved=45.0%</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">In sparse MoE (expert models), naive block padding wastes 9.86% of chip work on empty filler slots. Tile-aware token rounding lifts useful tile fill from 90.14% to 98.46% and cuts activation memory by 45.0% (to 550.0 MB per 1,000 tokens).</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td>
+            <td><strong>DeepSeek Compressed History &amp; Bias-Balanced Routing</strong></td>
+            <td><span class="badge rust">incentive_or_proxy_gap</span></td>
+            <td class="mono" style="font-size:12px">mha_kv=3904.0 KB/tok · mla_kv=68.62 KB/tok · ratio=56.89x · aux_free_err=3e-06</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">MLA (compressed saved chat history) shrinks per-word memory by 56.89x, dropping a 32K-word prompt from 122.0 GiB to 2.145 GiB. Balancing experts with routing bias instead of loss penalties lowers residual quality error from 0.16 to 0.000003.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab12_beyond_chinchilla_t2_scaling</td>
+            <td><strong>Full Lifecycle Compute: 70B vs. Overtrained 8B</strong></td>
+            <td><span class="badge rust">boundary_constraint</span></td>
+            <td class="mono" style="font-size:12px">70b_inf_share=32.26% · 8b_inf_share=4.26% · total_ratio=1.15x · loss=1.9366 vs 1.9485</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">At heavy serving volume, a standard 70B model spends 32.26% of its lifetime math on live replies. An overtrained 8B model reaches nearly the same loss (1.9485 vs 1.9366) while cutting serving math share to 4.26% and total lifecycle work by 1.15x.</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-size:12px">lab13_mars_muon_optimizers</td>
+            <td><strong>Variance-Reduced Matrix Optimizers (MARS-M)</strong></td>
+            <td><span class="badge rust">information</span></td>
+            <td class="mono" style="font-size:12px">initial_loss=8.0 · noisy_sgd=0.5494 · mars_m=0.5361 · ratio=1.02x</td>
+            <td style="font-size:13.5px;color:var(--s2s-muted)">Starting from loss 8.0 under noisy batches, MARS-M (a variance-reduced matrix optimizer) cancels step-to-step gradient noise and balances update scales. It reaches a lower final loss (0.5361 vs 0.5494) than standard noisy SGD.</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
@@ -82,7 +272,7 @@
   <div class="wrap">
     <div>
       <p class="eyebrow">AetherStack North Star · Sense-to-Silicon Drawing Set</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review count comes directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>

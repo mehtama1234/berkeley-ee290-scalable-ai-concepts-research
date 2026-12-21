@@ -21,10 +21,10 @@ import { pretty, useResult } from "../components/shared";
 import { LandingHero } from "./WelcomePage";
 
 const toggles = {
-  use_mla: "MLA KV compression",
-  use_disagg: "400G RDMA disaggregation",
-  use_async: "Async RLVR cap",
-  use_harness: "Step-verified harness",
+  use_mla: "Compress saved conversation history (MLA KV compression)",
+  use_disagg: "Split prompt reading and word writing over fast links (400G RDMA)",
+  use_async: "Cap slow reasoning runs during training (Async RLVR)",
+  use_harness: "Check each coding step and trim old context (Step-verified harness)",
 };
 
 const WORKSPACE_JUMP_TARGETS = [
@@ -148,6 +148,10 @@ export function VisionaryPage({
           Compare serving and harness policies on the same coding tasks,
           including the cost of failures and retries.
         </p>
+        <p style={{ fontSize: "13px", color: "var(--ink-muted)", marginTop: "6px" }}>
+          Plain-English guide: a policy is a fixed rule set for running the model,
+          a patch is a proposed code fix, and total cost includes every failed attempt.
+        </p>
       </header>
       <div id="section-control-plane" style={ANCHOR_WRAPPER_STYLE}>
         <ControlPlanePanel />
@@ -225,6 +229,11 @@ export function VisionaryPage({
         <p>
           This teaching model uses fixed lab assumptions. Queueing, patch
           acceptance and production tail latency require workload measurements.
+        </p>
+        <p style={{ fontSize: "13px", color: "var(--ink-muted)", marginTop: "-4px" }}>
+          Toggle any option below to see which system layer limits speed (bottleneck plane),
+          total modeled cost (lifecycle cost index), time between written words (decode interval in ms),
+          and modeled task pass rate.
         </p>
         <div className="controls">
           {Object.entries(toggles).map(([k, v]) => (
