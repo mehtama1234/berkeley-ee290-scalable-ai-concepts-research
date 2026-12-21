@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sheet 01 · How it works · AetherStack North Star S2S</title>
-<meta name="description" content="Causal architecture and shared kernel of AetherStack North Star.">
+<meta name="description" content="Pin every source, measure every fix directly, and require human review before approval.">
 <meta name="theme-color" content="#3a2e26">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,7 +23,7 @@
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav aria-label="Primary">
       <ul class="nav" id="nav">
-        <li><a href="index.html">Model</a></li><li><a href="how.html" aria-current="page">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li>
+        <li><a href="index.html">Model</a></li><li><a href="how.html" aria-current="page">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li>
         <li><a href="../studio.html">Studio ↗</a></li>
         <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
       </ul>
@@ -34,26 +34,34 @@
 
 <section class="sec" aria-labelledby="h1-how">
   <div class="wrap">
-    <p class="eyebrow">Sheet 01 · Causal Architecture</p>
-    <h1 id="h1-how">How AetherStack North Star turns <em>raw sources into gated products</em></h1>
-    <p class="lead">Every product capability traces down five rungs to a fundamental physical, data, time, or incentive limit—verified in pure Python before reaching the human Meaning Review gate.</p>
+    <p class="eyebrow">Sheet 01 · How AetherStack North Star Works · Plain-Language Guide</p>
+    <h1 id="h1-how">How AetherStack North Star fixes <em>the real root cause</em></h1>
+    <p class="lead">Pin every source, measure every fix directly, and require human review before approval.</p>
 
-    <div class="grid g3" style="margin-top:24px">
+    <div class="grid g2" style="margin-top:24px">
       <article class="card">
-        <span class="badge">Stage 01</span>
-        <h3>Pin Primary Sources</h3>
-        <p>0 papers &amp; primary artifacts pinned with SHA-256 hashes in <code>papers/findings-ledger.json</code>. Zero unverified citations.</p>
+        <div style="display:flex;align-items:center;gap:8px;color:var(--s2s-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="eyebrow">The Real Failure</span></div>
+        <h3>Why ordinary setups break</h3>
+        <p style="font-size:16px;line-height:1.65;color:var(--s2s-ink)">Complex systems fail when hidden assumptions go untested.</p>
       </article>
-      <article class="card">
-        <span class="badge">Stage 02</span>
-        <h3>Climb the 5-Rung Why-Ladder</h3>
-        <p>12 MML packets explain each mechanism in 4–6 everyday words before attaching formal terms, bottoming out in 6 fundamental limits.</p>
+      <article class="card focus">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--s2s-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">The Direct Fix</span></div>
+        <h3>What changes the outcome</h3>
+        <p style="font-size:16px;line-height:1.65;color:var(--s2s-ink)">Pin every source, measure every fix directly, and require human review before approval.</p>
       </article>
-      <article class="card">
-        <span class="badge rust">Stage 03</span>
-        <h3>Verify &amp; Gate</h3>
-        <p>13 deterministic Zero-GPU labs test the causal deltas. All drafts stay <code>claims_allowed: false</code> until human Meaning Review.</p>
-      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="kernel" style="padding-top:8px" aria-labelledby="h2-flow">
+  <div class="wrap">
+    <div class="sheet sheet--drawing">
+      <p class="eyebrow">Four-Step Flow · No Analogies</p>
+      <h2 id="h2-flow" style="margin:6px 0 12px">From real failure to <em>human-verified proof</em></h2>
+      <svg viewBox="0 0 790 132" role="img" aria-label="AetherStack North Star four-step causal diagram" style="width:100%;height:auto;display:block"><rect x="12" y="22" width="174" height="92" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/><text x="24" y="46" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">01 · REAL FAILURE</text><foreignObject x="24" y="54" width="150" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.5px/1.35 Inter Tight,system-ui,sans-serif;color:#211a16">Complex systems fail when hidden assumptions…</div></foreignObject><line x1="186" y1="68" x2="202" y2="68" stroke="#211a16" stroke-width="1.8"/><polygon points="200,63 206,68 200,73" fill="#211a16"/><rect x="206" y="22" width="174" height="92" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/><text x="218" y="46" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">02 · HARD LIMIT</text><foreignObject x="218" y="54" width="150" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.5px/1.35 Inter Tight,system-ui,sans-serif;color:#211a16">Waiting on memory or data moves</div></foreignObject><line x1="380" y1="68" x2="396" y2="68" stroke="#211a16" stroke-width="1.8"/><polygon points="394,63 400,68 394,73" fill="#211a16"/><rect x="400" y="22" width="174" height="92" rx="6" fill="#fbf8f2" stroke="#9b4019" stroke-width="1.5"/><text x="412" y="46" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">03 · MEASURED FIX</text><foreignObject x="412" y="54" width="150" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.5px/1.35 Inter Tight,system-ui,sans-serif;color:#9b4019">Verified checks</div></foreignObject><line x1="574" y1="68" x2="590" y2="68" stroke="#211a16" stroke-width="1.8"/><polygon points="588,63 594,68 588,73" fill="#211a16"/><rect x="594" y="22" width="174" height="92" rx="6" fill="#3a2e26" stroke="#211a16" stroke-width="1.5"/><text x="606" y="46" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#e3b98f">04 · HUMAN CHECK</text><foreignObject x="606" y="54" width="150" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 12.5px/1.35 Inter Tight,system-ui,sans-serif;color:#fbf8f2">Verified before approval</div></foreignObject></svg>
+      <div class="figfoot">
+        <p class="cap">Every claim in AetherStack North Star starts from a verified file, maps to a real bottleneck, is tested in a reproducible local experiment, and waits for a human reviewer before approval.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -61,30 +69,26 @@
 <section class="sec" id="limits" style="padding-top:8px" aria-labelledby="h2-limits">
   <div class="wrap">
     <div class="sheet sheet--drawing">
-      <p class="eyebrow">Fundamental Limits Register</p>
-      <h2 id="h2-limits" style="margin:6px 0 12px">Where the <em>hard bottlenecks</em> actually sit</h2>
-      <svg viewBox="0 0 680 245" role="img" aria-label="Distribution of verified evidence across the six fundamental limits" style="width:100%;height:auto;display:block"><defs><pattern id="lim-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fbf8f2"/><path d="M0 0V6" stroke="#8f7d69" stroke-width="1"/></pattern></defs><text x="198" y="32" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Information</text><rect x="210" y="18" width="42" height="20" rx="3" fill="#3a2e26"/><text x="262" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">1 signals</text><text x="198" y="68" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Waiting or movement</text><rect x="210" y="54" width="340" height="20" rx="3" fill="#9b4019"/><text x="560" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">8 signals</text><text x="198" y="104" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Feedback or delay</text><rect x="210" y="90" width="170" height="20" rx="3" fill="#3a2e26"/><text x="390" y="104" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">4 signals</text><text x="198" y="140" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Sample support</text><rect x="210" y="126" width="85" height="20" rx="3" fill="#3a2e26"/><text x="305" y="140" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">2 signals</text><text x="198" y="176" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Boundary constraint</text><rect x="210" y="162" width="127" height="20" rx="3" fill="#3a2e26"/><text x="347" y="176" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text><text x="198" y="212" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Incentive or proxy gap</text><rect x="210" y="198" width="127" height="20" rx="3" fill="#3a2e26"/><text x="347" y="212" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text></svg>
+      <p class="eyebrow">Where Bottlenecks Concentrate</p>
+      <h2 id="h2-limits" style="margin:6px 0 12px">The six hard limits behind <em>AetherStack North Star</em></h2>
+      <svg viewBox="0 0 680 245" role="img" aria-label="Distribution of verified evidence across the six fundamental limits" style="width:100%;height:auto;display:block"><defs><pattern id="lim-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fbf8f2"/><path d="M0 0V6" stroke="#8f7d69" stroke-width="1"/></pattern></defs><text x="198" y="32" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Missing or conflicting facts</text><rect x="210" y="18" width="42" height="20" rx="3" fill="#3a2e26"/><text x="262" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">1 signals</text><text x="198" y="68" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Waiting on memory or data moves</text><rect x="210" y="54" width="340" height="20" rx="3" fill="#9b4019"/><text x="560" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">8 signals</text><text x="198" y="104" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Slow or missing checks</text><rect x="210" y="90" width="170" height="20" rx="3" fill="#3a2e26"/><text x="390" y="104" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">4 signals</text><text x="198" y="140" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Too few real examples</text><rect x="210" y="126" width="85" height="20" rx="3" fill="#3a2e26"/><text x="305" y="140" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">2 signals</text><text x="198" y="176" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Hard safety or physical limits</text><rect x="210" y="162" width="127" height="20" rx="3" fill="#3a2e26"/><text x="347" y="176" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text><text x="198" y="212" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Easy tests that reward shortcuts</text><rect x="210" y="198" width="127" height="20" rx="3" fill="#3a2e26"/><text x="347" y="212" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text></svg>
       <div class="figfoot">
-        <p class="cap">Counts aggregate pinned papers, Zero-GPU verification labs, and validated MML packets in berkeley-ee290-scalable-ai-concepts-research. Hatched bars mark limits with zero signals currently logged.</p>
+        <p class="cap">Counts come from 0 verified sources and 13 local experiments in berkeley-ee290-scalable-ai-concepts-research.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="kernel" style="padding-top:8px" aria-labelledby="h2-kernel">
-  <div class="wrap">
-    <p class="eyebrow">Shared Kernel Blueprint · vision/SYSTEM-DESIGN-ARCHITECTURE.md</p>
-    <h2 id="h2-kernel" style="margin:6px 0 16px">Closed-loop <em>shared system architecture</em></h2>
-    <div class="sheet"><span class="ghost-tag">— · vision/SYSTEM-DESIGN-ARCHITECTURE.md diagram not wired</span></div>
-  </div>
-</section>
-
 <section class="sec" style="padding-top:8px" aria-labelledby="h2-specs">
   <div class="wrap">
-    <p class="eyebrow">Product Specifications · vision/PRODUCTS-A-B-C-D-SPECS.md</p>
-    <h2 id="h2-specs" style="margin:6px 0 16px">Products A–D: <em>mechanisms, MVPs, and kill switches</em></h2>
+    <p class="eyebrow">Four Practical Tools</p>
+    <h2 id="h2-specs" style="margin:6px 0 16px">Each tool explained in <em>plain everyday terms</em></h2>
     <div class="grid g2">
-      <span class="ghost-tag">— · Products A–D specs not wired</span>
+      
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <a class="cta rust" href="whitepaper.html">Read Full Whitepaper</a>
+      <a class="cta ghost" href="deck.html">Open 6-Slide Deck</a>
     </div>
   </div>
 </section>
@@ -93,10 +97,10 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Sense-to-Silicon Drawing Set</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+      <p class="eyebrow">AetherStack North Star · Plain-Language Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and tool description is built directly from verified local files in <code>berkeley-ee290-scalable-ai-concepts-research</code>. All drafts stay held for human review before public approval.</p>
     </div>
-    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>
 </footer>
 <script src="kit/s2s-platform.js" defer></script>
