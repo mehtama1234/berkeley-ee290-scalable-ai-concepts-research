@@ -3145,3 +3145,16 @@ The next slice added a recovery-package manifest and verifier. The inventory bin
 - **Validation:** `python3 scripts/validate_course_publishing.py` (exit 0), `python3 -m pytest -v app/backend/tests/test_course_publishing.py` (34/34 passed), `python3 scripts/preflight_production_cutover.py --include-openapi` (6/6 repo checks green), `node scripts/verify_publishing_browser.mjs` (exit 0, `ok: true`, `failures: []`, desktop `1440===1440`, mobile `390===390`), and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
 
 **Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes/Prometheus rollout, and the permissioned held-out operator workload trial.
+
+## 2026-12-21 — Customized visual screenshot & sentence-length review pass across Whitepaper and 16-Slide Conference Deck
+
+- Visually inspected Headless Chromium screenshots and ran `getBBox()` margin audits across all inline SVGs in `slides/index.html` and `whitepaper/index.html`, fixing every caught layout defect:
+  - Uncropped all 6 custom 2.5D illustrations in `slides/index.html` (`object-fit: contain` on warm-paper frames).
+  - Widened Slide 03's `"Lend Idle Chat Chips (Instant Return)"` SVG pill (`+20.4px` padding each side), fixed Slide 06's chart title clip & orphan parenthesis, fixed Slide 11's bottom SVG caption clip, and fixed Slide 13's box-edge header and custody bullet margins.
+  - Fixed Whitepaper Chart 2 left subtitle clip, Five-Plane Map Plane 1 card clip, and Physical Data Path Box 2 inner box margins (`+6.8px` tightest margin across all 7 data SVGs).
+- Tightened prose sentence lengths across both Markdown editions so **zero sentences exceed 28 words**:
+  - `whitepaper/SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md`: `22.1 → 14.6` avg words/sentence, `0` sentences `> 28` words.
+  - `slides/SCALABLE-AI-CONFERENCE-DECK.md`: `21.1 → 14.9` avg words/sentence, `0` sentences `> 28` words (max `26`).
+- **Validation:** Re-captured and visually verified fixed PNG screenshots in Headless Chromium; `python3 scripts/validate_course_publishing.py` (exit 0), `python3 -m pytest -v app/backend/tests/test_course_publishing.py` (34/34 passed), `node scripts/verify_publishing_browser.mjs` (exit 0, `ok: true`), and `git diff --check` clean. `raw-material/` and `mml/` remain unchanged; all external authorization/production gates remain `false`.
+
+**Next slice:** owner-side external infrastructure & governance prerequisites — GitHub Packages `Manage Actions access` (`packages: read`) for `@mehtama1234/signal-desk-ui`, enterprise OIDC IdP provisioning, live PostgreSQL 16 + S3 WORM + KMS + Kubernetes/Prometheus rollout, and the permissioned held-out operator workload trial.

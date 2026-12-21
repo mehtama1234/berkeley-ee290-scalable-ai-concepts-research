@@ -497,7 +497,8 @@
     .img-frame img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      background: var(--surface-warm, var(--sand));
       display: block;
       min-height: 0;
       flex: 1;
@@ -1198,8 +1199,8 @@
 
                 <!-- Feedback Loop 1: Plane 4 -> Plane 3 -->
                 <path d="M 812 290 L 812 345 L 582 345 L 582 294" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-                <rect x="598" y="330" width="200" height="28" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
-                <text x="698" y="348" text-anchor="middle" fill="var(--ink)" font-family="var(--font-label)" font-size="12.5" font-weight="700">Lend Idle Chat Chips (Instant Return)</text>
+                <rect x="545" y="330" width="304" height="28" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="697" y="348" text-anchor="middle" fill="var(--ink)" font-family="var(--font-label)" font-size="12.5" font-weight="700">Lend Idle Chat Chips (Instant Return)</text>
 
                 <!-- Feedback Loop 2: Plane 5 -> Plane 3 & Plane 2 -->
                 <path d="M 1042 290 L 1042 415 L 352 415 L 352 294" fill="none" stroke="var(--border-strong)" stroke-width="2.2" marker-end="url(#arrowMuted)"/>
@@ -1359,7 +1360,7 @@
               <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
                 <div class="svg-panel" style="flex:1;">
                   <svg viewBox="0 0 540 290" role="img" aria-label="128k-word working-note memory comparison: Standard 240 GiB vs Shared Compressed 8.44 GiB vs Mixed 3.05 GiB">
-                    <text x="16" y="22" fill="var(--ink)" font-family="var(--font-label)" font-size="14" font-weight="700">128,000-WORD WORKING NOTES PER CHAT (lab02 · 40 GiB BUDGET)</text>
+                    <text x="16" y="22" fill="var(--ink)" font-family="var(--font-label)" font-size="13.5" font-weight="700">128K-WORD NOTES PER CHAT (lab02 · 40 GiB BUDGET)</text>
 
                     <!-- 40 GiB budget vertical marker (40/240 * 420 = 70px -> x=86) -->
                     <line x1="86" y1="42" x2="86" y2="245" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -1386,7 +1387,7 @@
                   </svg>
                 </div>
                 <div class="card card-accent">
-                  <h3>Sparse Specialist Trade-Off &amp; Bias Balancing (<span class="code-inline">lab02</span>, <span class="code-inline">lab11</span>)</h3>
+                  <h3>Sparse Specialist Trade-Off · <span class="code-inline">lab02</span> <span class="code-inline">lab11</span></h3>
                   <ul class="bullet-list">
                     <li>Runs <strong>10.0×</strong> less active math (3B of 30B numbers), yet all <strong>55.9 GiB</strong> of learned numbers stay in chip RAM.</li>
                     <li>Uneven routing slows the layer <strong>2.31×</strong>; bias-only balancing (<span class="code-inline">aux-loss-free</span>) cuts error <strong>0.16 → 3e-6</strong>.</li>
@@ -1774,7 +1775,7 @@
                     <rect x="16" y="255" width="9" height="18" rx="3" fill="var(--ok)"/>
                     <text x="404" y="269" fill="var(--ok)" font-family="var(--font-mono)" font-size="12.5" font-weight="700">1.8% bypass</text>
 
-                    <text x="16" y="290" fill="var(--muted)" font-family="var(--font-mono)" font-size="11">Open weights: RLHF 3.6% @ 50 steps; tamper-resistant TAR 64.1% @ 200 (10.6% cost)</text>
+                    <text x="16" y="290" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">Open weights: standard 3.6% (50 steps) vs. hardened 64.1% (200 steps · 10.6% cost)</text>
                   </svg>
                 </div>
                 <div class="card">
@@ -1878,7 +1879,7 @@
 
                 <!-- Orchestrator -->
                 <rect x="405" y="20" width="350" height="175" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
-                <text x="423" y="48" fill="var(--accent)" font-family="var(--font-label)" font-size="13" font-weight="700">PLANE 3 ↔ 4 · IDLE-CHIP LEASE CONTROLLER</text>
+                <text x="423" y="48" fill="var(--accent)" font-family="var(--font-label)" font-size="12.5" font-weight="700">PLANE 3 ↔ 4 · IDLE-CHIP LEASING</text>
                 <text x="423" y="72" fill="var(--ink)" font-family="var(--font-mono)" font-size="14" font-weight="700">services/orchestrator/</text>
                 <text x="423" y="98" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Lends idle chat chips to reasoning jobs</text>
                 <text x="423" y="120" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• flywheel_daemon.py &amp; server.py</text>
@@ -1910,7 +1911,7 @@
                 <text x="618" y="318" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• custody_adapters.py: create-only write-once (WORM) checkpoints</text>
                 <text x="618" y="340" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Key-signed (KMS) envelopes &amp; external_sink.py contract checks</text>
                 <text x="618" y="362" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Blocks false durability claims when only local storage exists</text>
-                <text x="618" y="384" fill="var(--danger)" font-family="var(--font-mono)" font-size="12.5" font-weight="700">• external_durability_verified: false · anti_rollback_verified: false</text>
+                <text x="618" y="384" fill="var(--danger)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">• external_durability_verified: false · anti_rollback_verified: false</text>
 
                 <!-- Connectors -->
                 <line x1="370" y1="108" x2="401" y2="108" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrA)"/>
