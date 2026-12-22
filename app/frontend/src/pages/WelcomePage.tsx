@@ -664,7 +664,7 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
                 cursor: "pointer",
               }}
             >
-              Sign in to inspect cutover readiness <span aria-hidden="true">→</span>
+              Inspect cutover readiness <span aria-hidden="true">→</span>
             </button>
           </div>
         </article>
