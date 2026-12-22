@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherStack — Cut the Real Cost of Verified AI Work (Investor Pitch Deck)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Signal Desk editorial warm-paper light palette */
+      --bg: #f3ede2;
+      --surface: #fbf7f0;
+      --sand: #ece4d5;
+      --ink: #2b2622;
+      --muted: #5a5047;
+      --accent: #9a4a22;
+      --accent-dark: #6e3214;
+      --espresso: #3a2e26;
+      --on-espresso: #f3ede2;
+      --peach: #e3b98f;
+      --peach-soft: #f5e6d3;
+      --danger: #8b2e1f;
+      --danger-wash: #f4e1d8;
+      --ok: #2e6b4e;
+      --ok-wash: #e3efe8;
+      --border: #d9cdba;
+      --border-strong: #8f7d69;
+      --focus: #2b2622;
+      --hover-fill: #ece4d5;
+      --selected-fill: #f5e6d3;
+      --selected-line: #9a4a22;
+
+      /* Typography stacks (local/system only, zero external CDN requests) */
+      --font-display: Fraunces, Georgia, "Times New Roman", serif;
+      --font-body: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+      --font-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+      /* Six fundamental limit surfaces */
+      --limit1: #ece4d5;
+      --limit2: #f5e6d3;
+      --limit3: #e8dfd0;
+      --limit4: #f2e1d4;
+      --limit5: #e6dfd5;
+      --limit6: #efe5d5;
+
+      --stage-shadow: 0 24px 60px rgba(43, 38, 34, 0.16), 0 2px 10px rgba(43, 38, 34, 0.08);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #3b2f28;
+      --surface: #46382f;
+      --sand: #30261f;
+      --ink: #f3ece1;
+      --muted: #dccfbe;
+      --accent: #e3b98f;
+      --accent-dark: #f0c9a0;
+      --espresso: #261e19;
+      --on-espresso: #f3ede2;
+      --peach: #e3b98f;
+      --peach-soft: #573f31;
+      --danger: #f2a48f;
+      --danger-wash: #4a2a22;
+      --ok: #9ad1b3;
+      --ok-wash: #293e33;
+      --border: #5a4a3e;
+      --border-strong: #b3a291;
+      --focus: #f3ece1;
+      --hover-fill: #30261f;
+      --selected-fill: #573f31;
+      --selected-line: #e3b98f;
+
+      --limit1: #30261f;
+      --limit2: #573f31;
+      --limit3: #382c24;
+      --limit4: #4d352a;
+      --limit5: #352a22;
+      --limit6: #443528;
+
+      --stage-shadow: 0 26px 64px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Chrome Bar */
+    .chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 40;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .chrome-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .chrome-brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .chrome-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+    }
+
+    .chrome-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--sand);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chrome-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chrome-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .chrome-btn:hover {
+      background: var(--hover-fill);
+    }
+
+    .chrome-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .chrome-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .chrome-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .chrome-btn kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 0 4px;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 8px;
+      color: var(--muted);
+      min-width: 68px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .chrome {
+        padding: 0 6px;
+        gap: 4px;
+      }
+      .chrome-brand,
+      .chrome-badge,
+      .chrome-title,
+      .chrome-btn kbd,
+      #btnPrint {
+        display: none;
+      }
+      .chrome-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 3px;
+      }
+      .chrome-btn {
+        padding: 4px 6px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .slide-counter {
+        min-width: 44px;
+        padding: 0 2px;
+        font-size: 11px;
+      }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border);
+      z-index: 41;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8.3333%;
+      background: var(--accent);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Viewport & 16:9 Scaled Stage */
+    .viewport {
+      position: fixed;
+      top: 53px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+      transition: bottom 200ms ease;
+    }
+
+    body.notes-open .viewport {
+      bottom: 188px;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+    }
+
+    /* Individual 16:9 Slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: var(--stage-shadow);
+      padding: 28px 42px 22px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 3px;
+    }
+
+    .slide h1, .slide h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .slide h1 {
+      font-size: 40px;
+    }
+
+    .slide h2 {
+      font-size: 29px;
+    }
+
+    .slide-meta-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--sand);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Layouts */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-left {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-right {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Cards & Visual Panels */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 0;
+    }
+
+    .card-accent {
+      background: var(--peach-soft);
+      border-color: var(--accent);
+    }
+
+    .card-danger {
+      background: var(--danger-wash);
+      border-color: var(--danger);
+    }
+
+    .card-ok {
+      background: var(--ok-wash);
+      border-color: var(--ok);
+    }
+
+    .card h3 {
+      font-family: var(--font-label);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14.5px;
+      line-height: 1.42;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .muted {
+      color: var(--muted) !important;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-list li {
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .kpi-lbl {
+      font-family: var(--font-label);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .img-frame {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--sand);
+      display: block;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .img-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--sand);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .svg-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .svg-panel svg {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      display: block;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--sand);
+      color: var(--ink);
+      width: fit-content;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--sand);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Tables */
+    table.board-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    table.board-table th {
+      font-family: var(--font-label);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border: 1px solid var(--border-strong);
+    }
+
+    table.board-table td {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.38;
+      background: var(--bg);
+    }
+
+    table.board-table tr:nth-child(even) td {
+      background: var(--surface);
+    }
+
+    /* Cover Slide Specific */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .cover-subtitle {
+      font-size: 17px;
+      line-height: 1.42;
+      color: var(--muted);
+      margin: 8px 0 10px;
+      font-style: italic;
+    }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pillar-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+
+    .pillar-title {
+      font-family: var(--font-label);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .pillar-desc {
+      font-size: 12.5px;
+      line-height: 1.32;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .cover-stats strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .cover-stats span {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .gov-banner {
+      background: var(--danger-wash);
+      border: 1px solid var(--danger);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.42;
+    }
+
+    /* Step rows for Adoption & Trust */
+    .step-row {
+      display: grid;
+      grid-template-columns: 44px 190px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 16px;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-family: var(--font-label);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 188px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border-top: 2px solid var(--accent);
+      padding: 14px 28px;
+      z-index: 35;
+      transform: translateY(100%);
+      transition: transform 200ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.notes-open .notes-drawer {
+      transform: translateY(0);
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--peach);
+    }
+
+    .notes-text {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-y: auto;
+      margin: 0;
+      max-width: 1120px;
+    }
+
+    /* Overview Grid Modal */
+    .overview-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: var(--bg);
+      z-index: 38;
+      padding: 24px 32px 48px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.overview-open .overview-overlay {
+      display: block;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      max-width: 1440px;
+      margin: 14px auto 0;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+
+    .overview-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .overview-card.current {
+      border-color: var(--accent);
+      background: var(--selected-fill);
+    }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .overview-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .overview-sub {
+      font-family: var(--font-label);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Plain-English Word Key Overlay */
+    .glossary-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: rgba(43, 38, 34, 0.56);
+      z-index: 39;
+      padding: 20px 24px 40px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.glossary-open .glossary-overlay {
+      display: block;
+    }
+
+    .glossary-panel {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 22px 26px 26px;
+      box-shadow: var(--stage-shadow);
+    }
+
+    .glossary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .glossary-intro {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .glossary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 9px;
+    }
+
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--peach-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    .glossary-plain {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .glossary-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .glossary-overlay,
+      .overview-overlay {
+        padding: 12px 10px 28px;
+      }
+      .glossary-panel {
+        padding: 16px 14px 18px;
+      }
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print-to-PDF 16:9 Landscape Mode */
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      .chrome, .progress-track, .notes-drawer, .overview-overlay, .glossary-overlay {
+        display: none !important;
+      }
+      .viewport {
+        position: static !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      .stage-wrapper {
+        width: auto !important;
+        height: auto !important;
+        transform: none !important;
+      }
+      .deck {
+        width: auto !important;
+        height: auto !important;
+      }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border: none !important;
+        border-top: 4px solid var(--accent) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="chrome" role="banner">
+    <div class="chrome-brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="chrome-title">AetherStack — Investor &amp; Commercial Pitch</span>
+      <span class="chrome-badge">claims_allowed: false · production_authorized: false</span>
+    </div>
+    <div class="chrome-controls">
+      <button class="chrome-btn" id="btnPrev" type="button" title="Previous slide (Left Arrow)">← Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">01 / 12</span>
+      <button class="chrome-btn" id="btnNext" type="button" title="Next slide (Right Arrow / Space)">Next →</button>
+      <button class="chrome-btn" id="btnGlossary" type="button" aria-pressed="false" title="Toggle plain-English word key (W)">Word Key <kbd>W</kbd></button>
+      <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false" title="Toggle speaker notes (S)">Notes <kbd>S</kbd></button>
+      <button class="chrome-btn" id="btnOverview" type="button" aria-pressed="false" title="Toggle overview grid (G)">Grid <kbd>G</kbd></button>
+      <button class="chrome-btn" id="btnTheme" type="button" title="Toggle light/dark theme (T)">Theme <kbd>T</kbd></button>
+      <button class="chrome-btn" id="btnPrint" type="button" title="Print / Save PDF">PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="deck" id="deck">
+
+        <!-- SLIDE 01: TITLE & CORE THESIS -->
+        <section class="slide active" data-slide="0" data-title="AetherStack: Cut the Real Cost of Verified AI Work" data-sub="Title &amp; Core Thesis · Zero-Background Plain English">
+          <div class="cover-grid">
+            <div class="cover-left">
+              <div>
+                <p class="eyebrow">AetherStack · Investor &amp; Commercial Pitch Deck</p>
+                <h1>AetherStack: Cut the Real Cost of Verified AI Work</h1>
+                <p class="cover-subtitle">Cheap word prices hide failed runs and silent retries. We separate routing, step checks, safety, and audit custody from model vendors.</p>
+                <div class="pillar-grid" aria-label="Core thesis in four plain points">
+                  <div class="pillar-box">
+                    <div class="pillar-title">1. Pay for Finished Work</div>
+                    <div class="pillar-desc">Replace raw word-piece billing with cost per verified task.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">2. Neutral Control Plane</div>
+                    <div class="pillar-desc">Route, verify, and log across any model or cloud pool.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">3. Reproducible Offline Proof</div>
+                    <div class="pillar-desc">Verify every speedup locally in seconds with zero GPUs.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">4. Honest Release Gates</div>
+                    <div class="pillar-desc">Zero invented revenue, zero fake logos, clear cutover rules.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cover-stats">
+                <div><strong>4</strong><span>Reference Services</span></div>
+                <div><strong>33</strong><span>K8s Manifests</span></div>
+                <div><strong>13</strong><span>Zero-GPU Labs</span></div>
+                <div><strong>12</strong><span>SHA-256 Guides</span></div>
+              </div>
+
+              <div class="gov-banner">
+                <strong>Verified Evidence Boundary:</strong> All metrics come from <span class="code-inline">labs/lab01</span>–<span class="code-inline">lab13</span> and repo services.<br />
+                Status gates: <span class="code-inline">claims_allowed: false</span> · <span class="code-inline">production_authorized: false</span> · Press <strong>W</strong> for Word Key.
+              </div>
+            </div>
+
+            <div class="img-frame">
+              <img src="../research/assets/illustrations/hero_five_plane_flywheel_25d.jpg" alt="2.5D diagram showing the five linked planes of scalable AI infrastructure" />
+              <div class="img-caption">Five-Plane System Architecture · research/assets/illustrations/hero_five_plane_flywheel_25d.jpg</div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>New to AI infrastructure? Press W for the Plain-English Word Key on any slide.</span>
+            <span>01 / 12 · ← / → Slides · W Word Key · S Notes · G Grid</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Welcome. AetherStack solves one clear budget problem for enterprise AI teams. Cheap word-piece prices hide expensive failed runs and silent retries. Our platform separates request routing, automated step checks, safety enforcement, and audit custody from any single model vendor. Everything shown today is grounded in code you can inspect now. We ship four reference services, thirty-three Kubernetes manifests, thirteen Zero-GPU labs, and twelve SHA-256 pinned plain guides. Both claims_allowed: false and production_authorized: false stay explicit until external owners sign off on live workloads. Press W at any time for the plain-English word key.
+          </div>
+        </section>
+
+        <!-- SLIDE 02: THE BUYER PROBLEM -->
+        <section class="slide" data-slide="1" data-title="Cheaper Tokens Still Produce Higher Monthly AI Bills" data-sub="The Buyer Problem · Hidden Retry Spend &amp; Latency Freezes">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">02 · The Buyer Problem</p>
+              <h2>Cheaper Tokens Still Produce Higher Monthly AI Bills</h2>
+            </div>
+            <span class="slide-meta-pill">Verified in lab06 &amp; lab07</span>
+          </div>
+          <div class="slide-body">
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="kpi-val">12.2% → 88.0%</div>
+                <div class="kpi-lbl">20-step task completion without vs. with step checks (lab07)</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">40.9×</div>
+                <div class="kpi-lbl">Higher cost per verified solve under unchecked retries (lab07)</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">338 ms → 18 ms</div>
+                <div class="kpi-lbl">Slowest 1% reply pause when prompt reads block live replies (lab06)</div>
+              </div>
+            </div>
+
+            <div class="cols-2">
+              <div class="card card-danger" style="justify-content:space-between;">
+                <h3>Why Monthly AI Spend Keeps Climbing</h3>
+                <ul class="bullet-list">
+                  <li><strong>Error Compounding:</strong> At 90% per-step reliability, a 20-step agent passes only <strong>12.2%</strong> of the time.</li>
+                  <li><strong>Hidden Retry Waste:</strong> Failed runs restart from scratch and resend <strong>325,000</strong> raw log words.</li>
+                  <li><strong>Latency Freezes:</strong> Mixing long prompt reads with live replies stalls the slowest 1% of replies at <strong>338 ms</strong>.</li>
+                  <li><strong>Broken Metric:</strong> Vendors bill per word piece, so failed loops still grow the monthly invoice.</li>
+                </ul>
+                <p class="muted" style="font-size:13px;">Source: deterministic math in <span class="code-inline">labs/lab06</span> and <span class="code-inline">labs/lab07</span>.</p>
+              </div>
+
+              <div class="svg-panel" aria-label="Comparison chart of unchecked agent loop versus verified harness">
+                <svg viewBox="0 0 560 320" role="img" aria-label="Unchecked loop fails 87.8 percent of runs while verified harness passes 88.0 percent and cuts latency from 338 ms to 18 ms">
+                  <rect x="10" y="10" width="540" height="300" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="32" y="42" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--ink)">20-Step Agent Reliability (lab07)</text>
+
+                  <!-- Unchecked bar -->
+                  <text x="32" y="76" font-family="var(--font-label)" font-size="13" fill="var(--muted)">Unchecked Loop (0.9^20)</text>
+                  <rect x="210" y="60" width="290" height="24" rx="4" fill="var(--sand)" stroke="var(--border)"/>
+                  <rect x="210" y="60" width="36" height="24" rx="4" fill="var(--danger)"/>
+                  <text x="254" y="77" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--danger)">12.2% pass (87.8% wasted)</text>
+
+                  <!-- Checked bar -->
+                  <text x="32" y="118" font-family="var(--font-label)" font-size="13" fill="var(--ink)" font-weight="700">Verified Harness</text>
+                  <rect x="210" y="102" width="290" height="24" rx="4" fill="var(--sand)" stroke="var(--border)"/>
+                  <rect x="210" y="102" width="255" height="24" rx="4" fill="var(--ok)"/>
+                  <text x="472" y="119" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ok)">88.0%</text>
+
+                  <line x1="32" y1="152" x2="528" y2="152" stroke="var(--border)" stroke-width="1"/>
+
+                  <text x="32" y="184" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--ink)">Slowest 1% Reply Pause — p99 Latency (lab06)</text>
+
+                  <!-- Colocated bar -->
+                  <text x="32" y="218" font-family="var(--font-label)" font-size="13" fill="var(--muted)">Mixed Single Pool</text>
+                  <rect x="210" y="202" width="290" height="24" rx="4" fill="var(--danger)"/>
+                  <text x="222" y="219" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="#fbf7f0">338 ms freeze</text>
+
+                  <!-- Split pool bar -->
+                  <text x="32" y="260" font-family="var(--font-label)" font-size="13" fill="var(--ink)" font-weight="700">Split Read/Write Pools</text>
+                  <rect x="210" y="244" width="290" height="24" rx="4" fill="var(--sand)" stroke="var(--border)"/>
+                  <rect x="210" y="244" width="18" height="24" rx="4" fill="var(--ok)"/>
+                  <text x="236" y="261" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ok)">18 ms (18.8x lower pause)</text>
+
+                  <text x="32" y="294" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Lower per-word prices do not fix compounding retries or queue stalls.</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Buyers pay for verified outcomes, not cheap failed word streams.</span>
+            <span>02 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Buyers often ask why their AI bill grows even as token prices fall. The answer is hidden retry spend. When an AI agent runs twenty steps without automated checks, a small error at each step multiplies fast. Our offline lab shows completion drops to 12.2 percent. Teams then re-run failed tasks from scratch and resend 325,000 raw log words. That unchecked loop costs 40.9 times more per finished answer than a checked workflow. Meanwhile, mixing long prompt reads with live replies stalls user wait times at 338 milliseconds. Lower word prices cannot fix broken system control.
+          </div>
+        </section>
+
+        <!-- SLIDE 03: WHY NOW (SIX PHYSICAL LIMITS) -->
+        <section class="slide" data-slide="2" data-title="Every AI Infrastructure Bill Hits One of Six Hard Limits" data-sub="Why Now · Six Fundamental Physical Limits">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">03 · Why Now — First-Principles Diagnosis</p>
+              <h2>Every AI Infrastructure Bill Hits One of Six Hard Limits</h2>
+            </div>
+            <span class="slide-meta-pill">Tuning one layer wastes budget</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Diagram of six physical limits feeding into AI cost">
+              <svg viewBox="0 0 1160 390" role="img" aria-label="Six hard physical limits that determine real AI infrastructure cost">
+                <!-- Background -->
+                <rect x="8" y="8" width="1144" height="374" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Row 1: 3 limit cards -->
+                <rect x="28" y="28" width="350" height="122" rx="8" fill="var(--limit1)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="46" y="54" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01 · waiting_or_movement</text>
+                <text x="46" y="78" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Slow Memory &amp; Cable Waits</text>
+                <text x="46" y="102" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Chips wait on slow memory wires.</text>
+                <text x="46" y="128" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab01: 0.3% single-user chip use</text>
+
+                <rect x="405" y="28" width="350" height="122" rx="8" fill="var(--limit2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="423" y="54" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02 · boundary_constraint</text>
+                <text x="423" y="78" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Hard Chip RAM Ceilings</text>
+                <text x="423" y="102" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Long chat notes overflow chip RAM.</text>
+                <text x="423" y="128" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab02: 240.0 GiB at 128k words</text>
+
+                <rect x="782" y="28" width="350" height="122" rx="8" fill="var(--limit3)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="800" y="54" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">03 · feedback_or_delay</text>
+                <text x="800" y="78" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Delayed Step Checks</text>
+                <text x="800" y="102" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Unchecked errors multiply each step.</text>
+                <text x="800" y="128" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab07: 12.2% unchecked 20-step pass</text>
+
+                <!-- Row 2: 3 limit cards -->
+                <rect x="28" y="168" width="350" height="122" rx="8" fill="var(--limit4)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="46" y="194" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">04 · sample_support</text>
+                <text x="46" y="218" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Zero-Signal Training Runs</text>
+                <text x="46" y="242" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Hard prompts teach nothing per batch.</text>
+                <text x="46" y="268" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab05: 66.3% zero-signal groups</text>
+
+                <rect x="405" y="168" width="350" height="122" rx="8" fill="var(--limit5)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="423" y="194" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">05 · information</text>
+                <text x="423" y="218" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Raw Log Context Bloat</text>
+                <text x="423" y="242" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Unfiltered tool logs drown key facts.</text>
+                <text x="423" y="268" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab07: 325k raw vs. 50k compact</text>
+
+                <rect x="782" y="168" width="350" height="122" rx="8" fill="var(--limit6)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="800" y="194" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">06 · incentive_or_proxy_gap</text>
+                <text x="800" y="218" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">Wrong Billing &amp; Weak Checks</text>
+                <text x="800" y="242" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Token pricing hides retries and bypasses.</text>
+                <text x="800" y="268" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">lab08: 37.5% base filter bypass</text>
+
+                <!-- Bottom synthesis bar -->
+                <rect x="28" y="310" width="1104" height="52" rx="7" fill="var(--espresso)"/>
+                <text x="580" y="341" text-anchor="middle" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--on-espresso)">
+                  Why single-layer tuning fails: faster GPUs cannot fix a 338 ms serving stall or a 40.9x agent retry loop.
+                </text>
+              </svg>
+            </div>
+            <div class="card card-accent" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 16px;">
+              <p><strong>Design Rule:</strong> One shared control plane must manage memory, routing, step checks, and safety together.</p>
+              <span class="tag-pill">All 6 limits mapped in labs/lab01–lab13</span>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Every real cost reduction removes one of these six physical limits.</span>
+            <span>03 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Every surprise AI bill comes from one of six physical limits. First, chips spend most of their time waiting on memory movement. Second, saved conversation history hits hard chip memory walls. Third, delayed feedback lets small agent mistakes compound across twenty steps. Fourth, weak training samples waste cluster hours with zero learning signal. Fifth, bloated raw logs bury useful facts in hundreds of thousands of words. Sixth, pricing per word rewards long retries instead of finished work. Teams that tune only one layer move the bottleneck somewhere else. AetherStack models all six limits in one shared control plane.
+          </div>
+        </section>
+
+        <!-- SLIDE 04: THE PRODUCT (FOUR DEPLOYED SERVICES) -->
+        <section class="slide" data-slide="3" data-title="One Shared Control Plane Separating Routing, Policy, Jobs, and Safety" data-sub="The Product · Four Deployed Reference Services">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">04 · The Product Architecture</p>
+              <h2>One Shared Control Plane Separating Routing, Policy, Jobs, and Safety</h2>
+            </div>
+            <span class="slide-meta-pill">4 Services + Custody Layer</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Architecture diagram of four deployed services and shared custody layer">
+              <svg viewBox="0 0 1160 365" role="img" aria-label="Four AetherStack services: Control Plane FastAPI, Go Serving Router, Orchestrator, and Safety Sidecar over Postgres 16 RLS, WORM, and KMS">
+                <rect x="8" y="8" width="1144" height="349" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Top request banner -->
+                <rect x="290" y="24" width="580" height="38" rx="6" fill="var(--espresso)"/>
+                <text x="580" y="48" text-anchor="middle" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--on-espresso)">
+                  Enterprise Apps &amp; Agents (Multi-Model · Multi-Cloud Requests)
+                </text>
+
+                <!-- Arrows down to 4 services -->
+                <line x1="165" y1="62" x2="165" y2="96" stroke="var(--accent)" stroke-width="2"/>
+                <line x1="440" y1="62" x2="440" y2="96" stroke="var(--accent)" stroke-width="2"/>
+                <line x1="720" y1="62" x2="720" y2="96" stroke="var(--accent)" stroke-width="2"/>
+                <line x1="995" y1="62" x2="995" y2="96" stroke="var(--accent)" stroke-width="2"/>
+                <line x1="165" y1="78" x2="995" y2="78" stroke="var(--accent)" stroke-width="2"/>
+
+                <!-- Service 1 -->
+                <rect x="30" y="96" width="262" height="148" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="48" y="122" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">app/backend/</text>
+                <text x="48" y="146" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">1. Control Plane API</text>
+                <text x="48" y="170" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">FastAPI policy &amp; budgets.</text>
+                <text x="48" y="192" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">SHA-256 pinned evidence.</text>
+                <text x="48" y="222" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Role: Policy &amp; Approvals</text>
+
+                <!-- Service 2 -->
+                <rect x="310" y="96" width="262" height="148" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="328" y="122" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">services/router-go/</text>
+                <text x="328" y="146" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">2. Go Serving Router</text>
+                <text x="328" y="170" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Multicore Go with /readyz.</text>
+                <text x="328" y="192" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Splits read &amp; write pools.</text>
+                <text x="328" y="222" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Role: Low-Pause Routing</text>
+
+                <!-- Service 3 -->
+                <rect x="590" y="96" width="262" height="148" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="608" y="122" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">services/orchestrator/</text>
+                <text x="608" y="146" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">3. Task Orchestrator</text>
+                <text x="608" y="170" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Automated step checks.</text>
+                <text x="608" y="192" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Compacts raw tool logs.</text>
+                <text x="608" y="222" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Role: Bounded Retries</text>
+
+                <!-- Service 4 -->
+                <rect x="870" y="96" width="260" height="148" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="888" y="122" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">services/guardrails/</text>
+                <text x="888" y="146" font-family="var(--font-label)" font-size="16" font-weight="700" fill="var(--ink)">4. Safety Sidecar</text>
+                <text x="888" y="170" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Screens prompts &amp; tools.</text>
+                <text x="888" y="192" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Model-agnostic rules.</text>
+                <text x="888" y="222" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Role: Layered Safety</text>
+
+                <!-- Arrows down to Custody -->
+                <line x1="165" y1="244" x2="165" y2="274" stroke="var(--border-strong)" stroke-width="1.8"/>
+                <line x1="440" y1="244" x2="440" y2="274" stroke="var(--border-strong)" stroke-width="1.8"/>
+                <line x1="720" y1="244" x2="720" y2="274" stroke="var(--border-strong)" stroke-width="1.8"/>
+                <line x1="995" y1="244" x2="995" y2="274" stroke="var(--border-strong)" stroke-width="1.8"/>
+
+                <!-- Bottom Custody Bar -->
+                <rect x="30" y="274" width="354" height="64" rx="7" fill="var(--peach-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="48" y="299" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Postgres 16 Row-Level Security</text>
+                <text x="48" y="322" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">deploy/db/ · Strict tenant row isolation</text>
+
+                <rect x="404" y="274" width="354" height="64" rx="7" fill="var(--peach-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="422" y="299" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Append-Only WORM &amp; KMS Adapters</text>
+                <text x="422" y="322" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">services/audit_retention/ · Tamper-evident</text>
+
+                <rect x="778" y="274" width="352" height="64" rx="7" fill="var(--peach-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="796" y="299" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">33 Kubernetes Production Manifests</text>
+                <text x="796" y="322" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">deploy/k8s/ · HPA, PDB, TLS, OIDC, Metrics</text>
+              </svg>
+            </div>
+            <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 16px;">
+              <p><strong>Key Separation:</strong> Changing model vendors requires editing one routing rule, never rewriting apps or audits.</p>
+              <span class="tag-pill">Local compose &amp; K8s ready</span>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Four clean services separate fast routing from policy, retries, and safety.</span>
+            <span>04 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            AetherStack is not a slide concept. The repository contains four working reference services wired for enterprise isolation. The FastAPI control plane owns tenant budgets, policy rules, and SHA-256 pinned records. The Go serving router splits heavy prompt reading from steady reply writing and exposes a health-checked /readyz endpoint. The orchestrator enforces automated step checks and compacts raw tool output so prompts stay small. The safety sidecar screens inputs, tool calls, and replies outside the model itself. Underneath, Postgres 16 row-level security isolates every tenant, while WORM and KMS adapters protect append-only audit trails.
+          </div>
+        </section>
+
+        <!-- SLIDE 05: VERIFIED OFFLINE PROOF -->
+        <section class="slide" data-slide="4" data-title="Thirteen Deterministic Zero-GPU Labs Anyone Can Run in Seconds" data-sub="Verified Offline Proof · Six Headline Deltas">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">05 · Verified Offline Proof</p>
+              <h2>Thirteen Deterministic Zero-GPU Labs Anyone Can Run in Seconds</h2>
+            </div>
+            <span class="slide-meta-pill">python3 labs/run_all_labs.py</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Horizontal bar chart of six verified Zero-GPU lab deltas">
+                <svg viewBox="0 0 680 390" role="img" aria-label="Six verified offline lab deltas: 40.9x solve-cost cut, 28.6x memory traffic cut, 20.6x safety bypass cut, 18.8x tail-latency cut, 96.5 percent history cut, and 3.91x async training speed">
+                  <rect x="8" y="8" width="664" height="374" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="28" y="38" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--ink)">Six Verified Offline Deltas (Deterministic Zero-GPU Math)</text>
+
+                  <!-- Bar 1: 40.9x -->
+                  <text x="28" y="76" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Solve-Cost Cut (lab07)</text>
+                  <rect x="235" y="59" width="320" height="24" rx="4" fill="var(--accent)"/>
+                  <text x="565" y="76" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--accent)">40.9×</text>
+
+                  <!-- Bar 2: 28.6x -->
+                  <text x="28" y="128" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Memory Traffic Cut (lab01)</text>
+                  <rect x="235" y="111" width="224" height="24" rx="4" fill="var(--accent)"/>
+                  <text x="469" y="128" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--accent)">28.6×</text>
+
+                  <!-- Bar 3: 20.6x -->
+                  <text x="28" y="180" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Safety Bypass Cut (lab08)</text>
+                  <rect x="235" y="163" width="161" height="24" rx="4" fill="var(--ok)"/>
+                  <text x="406" y="180" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--ok)">20.6×</text>
+
+                  <!-- Bar 4: 18.8x -->
+                  <text x="28" y="232" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Tail-Latency Cut (lab06)</text>
+                  <rect x="235" y="215" width="147" height="24" rx="4" fill="var(--ok)"/>
+                  <text x="392" y="232" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--ok)">18.8×</text>
+
+                  <!-- Bar 5: 96.5% -->
+                  <text x="28" y="284" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">History Memory Cut (lab02)</text>
+                  <rect x="235" y="267" width="308" height="24" rx="4" fill="var(--espresso)"/>
+                  <text x="553" y="284" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--ink)">96.5%</text>
+
+                  <!-- Bar 6: 3.91x -->
+                  <text x="28" y="336" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Async Training Speed (lab05)</text>
+                  <rect x="235" y="319" width="76" height="24" rx="4" fill="var(--border-strong)"/>
+                  <text x="321" y="336" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--ink)">3.91×</text>
+
+                  <text x="28" y="368" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Note: 96.5% cut = 240.0 GiB to 8.44 GiB (28.4x compression). All 13 labs pass offline.</text>
+                </svg>
+              </div>
+
+              <div class="stack">
+                <div class="card card-ok" style="flex:1;">
+                  <h3>Why Offline Proof Wins Trust</h3>
+                  <ul class="bullet-list">
+                    <li><strong>Zero GPUs Needed:</strong> Every lab runs on a standard laptop in under three seconds.</li>
+                    <li><strong>Open Formulas:</strong> Buyers inspect exact equations instead of trusting vendor slides.</li>
+                    <li><strong>Honest Separation:</strong> Offline models stay labeled separately from live cluster traffic.</li>
+                  </ul>
+                </div>
+                <div class="card" style="flex:1;">
+                  <h3>Additional Verified Labs</h3>
+                  <ul class="bullet-list">
+                    <li><strong>lab03:</strong> 64-chip sharding shrinks 1,043.1 GiB state to 16.3 GiB per chip.</li>
+                    <li><strong>lab09:</strong> Compact model plus checks beats large model by 12.9× solve cost.</li>
+                    <li><strong>lab11:</strong> Compressed history cuts 32k-word RAM from 122.0 GiB to 2.15 GiB.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Reproduce every number locally: python3 labs/run_all_labs.py</span>
+            <span>05 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Before asking any enterprise for GPU time, we prove the math in open, repeatable code. Anyone can run python3 labs/run_all_labs.py on a normal laptop in seconds. The thirteen Zero-GPU labs measure six major physical deltas. Tiled chip reads cut memory traffic by 28.6 times. Compressed history cuts long-chat memory by 96.5 percent. Capping slow straggler workers speeds training steps by 3.91 times. Splitting prompt reads from reply writes cuts worst-case reply wait by 18.8 times. Checked agent loops cut cost per finished task by 40.9 times. Layered guardrails cut bypass rates by 20.6 times.
+          </div>
+        </section>
+
+        <!-- SLIDE 06: THE NEXT 3-5 YEARS (2026-2031) -->
+        <section class="slide" data-slide="5" data-title="Five Structural Shifts Reshaping AI Infrastructure" data-sub="The Next 3–5 Years (2026–2031) · Five-Plane Trajectory">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">06 · The Next 3–5 Years (2026–2031)</p>
+              <h2>Five Structural Shifts Reshaping AI Infrastructure</h2>
+            </div>
+            <span class="slide-meta-pill">Today → 3–5 Year Trajectory</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Five-plane trajectory board from today to 2026-2031">
+              <svg viewBox="0 0 1160 400" role="img" aria-label="Five structural shifts from today to 2031 across Silicon, Models, Training, Serving, and Agent Control Planes">
+                <rect x="8" y="8" width="1144" height="384" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Column headers -->
+                <rect x="28" y="24" width="220" height="34" rx="5" fill="var(--espresso)"/>
+                <text x="138" y="46" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--on-espresso)">ENGINEERING PLANE</text>
+
+                <rect x="262" y="24" width="350" height="34" rx="5" fill="var(--sand)" stroke="var(--border-strong)"/>
+                <text x="437" y="46" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--muted)">TODAY (LEGACY BASELINE)</text>
+
+                <rect x="656" y="24" width="476" height="34" rx="5" fill="var(--accent)"/>
+                <text x="894" y="46" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="#fbf7f0">NEXT 3–5 YEARS (2026–2031 SHIFT)</text>
+
+                <!-- Row 1: Plane 1 -->
+                <rect x="28" y="70" width="220" height="54" rx="6" fill="var(--limit1)" stroke="var(--border)"/>
+                <text x="42" y="93" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">PLANE 1</text>
+                <text x="42" y="112" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Silicon &amp; Kernels</text>
+                <rect x="262" y="70" width="350" height="54" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="278" y="102" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">16-bit memory-bound chips (21.7% active)</text>
+                <text x="634" y="103" text-anchor="middle" font-family="var(--font-mono)" font-size="18" font-weight="700" fill="var(--accent)">→</text>
+                <rect x="656" y="70" width="476" height="54" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="674" y="102" font-family="var(--font-body)" font-size="13.5" font-weight="700" fill="var(--ink)">Low-bit chip co-design (W4A16 lifts use to 86.7%, lab09)</text>
+
+                <!-- Row 2: Plane 2 -->
+                <rect x="28" y="134" width="220" height="54" rx="6" fill="var(--limit2)" stroke="var(--border)"/>
+                <text x="42" y="157" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">PLANE 2</text>
+                <text x="42" y="176" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Model &amp; Memory</text>
+                <rect x="262" y="134" width="350" height="54" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="278" y="166" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Dense layers &amp; 240 GiB full history</text>
+                <text x="634" y="167" text-anchor="middle" font-family="var(--font-mono)" font-size="18" font-weight="700" fill="var(--accent)">→</text>
+                <rect x="656" y="134" width="476" height="54" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="674" y="166" font-family="var(--font-body)" font-size="13.5" font-weight="700" fill="var(--ink)">Ultra-sparse specialists &amp; compressed history (56.9× shrink, lab11)</text>
+
+                <!-- Row 3: Plane 3 -->
+                <rect x="28" y="198" width="220" height="54" rx="6" fill="var(--limit3)" stroke="var(--border)"/>
+                <text x="42" y="221" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">PLANE 3</text>
+                <text x="42" y="240" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Training &amp; Verifiers</text>
+                <rect x="262" y="198" width="350" height="54" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="278" y="230" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Slow human grading &amp; lockstep workers</text>
+                <text x="634" y="231" text-anchor="middle" font-family="var(--font-mono)" font-size="18" font-weight="700" fill="var(--accent)">→</text>
+                <rect x="656" y="198" width="476" height="54" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="674" y="230" font-family="var(--font-body)" font-size="13.5" font-weight="700" fill="var(--ink)">Automated verifier factories &amp; compact models (lab05, lab12)</text>
+
+                <!-- Row 4: Plane 4 -->
+                <rect x="28" y="262" width="220" height="54" rx="6" fill="var(--limit4)" stroke="var(--border)"/>
+                <text x="42" y="285" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">PLANE 4</text>
+                <text x="42" y="304" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Serving Fabrics</text>
+                <rect x="262" y="262" width="350" height="54" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="278" y="294" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Mixed single-pool servers (338 ms spikes)</text>
+                <text x="634" y="295" text-anchor="middle" font-family="var(--font-mono)" font-size="18" font-weight="700" fill="var(--accent)">→</text>
+                <rect x="656" y="262" width="476" height="54" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="674" y="294" font-family="var(--font-body)" font-size="13.5" font-weight="700" fill="var(--ink)">Split read/write GPU pools over fast RDMA cables (18 ms, lab06)</text>
+
+                <!-- Row 5: Plane 5 -->
+                <rect x="28" y="326" width="220" height="54" rx="6" fill="var(--limit5)" stroke="var(--border)"/>
+                <text x="42" y="349" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">PLANE 5</text>
+                <text x="42" y="368" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">Agent Control Planes</text>
+                <rect x="262" y="326" width="350" height="54" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="278" y="358" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Unchecked chat wrappers billed per word</text>
+                <text x="634" y="359" text-anchor="middle" font-family="var(--font-mono)" font-size="18" font-weight="700" fill="var(--accent)">→</text>
+                <rect x="656" y="326" width="476" height="54" rx="6" fill="var(--ok-wash)" stroke="var(--ok)"/>
+                <text x="674" y="358" font-family="var(--font-body)" font-size="13.5" font-weight="700" fill="var(--ink)">Outcome-billed control planes with runtime safety &amp; WORM logs</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>AetherStack is designed for where all five planes converge over 2026–2031.</span>
+            <span>06 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, low-bit weights and chip co-design lift interactive hardware use fourfold. On Plane 2, sparse specialist models and compressed history shrink memory by more than fifty times. On Plane 3, automated test verifiers replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast RDMA cables. On Plane 5, buyers stop paying for raw token streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
+          </div>
+        </section>
+
+        <!-- SLIDE 07: COMMERCIAL OPPORTUNITIES & BUYER WEDGES -->
+        <section class="slide" data-slide="6" data-title="Where Independent Control Planes Win Alongside Cloud Providers" data-sub="Commercial Opportunities · Five Enterprise Buyer Wedges">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">07 · Commercial Opportunities &amp; Buyer Wedges</p>
+              <h2>Where Independent Control Planes Win Alongside Cloud Providers</h2>
+            </div>
+            <span class="slide-meta-pill">5 Focused Entry Wedges</span>
+          </div>
+          <div class="slide-body">
+            <div class="grid-5">
+              <div class="card">
+                <span class="tag-pill">Wedge 01</span>
+                <h3>Cross-Model Evaluation</h3>
+                <p>Compare compact models plus retries against giant models on true verified solve cost.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;"><strong>Lab proof:</strong> 12.9× solve-cost gap in <span class="code-inline">lab09</span>.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Wedge 02</span>
+                <h3>Neutral Retry Accounting</h3>
+                <p>Measure exact spend per finished workflow across multiple model APIs without vendor bias.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;"><strong>Lab proof:</strong> 40.9× hidden retry tax in <span class="code-inline">lab07</span>.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Wedge 03</span>
+                <h3>Tenant Audit Custody</h3>
+                <p>Store append-only SHA-256 audit chains inside the customer's own database and KMS keys.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;"><strong>Code:</strong> <span class="code-inline">services/audit_retention/</span>.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Wedge 04</span>
+                <h3>Multi-Pool Router</h3>
+                <p>Deploy our Go router across cloud and on-premise GPUs to cut 338 ms reply freezes.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;"><strong>Code:</strong> <span class="code-inline">services/router-go/</span>.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Wedge 05</span>
+                <h3>Runtime Safety Sidecar</h3>
+                <p>Enforce one guardrail policy across hosted APIs and open-weight models simultaneously.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;"><strong>Lab proof:</strong> 20.6× bypass drop in <span class="code-inline">lab08</span>.</p>
+              </div>
+            </div>
+
+            <div class="card card-accent" style="padding:12px 16px;">
+              <h3>Why Cloud Providers Leave This Market Open</h3>
+              <p>Cloud model providers earn revenue on raw word-piece volume, including failed retries. Regulated enterprises need a neutral control plane that works across every model and cloud.</p>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Teams adopt one wedge in days, then expand to the full control plane.</span>
+            <span>07 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Enterprise teams rarely want to replace their entire cloud stack on day one. They adopt AetherStack through five focused commercial wedges. First, cross-model evaluation shows where a compact model with automated checks beats a giant model on solve cost. Second, neutral retry-cost accounting exposes hidden waste across every vendor bill. Third, tenant-owned audit custody keeps immutable records under the customer's own encryption keys. Fourth, our Go serving router stops latency spikes across mixed GPU pools. Fifth, the runtime safety sidecar applies one uniform rule set across both hosted and open-weight models. Cloud vendors sell raw tokens; we govern verified outcomes.
+          </div>
+        </section>
+
+        <!-- SLIDE 08: BUSINESS MODEL & UNIT ECONOMICS -->
+        <section class="slide" data-slide="7" data-title="Moving From Per-Token Spend to Cost per Verified Outcome" data-sub="Business Model &amp; Unit Economics · Open-Core Path">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">08 · Business Model &amp; Unit Economics</p>
+              <h2>Moving From Per-Token Spend to Cost per Verified Outcome</h2>
+            </div>
+            <span class="slide-meta-pill">No invented ARR or pricing</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Cost waterfall comparing unchecked retry loops against verified harness">
+                <svg viewBox="0 0 680 390" role="img" aria-label="Cost waterfall showing 40.9x lower solve cost by combining 6.5x context compaction and 7.24x reliability gain">
+                  <rect x="8" y="8" width="664" height="374" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="28" y="38" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--ink)">Cost per Verified 20-Step Solve Waterfall (lab07)</text>
+
+                  <!-- Step 1: Unchecked baseline -->
+                  <text x="28" y="76" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">1. Unchecked Loop Baseline</text>
+                  <rect x="28" y="86" width="612" height="34" rx="5" fill="var(--danger)"/>
+                  <text x="42" y="108" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="#fbf7f0">40.9× relative cost · 325,000 raw words · 12.2% pass rate</text>
+
+                  <!-- Step 2: Context compaction -->
+                  <text x="28" y="156" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">2. After History Compaction (6.5× fewer prompt words)</text>
+                  <rect x="28" y="166" width="150" height="34" rx="5" fill="var(--accent)"/>
+                  <text x="188" y="188" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--accent)">50,000 compact words per run</text>
+
+                  <!-- Step 3: Step checks -->
+                  <text x="28" y="236" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ok)">3. After Automated Step Checks (7.24× higher completion)</text>
+                  <rect x="28" y="246" width="36" height="34" rx="5" fill="var(--ok)"/>
+                  <text x="74" y="268" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ok)">1.0× verified solve cost · 88.0% pass rate</text>
+
+                  <!-- Summary box -->
+                  <rect x="28" y="306" width="612" height="58" rx="6" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                  <text x="44" y="330" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">Verified Unit-Economics Equation (lab07):</text>
+                  <text x="44" y="352" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">6.5× smaller prompt × 7.24× pass rate = 40.9× lower cost per verified solve</text>
+                </svg>
+              </div>
+
+              <div class="stack">
+                <div class="card" style="flex:1;">
+                  <span class="tag-pill">Tier 1 · Community Open Core</span>
+                  <h3>Free Local Adoption</h3>
+                  <ul class="bullet-list">
+                    <li>All <strong>13</strong> Zero-GPU verification labs.</li>
+                    <li>All <strong>12</strong> SHA-256 plain-English guides.</li>
+                    <li>Local 4-service Docker Compose stack.</li>
+                  </ul>
+                </div>
+                <div class="card card-ok" style="flex:1;">
+                  <span class="tag-pill">Tier 2 · Enterprise License</span>
+                  <h3>Governance &amp; Custody Modules</h3>
+                  <ul class="bullet-list">
+                    <li>Postgres 16 RLS tenant isolation &amp; OIDC.</li>
+                    <li>External WORM &amp; KMS audit custody.</li>
+                    <li>Multi-cluster Go router &amp; support SLA.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Revenue aligns with verified workflow capacity, never wasted retry volume.</span>
+            <span>08 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            This chart compares two ways to finish the same twenty-step task, using exact numbers from Lab 07. An unchecked loop sends 325,000 raw log words and succeeds only 12.2 percent of the time. Buyers pay over and over for failed attempts. Our checked harness compacts logs to 50,000 words and verifies each step, raising completion to 88 percent. That cuts cost per verified solve by 40.9 times. Our commercial model follows an open-core path. Engineers adopt the free labs, guides, and local stack first. Enterprises later license tenant isolation, OIDC identity, external WORM custody, and production routing support.
+          </div>
+        </section>
+
+        <!-- SLIDE 09: DEFENSIBLE MOAT -->
+        <section class="slide" data-slide="8" data-title="Why This Platform Compounds With Every Tenant Decision" data-sub="Defensible Moat · Four Compounding Structural Advantages">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">09 · Defensible Moat</p>
+              <h2>Why This Platform Compounds With Every Tenant Decision</h2>
+            </div>
+            <span class="slide-meta-pill">Zero model vendor lock-in</span>
+          </div>
+          <div class="slide-body">
+            <div class="grid-4">
+              <div class="card">
+                <span class="tag-pill">Moat 01 · Provenance</span>
+                <h3>SHA-256 Source Pinning</h3>
+                <p>Every guide, policy, and evidence record pins exact file hashes. Teams verify every claim back to exact source bytes.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;">Verified across 12 guides and 12 concept packets.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Moat 02 · Custody</span>
+                <h3>Append-Only Tenant Audit Chains</h3>
+                <p>Every routing choice, step check, and safety block writes to a tamper-evident log owned by the tenant.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;">Wired via <span class="code-inline">services/audit_retention/</span>.</p>
+              </div>
+              <div class="card">
+                <span class="tag-pill">Moat 03 · Systems Depth</span>
+                <h3>Cross-Plane Physical Modeling</h3>
+                <p>Linking chip memory limits, serving queues, and retry math prevents teams from optimizing one metric while breaking another.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;">Grounded in <span class="code-inline">labs/lab01</span>–<span class="code-inline">lab13</span>.</p>
+              </div>
+              <div class="card card-accent">
+                <span class="tag-pill">Moat 04 · Portability</span>
+                <h3>Zero Model or Cloud Lock-In</h3>
+                <p>Routing, step verifiers, and guardrails live outside model APIs. Switching models changes one policy rule, not application code.</p>
+                <p class="muted" style="font-size:13px;margin-top:auto;">Works across hosted and open-weight pools.</p>
+              </div>
+            </div>
+            <div class="card card-ok" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 16px;">
+              <p><strong>Compounding Flywheel:</strong> Every verified run adds pass-rate thresholds and audit history owned by the customer's control plane.</p>
+              <span class="tag-pill">Switching cost = governance history</span>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Defensibility comes from pinned provenance, audit custody, and cross-plane control.</span>
+            <span>09 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Why is this control plane hard to displace once a team adopts it? Four structural properties compound over time. First, SHA-256 pinning ties every policy and research claim to exact source bytes. Second, append-only audit chains accumulate an irreplaceable compliance record of every routing and safety decision. Third, our cross-plane physical models link chip memory, serving queues, and retry economics in one system. Fourth, buyers avoid model lock-in because routing and verification live outside the model vendor. Every workflow a tenant adds makes their control plane stricter and more central to daily operations.
+          </div>
+        </section>
+
+        <!-- SLIDE 10: COMMUNITY & OPEN-CORE ADOPTION -->
+        <section class="slide" data-slide="9" data-title="Zero-Login Sandbox, Plain-English Guides, and Reproducible Labs" data-sub="Community &amp; Open-Core Adoption · Bottom-Up Path">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">10 · Community &amp; Open-Core Adoption</p>
+              <h2>Zero-Login Sandbox, Plain-English Guides, and Reproducible Labs</h2>
+            </div>
+            <span class="slide-meta-pill">Verify in 10 seconds offline</span>
+          </div>
+          <div class="slide-body">
+            <div class="stack" style="flex:1;justify-content:space-between;">
+              <div class="step-row">
+                <div class="step-num">01</div>
+                <div class="step-title">Read 12 Plain Guides</div>
+                <p>Start with <strong>12</strong> SHA-256 pinned plain guides in <span class="code-inline">research/plain-guides/</span>. Zero hardware background is required.</p>
+              </div>
+              <div class="step-row">
+                <div class="step-num">02</div>
+                <div class="step-title">Run 13 Zero-GPU Labs</div>
+                <p>Run <span class="code-inline">python3 labs/run_all_labs.py</span> on any laptop. Confirm all 13 physical deltas locally in seconds.</p>
+              </div>
+              <div class="step-row">
+                <div class="step-num">03</div>
+                <div class="step-title">Test What-If Sandbox</div>
+                <p>Open the static editorial site in <span class="code-inline">site/</span> to adjust batch size, latency, and retry sliders with zero login.</p>
+              </div>
+              <div class="step-row">
+                <div class="step-num">04</div>
+                <div class="step-title">Boot Local 4-Service Stack</div>
+                <p>Launch <span class="code-inline">deploy/docker-compose.yml</span> and connect one real team workflow to measure verified solve cost.</p>
+              </div>
+            </div>
+
+            <div class="card card-accent" style="padding:11px 16px;">
+              <p><strong>Why Bottom-Up Adoption Works:</strong> Engineers trust open code they can run offline in ten seconds far more than closed vendor benchmarks.</p>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Zero login, zero GPU rental, and zero sales friction to inspect the full stack.</span>
+            <span>10 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Enterprise software sells faster when engineers can verify it before booking a sales call. AetherStack uses a four-step zero-login adoption path. First, any reader can study our twelve plain-English guides with zero hardware background. Second, engineers run thirteen Zero-GPU labs locally in seconds to verify every claim. Third, teams test trade-offs in our static What-If Sandbox with no login required. Fourth, developers launch the four-service Docker Compose stack and attach a real internal workflow. By the time a security or platform lead reviews the Kubernetes manifests, their engineering team already trusts the math.
+          </div>
+        </section>
+
+        <!-- SLIDE 11: ENTERPRISE TRUST & PRODUCTION CUTOVER -->
+        <section class="slide" data-slide="10" data-title="Built for Regulated Teams With Explicit External Gates" data-sub="Enterprise Trust · Security, Isolation &amp; Observability">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">11 · Enterprise Trust &amp; Production Cutover</p>
+              <h2>Built for Regulated Teams With Explicit External Gates</h2>
+            </div>
+            <span class="slide-meta-pill">33 K8s Manifests Wired</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-2">
+              <div class="stack">
+                <div class="card" style="flex:1;">
+                  <h3>Identity &amp; Tenant Isolation</h3>
+                  <ul class="bullet-list">
+                    <li><strong>OIDC Identity:</strong> External identity provider template in <span class="code-inline">deploy/k8s/oidc-and-custody-config.example.yaml</span>.</li>
+                    <li><strong>Postgres 16 RLS:</strong> Database row-level security blocks cross-tenant reads in <span class="code-inline">deploy/db/</span>.</li>
+                    <li><strong>Network Policies:</strong> Default-deny pod traffic rules limit east-west movement.</li>
+                  </ul>
+                </div>
+                <div class="card" style="flex:1;">
+                  <h3>Audit Custody &amp; Encryption</h3>
+                  <ul class="bullet-list">
+                    <li><strong>WORM Retention:</strong> Append-only audit adapters prevent log deletion or edits.</li>
+                    <li><strong>External KMS:</strong> Customer-managed keys control encryption outside the control plane.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="card" style="flex:1;">
+                  <h3>Kubernetes Resilience &amp; Telemetry</h3>
+                  <ul class="bullet-list">
+                    <li><strong>Autoscaling &amp; Uptime:</strong> HorizontalPodAutoscalers and PodDisruptionBudgets in <span class="code-inline">deploy/k8s/hpa-pdb-ingress.yaml</span>.</li>
+                    <li><strong>TLS Ingress:</strong> Encrypted external endpoints with router <span class="code-inline">/readyz</span> health checks.</li>
+                    <li><strong>Observability:</strong> Prometheus ServiceMonitors and Grafana dashboards in <span class="code-inline">deploy/observability/</span>.</li>
+                  </ul>
+                </div>
+                <div class="card card-danger" style="flex:0 0 auto;">
+                  <h3>Explicit Cutover Boundary</h3>
+                  <p>Manifests and adapters are ready for security review today. Live deployment waits for partner credentials, external keys, and owner sign-off.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Enterprise controls ship in the repository, while production authorization stays gated.</span>
+            <span>11 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Regulated teams in finance, healthcare, and software cannot deploy toy prototypes. That is why enterprise controls live in the repository from day one. We provide OIDC identity templates, Postgres 16 row-level security for tenant isolation, and WORM plus KMS custody adapters for immutable audit logs. Thirty-three Kubernetes manifests configure autoscaling, disruption budgets, network isolation, and TLS ingress. Prometheus and Grafana monitors track router health and safety blocks. Just as important, we stay honest about boundaries. These manifests are ready for security review, while live production cutover waits for external owner credentials and cluster sign-off.
+          </div>
+        </section>
+
+        <!-- SLIDE 12: HONEST MILESTONES & CALL TO ACTION -->
+        <section class="slide" data-slide="11" data-title="What Is Ready Today vs. What External Partners Bring Next" data-sub="Honest Milestones &amp; Call to Action · Explicit Governance">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">12 · Honest Milestones &amp; Call to Action</p>
+              <h2>What Is Ready Today vs. What External Partners Bring Next</h2>
+            </div>
+            <span class="slide-meta-pill">claims_allowed: false</span>
+          </div>
+          <div class="slide-body">
+            <table class="board-table" aria-label="Comparison of verified repository assets today versus external partner milestones">
+              <thead>
+                <tr>
+                  <th style="width:50%;">Verified in Repository Today (Gates = false)</th>
+                  <th style="width:50%;">External Partner Milestones (Required to Flip Gates = true)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>4 reference services</strong> wired with Go <span class="code-inline">/readyz</span> router, orchestrator, and safety sidecar.</td>
+                  <td><strong>Live cluster deployment</strong> on partner Kubernetes with real TLS and OIDC credentials.</td>
+                </tr>
+                <tr>
+                  <td><strong>33 Kubernetes manifests</strong> covering HPA, PDB, NetworkPolicy, and Prometheus metrics.</td>
+                  <td><strong>Independent security audit</strong> and pen-test sign-off by partner security owners.</td>
+                </tr>
+                <tr>
+                  <td><strong>13 Zero-GPU deterministic labs</strong> passing offline via <span class="code-inline">python3 labs/run_all_labs.py</span>.</td>
+                  <td><strong>Live GPU workload traces</strong> benchmarking real traffic against offline models.</td>
+                </tr>
+                <tr>
+                  <td><strong>12 SHA-256 plain guides</strong> &amp; <strong>12 concept packets</strong> (<span class="code-inline">draft_awaiting_meaning_review</span>).</td>
+                  <td><strong>Human meaning review</strong> approving packets to flip <span class="code-inline">claims_allowed: true</span>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Postgres 16 RLS + WORM/KMS adapters</strong> verified in local repository code.</td>
+                  <td><strong>External WORM bucket &amp; KMS keys</strong> to flip <span class="code-inline">production_authorized: true</span>.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="gov-banner" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+              <div>
+                <strong>Next Step for Design Partners:</strong> Run <span class="code-inline">python3 labs/run_all_labs.py</span> and bring one real multi-step AI workflow for a side-by-side verified-outcome test.
+              </div>
+              <div style="white-space:nowrap;font-weight:700;">
+                claims_allowed: false · production_authorized: false
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>AetherStack · Berkeley EE290 Scalable AI Reference Platform · Plain-English Pitch</span>
+            <span>12 / 12</span>
+          </div>
+          <div class="speaker-note" hidden>
+            We close with full transparency on where AetherStack stands today. On the left is everything verified inside this repository today. We ship four reference services, thirty-three Kubernetes manifests, thirteen passing Zero-GPU labs, twelve plain guides, and local custody adapters. On the right are the five external partner milestones required before we flip claims_allowed and production_authorized from false to true. We need real partner workloads, live cluster credentials, independent security review, and human meaning review. If you want to cut verified AI spend with open math, run our offline labs today and bring one real workflow to test with us.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="Speaker notes">
+    <div class="notes-header">
+      <span id="notesHeading">Speaker Notes — Slide 01 / 12</span>
+      <span>Press S to toggle · Esc to close</span>
+    </div>
+    <p class="notes-text" id="notesText"></p>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <section class="overview-overlay" id="overviewOverlay" aria-label="Slide overview grid">
+    <div style="max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <p class="eyebrow" style="margin:0;">Slide Overview · 12 Slides</p>
+        <h2 style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:28px;">Jump to Any Slide</h2>
+      </div>
+      <button class="chrome-btn" id="btnCloseOverview" type="button">Close Grid <kbd>Esc</kbd></button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </section>
+
+  <!-- Plain-English Word Key Overlay -->
+  <section class="glossary-overlay" id="glossaryOverlay" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="glossary-panel">
+      <div class="glossary-header">
+        <div>
+          <p class="eyebrow" style="margin:0;">Plain-English Word Key · Zero Background Needed</p>
+          <h2 id="glossaryTitle" style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:26px;">14 Short Terms Used in This Pitch Deck</h2>
+        </div>
+        <button class="chrome-btn" id="btnCloseGlossary" type="button">Close Key <kbd>Esc</kbd></button>
+      </div>
+      <p class="glossary-intro">Check any short term below in one plain sentence without leaving your current slide.</p>
+      <div class="glossary-grid">
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Token</span>
+            <span class="glossary-plain">word piece</span>
+          </div>
+          <p class="glossary-desc">Software splits text into short word pieces and bills most model APIs by the count of those pieces.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Control Plane</span>
+            <span class="glossary-plain">shared routing, budget, and policy layer</span>
+          </div>
+          <p class="glossary-desc">Software that routes requests, enforces spending caps, checks outputs, and logs decisions outside the AI model.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Step Check / Verifier</span>
+            <span class="glossary-plain">automated pass-or-fail test</span>
+          </div>
+          <p class="glossary-desc">A code check that verifies each agent step before moving on so small mistakes do not compound.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">History Compaction</span>
+            <span class="glossary-plain">shrinking bulky tool logs</span>
+          </div>
+          <p class="glossary-desc">Keeping only needed facts from earlier tool calls instead of resending hundreds of thousands of raw log words.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">KV Cache</span>
+            <span class="glossary-plain">saved conversation history in chip RAM</span>
+          </div>
+          <p class="glossary-desc">Saved summary numbers for past words so the chip avoids re-reading the entire prompt on every reply word.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">p99 Latency</span>
+            <span class="glossary-plain">slowest 1% of reply waits</span>
+          </div>
+          <p class="glossary-desc">The wait time that 99% of replies finish within, measuring worst-case pauses felt by live users.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Split Read/Write Pools</span>
+            <span class="glossary-plain">separate GPU groups for prompts vs. replies</span>
+          </div>
+          <p class="glossary-desc">Running long prompt reading on dedicated GPUs so heavy prompts never stall users waiting on live replies.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">RDMA</span>
+            <span class="glossary-plain">direct server-to-server memory cables</span>
+          </div>
+          <p class="glossary-desc">High-speed network links that copy saved chat history directly between GPU servers in milliseconds.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">W4A16</span>
+            <span class="glossary-plain">4-bit stored weights with 16-bit math</span>
+          </div>
+          <p class="glossary-desc">Storing model numbers in four bits instead of sixteen cuts memory traffic fourfold during interactive replies.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">SHA-256 Pin</span>
+            <span class="glossary-plain">exact file fingerprint</span>
+          </div>
+          <p class="glossary-desc">A fixed cryptographic hash of a file's bytes so even a single changed character creates a different fingerprint.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Postgres 16 RLS</span>
+            <span class="glossary-plain">database-enforced tenant row isolation</span>
+          </div>
+          <p class="glossary-desc">Row-level security rules inside Postgres 16 that prevent one customer tenant from reading another tenant's rows.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">WORM / KMS</span>
+            <span class="glossary-plain">append-only logs and external key control</span>
+          </div>
+          <p class="glossary-desc">Write-once storage blocks audit edits, while external key management keeps encryption keys under customer control.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">OIDC / HPA / PDB</span>
+            <span class="glossary-plain">enterprise login, autoscaling, and uptime rules</span>
+          </div>
+          <p class="glossary-desc">Standard corporate sign-in paired with Kubernetes rules that scale replicas and protect uptime during upgrades.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Zero-GPU Lab</span>
+            <span class="glossary-plain">offline deterministic Python check</span>
+          </div>
+          <p class="glossary-desc">A standalone Python script that verifies physical math on any laptop in seconds without renting GPUs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const stageWrapper = document.getElementById('stageWrapper');
+      const viewport = document.getElementById('viewport');
+      const slideCounter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const notesHeading = document.getElementById('notesHeading');
+      const notesText = document.getElementById('notesText');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const glossaryOverlay = document.getElementById('glossaryOverlay');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnGlossary = document.getElementById('btnGlossary');
+      const btnCloseGlossary = document.getElementById('btnCloseGlossary');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnCloseOverview = document.getElementById('btnCloseOverview');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnPrint = document.getElementById('btnPrint');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function scaleStage() {
+        const rect = viewport.getBoundingClientRect();
+        const availW = Math.max(300, rect.width - 36);
+        const availH = Math.max(180, rect.height - 36);
+        const scale = Math.min(availW / 1280, availH / 720, 1.35);
+        stageWrapper.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'overview-card' + (idx === current ? ' current' : '');
+          btn.innerHTML =
+            `<span class="overview-num">SLIDE ${pad(idx + 1)} / ${pad(total)}</span>` +
+            `<span class="overview-title">${s.dataset.title || ''}</span>` +
+            `<span class="overview-sub">${s.dataset.sub || ''}</span>`;
+          btn.addEventListener('click', () => {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        slideCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+
+        const noteEl = slides[current].querySelector('.speaker-note');
+        notesHeading.textContent = `Speaker Notes — Slide ${pad(current + 1)} / ${pad(total)}: ${slides[current].dataset.title || ''}`;
+        notesText.textContent = noteEl ? noteEl.textContent.trim() : '';
+
+        if (window.location.hash !== `#slide-${current + 1}`) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+
+        Array.from(overviewGrid.children).forEach((card, i) => {
+          card.classList.toggle('current', i === current);
+        });
+      }
+
+      function toggleNotes(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('notes-open');
+        document.body.classList.toggle('notes-open', open);
+        btnNotes.setAttribute('aria-pressed', String(open));
+        setTimeout(scaleStage, 210);
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('overview-open');
+        if (open) toggleGlossary(false);
+        document.body.classList.toggle('overview-open', open);
+        btnOverview.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleGlossary(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('glossary-open');
+        if (open) {
+          document.body.classList.remove('overview-open');
+          btnOverview.setAttribute('aria-pressed', 'false');
+        }
+        document.body.classList.toggle('glossary-open', open);
+        btnGlossary.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('signal-desk-investor-theme', next); } catch (_) {}
+      }
+
+      try {
+        const saved = localStorage.getItem('signal-desk-investor-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const startIndex = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+
+      buildOverview();
+      goTo(startIndex);
+      scaleStage();
+
+      window.addEventListener('resize', scaleStage);
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      btnGlossary.addEventListener('click', () => toggleGlossary());
+      btnCloseGlossary.addEventListener('click', () => toggleGlossary(false));
+      glossaryOverlay.addEventListener('click', (e) => {
+        if (e.target === glossaryOverlay) toggleGlossary(false);
+      });
+      btnNotes.addEventListener('click', () => toggleNotes());
+      btnOverview.addEventListener('click', () => toggleOverview());
+      btnCloseOverview.addEventListener('click', () => toggleOverview(false));
+      btnTheme.addEventListener('click', toggleTheme);
+      btnPrint.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const key = e.key;
+        const modalOpen =
+          document.body.classList.contains('overview-open') ||
+          document.body.classList.contains('glossary-open');
+        if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current + 1);
+        } else if (key === 'ArrowLeft' || key === 'PageUp') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current - 1);
+        } else if (key === 'Home') {
+          e.preventDefault();
+          if (!modalOpen) goTo(0);
+        } else if (key === 'End') {
+          e.preventDefault();
+          if (!modalOpen) goTo(total - 1);
+        } else if (key === 'w' || key === 'W') {
+          e.preventDefault();
+          toggleGlossary();
+        } else if (key === 's' || key === 'S') {
+          e.preventDefault();
+          toggleNotes();
+        } else if (key === 'g' || key === 'G') {
+          e.preventDefault();
+          toggleOverview();
+        } else if (key === 't' || key === 'T') {
+          e.preventDefault();
+          toggleTheme();
+        } else if (key === 'Escape') {
+          toggleGlossary(false);
+          toggleOverview(false);
+          toggleNotes(false);
+        }
+      });
+
+      let touchStartX = null;
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

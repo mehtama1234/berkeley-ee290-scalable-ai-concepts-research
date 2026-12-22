@@ -62,6 +62,39 @@ const CUTOVER_REPO_CHECK_ORDER = [
   "k8s_manifests",
 ] as const;
 
+type PublishingInvestorDeckArtifact = {
+  html_path: string;
+  md_path: string;
+  url: string;
+  launch_url?: string;
+  exists: boolean;
+  html_sha256?: string | null;
+  md_sha256?: string | null;
+  html_bytes?: number;
+  md_bytes?: number;
+};
+
+type PublishingFutureAtlasArtifact = {
+  md_path: string;
+  url: string;
+  launch_url?: string;
+  exists: boolean;
+  sha256?: string | null;
+  bytes?: number;
+};
+
+type PublishingPlainGuideArtifact = {
+  slug: string;
+  filename: string;
+  url: string;
+};
+
+type ExtendedPublishingManifestResponse = PublishingManifestResponse & {
+  investor_deck?: PublishingInvestorDeckArtifact;
+  future_atlas?: PublishingFutureAtlasArtifact;
+  plain_guides?: PublishingPlainGuideArtifact[];
+};
+
 const EXTERNAL_PREREQ_ORDER: Array<keyof CutoverExternalPrerequisites> = [
   "oidc_idp_configured",
   "postgres_dsn_configured",
@@ -69,6 +102,44 @@ const EXTERNAL_PREREQ_ORDER: Array<keyof CutoverExternalPrerequisites> = [
   "kms_key_configured",
   "held_out_workload_authorized",
 ];
+
+const ENTERPRISE_ONBOARDING_STEPS: Record<
+  keyof CutoverExternalPrerequisites,
+  { title: string; action: string }
+> = {
+  oidc_idp_configured: {
+    title: "Company Sign-In (OIDC IdP)",
+    action:
+      "Connect your identity provider (Okta, Entra ID, or Auth0) and assign operator and reviewer roles.",
+  },
+  postgres_dsn_configured: {
+    title: "Managed Postgres 16 Database",
+    action:
+      "Provision a managed Postgres 16 instance, apply the row-level security schema, and set the connection string.",
+  },
+  worm_bucket_configured: {
+    title: "Tamper-Evident Audit Bucket (WORM)",
+    action:
+      "Create an external write-once object-lock bucket to store immutable decision and feedback audit logs.",
+  },
+  kms_key_configured: {
+    title: "Hardware-Backed Signing Key (KMS)",
+    action:
+      "Configure an external KMS signing key owned by security operations to sign and rotate audit checkpoints.",
+  },
+  held_out_workload_authorized: {
+    title: "Held-Out Workload Sign-Off",
+    action:
+      "Record written legal and data-rights approval before running real private repositories through the workbench.",
+  },
+};
+
+function formatGuideTitle(slug: string): string {
+  return slug
+    .split("-")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+    .join(" ");
+}
 
 const cardStyle: CSSProperties = {
   minWidth: 0,
@@ -231,7 +302,7 @@ export function PlatformDiagnosticsPanel() {
   const [diagState, setDiagState] = useState<EndpointState<PlatformDiagnosticsResponse>>(
     () => (apiLive ? { status: "loading" } : { status: "static" }),
   );
-  const [pubState, setPubState] = useState<EndpointState<PublishingManifestResponse>>(
+  const [pubState, setPubState] = useState<EndpointState<ExtendedPublishingManifestResponse>>(
     () => (apiLive ? { status: "loading" } : { status: "static" }),
   );
   const [cutoverState, setCutoverState] = useState<EndpointState<CutoverReadinessResponse>>(
@@ -576,8 +647,10 @@ export function PlatformDiagnosticsPanel() {
 
         {pubState.status === "static" && (
           <div style={noticeStyle} role="status">
-            <strong>Static mode (API offline).</strong> Live publishing links and
-            SHA-256 verification metadata require the Workbench backend.
+            <strong>Static mode (API offline).</strong> Live publishing links
+            (Whitepaper, Keynote Deck, Investor Pitch Deck, 3–5 Year Future Atlas,
+            and all 12 Plain-English Topic Guides) and SHA-256 verification
+            metadata require the Workbench backend.
           </div>
         )}
 
@@ -601,117 +674,272 @@ export function PlatformDiagnosticsPanel() {
         )}
 
         {pubState.status === "ready" && (
-          <div style={gridStyle}>
-            {/* Whitepaper Card */}
-            <article style={cardStyle}>
-              <div style={labelStyle}>Long-form study brief</div>
-              <h4 style={{ margin: 0, fontSize: "17px" }}>
-                First-Principles 5-Whys Whitepaper
-              </h4>
-              <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
-                Plain-language synthesis tracing system choices down to physical,
-                memory, and feedback limits.
-              </p>
-              <div style={monoStyle}>
-                HTML SHA-256: {shortSha(pubState.data.whitepaper.html_sha256)} (
-                {formatBytes(pubState.data.whitepaper.html_bytes)})
-              </div>
-              <div style={monoStyle}>
-                MD SHA-256: {shortSha(pubState.data.whitepaper.md_sha256)} (
-                {formatBytes(pubState.data.whitepaper.md_bytes)})
-              </div>
-              <a
-                href={resolveLaunchUrl(
-                  pubState.data.whitepaper.launch_url,
-                  "/publishing/whitepaper",
-                )}
-                style={actionLinkStyle}
-              >
-                Open Whitepaper
-              </a>
-            </article>
-
-            {/* Slides Card */}
-            <article style={cardStyle}>
-              <div style={labelStyle}>Keynote presentation</div>
-              <h4 style={{ margin: 0, fontSize: "17px" }}>
-                {pubState.data.slides.slide_count}-Slide Conference Keynote Deck
-              </h4>
-              <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
-                Structured walkthrough of bottlenecks, tradeoffs, and verification
-                gates for course and conference talks.
-              </p>
-              <div style={monoStyle}>
-                HTML SHA-256: {shortSha(pubState.data.slides.html_sha256)} (
-                {formatBytes(pubState.data.slides.html_bytes)})
-              </div>
-              <div style={monoStyle}>
-                MD SHA-256: {shortSha(pubState.data.slides.md_sha256)} (
-                {formatBytes(pubState.data.slides.md_bytes)})
-              </div>
-              <a
-                href={resolveLaunchUrl(
-                  pubState.data.slides.launch_url,
-                  "/publishing/slides",
-                )}
-                style={actionLinkStyle}
-              >
-                Open Slide Deck
-              </a>
-            </article>
-
-            {/* Illustrations & Validation Card */}
-            <article style={cardStyle}>
-              <div style={labelStyle}>Visual plates &amp; validation</div>
-              <h4 style={{ margin: 0, fontSize: "17px" }}>
-                {pubState.data.illustrations.length} Custom 2.5D Isometric
-                Illustrations
-              </h4>
-              <div style={pillRowStyle}>
-                <span
-                  style={
-                    pubState.data.validation.ok ? passBadgeStyle : warnBadgeStyle
-                  }
+          <>
+            <div style={gridStyle}>
+              {/* Whitepaper Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Long-form study brief</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  First-Principles 5-Whys Whitepaper
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Plain-language synthesis tracing system choices down to physical,
+                  memory, and feedback limits.
+                </p>
+                <div style={monoStyle}>
+                  HTML SHA-256: {shortSha(pubState.data.whitepaper.html_sha256)} (
+                  {formatBytes(pubState.data.whitepaper.html_bytes)})
+                </div>
+                <div style={monoStyle}>
+                  MD SHA-256: {shortSha(pubState.data.whitepaper.md_sha256)} (
+                  {formatBytes(pubState.data.whitepaper.md_bytes)})
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.whitepaper.launch_url,
+                    "/publishing/whitepaper",
+                  )}
+                  style={actionLinkStyle}
                 >
-                  Validation:{" "}
-                  {pubState.data.validation.ok
-                    ? "PASSED"
-                    : `FAILED (${pubState.data.validation.error_count})`}
-                </span>
-                <span style={badgeBaseStyle}>
-                  {pubState.data.illustrations.length} plates pinned
-                </span>
-              </div>
-              <div style={monoStyle}>
-                SOTA Atlas SHA-256: {shortSha(pubState.data.sota_atlas.sha256)} (
-                {formatBytes(pubState.data.sota_atlas.bytes)})
-              </div>
-              {pubState.data.illustrations.length > 0 && (
-                <details>
-                  <summary style={{ fontSize: "13px" }}>
-                    Inspect {pubState.data.illustrations.length} pinned illustration
-                    hashes
-                  </summary>
-                  <ul
-                    style={{
-                      margin: "8px 0 0",
-                      paddingLeft: "18px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px",
-                    }}
+                  Open Whitepaper
+                </a>
+              </article>
+
+              {/* Slides Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Keynote presentation</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  {pubState.data.slides.slide_count}-Slide Conference Keynote Deck
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Structured walkthrough of bottlenecks, tradeoffs, and verification
+                  gates for course and conference talks.
+                </p>
+                <div style={monoStyle}>
+                  HTML SHA-256: {shortSha(pubState.data.slides.html_sha256)} (
+                  {formatBytes(pubState.data.slides.html_bytes)})
+                </div>
+                <div style={monoStyle}>
+                  MD SHA-256: {shortSha(pubState.data.slides.md_sha256)} (
+                  {formatBytes(pubState.data.slides.md_bytes)})
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.slides.launch_url,
+                    "/publishing/slides",
+                  )}
+                  style={actionLinkStyle}
+                >
+                  Open Slide Deck
+                </a>
+              </article>
+
+              {/* Investor & Marketing Pitch Deck Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Investor &amp; marketing pitch</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  Investor &amp; Marketing Pitch Deck
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  12-slide commercial deck covering AI budget leaks, 3–5 year
+                  shifts, unit economics, and closed production gates.
+                </p>
+                <div style={pillRowStyle}>
+                  <span
+                    style={
+                      pubState.data.investor_deck?.exists
+                        ? passBadgeStyle
+                        : warnBadgeStyle
+                    }
                   >
-                    {pubState.data.illustrations.map((item) => (
-                      <li key={item.filename} style={monoStyle}>
-                        {item.filename} · {shortSha(item.sha256)} (
-                        {formatBytes(item.bytes)})
-                      </li>
-                    ))}
-                  </ul>
-                </details>
+                    {pubState.data.investor_deck?.exists
+                      ? "AVAILABLE"
+                      : "NOT BUILT YET"}
+                  </span>
+                </div>
+                <div style={monoStyle}>
+                  HTML: {pubState.data.investor_deck?.html_path ?? "slides/investor-deck.html"}
+                  {pubState.data.investor_deck?.html_sha256
+                    ? ` · ${shortSha(pubState.data.investor_deck.html_sha256)} (${formatBytes(pubState.data.investor_deck.html_bytes)})`
+                    : ""}
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.investor_deck?.url,
+                    "/api/v1/publishing/investor-deck",
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={actionLinkStyle}
+                >
+                  Open Investor Deck
+                </a>
+              </article>
+
+              {/* 3-5 Year Future & Commercial Atlas Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>3–5 year outlook &amp; market map</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  3–5 Year Future &amp; Commercial Atlas
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Plain-English commercial roadmap across Planes 1–5 with explicit
+                  falsifiable shifts and governance boundaries.
+                </p>
+                <div style={pillRowStyle}>
+                  <span
+                    style={
+                      pubState.data.future_atlas?.exists
+                        ? passBadgeStyle
+                        : warnBadgeStyle
+                    }
+                  >
+                    {pubState.data.future_atlas?.exists
+                      ? "AVAILABLE"
+                      : "NOT BUILT YET"}
+                  </span>
+                </div>
+                <div style={monoStyle}>
+                  MD: {pubState.data.future_atlas?.md_path ?? "research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md"}
+                  {pubState.data.future_atlas?.sha256
+                    ? ` · ${shortSha(pubState.data.future_atlas.sha256)} (${formatBytes(pubState.data.future_atlas.bytes)})`
+                    : ""}
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.future_atlas?.url,
+                    "/api/v1/publishing/future-atlas",
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={actionLinkStyle}
+                >
+                  Open Future Atlas
+                </a>
+              </article>
+
+              {/* Illustrations & Validation Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Visual plates &amp; validation</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  {pubState.data.illustrations.length} Custom 2.5D Isometric
+                  Illustrations
+                </h4>
+                <div style={pillRowStyle}>
+                  <span
+                    style={
+                      pubState.data.validation.ok ? passBadgeStyle : warnBadgeStyle
+                    }
+                  >
+                    Validation:{" "}
+                    {pubState.data.validation.ok
+                      ? "PASSED"
+                      : `FAILED (${pubState.data.validation.error_count})`}
+                  </span>
+                  <span style={badgeBaseStyle}>
+                    {pubState.data.illustrations.length} plates pinned
+                  </span>
+                </div>
+                <div style={monoStyle}>
+                  SOTA Atlas SHA-256: {shortSha(pubState.data.sota_atlas.sha256)} (
+                  {formatBytes(pubState.data.sota_atlas.bytes)})
+                </div>
+                {pubState.data.illustrations.length > 0 && (
+                  <details>
+                    <summary style={{ fontSize: "13px" }}>
+                      Inspect {pubState.data.illustrations.length} pinned illustration
+                      hashes
+                    </summary>
+                    <ul
+                      style={{
+                        margin: "8px 0 0",
+                        paddingLeft: "18px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "4px",
+                      }}
+                    >
+                      {pubState.data.illustrations.map((item) => (
+                        <li key={item.filename} style={monoStyle}>
+                          {item.filename} · {shortSha(item.sha256)} (
+                          {formatBytes(item.bytes)})
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </article>
+            </div>
+
+            {/* 12 Plain-English Topic Guides */}
+            <article style={cardStyle}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                }}
+              >
+                <div style={labelStyle}>Plain-English Topic Guides</div>
+                <span style={badgeBaseStyle}>
+                  {(pubState.data.plain_guides ?? []).length} guides available
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                Each topic guide translates a SHA-256 pinned deep survey into short,
+                plain-English sentences with an explicit 5-Whys chain.
+              </p>
+              {(pubState.data.plain_guides ?? []).length > 0 ? (
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+                    gap: "8px",
+                    minWidth: 0,
+                  }}
+                >
+                  {(pubState.data.plain_guides ?? []).map((guide) => (
+                    <a
+                      key={guide.slug}
+                      href={resolveLaunchUrl(
+                        guide.url,
+                        `/api/v1/publishing/plain-guides/${guide.slug}`,
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid var(--border-subtle)",
+                        background: "var(--bg-canvas)",
+                        color: "var(--ink-primary)",
+                        fontSize: "13px",
+                        textDecoration: "none",
+                        minWidth: 0,
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      <span>{formatGuideTitle(guide.slug)}</span>
+                      <span aria-hidden="true" style={{ flexShrink: 0 }}>
+                        ↗
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <div style={noticeStyle} role="status">
+                  No plain-English topic guides reported by the backend manifest.
+                </div>
               )}
             </article>
-          </div>
+          </>
         )}
       </div>
 
@@ -825,7 +1053,7 @@ export function PlatformDiagnosticsPanel() {
               </details>
             </article>
 
-            {/* External Owner-Action Prerequisites */}
+            {/* External Owner-Action Prerequisites & Enterprise Onboarding Checklist */}
             <article style={cardStyle}>
               <div
                 style={{
@@ -836,7 +1064,7 @@ export function PlatformDiagnosticsPanel() {
                   gap: "8px",
                 }}
               >
-                <div style={labelStyle}>External owner-action prerequisites</div>
+                <div style={labelStyle}>Enterprise Onboarding Checklist</div>
                 <span
                   style={
                     cutoverState.data.external_prerequisites_satisfied
@@ -850,9 +1078,8 @@ export function PlatformDiagnosticsPanel() {
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
-                Identity provider, managed PostgreSQL, WORM audit bucket, KMS key,
-                and held-out workload sign-off live outside this repository and
-                remain closed until verified by responsible owners.
+                Complete these five external owner steps before moving from local
+                evaluation to production cutover:
               </p>
               <div
                 style={{
@@ -862,29 +1089,46 @@ export function PlatformDiagnosticsPanel() {
                   minWidth: 0,
                 }}
               >
-                {EXTERNAL_PREREQ_ORDER.map((prereqKey) => {
+                {EXTERNAL_PREREQ_ORDER.map((prereqKey, idx) => {
                   const satisfied = Boolean(
                     cutoverState.data.external_owner_prerequisites?.[prereqKey],
                   );
+                  const step = ENTERPRISE_ONBOARDING_STEPS[prereqKey];
                   return (
                     <div
                       key={prereqKey}
                       style={{
                         display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "8px",
-                        padding: "8px 10px",
+                        flexDirection: "column",
+                        gap: "4px",
+                        padding: "10px 12px",
                         borderRadius: "6px",
                         border: "1px solid var(--border-subtle)",
                         background: "var(--bg-canvas)",
                         minWidth: 0,
                       }}
                     >
-                      <span style={monoStyle}>{prereqKey}</span>
-                      <span style={satisfied ? passBadgeStyle : warnBadgeStyle}>
-                        {String(satisfied)}
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "8px",
+                        }}
+                      >
+                        <strong style={{ fontSize: "13px", color: "var(--ink-primary)" }}>
+                          {idx + 1}. {step.title}
+                        </strong>
+                        <span style={satisfied ? passBadgeStyle : warnBadgeStyle}>
+                          {satisfied ? "COMPLETE" : "ACTION NEEDED"}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.45, color: "var(--ink-muted)" }}>
+                        {step.action}
+                      </p>
+                      <span style={{ ...monoStyle, color: "var(--ink-muted)" }}>
+                        {prereqKey}: {String(satisfied)}
                       </span>
                     </div>
                   );
