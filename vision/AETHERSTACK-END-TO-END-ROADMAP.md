@@ -1,5 +1,15 @@
 # AetherStack End-to-End Roadmap
 
+## Persistent North Star execution log — 3–5 year future & commercial atlas, 12-slide investor deck, and connected community/enterprise frontend (2026-12-21)
+
+Added end-to-end 3–5 year engineering outlook (2026–2031) and commercial opportunity coverage across all five planes, a distributable 12-slide investor/marketing pitch deck, and connected backend/frontend library, community sandbox, and enterprise onboarding workflows:
+- **3–5 Year Future & Commercial Atlas + Whitepaper Chapter 7 (`research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md`, `whitepaper/SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md`, `whitepaper/index.html`)**: Plain-English, zero-jargon, zero-analogy analysis of 2026–2031 bottleneck shifts, buyer budget leaks, independent platform advantages, per-token to per-verified-outcome unit economics (`40.9×` solve-cost cut in `lab07`), and 5+1 commercial wedges, plus Charts 12 and 13 (`13` inline SVGs total).
+- **12-Slide Investor & Commercial Pitch Deck (`slides/INVESTOR-PITCH-DECK.md`, `slides/investor-deck.html`)**: Signal-Desk 16:9 interactive deck with 6 inline SVGs, `Word Key (W)`, speaker notes (`S`), overview grid (`G`), light/dark toggle (`T`), and PDF print mode, keeping `claims_allowed: false` and `production_authorized: false` explicit with zero invented revenue or TAM claims.
+- **Connected Publishing API & Frontend Sandbox/Enterprise Hub (`app/backend/routers/publishing.py`, `app/frontend/src/pages/WelcomePage.tsx`, `app/frontend/src/components/PlatformDiagnosticsPanel.tsx`)**: Exposed `investor_deck`, `future_atlas`, and all 12 `plain_guides` via strictly allowlisted read-only API routes, expanded the Welcome showcase to 4 cards, added a zero-login Community Sandbox entry and 5-step Enterprise Onboarding Checklist driven by live cutover-readiness checks.
+- **CI Gates (`scripts/validate_course_publishing.py`, `app/backend/tests/test_course_publishing.py`)**: Added `validate_future_atlas` and `validate_investor_deck` wired into `validate_all()`.
+
+**Validation:** `python3 scripts/validate_course_publishing.py` (`error_count: 0`), `python3 -m pytest -v app/backend/tests/test_course_publishing.py app/backend/tests/test_publishing_router.py` (50 passed), `python3 scripts/preflight_production_cutover.py --include-openapi` (6/6 repo checks green; 78 paths, 86 operations), `node scripts/verify_publishing_browser.mjs` (`ok: true`), `npm run build` in `app/frontend/` (exit 0), and Headless Chromium visual + `getBBox()` inspection of all 12 `slides/investor-deck.html` slides and Whitepaper Charts 12–13 (0px horizontal overflow desktop & mobile, 0 SVG clipping). `raw-material/`, `mml/`, and `research/deep-surveys/` remain untouched; all external authorization/production/custody/data-rights/held-out gates remain `false`.
+
 ## Persistent North Star execution log — zero-assumed-knowledge plain-English upgrades across landing pages, S2S site, whitepaper, and slides (2026-12-21)
 
 Upgraded every public-facing landing page, executive hub, S2S page, whitepaper, and keynote deck so readers need zero prior background in AI chips, distributed training, or serving:

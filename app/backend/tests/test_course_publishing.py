@@ -153,6 +153,51 @@ def _make_valid_s2s_deck_html() -> str:
     )
 
 
+def _make_valid_future_atlas_md() -> str:
+    return (
+        "# 3-5 Year Future Outlook and Commercial Opportunities\n\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "## Five-Plane Commercial Map\n"
+        "Over the next 3-5 years, commercial teams face clear cost and speed shifts across all five planes.\n\n"
+        "- Plane 1: On-chip memory bandwidth sets the speed floor for small-batch inference.\n"
+        "- Plane 2: Sparse experts and compressed KV caches lower memory cost per token.\n"
+        "- Plane 3: Automated verifier loops raise pass rates on checkable code and math tasks.\n"
+        "- Plane 4: Split prefill and decode pools cut tail latency during traffic spikes.\n"
+        "- Plane 5: Step-checked harnesses and human review gates prevent silent production failures.\n"
+    )
+
+
+def _make_valid_investor_deck_md() -> str:
+    return (
+        "# Investor and Marketing Pitch Deck\n\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "## Commercial Thesis\n"
+        "AI teams waste GPU spend on memory stalls, retry loops, and mixed serving pools. "
+        "This deck maps unit economics and explicit review gates over the next 3-5 years.\n"
+    )
+
+
+def _make_valid_investor_deck_html(slide_count: int = 12, svg_count: int = 4) -> str:
+    slides = "\n".join(
+        f'  <section class="slide" data-slide="{i}"><h2>Investor Slide {i}</h2>'
+        f"<p>Short plain commercial point for slide {i}.</p></section>"
+        for i in range(1, slide_count + 1)
+    )
+    return (
+        "<!doctype html>\n"
+        "<html lang=\"en\">\n"
+        "<head><meta charset=\"utf-8\"><title>Investor Pitch Deck</title></head>\n"
+        "<body>\n"
+        f"{slides}\n"
+        f"{_make_svg_blocks(svg_count)}\n"
+        "  <p>Gate: claims_allowed: false and production_authorized: false.</p>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
 def _build_synthetic_bundle(root: Path) -> Path:
     ill_dir = root / "research" / "assets" / "illustrations"
     wp_dir = root / "whitepaper"
@@ -172,6 +217,10 @@ def _build_synthetic_bundle(root: Path) -> Path:
 
     (slides_dir / pub_val.SLIDES_MD_NAME).write_text(_make_valid_slides_md(), encoding="utf-8")
     (slides_dir / "index.html").write_text(_make_valid_slides_html(), encoding="utf-8")
+    (slides_dir / pub_val.INVESTOR_DECK_MD_NAME).write_text(_make_valid_investor_deck_md(), encoding="utf-8")
+    (slides_dir / pub_val.INVESTOR_DECK_HTML_NAME).write_text(_make_valid_investor_deck_html(), encoding="utf-8")
+
+    (root / pub_val.FUTURE_ATLAS_REL).write_text(_make_valid_future_atlas_md(), encoding="utf-8")
 
     survey_bytes = b"# Sample Deep Survey\n\nMeasured roofline numbers.\n"
     (surveys_dir / "sample-topic.md").write_bytes(survey_bytes)
@@ -203,6 +252,8 @@ def test_valid_synthetic_bundle_passes_validate_all(tmp_path: Path) -> None:
     assert report["slides"]["svg_count"] == 6
     assert report["plain_guides"]["ok"] is True
     assert report["s2s_deck"]["ok"] is True
+    assert report["future_atlas"]["ok"] is True
+    assert report["investor_deck"]["ok"] is True
 
 
 def test_cli_exits_zero_on_valid_synthetic_bundle_and_one_on_failure(tmp_path: Path) -> None:
@@ -557,6 +608,69 @@ def test_plain_guides_rejects_cliche_analogy_missing_five_whys_and_long_sentence
     assert any("max 28" in e for e in errors), errors
 
 
+def test_future_atlas_valid_synthetic_passes_and_rejects_violations(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    assert pub_val.validate_future_atlas(bundle) == []
+
+    atlas_path = bundle / pub_val.FUTURE_ATLAS_REL
+    bad_atlas = (
+        "# Future Notes\n\n"
+        "This revolutionary shift acts like a master chef and makes serving more robust.\n\n"
+        "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words in one sentence.\n"
+    )
+    atlas_path.write_text(bad_atlas, encoding="utf-8")
+
+    errors = pub_val.validate_future_atlas(bundle)
+    assert any("3-5 year" in e for e in errors), errors
+    assert any("commercial" in e for e in errors), errors
+    assert any("Plane 1" in e for e in errors), errors
+    assert any("claims_allowed: false" in e for e in errors), errors
+    assert any("production_authorized: false" in e for e in errors), errors
+    assert any("revolutionary" in e for e in errors), errors
+    assert any("master chef" in e for e in errors), errors
+    assert any("more robust" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
+def test_investor_deck_valid_synthetic_passes_and_rejects_violations(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    assert pub_val.validate_investor_deck(bundle) == []
+
+    slides_dir = bundle / "slides"
+    bad_md = (
+        "# Investor Pitch\n\n"
+        "This seamless offering unlocks better performance like a commercial kitchen.\n"
+    )
+    (slides_dir / pub_val.INVESTOR_DECK_MD_NAME).write_text(bad_md, encoding="utf-8")
+
+    bad_html = _make_valid_investor_deck_html(slide_count=10, svg_count=2)
+    bad_html = bad_html.replace("claims_allowed: false", "").replace("production_authorized: false", "")
+    bad_html = bad_html.replace(
+        "</body>",
+        "  <p>This game-changer acts like a walk-in freezer and works better at scale.</p>\n"
+        "  <p>One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words.</p>\n"
+        "</body>",
+    )
+    (slides_dir / pub_val.INVESTOR_DECK_HTML_NAME).write_text(bad_html, encoding="utf-8")
+
+    errors = pub_val.validate_investor_deck(bundle)
+    assert any("INVESTOR-PITCH-DECK.md" in e and "claims_allowed: false" in e for e in errors), errors
+    assert any("INVESTOR-PITCH-DECK.md" in e and "production_authorized: false" in e for e in errors), errors
+    assert any("seamless" in e for e in errors), errors
+    assert any("commercial kitchen" in e for e in errors), errors
+    assert any("exactly 12 slides" in e for e in errors), errors
+    assert any("at least 4 <svg> elements" in e for e in errors), errors
+    assert any("investor-deck.html" in e and "claims_allowed: false" in e for e in errors), errors
+    assert any("investor-deck.html" in e and "production_authorized: false" in e for e in errors), errors
+    assert any("game-changer" in e for e in errors), errors
+    assert any("walk-in freezer" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
 def test_real_repo_course_publishing_passes() -> None:
     report = pub_val.validate_all(REPO_ROOT)
     assert report["ok"] is True, report["errors"]
@@ -566,3 +680,5 @@ def test_real_repo_course_publishing_passes() -> None:
     assert report["slides"]["ok"] is True
     assert report["plain_guides"]["ok"] is True
     assert report["s2s_deck"]["ok"] is True
+    assert report["future_atlas"]["ok"] is True
+    assert report["investor_deck"]["ok"] is True

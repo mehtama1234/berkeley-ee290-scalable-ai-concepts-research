@@ -532,6 +532,62 @@ When weights are released openly, anyone with the files can run a short fine-tun
 
 ---
 
+## Chapter 7: Next 3–5 Years & Commercial Opportunities (2026–2031)
+
+*All 2026–2031 trajectories below are engineering projections tied to verified physical limits (`lab01`–`lab13`). Full analysis lives in `research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md`. Governance remains `review_status: draft_awaiting_meaning_review`, `claims_allowed: false`, and `production_authorized: false`.*
+
+### Where Each Plane Is Headed (2026–2031 Engineering Projections)
+
+1. **Plane 1 — Chip Math & Memory (`waiting_or_movement`):**
+   Today, an H100 chip requires **295.2 ops/byte** to stay busy, and block attention cuts main memory trips **28.6×** (`lab01`). Over the next 3–5 years, 4-bit stored weights (**FP4** / **W4A16**) become standard. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` to `73.8` word pieces). On-chip memory stacking and hardware-software block compilers shrink zero-padding waste (**43.3%** in `lab01`; **9.86%** in `lab10`).
+2. **Plane 2 — Sparse Models & Parallelism (`boundary_constraint`, `sample_support`):**
+   Today, compressed saved word notes (**MLA**) cut 128,000-word chat memory **96.5%** (`240.0` to `8.44 GiB` in `lab02`). Dividing training tables across 64 chips (**FSDP**) cuts memory to **16.3 GiB/chip** (`lab03`). Serving-first sizing cuts lifetime compute **2.16×** (`lab04`). Over 2026–2031, ultra-sparse specialist routing, compressed or hybrid conversation notes, and optical server-to-server links become baseline datacenter practice.
+3. **Plane 3 — Checkable-Answer Training (`feedback_or_delay`, `waiting_or_movement`):**
+   Today, lockstep reasoning training leaves chips **80.2%** idle waiting on 16,000-word stragglers (`lab05`). Decoupled practice pools deliver a **3.91×** speedup, while mid-difficulty scheduling cuts zero-contrast waste from **66.3%** to **1.0%** (`lab05`). Over the next 3–5 years, automated pass/fail checkers expand beyond code and math into spreadsheets, database queries (`SQL`), hardware design, and formal proofs.
+4. **Plane 4 — Split-Phase Serving (`waiting_or_movement`, `boundary_constraint`):**
+   Today, splitting prompt-reading and word-writing pools cuts slowest 1% word wait (**p99 ITL**) **18.8×** (`338.0 ms` to `18.0 ms` in `lab06`). Multi-core non-blocking routing eliminates **62.5%** single-core router starvation (`lab06`). Over 2026–2031, split serving pools, cross-server shared note caches, and link-aware multi-core routers become the standard serving layout.
+5. **Plane 5 — Task Harness, Cost & Safety (`feedback_or_delay`, `incentive_or_proxy_gap`):**
+   Today, step checks plus log trimming cut cost per verified 20-step success **40.9×** (`lab07`). Four-layer runtime safety checks cut hosted bypass **20.6×** (`37.5%` to `1.8%` in `lab08`). Over 2026–2031, commercial contracts shift from raw word-piece billing to verified solved tasks. Automated context trimming, external runtime safety sidecars, and tenant-owned write-once audit custody (**WORM** / **KMS**) become mandatory enterprise infrastructure.
+
+### Commercial Opportunities & Where Value Accrues
+
+#### Exact Budget Leaks Buyers Pay to Fix Today
+
+- **Failed retries multiplying bills (`lab07`):** Unchecked 20-step workflows fail **87.8%** of the time and replay **325,000 word pieces** of raw logs.
+- **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit reply generation leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid math circuits idle.
+- **Tail-latency timeouts (`lab06`):** Shared prompt/reply chips stall live typing at **338.0 ms**, and single-core routers starve **62.5%** of GPU capacity.
+- **Unverified agent edits (`lab08`):** Built-in refusal fails **37.5%** of synthetic attack probes, exposing production tools to hidden document instructions.
+
+#### Where Independent Platforms Beat Cloud Hyperscalers
+
+1. **Cross-model policy evaluation:** Independent platforms grade open weights and hosted APIs under one neutral rubric and one external safety sidecar.
+2. **Tenant-owned audit custody (`WORM` / `KMS`):** Buyers keep append-only audit checkpoints inside their own write-once storage signed by their own keys.
+3. **Neutral cost-per-solved-task measurement:** Independent evaluators count every failed retry, blocked call, and replayed log against each solved task.
+4. **Hybrid multi-cloud routing:** Multi-core routers shift traffic across clouds, share note caches, and auto-collapse onto local chips over slow cables (`lab06`).
+
+#### Business Model Shift: Per-Token Billing → Per-Verified-Outcome Billing
+
+Raw per-token billing rewards verbose retries. Commercial value shifts to lowering **Cost per Verified Outcome**:
+
+```text
+Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate
+```
+
+On the 20-step workflow in `lab07`, cutting unit token price by **20%** reduces total cost by only **1.25×**. Adding step checks (**7.24×** success gain) and log trimming (**6.5×** fewer prompt words) cuts **Cost per Verified Outcome by 40.9×** (`lab07`). Cutting retries and bloated logs outperforms raw token discounts by more than thirty times.
+
+#### Five Concrete Commercial Product Wedges (Plus Unified Control Plane)
+
+| Plane | Commercial Product Wedge | Target Buyer Persona | Disproof Condition |
+| :--- | :--- | :--- | :--- |
+| **Plane 1** | **Block-Aligned 4-Bit Kernel Compiler** (`lab01`, `lab09`, `lab10`) | Inference Infrastructure Lead | Chip makers bundle open-source 4-bit block compilers matching custom kernels across all shapes. |
+| **Plane 2** | **Memory-Budgeted Model & KV Optimizer** (`lab02`, `lab04`, `lab11`) | VP of ML Engineering | Open-weight releases ship with built-in compressed notes and pre-sized small variants for every workload. |
+| **Plane 3** | **Domain Verifier & Async RLVR Studio** (`lab05`) | Head of Applied AI (Vertical SaaS) | Base models solve domain tasks on the first try without domain-specific pass/fail fine-tuning. |
+| **Plane 4** | **Link-Aware Multi-Core Serving Router** (`lab06`) | Platform Engineering / SRE Director | Open-source serving engines absorb link-aware split routing and multi-cloud cache sharing cleanly. |
+| **Plane 5** | **Verified Harness & Runtime Safety Sidecar** (`lab07`, `lab08`) | CISO & VP of Engineering | Base models eliminate compounding step errors and prompt injection internally without external gates. |
+| **Unified** | **Cross-Plane Outcome & Custody Control Plane** (`lab01`–`lab13`) | CTO / Enterprise AI Governance | Buyers lock into one cloud hyperscaler and accept vendor-owned logs and per-token billing forever. |
+
+---
+
 ## Honest Trust Boundaries & Governance
 
 Disciplined systems engineering separates **deterministic first-principles math models** from **live production proof**. This repository enforces that boundary explicitly:

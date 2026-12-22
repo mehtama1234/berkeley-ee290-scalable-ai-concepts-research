@@ -71,18 +71,41 @@ const PUBLISHING_SHOWCASE = [
     index: "01 · Whitepaper",
     title: "First-Principles 5-Whys Whitepaper",
     detail:
-      "Plain-English study brief covering all 5 planes and 12 plain-English topic guides, with 6 custom illustrations and 11 inline SVG charts. Assumes zero prior background.",
+      "Plain-English study brief covering all 5 planes, the 3–5 year future and commercial chapter, and a 14-term Word Key. Assumes zero prior background.",
     path: "/publishing/whitepaper",
     cta: "Open Whitepaper",
   },
   {
-    index: "02 · Keynote Deck",
+    index: "02 · Technical Keynote",
     title: "16-Slide Conference Keynote Deck",
     detail:
-      "Interactive 16:9 slide deck with speaker notes, overview grid, print mode, and 26 inline SVG charts and diagrams across 16 slides. Assumes zero prior background.",
+      "Interactive 16:9 keynote deck with Word Key (W), speaker notes, overview grid, and PDF print mode across all 5 engineering planes.",
     path: "/publishing/slides",
-    cta: "Open Slide Deck",
+    cta: "Open Keynote Deck",
   },
+  {
+    index: "03 · Investor & Marketing Deck",
+    title: "12-Slide Investor & Commercial Pitch Deck",
+    detail:
+      "Shows where AI budgets leak, what shifts over the next 3–5 years, how unit economics change, and which review gates stay closed.",
+    path: "/publishing/investor-deck",
+    cta: "Open Investor Deck",
+  },
+  {
+    index: "04 · 3–5 Year & Commercial Atlas",
+    title: "Plain-English Future Outlook & 12 Topic Guides",
+    detail:
+      "Maps 3–5 year hardware, model, serving, and agent shifts alongside 12 source-pinned plain-English topic guides for every team.",
+    path: "/publishing/future-atlas",
+    cta: "Open Future Atlas",
+  },
+] as const;
+
+const ENTERPRISE_PREREQUISITES = [
+  "OIDC identity provider (company sign-in and role assignment)",
+  "Managed Postgres 16 with row-level security (tenant isolation)",
+  "External WORM audit storage and KMS signing key custody",
+  "Written held-out workload and data-rights sign-off",
 ] as const;
 
 const LANDING_PATH_CARD_STYLE = {
@@ -315,17 +338,18 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
             color: "var(--tone)",
           }}
         >
-          Course Whitepaper &amp; Conference Deck
+          Complete Publishing Suite
         </span>
         <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
-          Source-verified plain-English study brief and slide deck
+          Source-verified whitepaper, keynote deck, investor pitch, and 3–5 year atlas
         </span>
       </div>
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
           gap: "12px",
+          minWidth: 0,
         }}
       >
         {PUBLISHING_SHOWCASE.map((item) => (
@@ -413,6 +437,237 @@ export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
             </div>
           </article>
         ))}
+      </div>
+    </section>
+    <section
+      aria-label="Community Sandbox and Enterprise Onboarding"
+      style={{
+        marginTop: "0",
+        marginBottom: "28px",
+        padding: "18px 20px",
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)",
+        borderRadius: "10px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "6px 16px",
+          marginBottom: "14px",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "var(--font-label)",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--tone)",
+          }}
+        >
+          Community Sandbox &amp; Enterprise Onboarding
+        </span>
+        <span style={{ fontSize: "13px", color: "var(--ink-muted)" }}>
+          Explore zero-GPU labs freely or review enterprise cutover prerequisites
+        </span>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gap: "12px",
+          minWidth: 0,
+        }}
+      >
+        <article
+          style={{
+            minWidth: 0,
+            padding: "14px 16px",
+            background: "var(--bg-canvas)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: "8px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "12px",
+            overflowWrap: "anywhere",
+          }}
+        >
+          <div>
+            <div
+              style={{
+                marginBottom: "4px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                color: "var(--tone)",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+              }}
+            >
+              Community Sandbox · No Sign-In
+            </div>
+            <strong
+              style={{
+                display: "block",
+                fontFamily: "var(--font-label)",
+                fontSize: "16px",
+                fontWeight: 600,
+                color: "var(--ink-primary)",
+                marginBottom: "6px",
+              }}
+            >
+              Run all 13 zero-GPU labs and plain-English guides without credentials
+            </strong>
+            <p style={{ margin: "0 0 8px", fontSize: "13px", lineHeight: 1.5, color: "var(--ink-muted)" }}>
+              Anyone can inspect the interactive tradeoff labs and plain-English study guides without OIDC credentials. You can also run all 13 deterministic Python labs locally on any laptop:
+            </p>
+            <code
+              style={{
+                display: "block",
+                padding: "8px 10px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-subtle)",
+                background: "var(--bg-surface)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "12px",
+                color: "var(--ink-primary)",
+                overflowWrap: "anywhere",
+              }}
+            >
+              python3 labs/run_all_labs.py
+            </code>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            <a
+              href={href("/lab")}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                minHeight: "36px",
+                padding: "6px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-strong)",
+                background: "var(--bg-surface)",
+                color: "var(--ink-primary)",
+                fontFamily: "var(--font-label)",
+                fontWeight: 600,
+                fontSize: "13px",
+                textDecoration: "none",
+              }}
+            >
+              Open Tradeoff Lab <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href={href("/learn")}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                minHeight: "36px",
+                padding: "6px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-subtle)",
+                background: "var(--bg-surface)",
+                color: "var(--ink-primary)",
+                fontFamily: "var(--font-label)",
+                fontWeight: 600,
+                fontSize: "13px",
+                textDecoration: "none",
+              }}
+            >
+              Open Learn Studio <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+        <article
+          style={{
+            minWidth: 0,
+            padding: "14px 16px",
+            background: "var(--bg-canvas)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: "8px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: "12px",
+            overflowWrap: "anywhere",
+          }}
+        >
+          <div>
+            <div
+              style={{
+                marginBottom: "4px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                color: "var(--tone)",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+              }}
+            >
+              Enterprise Readiness · External Owner Gates
+            </div>
+            <strong
+              style={{
+                display: "block",
+                fontFamily: "var(--font-label)",
+                fontSize: "16px",
+                fontWeight: 600,
+                color: "var(--ink-primary)",
+                marginBottom: "6px",
+              }}
+            >
+              Four external prerequisites before production cutover
+            </strong>
+            <p style={{ margin: "0 0 8px", fontSize: "13px", lineHeight: 1.5, color: "var(--ink-muted)" }}>
+              Repository checks pass locally, but production rollout stays closed until responsible owners connect four external controls:
+            </p>
+            <ul
+              style={{
+                margin: 0,
+                paddingLeft: "18px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                fontSize: "13px",
+                lineHeight: 1.45,
+                color: "var(--ink-muted)",
+              }}
+            >
+              {ENTERPRISE_PREREQUISITES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={onSignIn}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                minHeight: "36px",
+                padding: "6px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--border-strong)",
+                background: "var(--bg-surface)",
+                color: "var(--ink-primary)",
+                fontFamily: "var(--font-label)",
+                fontWeight: 600,
+                fontSize: "13px",
+                cursor: "pointer",
+              }}
+            >
+              Inspect cutover readiness <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
       </div>
     </section>
     <section className="welcome-capabilities" aria-label="AetherStack workflow">

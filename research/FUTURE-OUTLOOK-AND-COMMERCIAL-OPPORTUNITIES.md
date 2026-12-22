@@ -1,0 +1,198 @@
+# Next 3–5 Years (2026–2031): Engineering Outlook & Commercial Opportunities
+
+> **Governance & Evidence Boundary**
+> - `review_status: draft_awaiting_meaning_review`
+> - `claims_allowed: false`
+> - `production_authorized: false`
+> - **Evidence Scope:** Every numeric ratio in this analysis comes from verified Zero-GPU models (`lab01`–`lab13`) in `data/exports/lab-verification-results.json`.
+> - **Projection Scope:** All 2026–2031 statements are engineering projections tied to physical limits. This document contains zero invented market sizes, dollar revenue forecasts, or unverified commercial claims.
+
+---
+
+## Start Here: How to Read This Outlook (Zero Assumed Background)
+
+AI systems run on physical chips, memory pools, network cables, and automated checkers. Every cost and delay comes from a physical limit. When hardware speeds change unevenly, engineering bottlenecks shift from one layer to another.
+
+This analysis maps two things across all five engineering planes:
+
+1. **Engineering trajectory (2026–2031):** Where each plane is headed as memory, cable, and checking limits tighten.
+2. **Commercial value capture:** Which budget leaks buyers pay to fix today, and where independent software beats cloud providers.
+
+Every concept below uses everyday words first. Short technical names appear in parentheses only after the plain physical meaning is clear.
+
+---
+
+## Part 1: Where Each Plane Is Headed Over the Next 3–5 Years (2026–2031)
+
+*All trajectories below are engineering projections derived from the six fundamental limits verified in `lab01`–`lab13`.*
+
+### Plane 1: Chip Math & Memory (`waiting_or_movement`)
+
+**Verified Baseline Today (`lab01`, `lab09`, `lab10`):**
+Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 ops/byte** (`295.2` math steps per byte) to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
+
+**Engineering Projection (2026–2031):**
+- **Low-bit stored numbers become standard (`FP4` / 4-bit weights):** Storing each learned number in 4 bits instead of 16 bits moves four times fewer bytes. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` down to `73.8` word pieces). At a 64-user batch, chip active use rises from **21.7%** to **86.7%** (`lab09`).
+- **On-chip memory stacking grows:** Chip makers place faster memory closer to math circuits to shorten electrical travel paths. Even with stacked memory, math speed still grows faster than off-chip wire speed.
+- **Hardware-software kernel co-design replaces generic math libraries:** Teams write custom block-aligned routines directly for each chip layout. Rounding word counts to hardware block sizes removes empty zero-padding before math starts (`lab10`).
+
+**Physical Limit That Remains:**
+Moving electrical bits across memory banks always costs more time and energy than local transistor math (`waiting_or_movement`).
+
+---
+
+### Plane 2: Sparse Models & Parallelism (`boundary_constraint`, `waiting_or_movement`, `sample_support`)
+
+**Verified Baseline Today (`lab02`, `lab03`, `lab04`, `lab11`, `lab12`, `lab13`):**
+
+A 30-billion-weight specialist model (**Mixture-of-Experts**, or MoE) activates 3 billion weights per word (`10.0×` less math). Yet all **55.9 GiB** of weights stay in chip memory, and uneven traffic causes **2.31×** slowdowns (`lab02`). Full saved word notes (**KV Cache**) consume **240.0 GiB** per 128,000-word chat (`lab02`). Compressed saved notes (**MLA**) cut that memory **96.5%** down to **8.44 GiB** (`28.4×` smaller in `lab02`; `56.89×` smaller in `lab11`). Hybrid layer mixes cut it further to **3.05 GiB** (`lab02`).
+
+Across multi-chip clusters, dividing training tables across 64 chips (**FSDP**) cuts memory from **1,043.1 GiB** to **16.3 GiB/chip** (`lab03`). Splitting one layer across servers takes **18.79 ms** against **7.17 ms** of math (`2.62×` stall), while intra-server wires take **2.09 ms** (`lab03`). Over a 20-trillion-word serving life, smaller models trained on more text cut total lifetime compute **2.16×** (`lab04`) and **1.15×** (`lab12`).
+
+**Engineering Projection (2026–2031):**
+- **Ultra-sparse specialist routing:** Future models store hundreds of tiny specialist sub-models and activate only a small fraction per word. Bias-based load balancing keeps routing even without distorting word prediction (`lab11`).
+- **Compressed conversation history becomes mandatory:** Full uncompressed word notes vanish on long-context workloads. Compressed notes (`MLA`) and hybrid fixed-state layers become the default way to fit concurrent users inside fixed chip memory.
+- **Optical server-to-server links narrow the cluster cliff:** Faster light-based cables raise byte transfer speed between racks. Even so, wires inside one server still beat cross-rack links, keeping fine-grained layer splits local (`lab03`).
+- **Serving-first model sizing:** Teams routinely train smaller models far past traditional 20-words-per-weight rules to shrink lifetime serving bills (`lab04`, `lab12`).
+
+**Physical Limit That Remains:**
+Chip memory capacity is finite (`boundary_constraint`), and unique high-quality human text is finite (`sample_support`).
+
+---
+
+### Plane 3: Checkable-Answer Training (`feedback_or_delay`, `waiting_or_movement`, `sample_support`)
+
+**Verified Baseline Today (`lab05`):**
+
+Teaching a model to reason with pass/fail tests (**RLVR**) spends **99.2%** of step wall-clock time generating practice answers (`lab05`). In lockstep training, every chip waits for the single longest 16,000-word answer, leaving chips **80.2%** idle (`lab05`). Decoupling practice workers and capping runaway lengths delivers a **3.91×** step speedup (`lab05`). Sending overly hard questions (`5%` pass rate) wastes **66.3%** of 8-try groups with zero pass/fail contrast. Selecting mid-difficulty questions (`45%` pass rate) drops zero-contrast waste to **1.0%** (`lab05`).
+
+**Engineering Projection (2026–2031):**
+- **Automated checkers expand beyond code and math:** Today, automated pass/fail checks work best on unit-tested code and math proofs. Over the next 3–5 years, teams build deterministic checkers for spreadsheets, database queries (`SQL`), hardware circuit designs, API workflows, and formal proofs.
+- **Asynchronous worker pools replace lockstep training:** Practice generation and weight updates run on separate server pools. Completed answers stream into update queues as soon as they finish, eliminating straggler waits (`lab05`).
+- **Live difficulty routing becomes automatic:** Training schedulers measure pass rates continuously and drop questions that are too easy or too hard. This keeps group-contrast waste near **1.0%** (`lab05`).
+
+**Physical Limit That Remains:**
+Any task without a fast, objective pass/fail checker still suffers from late or noisy feedback (`feedback_or_delay`).
+
+---
+
+### Plane 4: Split-Phase Serving (`waiting_or_movement`, `boundary_constraint`)
+
+**Verified Baseline Today (`lab06`):**
+
+Reading a long prompt is heavy math; writing reply words is memory-bound. Sharing one chip freezes live typing whenever a long prompt arrives, pushing slowest 1% word wait (**p99 ITL**) to **338.0 ms** (`lab06`). Splitting prompt-reading and word-writing pools cuts that tail wait **18.8×** down to **18.0 ms** (`lab06`). Moving **4.03 GB** of saved word notes takes **80.5 ms** over fast 400G links (`RDMA`), beating prompt recomputation. Over slow 10G cables, the same transfer takes **3,221.2 ms** and breaks split serving (`lab06`). Meanwhile, single-core Python routers starve **62.5%** of chip capacity, whereas multi-core non-blocking routing lifts throughput **2.43×** (`lab06`).
+
+**Engineering Projection (2026–2031):**
+- **Split prompt-reading and word-writing pools become the default datacenter layout:** Almost all large-scale serving clusters separate heavy prompt readers from fast reply writers.
+- **Shared memory caches span across servers:** Repeated system prompts, codebases, and company documents stay stored in shared cluster memory pools. New requests reuse those saved word notes instead of re-reading them from word one.
+- **Multi-core non-blocking routers manage link-aware fallback:** Compiled routers (such as Go or Rust) monitor cable speed continuously. When cross-server links slow down, routers automatically collapse traffic back onto local chips (`lab06`).
+
+**Physical Limit That Remains:**
+Split serving works only when transferring saved word notes takes less time than re-reading the prompt (`waiting_or_movement`).
+
+---
+
+### Plane 5: Task Harness, Cost & Safety (`feedback_or_delay`, `information`, `incentive_or_proxy_gap`)
+
+**Verified Baseline Today (`lab07`, `lab08`):**
+
+A 20-step tool loop with 90% per-step reliability fails **87.8%** of the time when unchecked (`12.2%` success in `lab07`). Replaying raw tool logs across 20 turns burns **325,000 prompt word pieces** (`lab07`). Adding step-level tests raises success **7.24×** to **88.0%**, and trimming logs cuts volume **6.5×** to **50,000 word pieces** (`lab07`). Combined, step checks plus log trimming cut total prompt cost per verified success **40.9×** (`lab07`).
+
+On safety, built-in model refusal averages a **37.5%** bypass rate across four synthetic attack vectors (`lab08`). Four independent runtime safety checks cut hosted bypass **20.6×** down to **1.8%** (`lab08`). Standard open-weight refusal falls to **3.6%** survival after 50 fine-tuning steps. Tamper-resistant training (**TAR**) holds **64.1%** survival at 200 steps at a **10.6%** normal-task accuracy cost (`lab08`).
+
+**Engineering Projection (2026–2031):**
+- **Billing shifts from raw word pieces to verified solved tasks:** Buyers stop paying blindly for failed retry loops and bloated logs. Contracts tie payment to tasks that pass objective checks.
+- **Automated context trimming becomes built-in infrastructure:** Every serious agent framework compresses raw terminal logs and file dumps into compact structured state after each step (`lab07`).
+- **Runtime safety sidecars run outside the model:** Security teams enforce input screening, encoding cleanup, document quarantine, and strict tool allowlists in separate software processes (`lab08`).
+- **Independent external audit custody becomes a compliance baseline:** Regulated buyers require append-only write-once storage (**WORM**) signed by tenant-owned keys (**KMS**). Self-signed local hashes fail external audits.
+
+**Physical Limit That Remains:**
+A single word predictor cannot separate trusted rules from untrusted text on its own (`incentive_or_proxy_gap`). Unchecked multi-step loops always decay exponentially (`feedback_or_delay`).
+
+---
+
+### 3–5 Year Summary Map Across All Five Planes
+
+| Plane | Today's Bottleneck (Pinned Labs) | 2026–2031 Engineering Projection | Governing Physical Limit |
+| :--- | :--- | :--- | :--- |
+| **Plane 1: Chip Math & Memory** | `295.2 ops/byte` wall; `0.3%` single-user active use (`lab01`) | 4-bit weights (`73.8` batch threshold), stacked memory, block-aligned kernels (`lab09`, `lab10`) | `waiting_or_movement` |
+| **Plane 2: Sparse & Parallel** | `240.0 GiB` KV bloat; `2.62×` cross-server split stall (`lab02`, `lab03`) | Ultra-sparse specialists, `MLA`/hybrid notes (`96.5%` cut), optical links, `2.16×` lifecycle sizing (`lab04`) | `boundary_constraint`, `sample_support` |
+| **Plane 3: Checkable Training** | `80.2%` straggler idle; `66.3%` zero-contrast batch waste (`lab05`) | Async worker pools (`3.91×` speedup), broader domain checkers, live difficulty routing | `feedback_or_delay`, `waiting_or_movement` |
+| **Plane 4: Split Serving** | `338.0 ms` tail wait; `62.5%` single-core router starvation (`lab06`) | Standard split pools (`18.8×` wait cut), cluster-wide shared note caches, multi-core routing | `waiting_or_movement`, `boundary_constraint` |
+| **Plane 5: Harness & Safety** | `87.8%` 20-step failure; `37.5%` base refusal bypass (`lab07`, `lab08`) | Verified-outcome billing (`40.9×` cost cut), log trimming, runtime sidecars (`20.6×`), `WORM`/`KMS` custody | `feedback_or_delay`, `incentive_or_proxy_gap` |
+
+---
+
+## Part 2: Commercial Opportunities & Where Value Accrues
+
+### 1. Exact Budget Leaks Buyers Pay to Fix Today
+
+Enterprise engineering teams rarely run out of raw model intelligence first. They run out of budget, latency headroom, and audit trust because of four measurable leaks:
+
+1. **Failed retries multiplying token bills (`lab07`):** An unchecked 20-step workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs. Buyers pay for eight failed runs to get one working result.
+2. **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit decoding leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid chip math circuits idle.
+3. **Tail-latency timeouts (`lab06`):** Mixing prompt reads with live replies spikes slowest 1% word wait to **338.0 ms** (`18.8×` worse). Single-core routers starve **62.5%** of paid chips.
+4. **Unverified agent edits and single-layer safety gaps (`lab08`):** Built-in refusal fails **37.5%** of synthetic attack probes. One bad tool call or hidden document instruction creates incident costs that wipe out software savings.
+
+---
+
+### 2. Where Independent Platforms Beat Cloud Hyperscalers
+
+Large cloud providers own massive chip fleets and proprietary models. Yet independent software platforms hold structural advantages in four areas where cloud incentives conflict with buyer needs:
+
+1. **Cross-model policy and safety evaluation:** A single model vendor has an incentive to grade its own model favorably. Independent platforms test open weights and hosted APIs under one neutral rubric and one runtime safety sidecar.
+2. **Tenant-owned external audit custody (`WORM` / `KMS`):** Regulated buyers cannot rely on a model vendor's internal logs to prove compliance. Independent custody adapters write append-only checkpoints into the buyer's own write-once storage signed by the buyer's own keys.
+3. **Neutral cost-per-solved-task measurement:** Cloud dashboards bill per raw word piece and hide retry multipliers. Independent evaluators attribute every failed retry, blocked call, and replayed log to the final verified outcome.
+4. **Hybrid multi-cloud and link-aware routing:** Cloud providers lock workloads onto one vendor's network and model catalog. Independent multi-core routers shift traffic across regions, fall back cleanly on slow cables (`lab06`), and mix compact open models with frontier APIs.
+
+---
+
+### 3. Business Model Shift: Per-Token Billing → Per-Verified-Outcome Billing
+
+Today, AI vendors charge per million word pieces (**per-token pricing**). That pricing rewards verbose retries and bloated prompts. When a model fails and loops five times, the vendor earns five times more revenue.
+
+Over the next 3–5 years, commercial buyers will push toward **per-verified-outcome pricing**. The unit-economics formula explains why harness engineering beats raw token discounts by an order of magnitude:
+
+```text
+Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate
+```
+
+Compare two improvements on the 20-step workflow verified in `lab07`:
+
+- **Path A (20% cheaper token price, unchanged harness):**
+  Cutting unit word price by **20%** lowers the bill by only **1.25×**. The loop still fails **87.8%** of the time and replays **325,000 word pieces** per run.
+- **Path B (Same token price, step checks + log trimming from `lab07`):**
+  Step checks raise task success **7.24×** (`12.2%` to `88.0%`). Log trimming cuts prompt volume **6.5×** (`325,000` to `50,000` word pieces). Together, they cut **Cost per Verified Outcome by 40.9×** (`lab07`).
+
+**Commercial takeaway:** A **40.9×** cut in cost per solved task overwhelms a **20%** discount on raw token price. Independent platforms that cut retries and trim state capture value that raw price wars cannot match.
+
+---
+
+### 4. Five Concrete Commercial Product Wedges (Plus Unified Control Plane)
+
+Each engineering plane creates a distinct software product wedge. Every commercial thesis below names its target buyer and the exact condition that would disprove it.
+
+| Plane | Commercial Product Wedge | Target Buyer Persona | Verified Mechanism Anchor | What Would Disprove This Thesis |
+| :--- | :--- | :--- | :--- | :--- |
+| **Plane 1** | **Block-Aligned 4-Bit Kernel Compiler:** Auto-packs weights to 4 bits and rounds specialist batches to chip block sizes without custom hardware code. | Inference Infrastructure Lead at AI-native SaaS companies | `295.2 → 73.8` batch threshold (`lab09`); `43.3%` zero-padding cut (`lab01`, `lab10`) | Chip makers bundle zero-config, open-source 4-bit block compilers that match custom kernels across all model shapes. |
+| **Plane 2** | **Memory-Budgeted Model & KV Optimizer:** Compresses saved word notes (`MLA`/hybrid) and selects serving-optimal model sizes before training starts. | VP of ML Engineering running high-volume serving fleets | `96.5%` KV cut (`lab02`, `lab11`); `2.16×` lifetime compute cut (`lab04`) | Frontier open-weight releases ship with built-in compressed notes and pre-sized small variants that cover every enterprise workload. |
+| **Plane 3** | **Domain Verifier & Async RLVR Studio:** Provides sandboxed pass/fail checkers for SQL, spreadsheets, and internal APIs with asynchronous worker scheduling. | Head of Applied AI at vertical software firms (finance, legal, EDA) | `3.91×` async speedup; `66.3% → 1.0%` zero-contrast waste cut (`lab05`) | General base models solve vertical domain tasks on the first try without domain-specific pass/fail fine-tuning. |
+| **Plane 4** | **Link-Aware Multi-Core Serving Router:** Non-blocking Go/Rust router that splits prompt/reply pools on fast links, shares note caches, and auto-collapses on slow cables. | Platform Engineering / SRE Director running hybrid GPU clusters | `18.8×` p99 wait cut on 400G; `2.43×` router throughput (`lab06`) | Standard open-source serving engines absorb link-aware split routing and multi-cloud cache sharing cleanly out of the box. |
+| **Plane 5** | **Verified Agent Harness & Runtime Safety Sidecar:** Enforces step checks, state compaction, 4-layer runtime safety, and tenant-owned `WORM`/`KMS` audit custody. | Chief Information Security Officer (CISO) & VP of Engineering | `40.9×` solve-cost cut (`lab07`); `20.6×` bypass cut (`lab08`) | Base models eliminate multi-step compounding errors and prompt injection internally without external permission boundaries. |
+| **Unified Control Plane** | **Cross-Plane Outcome & Custody OS:** Unifies neutral cost-per-solved-task tracking, shadow A/B rollback gates, and cross-model policy enforcement across all five planes. | CTO / Enterprise AI Governance Committee | Full `lab01`–`lab13` stack + `shadow_evaluator.py` + `custody_adapters.py` | Enterprises standardize on a single cloud hyperscaler and accept vendor-owned logs and per-token billing indefinitely. |
+
+---
+
+## Trust Boundaries & Governance Status
+
+All engineering projections and commercial theses in this document remain strictly gated:
+
+- `review_status: draft_awaiting_meaning_review`
+- `claims_allowed: false`
+- `production_authorized: false`
+- `data_rights_authorized: false`
+- `held_out_execution_authorized: false`
+- `external_durability_verified: false`
+- `anti_rollback_verified: false`
+
+All numeric anchors come exclusively from verified local Zero-GPU models (`lab01`–`lab13`). Live production deployment and commercial claims require matched, permissioned held-out evaluation and external owner-provisioned custody.

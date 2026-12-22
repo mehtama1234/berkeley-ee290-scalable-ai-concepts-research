@@ -773,6 +773,7 @@
         <li><a class="toc-sub" href="#plane5a">5A. Step Checks &amp; Log Trimming</a></li>
         <li><a class="toc-sub" href="#plane5b">5B. Layered Safety &amp; Records</a></li>
         <li><a href="#hype-board">Claims vs. First Principles</a></li>
+        <li><a href="#future-outlook">Ch. 7: Next 3–5 Years &amp; Commercial</a></li>
         <li><a href="#governance">Trust Boundaries &amp; Gates</a></li>
       </ul>
     </aside>
@@ -2059,6 +2060,270 @@
                 <td>"Built-in refusals, raw logs, and local hashes are production-ready."</td>
                 <td>20-step unchecked loops fail <strong>87.8%</strong> (<code>lab07</code>), base refusal has <strong>37.5%</strong> bypass (<code>lab08</code>), local hashes lack independent custody.</td>
                 <td>Combine test-checked retries + log trimming (<strong>40.9×</strong>), 4-layer safety checks (<strong>20.6×</strong>), and independent write-once custody.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7: NEXT 3-5 YEARS & COMMERCIAL OPPORTUNITIES -->
+      <section class="card" id="future-outlook">
+        <div class="plane-header">
+          <div>
+            <div class="plane-eyebrow">Chapter 7 · Engineering Projections (2026–2031)</div>
+            <h2>Next 3–5 Years &amp; Commercial Opportunities</h2>
+          </div>
+          <span class="pill teal">5 Planes · 2026–2031</span>
+        </div>
+
+        <p>Hardware speeds do not grow evenly. When math circuits outrun memory, cables, and step checks, engineering bottlenecks shift across all five planes. Every trajectory below is an engineering projection tied to verified physical limits (<code>lab01</code>–<code>lab13</code>), with zero invented market sizes.</p>
+
+        <div class="evidence-strip" style="margin-top: 0; margin-bottom: 18px;">
+          <strong class="ev-title">Governance &amp; Projection Boundary</strong>
+          Full analysis lives in <code>research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md</code>. All projections remain <code>review_status: draft_awaiting_meaning_review</code>, <code>claims_allowed: false</code>, and <code>production_authorized: false</code>.
+        </div>
+
+        <h3>Where Each Plane Is Headed Over the Next 3–5 Years</h3>
+        <ul>
+          <li><strong>Plane 1 (Chip Math &amp; Memory).</strong> Today, H100 chips require <strong>295.2 ops/byte</strong>. Block attention cuts main memory trips <strong>28.6×</strong> (<code>lab01</code>). Over 2026–2031, 4-bit stored weights (<code>FP4</code> / <code>W4A16</code>) cut the batch wall <strong>4×</strong> to <strong>73.8</strong> word pieces (<code>lab09</code>). Stacked memory and block compilers shrink padding waste (<strong>43.3%</strong> in <code>lab01</code>; <strong>9.86%</strong> in <code>lab10</code>).</li>
+          <li><strong>Plane 2 (Sparse Models &amp; Parallelism).</strong> Compressed saved notes (<code>MLA</code>) cut 128k chat memory <strong>96.5%</strong> (<code>lab02</code>). Sixty-four-way table splitting (<code>FSDP</code>) holds <strong>16.3 GiB/chip</strong> (<code>lab03</code>). Over 2026–2031, ultra-sparse routing, compressed notes, optical rack links, and serving-first sizing (<strong>2.16×</strong> in <code>lab04</code>) become standard.</li>
+          <li><strong>Plane 3 (Checkable-Answer Training).</strong> Lockstep reasoning runs leave chips <strong>80.2%</strong> idle on 16,000-word stragglers (<code>lab05</code>). Async pools deliver a <strong>3.91×</strong> speedup. Mid-difficulty routing cuts zero-contrast waste from <strong>66.3%</strong> to <strong>1.0%</strong> (<code>lab05</code>). Over 2026–2031, automated checkers expand into spreadsheets, database queries, hardware design, and formal proofs.</li>
+          <li><strong>Plane 4 (Split-Phase Serving).</strong> Splitting prompt-reading and word-writing pools cuts slowest 1% wait <strong>18.8×</strong> on 400G links (<code>lab06</code>). That drops tail wait from <strong>338.0 ms</strong> to <strong>18.0 ms</strong>. Over 2026–2031, split pools, shared note caches, and multi-core routers (fixing <strong>62.5%</strong> starvation) become standard.</li>
+          <li><strong>Plane 5 (Task Harness, Cost &amp; Safety).</strong> Step checks plus log trimming cut cost per verified success <strong>40.9×</strong> (<code>lab07</code>). Four-layer runtime safety cuts hosted bypass <strong>20.6×</strong> (<code>lab08</code>). Over 2026–2031, contracts shift to verified solved tasks. Automated trimming, runtime safety sidecars, and tenant-owned <code>WORM</code> / <code>KMS</code> custody become mandatory.</li>
+        </ul>
+
+        <!-- SVG CHART 12: 3-5 Year Bottleneck Shifts -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Chart 12 · Next 3–5 Years (2026–2031): Bottleneck Shifts Across All Five Planes</div>
+              <div class="chart-sub">Engineering projections anchored to verified Zero-GPU lab baselines (<code>lab01</code>–<code>lab13</code>) and six physical limits.</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot terracotta"></span>Today's Baseline</span>
+              <span class="legend-item"><span class="legend-dot teal"></span>2026–2031 Shift</span>
+              <span class="legend-item"><span class="legend-dot brass"></span>Physical Limit</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 920 390" role="img" aria-label="Five-plane table chart showing today baselines, 2026 to 2031 engineering shifts, and governing physical limits">
+            <g font-family="system-ui, -apple-system, sans-serif">
+              <!-- Column Headers -->
+              <rect x="16" y="12" width="150" height="32" rx="6" fill="var(--surface-warm)" stroke="var(--border)" />
+              <text x="91" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">ENGINEERING PLANE</text>
+
+              <rect x="178" y="12" width="230" height="32" rx="6" fill="var(--terracotta-soft)" stroke="var(--terracotta)" />
+              <text x="293" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--terracotta)">TODAY (VERIFIED LABS)</text>
+
+              <rect x="420" y="12" width="288" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+              <text x="564" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)">3–5 YEAR SHIFT (2026–2031)</text>
+
+              <rect x="720" y="12" width="184" height="32" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" />
+              <text x="812" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brass)">PHYSICAL LIMIT</text>
+
+              <!-- Row 1: Plane 1 -->
+              <rect x="16" y="56" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="81" font-size="12" font-weight="700" fill="var(--ink)">Plane 1</text>
+              <text x="28" y="98" font-size="10.5" fill="var(--ink-muted)">Chip Math &amp; Memory</text>
+              <text x="188" y="81" font-size="11" font-weight="600" fill="var(--terracotta)">295.2 ops/byte wall; 0.3% active</text>
+              <text x="188" y="98" font-size="10.5" fill="var(--ink-muted)">28.6× HBM cut via tiling (lab01)</text>
+              <text x="430" y="81" font-size="11" font-weight="600" fill="var(--teal)">FP4/4-bit weights (73.8 batch wall)</text>
+              <text x="430" y="98" font-size="10.5" fill="var(--ink-muted)">On-chip memory stacking + block kernels</text>
+              <text x="732" y="89" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
+
+              <!-- Row 2: Plane 2 -->
+              <rect x="16" y="122" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="147" font-size="12" font-weight="700" fill="var(--ink)">Plane 2</text>
+              <text x="28" y="164" font-size="10.5" fill="var(--ink-muted)">Sparse &amp; Parallel</text>
+              <text x="188" y="147" font-size="11" font-weight="600" fill="var(--terracotta)">240 GiB KV; 2.62× cluster stall</text>
+              <text x="188" y="164" font-size="10.5" fill="var(--ink-muted)">16.3 GiB/chip FSDP; 2.16× sizing</text>
+              <text x="430" y="147" font-size="11" font-weight="600" fill="var(--teal)">Ultra-sparse MoE + MLA/hybrid notes</text>
+              <text x="430" y="164" font-size="10.5" fill="var(--ink-muted)">96.5% KV cut + optical rack links</text>
+              <text x="732" y="148" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">boundary_constraint</text>
+              <text x="732" y="164" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">sample_support</text>
+
+              <!-- Row 3: Plane 3 -->
+              <rect x="16" y="188" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="213" font-size="12" font-weight="700" fill="var(--ink)">Plane 3</text>
+              <text x="28" y="230" font-size="10.5" fill="var(--ink-muted)">Checkable Training</text>
+              <text x="188" y="213" font-size="11" font-weight="600" fill="var(--terracotta)">80.2% idle on 16k stragglers</text>
+              <text x="188" y="230" font-size="10.5" fill="var(--ink-muted)">66.3% zero-contrast waste (lab05)</text>
+              <text x="430" y="213" font-size="11" font-weight="600" fill="var(--teal)">Async worker pools (3.91× faster)</text>
+              <text x="430" y="230" font-size="10.5" fill="var(--ink-muted)">Checkers for SQL, sheets, EDA, proofs</text>
+              <text x="732" y="214" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">feedback_or_delay</text>
+              <text x="732" y="230" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
+
+              <!-- Row 4: Plane 4 -->
+              <rect x="16" y="254" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="279" font-size="12" font-weight="700" fill="var(--ink)">Plane 4</text>
+              <text x="28" y="296" font-size="10.5" fill="var(--ink-muted)">Split-Phase Serving</text>
+              <text x="188" y="279" font-size="11" font-weight="600" fill="var(--terracotta)">338 ms p99 wait; 62.5% GIL starve</text>
+              <text x="188" y="296" font-size="10.5" fill="var(--ink-muted)">10G breaks split at 3,221 ms (lab06)</text>
+              <text x="430" y="279" font-size="11" font-weight="600" fill="var(--teal)">Standard split pools (18.8× wait cut)</text>
+              <text x="430" y="296" font-size="10.5" fill="var(--ink-muted)">Shared KV caches + multi-core routing</text>
+              <text x="732" y="280" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
+              <text x="732" y="296" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">boundary_constraint</text>
+
+              <!-- Row 5: Plane 5 -->
+              <rect x="16" y="320" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="345" font-size="12" font-weight="700" fill="var(--ink)">Plane 5</text>
+              <text x="28" y="362" font-size="10.5" fill="var(--ink-muted)">Harness &amp; Safety</text>
+              <text x="188" y="345" font-size="11" font-weight="600" fill="var(--terracotta)">87.8% 20-step fail; 37.5% bypass</text>
+              <text x="188" y="362" font-size="10.5" fill="var(--ink-muted)">Raw logs burn 325k words (lab07/08)</text>
+              <text x="430" y="345" font-size="11" font-weight="600" fill="var(--teal)">Verified-task billing (40.9× cost cut)</text>
+              <text x="430" y="362" font-size="10.5" fill="var(--ink-muted)">20.6× safety sidecars + WORM/KMS</text>
+              <text x="732" y="346" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">feedback_or_delay</text>
+              <text x="732" y="362" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">incentive_proxy_gap</text>
+            </g>
+          </svg>
+        </div>
+
+        <h3>Commercial Opportunities &amp; Where Value Accrues</h3>
+
+        <div class="two-col">
+          <div class="panel break">
+            <h4>Exact Budget Leaks Buyers Pay to Fix</h4>
+            <ul>
+              <li><strong>Retries multiplying bills:</strong> Unchecked 20-step loops fail <strong>87.8%</strong> of runs and replay <strong>325,000 word pieces</strong> (<code>lab07</code>).</li>
+              <li><strong>Memory-bound idle chips:</strong> Small-batch 16-bit decoding leaves <strong>99.7%</strong> (batch 1) to <strong>78.3%</strong> (batch 64) of math idle (<code>lab01</code>, <code>lab09</code>).</li>
+              <li><strong>Tail-latency timeouts:</strong> Shared chips push slowest 1% wait to <strong>338.0 ms</strong>, and single-core routers starve <strong>62.5%</strong> of chips (<code>lab06</code>).</li>
+              <li><strong>Unverified agent edits:</strong> Base refusal fails <strong>37.5%</strong> of synthetic attack probes across hidden document text and tools (<code>lab08</code>).</li>
+            </ul>
+          </div>
+          <div class="panel mechanism">
+            <h4>Where Independent Platforms Beat Hyperscalers</h4>
+            <ul>
+              <li><strong>Cross-model policy evaluation:</strong> One neutral rubric and external safety sidecar across open weights and hosted APIs.</li>
+              <li><strong>Tenant-owned audit custody:</strong> Append-only checkpoints written to buyer-owned <code>WORM</code> storage signed by buyer <code>KMS</code> keys.</li>
+              <li><strong>Neutral outcome accounting:</strong> Full retry, blocked-call, and replayed-log cost attribution per verified solved task.</li>
+              <li><strong>Hybrid multi-cloud routing:</strong> Multi-core routers shift loads across clouds and auto-collapse over slow links (<code>lab06</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="evidence-strip" style="margin-bottom: 20px;">
+          <strong class="ev-title">Business Model Shift: Per-Token Billing → Per-Verified-Outcome Billing</strong>
+          <code>Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate</code><br />
+          Cutting raw token price by <strong>20%</strong> lowers total spend by only <strong>1.25×</strong>. On the 20-step workflow in <code>lab07</code>, step checks (<strong>7.24×</strong> success gain) plus log trimming (<strong>6.5×</strong> fewer prompt words) cut cost per verified outcome by <strong>40.9×</strong>.
+        </div>
+
+        <!-- SVG CHART 13: Commercial Value Map -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Chart 13 · Commercial Value Map: Budget Leak vs. Independent Platform Wedge</div>
+              <div class="chart-sub">Why neutral software fixing retries, idle silicon, tail stalls, and audit custody beats raw per-token price discounts.</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot terracotta"></span>Buyer Budget Leak</span>
+              <span class="legend-item"><span class="legend-dot teal"></span>Independent Wedge</span>
+              <span class="legend-item"><span class="legend-dot brass"></span>Verified Lever</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 920 380" role="img" aria-label="Commercial value map comparing buyer budget leaks against independent platform wedges and verified lab levers">
+            <g font-family="system-ui, -apple-system, sans-serif">
+              <!-- Top Unit-Economics Banner -->
+              <rect x="16" y="12" width="888" height="58" rx="8" fill="var(--surface-warm)" stroke="var(--border)" />
+              <text x="32" y="34" font-size="11.5" font-weight="700" fill="var(--ink)">UNIT ECONOMICS SHIFT (lab07 20-STEP WORKFLOW)</text>
+              <text x="32" y="54" font-size="11" font-family="monospace" fill="var(--terracotta)">20% Token Discount = 1.25× cost cut</text>
+              <text x="340" y="54" font-size="11" font-weight="700" fill="var(--ink-muted)">vs.</text>
+              <text x="380" y="54" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">Step Checks + Log Trimming = 40.9× Cost/Outcome Cut</text>
+
+              <!-- Column Headers -->
+              <rect x="16" y="84" width="265" height="30" rx="6" fill="var(--terracotta-soft)" stroke="var(--terracotta)" />
+              <text x="148" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--terracotta)">BUDGET LEAK TODAY</text>
+
+              <rect x="295" y="84" width="380" height="30" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+              <text x="485" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)">INDEPENDENT PLATFORM WEDGE</text>
+
+              <rect x="689" y="84" width="215" height="30" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" />
+              <text x="796" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--brass)">VERIFIED LEVER</text>
+
+              <!-- Row 1 -->
+              <rect x="16" y="126" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="148" font-size="11.5" font-weight="700" fill="var(--terracotta)">Memory-Bound Idle Chips</text>
+              <text x="28" y="165" font-size="10.5" fill="var(--ink-muted)">99.7% idle at batch 1 (lab01)</text>
+              <text x="307" y="148" font-size="11.5" font-weight="700" fill="var(--teal)">Block-Aligned 4-Bit Kernel &amp; KV Optimizer</text>
+              <text x="307" y="165" font-size="10.5" fill="var(--ink-muted)">Auto-packs FP4/W4A16 + compresses saved notes</text>
+              <text x="701" y="148" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">4× batch wall cut</text>
+              <text x="701" y="165" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">96.5% KV cut (lab02/09)</text>
+
+              <!-- Row 2 -->
+              <rect x="16" y="188" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="210" font-size="11.5" font-weight="700" fill="var(--terracotta)">Straggler Training Stalls</text>
+              <text x="28" y="227" font-size="10.5" fill="var(--ink-muted)">80.2% idle; 66.3% batch waste</text>
+              <text x="307" y="210" font-size="11.5" font-weight="700" fill="var(--teal)">Domain Verifier &amp; Async RLVR Studio</text>
+              <text x="307" y="227" font-size="10.5" fill="var(--ink-muted)">Sandboxed SQL/sheet checkers + async workers</text>
+              <text x="701" y="210" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">3.91× step speedup</text>
+              <text x="701" y="227" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">1.0% batch waste (lab05)</text>
+
+              <!-- Row 3 -->
+              <rect x="16" y="250" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="272" font-size="11.5" font-weight="700" fill="var(--terracotta)">Tail-Latency Timeouts</text>
+              <text x="28" y="289" font-size="10.5" fill="var(--ink-muted)">338 ms wait; 62.5% GIL starve</text>
+              <text x="307" y="272" font-size="11.5" font-weight="700" fill="var(--teal)">Link-Aware Multi-Core Serving Router</text>
+              <text x="307" y="289" font-size="10.5" fill="var(--ink-muted)">Splits pools on 400G; auto-collapses on 10G</text>
+              <text x="701" y="272" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">18.8× p99 wait cut</text>
+              <text x="701" y="289" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">2.43× router gain (lab06)</text>
+
+              <!-- Row 4 -->
+              <rect x="16" y="312" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
+              <text x="28" y="334" font-size="11.5" font-weight="700" fill="var(--terracotta)">Retry Bills &amp; Audit Risk</text>
+              <text x="28" y="351" font-size="10.5" fill="var(--ink-muted)">87.8% loop fail; 37.5% bypass</text>
+              <text x="307" y="334" font-size="11.5" font-weight="700" fill="var(--teal)">Verified Harness, Safety Sidecar &amp; Custody OS</text>
+              <text x="307" y="351" font-size="10.5" fill="var(--ink-muted)">Step checks + 4-layer safety + buyer WORM/KMS</text>
+              <text x="701" y="334" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">40.9× solve-cost cut</text>
+              <text x="701" y="351" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">20.6× bypass cut (lab07/08)</text>
+            </g>
+          </svg>
+        </div>
+
+        <h3>Five Concrete Commercial Product Wedges (Plus Unified Control Plane)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plane</th>
+                <th>Commercial Product Wedge</th>
+                <th>Target Buyer Persona</th>
+                <th>What Disproves This Thesis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plane 1</strong></td>
+                <td><strong>Block-Aligned 4-Bit Kernel Compiler</strong> (<code>lab01</code>, <code>lab09</code>, <code>lab10</code>)</td>
+                <td>Inference Infrastructure Lead</td>
+                <td>Chip makers bundle open-source 4-bit block compilers matching custom kernels across all shapes.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 2</strong></td>
+                <td><strong>Memory-Budgeted Model &amp; KV Optimizer</strong> (<code>lab02</code>, <code>lab04</code>, <code>lab11</code>)</td>
+                <td>VP of ML Engineering</td>
+                <td>Open-weight releases ship with built-in compressed notes and pre-sized small variants for every workload.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 3</strong></td>
+                <td><strong>Domain Verifier &amp; Async RLVR Studio</strong> (<code>lab05</code>)</td>
+                <td>Head of Applied AI (Vertical SaaS)</td>
+                <td>Base models solve vertical tasks on the first try without domain-specific pass/fail fine-tuning.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 4</strong></td>
+                <td><strong>Link-Aware Multi-Core Serving Router</strong> (<code>lab06</code>)</td>
+                <td>Platform Engineering / SRE Director</td>
+                <td>Open-source serving engines absorb link-aware split routing and multi-cloud cache sharing cleanly.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane 5</strong></td>
+                <td><strong>Verified Harness &amp; Runtime Safety Sidecar</strong> (<code>lab07</code>, <code>lab08</code>)</td>
+                <td>CISO &amp; VP of Engineering</td>
+                <td>Base models eliminate compounding step errors and prompt injection internally without external gates.</td>
+              </tr>
+              <tr>
+                <td><strong>Unified</strong></td>
+                <td><strong>Cross-Plane Outcome &amp; Custody Control Plane</strong> (<code>lab01</code>–<code>lab13</code>)</td>
+                <td>CTO / Enterprise AI Governance</td>
+                <td>Buyers lock into one cloud hyperscaler and accept vendor-owned logs and per-token billing forever.</td>
               </tr>
             </tbody>
           </table>

@@ -85,11 +85,16 @@ MIN_SLIDES_MD_CHARS = 3_000
 MIN_SVG_COUNT = 6
 MIN_SLIDE_COUNT = 16
 EXPECTED_S2S_DECK_SLIDES = 6
+EXPECTED_INVESTOR_DECK_SLIDES = 12
+MIN_INVESTOR_DECK_SVGS = 4
 MAX_PROSE_SENTENCE_WORDS = 28
 
 ILLUSTRATION_REL_PREFIX = "../research/assets/illustrations/"
 WHITEPAPER_MD_NAME = "SCALABLE-AI-FIRST-PRINCIPLES-WHITEPAPER.md"
 SLIDES_MD_NAME = "SCALABLE-AI-CONFERENCE-DECK.md"
+FUTURE_ATLAS_REL = "research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md"
+INVESTOR_DECK_MD_NAME = "INVESTOR-PITCH-DECK.md"
+INVESTOR_DECK_HTML_NAME = "investor-deck.html"
 
 
 def _compile_phrase_patterns(
@@ -132,6 +137,13 @@ _FIVE_WHYS_LABEL_RE = re.compile(r"\b5[-\s]Whys\b", re.IGNORECASE)
 _MD_FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[-'/][A-Za-z0-9]+)*")
+_THREE_TO_FIVE_YEAR_RE = re.compile(r"\b3\s*(?:[-–—]|to)\s*5\s*(?:[-–—]?\s*)?year", re.IGNORECASE)
+_COMMERCIAL_RE = re.compile(r"\bcommercial\b", re.IGNORECASE)
+_SLIDE_CONTAINER_OPEN_RE = re.compile(r"<(?:section|article|div)\b[^>]*>", re.IGNORECASE | re.DOTALL)
+_EXACT_SLIDE_CLASS_RE = re.compile(
+    r"""\bclass\s*=\s*["'](?:[^"']*\s)?slide(?:\s[^"']*)?["']""",
+    re.IGNORECASE,
+)
 
 
 def _strip_html_style_and_script(html_text: str) -> str:
@@ -587,8 +599,95 @@ def validate_s2s_deck(repo_root: Path) -> list[str]:
     return errors
 
 
+def _count_investor_slides(html_text: str) -> int:
+    """Count slide container tags (<section|article|div>) carrying class='slide' or data-slide."""
+    cleaned = _strip_html_style_and_script(html_text)
+    count = 0
+    for tag in _SLIDE_CONTAINER_OPEN_RE.findall(cleaned):
+        if _EXACT_SLIDE_CLASS_RE.search(tag) or _DATA_SLIDE_RE.search(tag):
+            count += 1
+    return count
+
+
+def validate_future_atlas(repo_root: Path) -> list[str]:
+    """Validate research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md."""
+    atlas_path = repo_root / FUTURE_ATLAS_REL
+    if not atlas_path.is_file():
+        return [f"{atlas_path}: future atlas Markdown file does not exist"]
+
+    text = atlas_path.read_text(encoding="utf-8")
+    label = str(atlas_path)
+    errors: list[str] = []
+
+    if not _THREE_TO_FIVE_YEAR_RE.search(text):
+        errors.append(f"{label}: missing required 3-5 year outlook reference")
+    if not _COMMERCIAL_RE.search(text):
+        errors.append(f"{label}: missing required commercial opportunities reference")
+
+    errors.extend(_validate_planes_and_gates(text, label))
+    errors.extend(validate_plain_direct_prose(text, label))
+    prose_blocks = _extract_markdown_prose_paragraphs(text)
+    errors.extend(
+        _validate_max_sentence_words(prose_blocks, label, MAX_PROSE_SENTENCE_WORDS)
+    )
+    return errors
+
+
+def validate_investor_deck(repo_root: Path) -> list[str]:
+    """Validate slides/INVESTOR-PITCH-DECK.md and slides/investor-deck.html."""
+    slides_dir = repo_root / "slides"
+    md_path = slides_dir / INVESTOR_DECK_MD_NAME
+    html_path = slides_dir / INVESTOR_DECK_HTML_NAME
+    errors: list[str] = []
+
+    if not md_path.is_file():
+        errors.append(f"{md_path}: investor pitch deck Markdown file does not exist")
+    else:
+        md_text = md_path.read_text(encoding="utf-8")
+        md_label = str(md_path)
+        if not _CLAIMS_ALLOWED_FALSE_RE.search(md_text):
+            errors.append(f"{md_label}: missing required gate 'claims_allowed: false'")
+        if not _PRODUCTION_AUTH_FALSE_RE.search(md_text):
+            errors.append(f"{md_label}: missing required gate 'production_authorized: false'")
+        errors.extend(validate_plain_direct_prose(md_text, md_label))
+        md_blocks = _extract_markdown_prose_paragraphs(md_text)
+        errors.extend(
+            _validate_max_sentence_words(md_blocks, md_label, MAX_PROSE_SENTENCE_WORDS)
+        )
+
+    if not html_path.is_file():
+        errors.append(f"{html_path}: investor pitch deck HTML file does not exist")
+    else:
+        html_text = html_path.read_text(encoding="utf-8")
+        html_label = str(html_path)
+        if not _HTML5_DOCTYPE_RE.match(html_text):
+            errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
+        slide_count = _count_investor_slides(html_text)
+        if slide_count != EXPECTED_INVESTOR_DECK_SLIDES:
+            errors.append(
+                f"{html_label}: must contain exactly {EXPECTED_INVESTOR_DECK_SLIDES} slides (found {slide_count})"
+            )
+        svg_count = len(_SVG_TAG_RE.findall(html_text))
+        if svg_count < MIN_INVESTOR_DECK_SVGS:
+            errors.append(
+                f"{html_label}: must contain at least {MIN_INVESTOR_DECK_SVGS} <svg> elements (found {svg_count})"
+            )
+        cleaned = _strip_html_style_and_script(html_text)
+        if not _CLAIMS_ALLOWED_FALSE_RE.search(cleaned):
+            errors.append(f"{html_label}: missing required gate 'claims_allowed: false'")
+        if not _PRODUCTION_AUTH_FALSE_RE.search(cleaned):
+            errors.append(f"{html_label}: missing required gate 'production_authorized: false'")
+        errors.extend(validate_plain_direct_prose(cleaned, html_label))
+        html_blocks = _extract_html_prose_blocks(html_text)
+        errors.extend(
+            _validate_max_sentence_words(html_blocks, html_label, MAX_PROSE_SENTENCE_WORDS)
+        )
+
+    return errors
+
+
 def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Validate illustrations, whitepaper, conference slides, plain guides, and S2S deck."""
+    """Validate illustrations, whitepaper, conference slides, plain guides, S2S deck, future atlas, and investor deck."""
     illustrations_dir = repo_root / "research" / "assets" / "illustrations"
     whitepaper_dir = repo_root / "whitepaper"
     slides_dir = repo_root / "slides"
@@ -598,6 +697,8 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     slides_report = validate_slides(slides_dir, illustrations_dir)
     plain_guides_errors = validate_plain_guides(repo_root)
     s2s_deck_errors = validate_s2s_deck(repo_root)
+    future_atlas_errors = validate_future_atlas(repo_root)
+    investor_deck_errors = validate_investor_deck(repo_root)
 
     errors = (
         illustration_errors
@@ -605,6 +706,8 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         + slides_report["errors"]
         + plain_guides_errors
         + s2s_deck_errors
+        + future_atlas_errors
+        + investor_deck_errors
     )
 
     return {
@@ -631,6 +734,19 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
             "path": str(repo_root / "site" / "s2s" / "deck.html"),
             "error_count": len(s2s_deck_errors),
             "errors": s2s_deck_errors,
+        },
+        "future_atlas": {
+            "ok": len(future_atlas_errors) == 0,
+            "path": str(repo_root / FUTURE_ATLAS_REL),
+            "error_count": len(future_atlas_errors),
+            "errors": future_atlas_errors,
+        },
+        "investor_deck": {
+            "ok": len(investor_deck_errors) == 0,
+            "md_path": str(slides_dir / INVESTOR_DECK_MD_NAME),
+            "html_path": str(slides_dir / INVESTOR_DECK_HTML_NAME),
+            "error_count": len(investor_deck_errors),
+            "errors": investor_deck_errors,
         },
     }
 

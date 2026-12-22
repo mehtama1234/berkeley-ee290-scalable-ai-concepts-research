@@ -7,11 +7,14 @@ import re
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 
 from scripts.validate_course_publishing import (
     EXPECTED_ILLUSTRATIONS,
+    FUTURE_ATLAS_REL,
     ILLUSTRATION_REL_PREFIX,
+    INVESTOR_DECK_HTML_NAME,
+    INVESTOR_DECK_MD_NAME,
     SLIDES_MD_NAME,
     WHITEPAPER_MD_NAME,
     validate_all,
@@ -24,11 +27,15 @@ WHITEPAPER_MD_REL = f"whitepaper/{WHITEPAPER_MD_NAME}"
 WHITEPAPER_HTML_REL = "whitepaper/index.html"
 SLIDES_MD_REL = f"slides/{SLIDES_MD_NAME}"
 SLIDES_HTML_REL = "slides/index.html"
+INVESTOR_DECK_MD_REL = f"slides/{INVESTOR_DECK_MD_NAME}"
+INVESTOR_DECK_HTML_REL = f"slides/{INVESTOR_DECK_HTML_NAME}"
 SOTA_ATLAS_REL = "research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md"
+PLAIN_GUIDES_REL_DIR = "research/plain-guides"
 ILLUSTRATIONS_REL_DIR = "research/assets/illustrations"
 ILLUSTRATIONS_URL_PREFIX = "/publishing/assets/illustrations/"
 
 ALLOWED_ILLUSTRATIONS: frozenset[str] = frozenset(EXPECTED_ILLUSTRATIONS)
+_PLAIN_GUIDE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _SLIDE_SECTION_RE = re.compile(
     r"""<section\b[^>]*\bclass\s*=\s*["'][^"']*\bslide\b[^"']*["']""",
     re.IGNORECASE,
@@ -61,6 +68,24 @@ def _count_deck_slides(html_path: Path) -> int:
     return len(_SLIDE_SECTION_RE.findall(html_path.read_text(encoding="utf-8")))
 
 
+def _allowlisted_plain_guides() -> dict[str, Path]:
+    """Return exact mapping of allowlisted plain-guide slug -> resolved Path."""
+    guides_dir = (REPO_ROOT / PLAIN_GUIDES_REL_DIR).resolve()
+    if not guides_dir.is_dir():
+        return {}
+    allowed: dict[str, Path] = {}
+    for candidate in sorted(guides_dir.glob("*.md")):
+        if candidate.name == "INDEX.md" or not candidate.is_file():
+            continue
+        resolved = candidate.resolve()
+        if resolved.parent != guides_dir:
+            continue
+        slug = candidate.stem
+        if _PLAIN_GUIDE_SLUG_RE.match(slug):
+            allowed[slug] = resolved
+    return allowed
+
+
 def _render_publishing_html(html_path: Path) -> HTMLResponse:
     """Read a publishing HTML file and rewrite relative illustration URLs for FastAPI serving."""
     if not html_path.is_file():
@@ -71,6 +96,17 @@ def _render_publishing_html(html_path: Path) -> HTMLResponse:
         content=rewritten,
         status_code=200,
         media_type="text/html; charset=utf-8",
+    )
+
+
+def _render_publishing_markdown(md_path: Path) -> PlainTextResponse:
+    """Read a publishing Markdown file and serve it as UTF-8 text/markdown."""
+    if not md_path.is_file():
+        raise HTTPException(status_code=404, detail="Publishing artifact not found")
+    return PlainTextResponse(
+        content=md_path.read_text(encoding="utf-8"),
+        status_code=200,
+        media_type="text/markdown; charset=utf-8",
     )
 
 
@@ -85,6 +121,23 @@ def publishing_manifest(request: Request) -> JSONResponse:
     slides_html_path = REPO_ROOT / SLIDES_HTML_REL
     slides_html_sha, slides_html_bytes = _file_digest_and_size(slides_html_path)
     atlas_sha, atlas_bytes = _file_digest_and_size(REPO_ROOT / SOTA_ATLAS_REL)
+
+    investor_html_path = REPO_ROOT / INVESTOR_DECK_HTML_REL
+    investor_md_path = REPO_ROOT / INVESTOR_DECK_MD_REL
+    investor_html_sha, investor_html_bytes = _file_digest_and_size(investor_html_path)
+    investor_md_sha, investor_md_bytes = _file_digest_and_size(investor_md_path)
+
+    future_atlas_path = REPO_ROOT / FUTURE_ATLAS_REL
+    future_atlas_sha, future_atlas_bytes = _file_digest_and_size(future_atlas_path)
+
+    plain_guides = [
+        {
+            "slug": slug,
+            "filename": path.name,
+            "url": f"/api/v1/publishing/plain-guides/{slug}",
+        }
+        for slug, path in _allowlisted_plain_guides().items()
+    ]
 
     illustrations: list[dict[str, Any]] = []
     for filename in EXPECTED_ILLUSTRATIONS:
@@ -124,6 +177,26 @@ def publishing_manifest(request: Request) -> JSONResponse:
             "html_bytes": slides_html_bytes,
             "slide_count": slide_count,
         },
+        "investor_deck": {
+            "html_path": INVESTOR_DECK_HTML_REL,
+            "md_path": INVESTOR_DECK_MD_REL,
+            "url": "/api/v1/publishing/investor-deck",
+            "launch_url": "/publishing/investor-deck",
+            "exists": investor_html_path.is_file() and investor_md_path.is_file(),
+            "html_sha256": investor_html_sha,
+            "md_sha256": investor_md_sha,
+            "html_bytes": investor_html_bytes,
+            "md_bytes": investor_md_bytes,
+        },
+        "future_atlas": {
+            "md_path": FUTURE_ATLAS_REL,
+            "url": "/api/v1/publishing/future-atlas",
+            "launch_url": "/publishing/future-atlas",
+            "exists": future_atlas_path.is_file(),
+            "sha256": future_atlas_sha,
+            "bytes": future_atlas_bytes,
+        },
+        "plain_guides": plain_guides,
         "sota_atlas": {
             "path": SOTA_ATLAS_REL,
             "sha256": atlas_sha,
@@ -149,6 +222,30 @@ def publishing_manifest(request: Request) -> JSONResponse:
     )
 
 
+@router.get("/api/v1/publishing/investor-deck")
+def api_serve_investor_deck() -> HTMLResponse:
+    """Serve the rendered 12-slide investor pitch deck HTML."""
+    return _render_publishing_html(REPO_ROOT / INVESTOR_DECK_HTML_REL)
+
+
+@router.get("/api/v1/publishing/future-atlas")
+def api_serve_future_atlas() -> PlainTextResponse:
+    """Serve the 3-5 year future outlook and commercial opportunities atlas Markdown."""
+    return _render_publishing_markdown(REPO_ROOT / FUTURE_ATLAS_REL)
+
+
+@router.get("/api/v1/publishing/plain-guides/{slug}")
+def api_serve_plain_guide(slug: str) -> PlainTextResponse:
+    """Serve an allowlisted plain-English topic guide Markdown file by exact slug."""
+    if not _PLAIN_GUIDE_SLUG_RE.match(slug):
+        raise HTTPException(status_code=404, detail="Unknown plain guide")
+    allowed = _allowlisted_plain_guides()
+    guide_path = allowed.get(slug)
+    if guide_path is None:
+        raise HTTPException(status_code=404, detail="Unknown plain guide")
+    return _render_publishing_markdown(guide_path)
+
+
 @router.get("/publishing/whitepaper")
 def serve_publishing_whitepaper() -> HTMLResponse:
     """Serve the rendered whitepaper HTML with FastAPI-relative illustration paths."""
@@ -159,6 +256,18 @@ def serve_publishing_whitepaper() -> HTMLResponse:
 def serve_publishing_slides() -> HTMLResponse:
     """Serve the rendered 16-slide conference deck HTML with FastAPI-relative illustration paths."""
     return _render_publishing_html(REPO_ROOT / SLIDES_HTML_REL)
+
+
+@router.get("/publishing/investor-deck")
+def serve_publishing_investor_deck() -> HTMLResponse:
+    """Serve the rendered 12-slide investor pitch deck HTML."""
+    return _render_publishing_html(REPO_ROOT / INVESTOR_DECK_HTML_REL)
+
+
+@router.get("/publishing/future-atlas")
+def serve_publishing_future_atlas() -> PlainTextResponse:
+    """Serve the 3-5 year future outlook and commercial opportunities atlas Markdown."""
+    return _render_publishing_markdown(REPO_ROOT / FUTURE_ATLAS_REL)
 
 
 @router.get("/publishing/assets/illustrations/{filename:path}")
