@@ -135,16 +135,16 @@ def _make_valid_plain_guide_md(source_sha256: str) -> str:
     )
 
 
-def _make_valid_s2s_deck_html() -> str:
+def _make_valid_guide_deck_html() -> str:
     slides = "\n".join(
         f'  <article class="deck-slide" data-slide="{i}"><h2>Slide {i + 1}</h2>'
         f"<p>Short plain sentence for slide {i + 1}.</p></article>"
-        for i in range(pub_val.EXPECTED_S2S_DECK_SLIDES)
+        for i in range(pub_val.EXPECTED_GUIDE_DECK_SLIDES)
     )
     return (
         "<!doctype html>\n"
         "<html lang=\"en\">\n"
-        "<head><meta charset=\"utf-8\"><title>S2S Deck</title></head>\n"
+        "<head><meta charset=\"utf-8\"><title>Guide Deck</title></head>\n"
         "<body>\n"
         f"{slides}\n"
         "  <p>Gate: claims_allowed: false and production_authorized: false.</p>\n"
@@ -204,8 +204,8 @@ def _build_synthetic_bundle(root: Path) -> Path:
     slides_dir = root / "slides"
     surveys_dir = root / "research" / "deep-surveys"
     guides_dir = root / "research" / "plain-guides"
-    s2s_dir = root / "site" / "s2s"
-    for directory in (ill_dir, wp_dir, slides_dir, surveys_dir, guides_dir, s2s_dir):
+    guide_dir = root / "site" / "guide"
+    for directory in (ill_dir, wp_dir, slides_dir, surveys_dir, guides_dir, guide_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
     jpeg_payload = _make_valid_jpeg_bytes()
@@ -234,7 +234,7 @@ def _build_synthetic_bundle(root: Path) -> Path:
         encoding="utf-8",
     )
 
-    (s2s_dir / "deck.html").write_text(_make_valid_s2s_deck_html(), encoding="utf-8")
+    (guide_dir / "deck.html").write_text(_make_valid_guide_deck_html(), encoding="utf-8")
     return root
 
 
@@ -251,7 +251,7 @@ def test_valid_synthetic_bundle_passes_validate_all(tmp_path: Path) -> None:
     assert report["slides"]["slide_count"] == 16
     assert report["slides"]["svg_count"] == 6
     assert report["plain_guides"]["ok"] is True
-    assert report["s2s_deck"]["ok"] is True
+    assert report["guide_deck"]["ok"] is True
     assert report["future_atlas"]["ok"] is True
     assert report["investor_deck"]["ok"] is True
 
@@ -520,20 +520,20 @@ def test_real_repo_illustrations_pass() -> None:
     assert errors == [], errors
 
 
-def test_real_repo_s2s_deck_passes() -> None:
-    errors = pub_val.validate_s2s_deck(REPO_ROOT)
+def test_real_repo_guide_deck_passes() -> None:
+    errors = pub_val.validate_guide_deck(REPO_ROOT)
     assert errors == [], errors
 
 
-def test_s2s_deck_rejects_placeholders_cliches_analogies_and_long_sentences(tmp_path: Path) -> None:
+def test_guide_deck_rejects_placeholders_cliches_analogies_and_long_sentences(tmp_path: Path) -> None:
     bundle = _build_synthetic_bundle(tmp_path)
-    deck_path = bundle / "site" / "s2s" / "deck.html"
+    deck_path = bundle / "site" / "guide" / "deck.html"
 
     # Baseline passes
-    assert pub_val.validate_s2s_deck(bundle) == []
+    assert pub_val.validate_guide_deck(bundle) == []
 
     # Inject placeholders, banned cliche, analogy, long sentence, and drop slide 5
-    broken = _make_valid_s2s_deck_html()
+    broken = _make_valid_guide_deck_html()
     broken = broken.replace('data-slide="5"', 'data-slide="9"')
     broken = broken.replace(
         "</body>",
@@ -546,7 +546,7 @@ def test_s2s_deck_rejects_placeholders_cliches_analogies_and_long_sentences(tmp_
     )
     deck_path.write_text(broken, encoding="utf-8")
 
-    errors = pub_val.validate_s2s_deck(bundle)
+    errors = pub_val.validate_guide_deck(bundle)
     assert any("data-slide='0'..'5'" in e for e in errors), errors
     assert any("No product specifications wired yet" in e for e in errors), errors
     assert any("No kill criteria wired yet" in e for e in errors), errors
@@ -679,6 +679,6 @@ def test_real_repo_course_publishing_passes() -> None:
     assert report["whitepaper"]["ok"] is True
     assert report["slides"]["ok"] is True
     assert report["plain_guides"]["ok"] is True
-    assert report["s2s_deck"]["ok"] is True
+    assert report["guide_deck"]["ok"] is True
     assert report["future_atlas"]["ok"] is True
     assert report["investor_deck"]["ok"] is True
