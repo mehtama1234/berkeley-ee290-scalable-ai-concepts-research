@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet 02 · Evidence · AetherStack North Star S2S</title>
+<title>Sheet 02 · Evidence · AetherStack North Star Course Guide</title>
 <meta name="description" content="Plain-language evidence and SHA-256 provenance register for AetherStack North Star.">
 <meta name="theme-color" content="#3a2e26">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="kit/s2s-tokens.css">
-<link rel="stylesheet" href="kit/s2s-platform.css">
+<link rel="stylesheet" href="kit/guide-tokens.css">
+<link rel="stylesheet" href="kit/guide-platform.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hd dk">
   <div class="wrap">
     <a class="brand" href="index.html">
-      <span class="brand-badge">S2S</span>
+      <span class="brand-badge">Guide</span>
       <span>AETHERSTACK NORTH STAR</span>
     </a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -39,10 +39,10 @@
     <p class="lead">Every row below links a local survey file, its SHA-256 file fingerprint, its plain-language guide, and an offline Python test. No invented numbers appear here.</p>
 
     <div class="grid g4" style="margin:22px 0">
-      <div class="card"><p class="eyebrow">Pinned Source Surveys</p><div class="kpi-val s2s-num">12</div><p>In research/deep-surveys/</p></div>
-      <div class="card"><p class="eyebrow">SHA-256 Plain Guides</p><div class="kpi-val s2s-num">12</div><p>Exact file hashes pinned</p></div>
-      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val s2s-num">13</div><p>Deterministic Python PASS</p></div>
-      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust s2s-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
+      <div class="card"><p class="eyebrow">Pinned Source Surveys</p><div class="kpi-val guide-num">12</div><p>In research/deep-surveys/</p></div>
+      <div class="card"><p class="eyebrow">SHA-256 Plain Guides</p><div class="kpi-val guide-num">12</div><p>Exact file hashes pinned</p></div>
+      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val guide-num">13</div><p>Deterministic Python PASS</p></div>
+      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust guide-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
@@ -165,7 +165,7 @@
   <div class="wrap">
     <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
     <h2 id="h2-labs" style="margin:6px 0 16px">All 13 Zero-GPU Python labs <em>explained in everyday English</em></h2>
-    <p style="margin:0 0 16px;max-width:74ch;color:var(--s2s-muted)">Every row below runs offline in milliseconds via <code>python3 labs/run_all_labs.py</code>. Short technical names are defined in plain words beside each result.</p>
+    <p style="margin:0 0 16px;max-width:74ch;color:var(--guide-muted)">Every row below runs offline in milliseconds via <code>python3 labs/run_all_labs.py</code>. Short technical names are defined in plain words beside each result.</p>
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>Lab ID</th><th>Plain-English Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Plain-English Takeaway</th></tr></thead>
@@ -175,91 +175,91 @@
             <td><strong>Chip Memory Speed Limits &amp; On-Chip Tiling</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">ridge_point=295.2 ops/byte · batch1_util=0.3% · hbm_cut=28.6x · pad_waste=43.3%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because HBM (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip SRAM cuts HBM traffic by 28.6x and removes 43.3% padding waste.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because HBM (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip SRAM cuts HBM traffic by 28.6x and removes 43.3% padding waste.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td>
             <td><strong>Sparse Models &amp; Compressed Saved Chat History</strong></td>
             <td><span class="badge rust">boundary_constraint</span></td>
             <td class="mono" style="font-size:12px">mha_128k=240.0 GiB · mla_128k=8.44 GiB · hybrid_128k=3.05 GiB · skew_slowdown=2.31x</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">For 128K words, standard KV (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse MoE (expert model) still needs 55.9 GiB for weights.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">For 128K words, standard KV (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse MoE (expert model) still needs 55.9 GiB for weights.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td>
             <td><strong>Splitting Models Across Chips &amp; Cable Delays</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">state_70b=1043.1 GiB · fsdp64=16.3 GiB/chip · ib_stall=2.62x · pp_bubble=46.7% -&gt; 9.9%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">A 70B model needs 1,043.1 GiB of training state, so FSDP (splitting weights across 64 chips) drops each chip to 16.3 GiB. Splitting one layer across slow server cables stalls 2.62x, while adding microbatches cuts pipeline wait from 46.7% to 9.9%.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">A 70B model needs 1,043.1 GiB of training state, so FSDP (splitting weights across 64 chips) drops each chip to 16.3 GiB. Splitting one layer across slow server cables stalls 2.62x, while adding microbatches cuts pipeline wait from 46.7% to 9.9%.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab04_pretraining_data_scaling_and_matrix_optimizers</td>
             <td><strong>Training Smaller Models Longer for Heavy Serving</strong></td>
             <td><span class="badge rust">sample_support</span></td>
             <td class="mono" style="font-size:12px">train_opt=10.0B · lifecycle_opt=3.0B · total_saving=2.16x · eff_8epochs=6.59T</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Training-only rules pick a 10.0B model, but counting 20 trillion served words shifts the best choice to a 3.0B model trained longer. That shift cuts total training plus serving work by 2.16x.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Training-only rules pick a 10.0B model, but counting 20 trillion served words shifts the best choice to a 3.0B model trained longer. That shift cuts total training plus serving work by 2.16x.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab05_posttraining_rlvr_and_reasoning_inference</td>
             <td><strong>Slow Stragglers in Checkable-Answer Training</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:12px">max_straggler=16000 tok · sync_idle=80.2% · capped_speedup=3.91x · zero_var=66.3%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">In RLVR (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">In RLVR (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td>
             <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">p99_lag=338.0 -&gt; 18.0 ms · cut=18.8x · rdma_400g=80.5 ms · eth_10g=3221.2 ms</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Separating reading and writing pools cuts p99 (slowest 1%) word lag 18.8x, from 338.0 ms to 18.0 ms. Fast 400G RDMA (direct network link) moves 4.03 GB of saved history in 80.5 ms, while 10G Ethernet (3,221 ms) breaks the split.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Separating reading and writing pools cuts p99 (slowest 1%) word lag 18.8x, from 338.0 ms to 18.0 ms. Fast 400G RDMA (direct network link) moves 4.03 GB of saved history in 80.5 ms, while 10G Ethernet (3,221 ms) breaks the split.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab07_context_engineering_and_harness_design</td>
             <td><strong>Step-Checked Agent Harnesses &amp; Note Compaction</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:12px">open_loop=12.2% · verified_harness=88.0% · token_cut=6.5x · cost_cut=40.9x</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total token cost per solved task by 40.9x.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total token cost per solved task by 40.9x.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td>
             <td><strong>Layered Runtime Safety vs. Open-Weight Tuning</strong></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
             <td class="mono" style="font-size:12px">base_bypass=37.5% · layered_bypass=1.8% · risk_cut=20.6x · ft50_survival=3.6%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Relying on model refusals alone leaves a 37.5% bypass rate, while adding external checks and tool sandboxes cuts bypasses 20.6x to 1.8%. For open weights, 50 tuning steps drop standard refusal survival to 3.6%, while TAR (tamper-resistant training) holds 64.1% at 200 steps.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Relying on model refusals alone leaves a 37.5% bypass rate, while adding external checks and tool sandboxes cuts bypasses 20.6x to 1.8%. For open weights, 50 tuning steps drop standard refusal survival to 3.6%, while TAR (tamper-resistant training) holds 64.1% at 200 steps.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab09_horizon3_hardware_testtime_codesign</td>
             <td><strong>4-Bit Weights &amp; Multi-Try Compact Models</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">bf16_batch=295.2 · w4a16_batch=73.8 · util_at_64=21.7% -&gt; 86.7% · pass_k=92.8%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Using W4A16 (4-bit stored weights) cuts the chip memory break-even batch 4x, lifting batch-64 chip use from 21.7% to 86.7%. Under independent-sample assumptions, 8 tries from a compact model reach 92.8% pass rate versus 62.0% for one large-model try.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Using W4A16 (4-bit stored weights) cuts the chip memory break-even batch 4x, lifting batch-64 chip use from 21.7% to 86.7%. Under independent-sample assumptions, 8 tries from a compact model reach 92.8% pass rate versus 62.0% for one large-model try.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab10_sonicmoe_io_tile_roofline</td>
             <td><strong>Sparse Model Tile Rounding &amp; Activation Memory</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">useful_tokens=16384 · naive_waste=9.86% · rounded_util=98.46% · act_mem_saved=45.0%</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">In sparse MoE (expert models), naive block padding wastes 9.86% of chip work on empty filler slots. Tile-aware token rounding lifts useful tile fill from 90.14% to 98.46% and cuts activation memory by 45.0% (to 550.0 MB per 1,000 tokens).</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">In sparse MoE (expert models), naive block padding wastes 9.86% of chip work on empty filler slots. Tile-aware token rounding lifts useful tile fill from 90.14% to 98.46% and cuts activation memory by 45.0% (to 550.0 MB per 1,000 tokens).</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td>
             <td><strong>DeepSeek Compressed History &amp; Bias-Balanced Routing</strong></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
             <td class="mono" style="font-size:12px">mha_kv=3904.0 KB/tok · mla_kv=68.62 KB/tok · ratio=56.89x · aux_free_err=3e-06</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">MLA (compressed saved chat history) shrinks per-word memory by 56.89x, dropping a 32K-word prompt from 122.0 GiB to 2.145 GiB. Balancing experts with routing bias instead of loss penalties lowers residual quality error from 0.16 to 0.000003.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">MLA (compressed saved chat history) shrinks per-word memory by 56.89x, dropping a 32K-word prompt from 122.0 GiB to 2.145 GiB. Balancing experts with routing bias instead of loss penalties lowers residual quality error from 0.16 to 0.000003.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab12_beyond_chinchilla_t2_scaling</td>
             <td><strong>Full Lifecycle Compute: 70B vs. Overtrained 8B</strong></td>
             <td><span class="badge rust">boundary_constraint</span></td>
             <td class="mono" style="font-size:12px">70b_inf_share=32.26% · 8b_inf_share=4.26% · total_ratio=1.15x · loss=1.9366 vs 1.9485</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">At heavy serving volume, a standard 70B model spends 32.26% of its lifetime math on live replies. An overtrained 8B model reaches nearly the same loss (1.9485 vs 1.9366) while cutting serving math share to 4.26% and total lifecycle work by 1.15x.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">At heavy serving volume, a standard 70B model spends 32.26% of its lifetime math on live replies. An overtrained 8B model reaches nearly the same loss (1.9485 vs 1.9366) while cutting serving math share to 4.26% and total lifecycle work by 1.15x.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab13_mars_muon_optimizers</td>
             <td><strong>Variance-Reduced Matrix Optimizers (MARS-M)</strong></td>
             <td><span class="badge rust">information</span></td>
             <td class="mono" style="font-size:12px">initial_loss=8.0 · noisy_sgd=0.5494 · mars_m=0.5361 · ratio=1.02x</td>
-            <td style="font-size:13.5px;color:var(--s2s-muted)">Starting from loss 8.0 under noisy batches, MARS-M (a variance-reduced matrix optimizer) cancels step-to-step gradient noise and balances update scales. It reaches a lower final loss (0.5361 vs 0.5494) than standard noisy SGD.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Starting from loss 8.0 under noisy batches, MARS-M (a variance-reduced matrix optimizer) cancels step-to-step gradient noise and balances update scales. It reaches a lower final loss (0.5361 vs 0.5494) than standard noisy SGD.</td>
           </tr>
         </tbody>
       </table>
@@ -271,13 +271,13 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Sense-to-Silicon Drawing Set</p>
+      <p class="eyebrow">AetherStack North Star · Drawing Set</p>
       <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review count comes directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>
 </footer>
-<script src="kit/s2s-platform.js" defer></script>
+<script src="kit/guide-platform.js" defer></script>
 <script>
 (function(){
   const q = document.getElementById("ev-search");

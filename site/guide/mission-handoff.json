@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-aetherstack-north-star-s2s",
+    "mission_id": "mission-aetherstack-north-star-guide",
     "source_repo": "berkeley-ee290-scalable-ai-concepts-research",
     "source_path": "vision/NORTH-STAR-VISION.md",
     "source_sha256": "bac81b2d8e0dc131281c968f172909d2c088cce452db0f7c479aec3091ca5f30",

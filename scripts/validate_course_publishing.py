@@ -84,7 +84,7 @@ MIN_WHITEPAPER_MD_CHARS = 4_000
 MIN_SLIDES_MD_CHARS = 3_000
 MIN_SVG_COUNT = 6
 MIN_SLIDE_COUNT = 16
-EXPECTED_S2S_DECK_SLIDES = 6
+EXPECTED_GUIDE_DECK_SLIDES = 6
 EXPECTED_INVESTOR_DECK_SLIDES = 12
 MIN_INVESTOR_DECK_SVGS = 4
 MAX_PROSE_SENTENCE_WORDS = 28
@@ -560,11 +560,11 @@ def validate_plain_guides(repo_root: Path) -> list[str]:
     return errors
 
 
-def validate_s2s_deck(repo_root: Path) -> list[str]:
-    """Validate site/s2s/deck.html for 6 slides, zero placeholders, gates, and plain prose."""
-    deck_path = repo_root / "site" / "s2s" / "deck.html"
+def validate_guide_deck(repo_root: Path) -> list[str]:
+    """Validate site/guide/deck.html for 6 slides, zero placeholders, gates, and plain prose."""
+    deck_path = repo_root / "site" / "guide" / "deck.html"
     if not deck_path.is_file():
-        return [f"{deck_path}: S2S deck HTML file does not exist"]
+        return [f"{deck_path}: Guide deck HTML file does not exist"]
 
     html_text = deck_path.read_text(encoding="utf-8")
     label = str(deck_path)
@@ -574,7 +574,7 @@ def validate_s2s_deck(repo_root: Path) -> list[str]:
         errors.append(f"{label}: missing valid HTML5 <!DOCTYPE html> declaration")
 
     found_slides = sorted(set(_DATA_SLIDE_VALUE_RE.findall(html_text)))
-    expected_slides = [str(i) for i in range(EXPECTED_S2S_DECK_SLIDES)]
+    expected_slides = [str(i) for i in range(EXPECTED_GUIDE_DECK_SLIDES)]
     if found_slides != expected_slides:
         errors.append(
             f"{label}: must contain slides data-slide='0'..'5' (found {found_slides})"
@@ -687,7 +687,7 @@ def validate_investor_deck(repo_root: Path) -> list[str]:
 
 
 def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Validate illustrations, whitepaper, conference slides, plain guides, S2S deck, future atlas, and investor deck."""
+    """Validate illustrations, whitepaper, conference slides, plain guides, Guide deck, future atlas, and investor deck."""
     illustrations_dir = repo_root / "research" / "assets" / "illustrations"
     whitepaper_dir = repo_root / "whitepaper"
     slides_dir = repo_root / "slides"
@@ -696,7 +696,7 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     whitepaper_report = validate_whitepaper(whitepaper_dir, illustrations_dir)
     slides_report = validate_slides(slides_dir, illustrations_dir)
     plain_guides_errors = validate_plain_guides(repo_root)
-    s2s_deck_errors = validate_s2s_deck(repo_root)
+    guide_deck_errors = validate_guide_deck(repo_root)
     future_atlas_errors = validate_future_atlas(repo_root)
     investor_deck_errors = validate_investor_deck(repo_root)
 
@@ -705,7 +705,7 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         + whitepaper_report["errors"]
         + slides_report["errors"]
         + plain_guides_errors
-        + s2s_deck_errors
+        + guide_deck_errors
         + future_atlas_errors
         + investor_deck_errors
     )
@@ -729,11 +729,11 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
             "error_count": len(plain_guides_errors),
             "errors": plain_guides_errors,
         },
-        "s2s_deck": {
-            "ok": len(s2s_deck_errors) == 0,
-            "path": str(repo_root / "site" / "s2s" / "deck.html"),
-            "error_count": len(s2s_deck_errors),
-            "errors": s2s_deck_errors,
+        "guide_deck": {
+            "ok": len(guide_deck_errors) == 0,
+            "path": str(repo_root / "site" / "guide" / "deck.html"),
+            "error_count": len(guide_deck_errors),
+            "errors": guide_deck_errors,
         },
         "future_atlas": {
             "ok": len(future_atlas_errors) == 0,
@@ -753,7 +753,7 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate EE290 Scalable AI illustrations, whitepaper, conference slides, plain guides, and S2S deck."
+        description="Validate EE290 Scalable AI illustrations, whitepaper, conference slides, plain guides, and Guide deck."
     )
     parser.add_argument(
         "--repo-root",
