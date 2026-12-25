@@ -49,7 +49,7 @@ Training a smaller model on far more text costs more up front. Yet that smaller 
 
 ---
 
-## Heavily Training a Small Model Drops Live Serving Share From 32.26% to 4.26%
+## Why Spending Extra Training Time on a Smaller Model Pays Off Every Time Users Ask a Question
 
 ### Three Verified Findings Replace One-Time Training Rules With Lifetime Math
 

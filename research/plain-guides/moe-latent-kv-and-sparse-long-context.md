@@ -1,4 +1,4 @@
-# Shrinking Saved Chat Notes 96.5% and Waking Only Needed Specialists Lets Thirteen Long Chats Fit on One Chip
+# Why Long Chats Run Out of Chip Memory Before Compute — and How Compact Notes and Specialist Routing Fix Both
 
 - **Pinned Source:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 - **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
@@ -46,7 +46,7 @@ Second, standard word-matching layers save two lookup notes for every past word 
 
 ---
 
-## Specialist Parts Cut Active Math 10x While Compact Notes and Running Summaries Fit Up to 13 Long Chats
+## Waking Only Needed Specialists Cuts Active Math While Compact Notes Fit Many Long Chats per Chip
 
 ### Three Structural Changes Separate Stored Knowledge From Per-Word Cost
 

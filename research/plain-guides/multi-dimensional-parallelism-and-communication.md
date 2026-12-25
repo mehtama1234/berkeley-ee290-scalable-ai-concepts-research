@@ -1,4 +1,4 @@
-# Matching How You Split a Model to Physical Cable Speeds Stops 2.62x Cross-Box Stalls
+# Why Splitting a Large Model Across Slow Cables Leaves Expensive Chips Sitting Idle
 
 - **Pinned Source:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
 - **Pinned Source SHA-256:** `c4b27018fb1a501bcda8f6238f556d74aa71ad6548c05ddf4c0e073fdd2202e5`
@@ -7,7 +7,7 @@
 
 ---
 
-## Putting Frequent Stopping Splits Across 10x Slower Box-to-Box Cables Freezes Large Chip Fleets
+## Why Frequent Sync Steps Across Slower Box-to-Box Cables Freeze Large Chip Fleets
 
 Why does adding more chips to train a giant AI model often leave expensive chips waiting on cables instead of doing math?
 
@@ -31,7 +31,7 @@ Splitting the model across many chips solves the memory cap, yet every split for
 
 ---
 
-## Five Whys: Why Multi-Chip Clusters Stall on the 10x Cable Speed Cliff
+## Five Whys: Why Multi-Chip Clusters Stall When Splits Cross the Cable Speed Cliff
 
 1. **Why can one 80 GB chip not train a 70-billion-number model by itself?**
    Permanent records take 16 bytes per number. That covers 2 bytes for weights, 2 for learning signals, 4 for master copies, and 8 for optimizer averages.

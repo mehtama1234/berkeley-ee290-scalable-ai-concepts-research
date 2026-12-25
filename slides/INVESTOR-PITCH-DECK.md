@@ -87,7 +87,7 @@ AetherStack is not a slide concept. The repository contains four working referen
 
 ---
 
-## Measured Gains Anyone Can Verify Offline in Seconds
+## Why Every Core Speedup Comes From Fixing One Physical Bottleneck
 
 **Six Deterministic Laptop Ratios (`python3 labs/run_all_labs.py`):**
 - **28.6×** slow main chip memory traffic cut via small-block on-chip attention (`lab01`).
@@ -138,7 +138,7 @@ Enterprise teams rarely want to replace their entire cloud stack on day one. The
 
 ---
 
-## Compact Logs and Step Checks Cut Verified Solve Cost 40.9×
+## Why Compact Logs and Step Checks Collapse Cost per Verified Task
 
 **Cost Waterfall: Unchecked Loop vs. Verified Harness (Inline SVG — `lab07`):**
 - **Unchecked 20-Step Loop:** **325,000** raw prompt words × **12.2%** pass rate = heavy retry waste (**40.9×** higher cost per verified solve).

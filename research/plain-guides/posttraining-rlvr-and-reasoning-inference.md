@@ -1,4 +1,4 @@
-# Capping Long Practice Answers and Picking Medium Problems Recovers 80.2% Idle Chips
+# Why One Endless Reasoning Answer Freezes an Entire Training Fleet — and How Capped Practice Fixes It
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
 - **Pinned Source SHA-256:** `027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9`
@@ -43,7 +43,7 @@ When all chips wait in lockstep for the single slowest draft to finish, almost e
 5. **Why is this a hard system constraint? (Fundamental Limit: `feedback_or_delay`)**
    Waiting until the end of a long draft ties slow word-by-word writing to sparse final scores. Finding rare correct paths takes heavy sampling, echoing AlphaGo's Move 37 rated 1-in-10,000 by its base model (`lecture14.txt`).
 
-## Length Limits Speed Up Each Step 3.91x While Medium-Difficulty Problems Cut Waste to 1.0%
+## Length Limits End Straggler Waits While Medium-Difficulty Problems Stop Zero-Signal Batches
 
 Pinned evidence in `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md` and `labs/lab05_posttraining_rlvr_and_reasoning_inference.py` shows where time goes and what removes the stall:
 

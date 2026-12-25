@@ -1,4 +1,4 @@
-# How Shrinking Saved Chat Notes 56.89x and Penalty-Free Routing Cut Training to 180,000 Chip-Hours per Trillion Word Pieces
+# Why Compressing Saved Chat Notes and Balancing Specialists Without Quality Penalties Cut Both Memory and Training Cost
 
 - **Pinned Source:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
 - **Pinned Source SHA-256:** `5ea05dd50c05bf2d35dd751f3414a40c102cb3035feb677cd733ebfc3e9c4a69`
@@ -45,7 +45,7 @@ Specialist model parts (Mixture-of-Experts) cut per-word math, yet they create a
 
 ---
 
-## Compact Chat Notes Shrink Memory 56.89x While Penalty-Free Routing Cuts Error to 3e-06
+## Compact Chat Notes Free Chip Memory While Penalty-Free Routing Balances Specialists Cleanly
 
 ### Three Verified Design Changes Remove Both Memory Traffic and Score Distortion
 

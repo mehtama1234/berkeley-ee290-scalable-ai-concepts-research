@@ -46,9 +46,9 @@ In reality, two hardware bottlenecks erase those savings. First, saving middle r
 
 ---
 
-## Overlapped Reads Cut Saved Memory 45% and Clean Workblock Counts Lift Usage From 90.14% to 98.46%
+## Overlapped Reads Shrink Saved Memory While Even Workblock Counts Keep Every Core Busy
 
-### Three Verified Chip Changes Lift 64-Chip Training to 213 Billion Word Pieces per Day
+### Three Verified Chip Changes Keep Sparse Specialist Training Fed at Full Speed
 
 - **Hidden Memory Trips (SonicMoE):** This program runs forward and learning passes while storing far fewer middle results in slow main chip memory. It overlaps memory reads and writes with active math so math units stay fed. On H100 chips for a fine-grained 7-billion-number specialist model, this cuts saved middle memory by **45%** versus ScatterMoE's 16-bit program. In `labs/lab10_sonicmoe_io_tile_roofline.py`, a 1,000 MB baseline drops to **550.0 MB**.
 - **Clean Workblock Counts:** The router rounds each specialist's word-piece count to an exact hardware workblock size instead of padding uneven groups with blank zeros. On Hopper chips under high selectivity, this adds an extra **1.16x** program speedup over standard routing while preserving answer quality. In `labs/lab10_sonicmoe_io_tile_roofline.py`, **16,384** useful word pieces expand to **18,176** naive padded pieces (**9.86%** waste, **90.14%** block usage). Rounding brings the total down to **16,640** (**98.46%** block usage, **1.092x** block math ratio).

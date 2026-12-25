@@ -241,7 +241,7 @@ The five patent white-space gaps below sit where existing startups are fragmente
 - **Mechanism to Build:** Build deterministic execution sandboxes that grade outputs by invariant checks rather than text similarity. Target formula-checked spreadsheets, query-result database equivalence, hardware simulation checks, and rule-engine compliance checks.
 - **Disproof Test:** Run 1,000 candidate outputs through the automated verifier and compare against expert human audits. The design fails if false-pass rate exceeds 2% or if verifier latency stalls training pools.
 
-### Targeted Safety-Layer Hardening Protects Open Weights Without a 10.6% Capability Tax
+### Targeted Safety-Layer Hardening Protects Open Weights Without Heavy Capability Loss
 
 - **The Problem:** Open-weight models lose built-in safety refusal quickly when fine-tuned by an attacker. In `lab08`, standard refusal drops to **3.6%** survival after 50 fine-tuning steps. Current tamper-resistant training (`TAR`) keeps **64.1%** survival at 200 steps, yet imposes a steep **10.6%** normal-task accuracy cost (`lab08`).
 - **Why Filings Leave It Open:** Granted and pending Plane 5 filings (`US12118471B2`, `US20260003958A1`, `CN123198787A`) protect hosted runtime services. They do not protect downloadable open weights against adversarial fine-tuning after release.

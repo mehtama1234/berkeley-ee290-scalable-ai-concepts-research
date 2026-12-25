@@ -38,7 +38,7 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ## Physical Mechanisms, Engineering Solutions, and Verified Breakpoints Across Every Plane
 
-### Fast Chips Sit 99.7% Idle Until Block-Aligned Math Routines Cut Memory Trips
+### Why Fast Chips Sit Mostly Idle Until Block-Aligned Math Routines Cut Memory Trips
 
 - **Plane 1 — What is physically happening:** A modern graphics chip has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip scratch memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
 - **Why this is a problem:** Math units finish calculations hundreds of times faster than main memory delivers bytes. Serving one user loads billions of weights for a tiny bit of math. Almost all math units sit idle. Standard attention also writes a giant score table to main memory. Sparse specialist layers waste math blocks on empty zero-padding.
@@ -109,7 +109,7 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Decoupled Practice Answers and Mid-Difficulty Filtering Recover 80.2% Idle Reasoning Chips
+### Why Decoupled Practice Answers and Mid-Difficulty Filtering Stop Reasoning Chips From Waiting on Stragglers
 
 - **Plane 3 — What is physically happening:** To improve math and code reasoning, the model writes several step-by-step answers per prompt. An automated test or math checker grades each answer as right or wrong (Reinforcement Learning with Verifiable Rewards, or `RLVR`). The update raises the odds of winning traces and lowers the odds of failing ones.
 - **Why this is a problem:** Some prompts trigger very long reasoning chains while most finish fast. In lockstep training, every chip waits for the single longest trace before updating weights. In group-comparison training (`GRPO`), if every attempt fails or succeeds together, all scores tie and yield zero learning signal.
@@ -126,7 +126,7 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Splitting Prompt Reading From Reply Writing Over Fast Links Cuts Tail Typing Pauses 18.8×
+### Why Splitting Prompt Reading From Reply Writing Over Fast Links Ends Tail Typing Pauses
 
 - **Plane 4 — What is physically happening:** Live serving runs two different physical jobs. Reading a new prompt (prefill) runs heavy math across thousands of word pieces in one burst. Writing a reply (decode) outputs one word piece at a time and needs steady spacing between words (inter-token latency, or `ITL`). A router directs incoming requests to chips and streams replies back.
 - **Why this is a problem:** When prompt reading and word writing share one chip, a long prompt pauses every active user's reply. Separately, a single-threaded Python router locked by its single-core interpreter lock (`GIL`) cannot dispatch requests fast enough. Downstream chips then sit starved of work.

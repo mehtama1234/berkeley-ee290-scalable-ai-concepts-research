@@ -89,7 +89,7 @@ Every concept in this atlas climbs a five-step Why-Ladder down to a physical lim
 
 ---
 
-## Why Long Chats Hit a 240 GiB Memory Wall
+## Why Long Conversations Run Out of Memory Before Compute
 
 ![Plane 2 Sparse Architecture and Parallelism](../research/assets/illustrations/plane2_sparse_parallelism_25d.jpg)
 
@@ -147,7 +147,7 @@ Training-only sizing (`Chinchilla`) picks the model size that hits the lowest er
 
 ---
 
-## Why Reasoning Training Leaves 80% of Chips Idle
+## Why Waiting for the Slowest Answer Stalls Almost Every Other Chip
 
 ![Plane 3 Independent Reasoning Workers](../research/assets/illustrations/plane3_async_rlvr_25d.jpg)
 
@@ -189,7 +189,7 @@ Chat replies pause mid-sentence because reading a new prompt (`prefill`) and wri
 
 ---
 
-## Why Unchecked Agent Loops Cost 40.9× More
+## Why Silent Retries Turn Cheap Models Into Expensive Monthly Bills
 
 ![Plane 5 Agent Harness and Layered Safety](../research/assets/illustrations/plane5_harness_safety_25d.jpg)
 
