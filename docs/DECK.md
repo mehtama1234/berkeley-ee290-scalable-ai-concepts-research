@@ -4,11 +4,11 @@
 
 Core Thesis · Slide 01
 
-# Scalable AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps—Not Raw Math
+# Large-Scale AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps—Not Raw Math
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`295.2` FLOP/byte H100 ridge) and `28.4x–56.9x` latent KV compression to `40.9x` verified-agent cost savings.
+First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`295.2` FLOP/byte H100 ridge) and `28.4x–56.9x` latent key-value compression to `40.9x` verified-agent cost savings.
 
 ### Why Fast Chips Sit Idle
 - **Memory Wires:** Single-row `M=1` matrix multiply reaches `0.3%` of H100 peak (`295.2` ridge point, Lab 01).
@@ -22,7 +22,7 @@ First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`29
 
 Pillar 01 · Roofline & SonicMoE · Slide 02
 
-## SRAM Tiling and Tile-Aware Rounding Break the Memory-Movement Wall
+## on-chip fast memory Tiling and Tile-Aware Rounding Break the Memory-Movement Wall
 
 **Why do matrix-multiply units sit idle during naive attention and sparse specialist routing?**
 
@@ -34,7 +34,7 @@ Pillar 01 · Roofline & SonicMoE · Slide 02
 
 <!-- Slide 3 -->
 
-Pillar 02 · Latent KV & Sparse Specialists · Slide 03
+Pillar 02 · Latent key-value & Sparse Specialists · Slide 03
 
 ## Latent Caches Shrink 128K Memory While Sparse Specialists Still Need Full VRAM
 

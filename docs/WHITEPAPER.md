@@ -10,9 +10,9 @@ A plain-language guide to large-scale AI training, serving, and safety in UC Ber
 
 Scaling AI from one chip to thousands of chips hits six physical, data, or incentive limits. Those limits are **waiting on data movement** (`waiting_or_movement`) and **hard chip or length boundaries** (`boundary_constraint`). They also include **delayed feedback from long runs or unverified steps** (`feedback_or_delay`) and **finite unique training data** (`sample_support`). The final two are **noisy gradient information** (`information`) and **proxy metrics that fight the real goal** (`incentive_or_proxy_gap`).
 
-## 1. On-Chip SRAM Tiling and Tile-Aware Rounding Break the Memory-Movement Wall (`waiting_or_movement`)
+## 1. On-Chip on-chip fast memory Tiling and Tile-Aware Rounding Break the Memory-Movement Wall (`waiting_or_movement`)
 
-**Why do fast matrix-multiply units sit idle during naive attention and sparse specialist routing, and how do SRAM tiling and tile-aware rounding restore throughput?**
+**Why do fast matrix-multiply units sit idle during naive attention and sparse specialist routing, and how do on-chip fast memory tiling and tile-aware rounding restore throughput?**
 
 Every graphics chip has two ceilings: peak math speed and off-chip memory (`HBM`) wire speed. On an H100, math units multiply numbers hundreds of times faster than main memory feeds them (`lab01_roofline_io_and_kernel_tiling`). A single-row matrix multiply (`M=1`) starves the math units, whereas large batches (`M=1024`) keep them saturated. Naive long-context attention writes a giant score table to main memory on every head. Keeping small workblocks inside fast on-chip `SRAM` with online softmax avoids repeated main-memory round trips. In sparse specialist layers, uneven word counts force zero-padding waste in grouped multiplies (`lab01`). **SonicMoE** (`lab10_sonicmoe_io_tile_roofline`, `arXiv:2512.14080`) overlaps memory transfers and cuts activation memory. It also rounds routed counts to hardware tiles so almost every slot carries real work.
 
