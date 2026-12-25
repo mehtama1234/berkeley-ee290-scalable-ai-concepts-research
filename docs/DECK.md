@@ -4,11 +4,11 @@
 
 Core Thesis · Slide 01
 
-# Scalable AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps—Not Raw Math
+# Large-Scale AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps—Not Raw Math
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`295.2` FLOP/byte H100 ridge) and `28.4x–56.9x` latent KV compression to `40.9x` verified-agent cost savings.
+First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`295.2` FLOP/byte H100 ridge) and `28.4x–56.9x` latent key-value compression to `40.9x` verified-agent cost savings.
 
 ### Why Fast Chips Sit Idle
 - **Memory Wires:** Single-row `M=1` matrix multiply reaches `0.3%` of H100 peak (`295.2` ridge point, Lab 01).
@@ -22,19 +22,19 @@ First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`29
 
 Pillar 01 · Roofline & SonicMoE · Slide 02
 
-## SRAM Tiling and Tile-Aware Rounding Break the Memory-Movement Wall
+## on-chip fast memory Tiling and Tile-Aware Rounding Break the Memory-Movement Wall
 
 **Why do matrix-multiply units sit idle during naive attention and sparse specialist routing?**
 
 ### Exact Measurements (`waiting_or_movement`)
-- **Attention HBM Cut (Lab 01):** At `L=32,768`, naive attention writes `2.0 GiB` per head; on-chip `SRAM` tiling with online softmax cuts off-chip reads **28.6x**.
+- **Attention off-chip main memory Cut (Lab 01):** At `L=32,768`, naive attention writes `2.0 GiB` per head; on-chip `on-chip fast memory` tiling with online softmax cuts off-chip reads **28.6x**.
 - **SonicMoE Rounding (Lab 10):** Rounding `16,384` routed words to `16,640` tile-aligned slots raises tile utilization from `0.9014` to `0.9846` and cuts activation RAM **45.0%**.
 
 ---
 
 <!-- Slide 3 -->
 
-Pillar 02 · Latent KV & Sparse Specialists · Slide 03
+Pillar 02 · Latent key-value & Sparse Specialists · Slide 03
 
 ## Latent Caches Cut 128K Memory 28.4x While Sparse Specialists Still Need Full VRAM
 
@@ -42,7 +42,7 @@ Pillar 02 · Latent KV & Sparse Specialists · Slide 03
 
 ### Exact Measurements (`boundary_constraint`)
 - **128K Request Memory (Lab 02):** `MHA` needs `240.0 GiB` (`0` fit in `40 GiB`), `GQA-8` `30.0 GiB`, `MLA` `8.44 GiB` (**28.4x** cut, `4` fit), and Hybrid `3.05 GiB` (`13` fit).
-- **30B-A3B Tradeoff (Lab 02 & Lab 11):** Active math drops **10.0x**, but `55.9 GiB` weights stay in VRAM with `2.31x` skew slowdown; out-of-graph bias nudges cut routing error from `0.16` to `3e-6` (`56.89x` KV cut at `32K`).
+- **30B-A3B Tradeoff (Lab 02 & Lab 11):** Active math drops **10.0x**, but `55.9 GiB` weights stay in VRAM with `2.31x` skew slowdown; out-of-graph bias nudges cut routing error from `0.16` to `3e-6` (`56.89x` key-value cut at `32K`).
 
 ---
 
@@ -124,8 +124,8 @@ Measured Experiment Results · Slide 09
 
 | Lab | Mechanism | Limit | Verified Result |
 | --- | --- | --- | --- |
-| 01 | Roofline & SRAM Tiling | `waiting_or_movement` | `295.2` ridge; `28.6x` HBM cut; `43.3%` pad waste |
-| 02 | Latent KV & Sparse Routing | `boundary_constraint` | `128K` KV: `240 → 8.44` (`MLA`) → `3.05 GiB` (`Hybrid`) |
+| 01 | Roofline & on-chip fast memory Tiling | `waiting_or_movement` | `295.2` ridge; `28.6x` off-chip main memory cut; `43.3%` pad waste |
+| 02 | Latent key-value & Sparse Routing | `boundary_constraint` | `128K` key-value: `240 → 8.44` (`MLA`) → `3.05 GiB` (`Hybrid`) |
 | 03 | 5-Axis Parallelism | `waiting_or_movement` | `70B` → `16.3 GiB` (`FSDP64`); `TP8` IB `2.62x` stall |
 | 04 | Lifecycle Scaling & Matrix Updates | `sample_support` | `3.0B` vs `10.0B` (`2.16x` save); `0.0083` vs `0.1492` loss |
 | 05 | Reasoning RL Rollouts | `feedback_or_delay` | `80.2%` idle; `99.2%` rollout; `66.3%` zero-var (`p=0.05`) |
@@ -134,6 +134,6 @@ Measured Experiment Results · Slide 09
 | 08 | Guardrails & Tamper Resistance | `incentive_or_proxy_gap` | `20.6x` bypass cut; `TAR` `64.1%` at `200` steps |
 | 09 | W4A16 & Test-Time Co-Design | `waiting_or_movement` | `295.2 → 73.8` crit batch (`unverified` scenario) |
 | 10 | SonicMoE Tile Rounding | `waiting_or_movement` | `0.9846` tile util; `45.0%` activation RAM cut |
-| 11 | DeepSeek-V3 MLA & Aux-Free | `incentive_or_proxy_gap` | `56.89x` KV cut; aux-free err `3e-6` vs `0.16` |
+| 11 | DeepSeek-V3 MLA & Aux-Free | `incentive_or_proxy_gap` | `56.89x` key-value cut; aux-free err `3e-6` vs `0.16` |
 | 12 | Beyond Chinchilla T2 Scaling | `boundary_constraint` | `70B@20N` vs `8B@15T`: `1.15x` lifecycle ratio |
 | 13 | MARS-M Variance Reduction | `information` | `0.5361` vs `0.5494` final loss (`1.02x` ratio) |

@@ -11,7 +11,7 @@
 **Why does an unverified 20-step agent fail almost 88% of the time even at 90% per-step accuracy, and how do step-level checks and compact state summaries reverse that collapse?**
 
 ## 1. First-Principles Derivation: Compounding Error & Attention Dilution
-An LLM agent executing a $T$-step workflow without intermediate verification succeeds only if every step succeeds. If each unverified step has reliability $p = 0.90$, end-to-end reliability decays exponentially:
+An LLM agent executing a $T$-step workflow without intermediate verification succeeds only if every step succeeds. If each unverified step has reliability $p = 0.90$, all-in-one reliability decays exponentially:
 $$P_{\text{open-loop}}(T) = p^T \implies 0.90^{20} \approx 12.2\%$$
 Compounding this failure, appending raw tool outputs, stack traces, and stale intermediate attempts into an ever-growing context window causes **context coherence decay** (`07-context-engineering-harness-design.md`): relevant instructions and state invariants get diluted by noisy words while prompt-reading cost grows linearly or quadratically with accumulated history.
 

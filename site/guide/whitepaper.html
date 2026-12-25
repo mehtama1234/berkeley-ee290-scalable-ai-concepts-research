@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Executive Whitepaper · Berkeley EE290: Scalable AI</title>
-<meta name="description" content="Plain-language executive whitepaper for Berkeley EE290: Scalable AI covering physical bottlenecks, offline verification, isolated services, and human review gates.">
+<title>Executive Whitepaper · Berkeley EE290: Large-Scale AI</title>
+<meta name="description" content="Plain-language executive whitepaper for Berkeley EE290: Large-Scale AI covering physical bottlenecks, offline verification, isolated services, and human review gates.">
 <meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,7 +70,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 
     <div class="card focus" style="margin-bottom:28px">
       <p class="eyebrow" style="color:var(--guide-rust)">Executive Summary · Zero Background Needed</p>
-      <p style="font-size:18px;line-height:1.65;color:var(--guide-ink)">AI bills spike when teams optimize single-word price while ignoring chip memory waits, long chat history, failed retries, and slow response spikes. Berkeley EE290: Scalable AI measures every physical layer together so teams lower the real cost of delivering a verified answer on time.</p>
+      <p style="font-size:18px;line-height:1.65;color:var(--guide-ink)">AI bills spike when teams optimize single-word price while ignoring chip memory waits, long chat history, failed retries, and slow response spikes. Berkeley EE290: Large-Scale AI measures every physical layer together so teams lower the real cost of delivering a verified answer on time.</p>
       <p class="mono" style="font-size:12.5px;margin-top:8px">Grounded in SHA-256-pinned primary sources and offline Python verification · claims_allowed: false · production_authorized: false.</p>
     </div>
 
@@ -78,7 +78,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <article class="card">
         <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="eyebrow">Why Systems Overspend</span></div>
         <h3>Idle chip math and unchecked retries multiply total spend</h3>
-        <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Chip math cores sit 99.7% idle at batch size 1 waiting on slower main chip memory. Unchecked 20-step coding loops fail 87.8% of the time and multiply total token spend.</p>
+        <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Chip math cores sit 99.7% idle at batch size 1 waiting on slower main chip memory. Unchecked 20-step coding loops fail 87.8% of the time and multiply total word piece spend.</p>
       </article>
       <article class="card">
         <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">First-Principles Fix</span></div>
@@ -90,7 +90,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
     <div class="sheet sheet--drawing" style="margin-bottom:28px">
       <p class="eyebrow">Causal Chain · From Failure to Human Sign-Off</p>
       <h2 style="margin:6px 0 12px">Four verifiable stages connect <em>physical bottlenecks to rollout gates</em></h2>
-      <svg viewBox="0 0 820 138" role="img" aria-label="Berkeley EE290: Scalable AI four-step causal diagram" style="width:100%;height:auto;display:block">
+      <svg viewBox="0 0 820 138" role="img" aria-label="Berkeley EE290: Large-Scale AI four-step causal diagram" style="width:100%;height:auto;display:block">
         <rect x="12" y="20" width="182" height="98" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
         <text x="24" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">OBSERVED FAILURE</text>
         <text x="24" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#241b15">Idle chips, tail pauses,</text>
@@ -181,7 +181,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Berkeley EE290: Scalable AI · Architecture Guide</p>
+      <p class="eyebrow">Berkeley EE290: Large-Scale AI · Architecture Guide</p>
       <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and service description is built directly from verified local files. Drafts remain <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human Meaning Review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>

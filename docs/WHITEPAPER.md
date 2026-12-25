@@ -2,7 +2,7 @@
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194—connecting HBM memory walls, latent KV compression, multi-axis parallelism, reasoning RL stragglers, and verified agent harnesses.
+A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194—connecting off-chip main memory memory walls, latent key-value compression, multi-axis parallelism, reasoning RL stragglers, and verified agent harnesses.
 
 ## Why Raw Chip Speed Rarely Sets Real-World Training or Serving Throughput
 
@@ -10,11 +10,11 @@ A plain-language guide to what governs large-scale AI training, serving, and saf
 
 Scaling an AI system from one chip to thousands of chips—and from pre-training to reasoning and production serving—hits six physical, data, or incentive limits: **waiting on data movement** (`waiting_or_movement`), **hard chip or length boundaries** (`boundary_constraint`), **delayed feedback from long runs or unverified steps** (`feedback_or_delay`), **finite unique training data** (`sample_support`), **noisy gradient information** (`information`), and **proxy metrics that fight the real goal** (`incentive_or_proxy_gap`).
 
-## 1. On-Chip SRAM Tiling and Tile-Aware Rounding Break the Memory-Movement Wall (`waiting_or_movement`)
+## 1. On-Chip on-chip fast memory Tiling and Tile-Aware Rounding Break the Memory-Movement Wall (`waiting_or_movement`)
 
-**Why do fast matrix-multiply units sit idle during naive attention and sparse specialist routing, and how do SRAM tiling and tile-aware rounding restore throughput?**
+**Why do fast matrix-multiply units sit idle during naive attention and sparse specialist routing, and how do on-chip fast memory tiling and tile-aware rounding restore throughput?**
 
-Every graphics chip has two ceilings: peak math speed and off-chip memory (`HBM`) wire speed. On an H100, math units balance memory wires at `295.2` math steps per byte (`lab01_roofline_io_and_kernel_tiling`). A single-row matrix multiply (`M=1`) hits only `0.3%` of peak math speed, whereas `M=1024` reaches `100.0%`. Naive attention at `32,768` words writes a `2.0 GiB` score matrix per head to off-chip memory; tiling inside fast on-chip `SRAM` with online softmax cuts off-chip memory movement by **28.6x**. In sparse specialist layers, uneven word counts force `43.3%` zero-padding waste in grouped matrix multiplies (`lab01`), while **SonicMoE** (`lab10_sonicmoe_io_tile_roofline`, `arXiv:2512.14080`) overlaps memory IO, trims `45.0%` activation memory, and rounds routed counts to hardware tiles (`16,384` useful words in `16,640` rounded slots, raising tile use from `0.9014` to `0.9846`).
+Every graphics chip has two ceilings: peak math speed and off-chip memory (`off-chip main memory`) wire speed. On an H100, math units balance memory wires at `295.2` math steps per byte (`lab01_roofline_io_and_kernel_tiling`). A single-row matrix multiply (`M=1`) hits only `0.3%` of peak math speed, whereas `M=1024` reaches `100.0%`. Naive attention at `32,768` words writes a `2.0 GiB` score matrix per head to off-chip memory; tiling inside fast on-chip `on-chip fast memory` with online softmax cuts off-chip memory movement by **28.6x**. In sparse specialist layers, uneven word counts force `43.3%` zero-padding waste in grouped matrix multiplies (`lab01`), while **SonicMoE** (`lab10_sonicmoe_io_tile_roofline`, `arXiv:2512.14080`) overlaps memory IO, trims `45.0%` activation memory, and rounds routed counts to hardware tiles (`16,384` useful words in `16,640` rounded slots, raising tile use from `0.9014` to `0.9846`).
 
 ## 2. Sparse Specialists, Latent Caches, and Hybrid Layers Decouple Capacity From Long-Context Cost (`boundary_constraint`)
 
@@ -38,7 +38,7 @@ At target loss `2.05`, training-only Chinchilla scaling picks a `10.0B` model (`
 
 **Why does reasoning reinforcement learning spend 99.2% of its wall-clock time generating candidate answers instead of updating weights?**
 
-In reasoning reinforcement learning (`RLVR` / `GRPO`), each step samples long chain-of-thought answers (`mean = 3,172.5`, `max = 16,000` word pieces, `lab05_posttraining_rlvr_and_reasoning_inference`). Synchronous batches wait for the single longest straggler, leaving chips **80.2% idle**, with rollout generation consuming **99.2%** of step wall-clock time (`3.91x` speedup from `4K` capping). Furthermore, on overly hard prompts (`p = 0.05` pass rate), **66.3%** of `G = 8` groups produce zero reward variance (wasted updates) versus `1.0%` at `p = 0.45`.
+In reasoning reinforcement learning (`verified-reward training` / `group-scored policy updates`), each step samples long chain-of-thought answers (`mean = 3,172.5`, `max = 16,000` word pieces, `lab05_posttraining_rlvr_and_reasoning_inference`). Synchronous batches wait for the single longest straggler, leaving chips **80.2% idle**, with rollout generation consuming **99.2%** of step wall-clock time (`3.91x` speedup from `4K` capping). Furthermore, on overly hard prompts (`p = 0.05` pass rate), **66.3%** of `G = 8` groups produce zero reward variance (wasted updates) versus `1.0%` at `p = 0.45`.
 
 ## 6. Disaggregated Serving, Verified Agent Harnesses, and Layered Guardrails (`waiting_or_movement`, `feedback_or_delay`, `incentive_or_proxy_gap`)
 
@@ -53,8 +53,8 @@ In reasoning reinforcement learning (`RLVR` / `GRPO`), each step samples long ch
 
 | Lab | Topic | Limit | Key Verified Metric |
 | --- | --- | --- | --- |
-| 01 | Roofline & SRAM Tiling | `waiting_or_movement` | H100 ridge `295.2`; `M=1` `0.3%` util; SRAM tiling `28.6x` HBM cut |
-| 02 | Sparse Specialists & Latent KV | `boundary_constraint` | `128K` KV: MHA `240 GiB` vs MLA `8.44` (`28.4x`) vs Hybrid `3.05` |
+| 01 | Roofline & on-chip fast memory Tiling | `waiting_or_movement` | H100 ridge `295.2`; `M=1` `0.3%` util; on-chip fast memory tiling `28.6x` off-chip main memory cut |
+| 02 | Sparse Specialists & Latent key-value | `boundary_constraint` | `128K` key-value: MHA `240 GiB` vs MLA `8.44` (`28.4x`) vs Hybrid `3.05` |
 | 03 | 5-Axis Parallelism | `waiting_or_movement` | `70B` `1043.1 GiB` → `16.3 GiB` (`FSDP64`); `TP8` IB `2.62x` compute |
 | 04 | Lifecycle Scaling & Matrix Updates | `sample_support` | Lifecycle opt `3.0B` vs `10.0B` (`2.16x` save); `0.0083` vs `0.1492` loss |
 | 05 | Reasoning RL Rollouts | `feedback_or_delay` | `80.2%` sync idle; `99.2%` rollout time; `66.3%` zero-var at `p=0.05` |
@@ -63,6 +63,6 @@ In reasoning reinforcement learning (`RLVR` / `GRPO`), each step samples long ch
 | 08 | Guardrails & Tamper Resistance | `incentive_or_proxy_gap` | Bypass `37.5% → 1.8%` (`20.6x`); TAR `64.1%` at `200` steps (`10.6%` tax) |
 | 09 | W4A16 & Test-Time Co-Design | `waiting_or_movement` | Critical batch `295.2 → 73.8`; `B=64` util `21.7% → 86.7%` (unverified) |
 | 10 | SonicMoE Tile Rounding | `waiting_or_movement` | `9.86% → 1.54%` pad waste (`0.9846` util); `45.0%` activation RAM cut |
-| 11 | DeepSeek-V3 MLA & Aux-Free | `incentive_or_proxy_gap` | `56.89x` KV cut at `32K`; aux-free error `3e-6` vs `0.16` penalty |
+| 11 | DeepSeek-V3 MLA & Aux-Free | `incentive_or_proxy_gap` | `56.89x` key-value cut at `32K`; aux-free error `3e-6` vs `0.16` penalty |
 | 12 | Beyond Chinchilla T2 Scaling | `boundary_constraint` | `70B@20N` vs `8B@15T`: `1.15x` lifecycle compute ratio (`1.9366` vs `1.9485`) |
 | 13 | MARS-M Variance Reduction | `information` | `MARS-M` final loss `0.5361` vs noisy SGD `0.5494` (`1.02x` ratio) |

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evidence &amp; Provenance · Berkeley EE290: Scalable AI</title>
-<meta name="description" content="Plain-language evidence and SHA-256 provenance register for Berkeley EE290: Scalable AI.">
+<title>Evidence &amp; Provenance · Berkeley EE290: Large-Scale AI</title>
+<meta name="description" content="Plain-language evidence and SHA-256 provenance register for Berkeley EE290: Large-Scale AI.">
 <meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -93,7 +93,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">Sparse MoE</td>
+            <td class="mono" style="font-size:12px">Sparse routed-expert</td>
             <td><strong>Sparse Model Tile Rounding</strong> — Rounding expert word counts to clean hardware blocks cuts wasted padding and lowers activation memory by 45.0%.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
@@ -149,7 +149,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">RLVR</td>
+            <td class="mono" style="font-size:12px">verified-reward training</td>
             <td><strong>Checkable-Answer Reasoning Training</strong> — Waiting for one 16K-word slow answer leaves chips 80.2% idle; capping runs at 4K words speeds each training step by 3.91x.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
@@ -200,14 +200,14 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td><strong>Chip Memory Speed Limits &amp; On-Chip Tiling</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">ridge_point=295.2 ops/byte · batch1_util=0.3% · hbm_cut=28.6x · pad_waste=43.3%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because HBM (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip SRAM cuts HBM traffic by 28.6x and removes 43.3% padding waste.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because off-chip main memory (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip on-chip fast memory cuts off-chip main memory traffic by 28.6x and removes 43.3% padding waste.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td>
             <td><strong>Sparse Models &amp; Compressed Saved Chat History</strong></td>
             <td><span class="badge rust">boundary_constraint</span></td>
             <td class="mono" style="font-size:12px">mha_128k=240.0 GiB · mla_128k=8.44 GiB · hybrid_128k=3.05 GiB · skew_slowdown=2.31x</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">For 128K words, standard KV (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse MoE (expert model) still needs 55.9 GiB for weights.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">For 128K words, standard key-value (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse routed-expert (expert model) still needs 55.9 GiB for weights.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td>
@@ -228,7 +228,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td><strong>Slow Stragglers in Checkable-Answer Training</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:12px">max_straggler=16000 tok · sync_idle=80.2% · capped_speedup=3.91x · zero_var=66.3%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">In RLVR (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">In verified-reward training (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td>
@@ -242,7 +242,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td><strong>Step-Checked Agent Harnesses &amp; Note Compaction</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:12px">open_loop=12.2% · verified_harness=88.0% · token_cut=6.5x · cost_cut=40.9x</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total token cost per solved task by 40.9x.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total word piece cost per solved task by 40.9x.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td>
@@ -263,7 +263,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td><strong>Sparse Model Tile Rounding &amp; Activation Memory</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:12px">useful_tokens=16384 · naive_waste=9.86% · rounded_util=98.46% · act_mem_saved=45.0%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">In sparse MoE (expert models), naive block padding wastes 9.86% of chip work on empty filler slots. Tile-aware token rounding lifts useful tile fill from 90.14% to 98.46% and cuts activation memory by 45.0% (to 550.0 MB per 1,000 tokens).</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">In sparse routed-expert (expert models), naive block padding wastes 9.86% of chip work on empty filler slots. Tile-aware word piece rounding lifts useful tile fill from 90.14% to 98.46% and cuts activation memory by 45.0% (to 550.0 MB per 1,000 word pieces).</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td>
@@ -296,7 +296,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Berkeley EE290: Scalable AI · Architecture Guide</p>
+      <p class="eyebrow">Berkeley EE290: Large-Scale AI · Architecture Guide</p>
       <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review status comes directly from verified local files. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>

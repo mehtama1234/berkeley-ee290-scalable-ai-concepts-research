@@ -1,6 +1,6 @@
 # Variance Reduction and Matrix Orthogonalization Cut Minibatch Gradient Noise
 
-- **Domain:** Berkeley EE290: Scalable AI
+- **Domain:** Berkeley EE290: Large-Scale AI
 - **Primary Local Source:** `raw-material/frontier-sources/04-mars-muon-optimizers.md` (SHA-256: `37f4acd753686619c3fb770dc95bc77a50dbbd227c701fc9079cf3b7442c20fa`, `inspection_scope: selected_sections_read`)
 - **Course Context Source:** `raw-material/auto-ingested/syllabus-f2026.txt` (Syllabus explicitly highlights emerging optimizers including Muon and SOAP; L10 Modern Optimizers, L11 MARS Lecture)
 - **External Primary References Cited in Source:**

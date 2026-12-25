@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Executive Briefing Deck · Berkeley EE290: Scalable AI</title>
-<meta name="description" content="Plain-language executive briefing deck for Berkeley EE290 Scalable AI and Berkeley EE290: Scalable AI.">
+<title>Executive Briefing Deck · Berkeley EE290: Large-Scale AI</title>
+<meta name="description" content="Plain-language executive briefing deck for Berkeley EE290 Large-Scale AI and Berkeley EE290: Large-Scale AI.">
 <meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -95,7 +95,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 
       <article class="deck-slide active" data-slide="0">
         <p class="eyebrow">Executive Thesis · Scope &amp; Governance</p>
-        <h2>Single-token price hides the real cost of idle chips and failed retries</h2>
+        <h2>Single-word piece price hides the real cost of idle chips and failed retries</h2>
         <p class="deck-lead">AI systems waste money or miss deadlines when teams tune one layer without measuring the rest. This briefing connects chip memory traffic, long chat history, serving queues, and live safety checks. Every claim links to a file hash and an offline Python test.</p>
         <div class="deck-cards c3">
           <div class="dcard">
@@ -115,7 +115,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </div>
         </div>
         <div class="gate-strip">
-          <span>Berkeley EE290: Scalable AI</span>
+          <span>Berkeley EE290: Large-Scale AI</span>
           <span>review_status: draft_awaiting_meaning_review</span>
           <span>claims_allowed: false</span>
           <span>production_authorized: false</span>
@@ -125,10 +125,10 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <article class="deck-slide" data-slide="1">
         <p class="eyebrow">System Architecture · Connected Engineering Fixes</p>
         <h2>Five physical fixes feed one shared control plane and four live services</h2>
-        <p class="deck-lead">Each layer removes one measured physical bottleneck before passing rules into the shared Berkeley EE290: Scalable AI control plane. In the diagram below, HBM means chip main memory, and KV means saved chat history.</p>
+        <p class="deck-lead">Each layer removes one measured physical bottleneck before passing rules into the shared Berkeley EE290: Large-Scale AI control plane. In the diagram below, off-chip main memory means chip main memory, and key-value means saved chat history.</p>
         <div class="svg-frame">
           <svg viewBox="0 0 960 390" role="img" aria-labelledby="map-svg-title">
-            <title id="map-svg-title">Five physical fixes feeding the shared Berkeley EE290: Scalable AI control plane.</title>
+            <title id="map-svg-title">Five physical fixes feeding the shared Berkeley EE290: Large-Scale AI control plane.</title>
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M0,1 L9,5 L0,9 z" fill="#9b4019"/>
@@ -145,7 +145,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">Tiling</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Keep scores in fast</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">on-chip memory.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">28.6x less HBM</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">28.6x less off-chip main memory</text>
             </g>
 
             <g transform="translate(210,28)">
@@ -156,7 +156,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">History</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Shrink saved state and</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">hide cable waits.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">96.5% KV cut</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">96.5% key-value cut</text>
             </g>
 
             <g transform="translate(396,28)">
@@ -242,7 +242,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <article class="deck-slide" data-slide="3">
         <p class="eyebrow">Production Services · Isolated Boundaries</p>
         <h2>Four isolated services separate live traffic, policy rules, jobs, and safety</h2>
-        <p class="deck-lead">Berkeley EE290: Scalable AI separates live traffic from policy decisions and safety checks so teams can test each service independently.</p>
+        <p class="deck-lead">Berkeley EE290: Large-Scale AI separates live traffic from policy decisions and safety checks so teams can test each service independently.</p>
         <div class="deck-cards c2">
           <div class="dcard">
             <div class="dcard-head">
@@ -257,7 +257,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <h3>Serving Router: isolate reading from writing</h3>
               <span class="badge">Go OpenAI Proxy</span>
             </div>
-            <p>Routes prompt reading and token writing to separate chip pools to stop tail lag.</p>
+            <p>Routes prompt reading and word piece writing to separate chip pools to stop tail lag.</p>
             <p>Uses a graceful /readyz health check so active requests finish cleanly during restarts.</p>
           </div>
           <div class="dcard">
@@ -302,7 +302,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 
             <text x="274" y="142" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#241b15">Split prompt and reply pools</text>
             <rect x="288" y="128" width="221" height="20" rx="3" fill="#4a3a2e"/>
-            <text x="521" y="142" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">18.8x lower p99 token lag</text>
+            <text x="521" y="142" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">18.8x lower p99 word piece lag</text>
 
             <text x="274" y="178" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#9b4019" font-weight="500">Step-checked agent harness</text>
             <rect x="288" y="164" width="480" height="20" rx="3" fill="#9b4019"/>
@@ -324,11 +324,11 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </div>
           <div class="dcard">
             <span class="metric">Checkable Training · lab05</span>
-            <p>Synchronous rollouts leave 80.2% of chip time idle waiting on 16K-token stragglers. Capping runs at 4K tokens speeds steps 3.91x.</p>
+            <p>Synchronous rollouts leave 80.2% of chip time idle waiting on 16K-word piece stragglers. Capping runs at 4K word pieces speeds steps 3.91x.</p>
           </div>
           <div class="dcard">
             <span class="metric">Split Serving · lab06</span>
-            <p>Splitting reading and writing pools cuts p99 token lag from 338.0 ms to 18.0 ms. Fast 400G links move 16K memory in 80.5 ms.</p>
+            <p>Splitting reading and writing pools cuts p99 word piece lag from 338.0 ms to 18.0 ms. Fast 400G links move 16K memory in 80.5 ms.</p>
           </div>
           <div class="dcard">
             <span class="metric">Harness &amp; Safety · lab07 &amp; lab08</span>
@@ -346,7 +346,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <span class="badge rust">Cost Gate</span>
             <h3>Halt when held-out task cost fails to drop</h3>
             <p>Stop rollout if a held-out tenant workload does not beat baseline cost per solved task.</p>
-            <p>Cheaper single tokens fail the goal when extra retries increase total spend.</p>
+            <p>Cheaper single word pieces fail the goal when extra retries increase total spend.</p>
           </div>
           <div class="dcard alert">
             <span class="badge rust">Network Gate</span>
@@ -396,7 +396,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Berkeley EE290: Scalable AI · Architecture Guide</p>
+      <p class="eyebrow">Berkeley EE290: Large-Scale AI · Architecture Guide</p>
       <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service spec, and review status comes directly from verified local files. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer">
