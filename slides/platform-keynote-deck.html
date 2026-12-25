@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherStack — Platform Architecture &amp; Five-Year AI Systems Outlook (Keynote Deck)</title>
+  <style>
+    /* Self-Hosted Sense-to-Silicon Fonts (zero external CDN) */
+    @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url(../site/guide/fonts/fraunces-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url(../site/guide/fonts/fraunces-latin-400-italic.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url(../site/guide/fonts/inter-tight-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url(../site/guide/fonts/inter-tight-latin-500-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(../site/guide/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url(../site/guide/fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+
+    :root {
+      color-scheme: light;
+      /* Sense-to-Silicon Architectural Drawing-Set Palette */
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --border: #dccfba;
+      --ink: #211a16;
+      --ink-muted: #54493f;
+      --control: #8f7d69;
+      --espresso: #3a2e26;
+      --peach: #e3b98f;
+      --accent: #9b4019;
+      --accent-soft: rgba(155, 64, 25, 0.08);
+      --peach-wash: rgba(227, 185, 143, 0.24);
+      --on-espresso: #fbf8f2;
+
+      /* Self-hosted Sense-to-Silicon typography */
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-label: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --stage-shadow: 6px 6px 0 rgba(58, 46, 38, .08);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f0b09;
+      --surface: #1a1410;
+      --surface-alt: #241c17;
+      --border: #3a2e26;
+      --ink: #f4ede1;
+      --ink-muted: #c9bba8;
+      --control: #8f7d69;
+      --espresso: #3a2e26;
+      --peach: #e3b98f;
+      --accent: #ef8a57;
+      --accent-soft: rgba(239, 138, 87, 0.14);
+      --peach-wash: rgba(239, 138, 87, 0.14);
+      --on-espresso: #fbf8f2;
+
+      --stage-shadow: 6px 6px 0 rgba(0, 0, 0, .35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Chrome Bar — Sense-to-Silicon Espresso */
+    .chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: #3a2e26;
+      color: #fbf8f2;
+      border-bottom: 1px solid #54493f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 40;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .chrome-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .chrome-brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #9b4019;
+      flex-shrink: 0;
+    }
+
+    .chrome-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fbf8f2;
+    }
+
+    .chrome-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #8f7d69;
+      background: rgba(251, 248, 242, 0.08);
+      color: #e3b98f;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chrome-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chrome-btn {
+      background: transparent;
+      color: #fbf8f2;
+      border: 1px solid #e3b98f;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .chrome-btn:hover {
+      background: #54493f;
+      border-color: #fbf8f2;
+    }
+
+    .chrome-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .chrome-btn:focus-visible {
+      outline: 2px solid #fbf8f2;
+      outline-offset: 2px;
+    }
+
+    .chrome-btn[aria-pressed="true"] {
+      background: #9b4019;
+      color: #fbf8f2;
+      border-color: #e3b98f;
+    }
+
+    .chrome-btn kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.85;
+      border: 1px solid rgba(227, 185, 143, 0.65);
+      border-radius: 3px;
+      padding: 0 4px;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums;
+      padding: 0 8px;
+      color: #e3b98f;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .chrome { padding: 0 6px; gap: 4px; }
+      .chrome-brand, .chrome-badge, .chrome-title, .chrome-btn kbd, #btnPrint { display: none; }
+      .chrome-controls { width: 100%; justify-content: center; gap: 3px; }
+      .chrome-btn { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
+      .slide-counter { min-width: 44px; padding: 0 2px; font-size: 11px; }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #54493f;
+      z-index: 41;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.1429%;
+      background: #9b4019;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-theme="dark"] .progress-fill { background: var(--accent); }
+
+    /* Viewport & 16:9 Scaled Stage */
+    .viewport {
+      position: fixed;
+      top: 53px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+      transition: bottom 200ms ease;
+    }
+
+    body.notes-open .viewport { bottom: 188px; }
+
+    .stage-wrapper {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+    }
+
+    /* Individual 16:9 Slide — Architectural Paper Plate */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--stage-shadow);
+      padding: 26px 40px 20px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+      margin-bottom: 13px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 3px;
+    }
+
+    h1, h2, h3, .slide h1, .slide h2, .slide h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.13;
+      letter-spacing: -0.005em;
+      color: var(--ink);
+    }
+
+    h1 em, h2 em, h3 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .slide h1 { font-size: 38px; }
+    .slide h2 { font-size: 28px; }
+
+    .slide-meta-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--control);
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Layouts */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-left {
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-right {
+      display: grid;
+      grid-template-columns: 0.76fr 1.24fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* Cards & Visual Panels */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .card-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .card-alt {
+      background: var(--surface-alt);
+      border-color: var(--control);
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 400;
+      margin: 0;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card p, .card li {
+      font-size: 13.8px;
+      line-height: 1.4;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .muted { color: var(--ink-muted) !important; }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bullet-list li {
+      font-size: 13.8px;
+      line-height: 1.38;
+    }
+
+    .svg-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .svg-panel svg {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      display: block;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--control);
+      background: var(--surface-alt);
+      color: var(--ink);
+      width: fit-content;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Cover Slide */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .cover-subtitle {
+      font-size: 16px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+      margin: 8px 0 10px;
+    }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .pillar-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .pillar-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .pillar-desc {
+      font-size: 12.6px;
+      line-height: 1.34;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .gov-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      color: var(--ink);
+      line-height: 1.42;
+    }
+
+    /* Tables */
+    table.board-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.board-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 8px 12px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border: 1px solid var(--control);
+    }
+
+    table.board-table td {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.35;
+      background: var(--bg);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    table.board-table tr:nth-child(even) td { background: var(--surface); }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 188px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border-top: 2px solid var(--accent);
+      padding: 14px 28px;
+      z-index: 35;
+      transform: translateY(100%);
+      transition: transform 200ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.notes-open .notes-drawer { transform: translateY(0); }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--peach);
+    }
+
+    .notes-text {
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      line-height: 1.5;
+      overflow-y: auto;
+      margin: 0;
+      max-width: 1120px;
+    }
+
+    /* Overview Grid Modal */
+    .overview-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: var(--bg);
+      z-index: 38;
+      padding: 24px 32px 48px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.overview-open .overview-overlay { display: block; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      max-width: 1440px;
+      margin: 14px auto 0;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 13px 15px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+
+    .overview-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .overview-card.current { border-color: var(--accent); background: var(--accent-soft); }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .overview-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .overview-sub {
+      font-family: var(--font-label);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Plain-English Word Key Overlay */
+    .glossary-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: rgba(33, 26, 22, 0.56);
+      z-index: 39;
+      padding: 20px 24px 40px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.glossary-open .glossary-overlay { display: block; }
+
+    .glossary-panel {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1px solid var(--control);
+      border-top: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 22px 26px 26px;
+      box-shadow: var(--stage-shadow);
+    }
+
+    .glossary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .glossary-intro {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .glossary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 9px;
+    }
+
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    .glossary-plain {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .glossary-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 760px) {
+      .glossary-overlay, .overview-overlay { padding: 12px 10px 28px; }
+      .glossary-panel { padding: 16px 14px 18px; }
+      .glossary-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print-to-PDF 16:9 Landscape Mode */
+    @page { size: 16in 9in; margin: 0; }
+
+    @media print {
+      html, body { height: auto !important; overflow: visible !important; background: #fbf8f2 !important; }
+      .chrome, .progress-track, .notes-drawer, .overview-overlay, .glossary-overlay { display: none !important; }
+      .viewport { position: static !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      .stage-wrapper, .deck { width: auto !important; height: auto !important; transform: none !important; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border: none !important;
+        border-top: 3px solid var(--accent) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="chrome" role="banner">
+    <div class="chrome-brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="chrome-title">AetherStack — Platform Architecture &amp; 2026–2031 AI Systems Outlook</span>
+      <span class="chrome-badge">Conference Keynote · 14 Plates</span>
+    </div>
+    <div class="chrome-controls">
+      <button class="chrome-btn" id="btnPrev" type="button" title="Previous slide (Left Arrow)">← Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">01 / 14</span>
+      <button class="chrome-btn" id="btnNext" type="button" title="Next slide (Right Arrow / Space)">Next →</button>
+      <button class="chrome-btn" id="btnGlossary" type="button" aria-pressed="false" title="Toggle plain-English word key (W)">Word Key <kbd>W</kbd></button>
+      <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false" title="Toggle speaker notes (S)">Notes <kbd>S</kbd></button>
+      <button class="chrome-btn" id="btnOverview" type="button" aria-pressed="false" title="Toggle overview grid (G)">Grid <kbd>G</kbd></button>
+      <button class="chrome-btn" id="btnTheme" type="button" title="Toggle light/dark theme (T)">Theme <kbd>T</kbd></button>
+      <button class="chrome-btn" id="btnPrint" type="button" title="Print / Save PDF">PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="deck" id="deck">
+
+        <!-- SLIDE 01: COVER -->
+        <section class="slide active" data-slide="0" data-title="AetherStack: Modular AI Systems Built for Real Load" data-sub="Platform design, six reusable blocks, and 2026–2031 field shifts">
+          <div class="cover-grid">
+            <div class="cover-left">
+              <div>
+                <p class="eyebrow">AetherStack Keynote · Architecture &amp; Field Outlook</p>
+                <h1>Build <em>Modular AI Systems</em> That Hold Up Under Load</h1>
+                <p class="cover-subtitle">Cheap word prices hide failed runs, stalled queues, and locked audit trails. Six independent modules separate control, serving, checking, and custody from model vendors.</p>
+                <div class="pillar-grid" aria-label="Four core platform principles">
+                  <div class="pillar-box">
+                    <div class="pillar-title">Boundaries, Not Monoliths</div>
+                    <div class="pillar-desc">Keep routing, checking, safety, and audit custody outside any single model provider.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">Outcomes, Not Word Prices</div>
+                    <div class="pillar-desc">Measure full spend per accepted on-time task instead of raw input word rates.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">Modules, Not Lock-In</div>
+                    <div class="pillar-desc">Swap models, chip pools, or safety checkers behind narrow contracts without rewriting apps.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">Proof, Not Demos</div>
+                    <div class="pillar-desc">Test every change on identical held-out tasks with written stop rules before rollout.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gov-banner">
+                <strong>Scope &amp; Readiness Boundary:</strong> Architecture plates and offline checks run locally without live production clusters.<br />
+                Status gates: <span class="code-inline">claims_allowed: false</span> · <span class="code-inline">production_authorized: false</span> · Press <strong>W</strong> for Word Key.
+              </div>
+            </div>
+
+            <div class="svg-panel" aria-label="Layered isometric platform stack diagram of six modular AetherStack building blocks">
+              <svg viewBox="0 0 580 540" role="img" aria-label="Six stacked isometric architectural plates showing the AetherStack platform modules">
+                <rect x="8" y="8" width="564" height="524" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                <rect x="8" y="8" width="564" height="38" rx="6" fill="var(--espresso)"/>
+                <text x="290" y="32" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="500" letter-spacing="0.08em" fill="var(--on-espresso)">AETHERSTACK · SIX-LAYER MODULAR STACK</text>
+
+                <!-- Isometric Plate 6 (Bottom): Matched Held-Out Replay Engine -->
+                <polygon points="180,456 320,414 460,456 320,498" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <polygon points="180,456 320,498 320,510 180,468" fill="var(--border)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <polygon points="320,498 460,456 460,468 320,510" fill="var(--control)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="320" y="460" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">06 · REPLAY ENGINE</text>
+
+                <!-- Isometric Plate 5: Tenant Row Locks & Append-Only Audit Custody -->
+                <polygon points="180,388 320,346 460,388 320,430" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <polygon points="180,388 320,430 320,442 180,400" fill="var(--border)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <polygon points="320,430 460,388 460,400 320,442" fill="var(--control)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="320" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">05 · ROW LOCKS &amp; CUSTODY</text>
+
+                <!-- Isometric Plate 4: Four-Stage Runtime Safety Sidecar -->
+                <polygon points="180,320 320,278 460,320 320,362" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <polygon points="180,320 320,362 320,374 180,332" fill="var(--border)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <polygon points="320,362 460,320 460,332 320,374" fill="var(--control)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="320" y="324" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">04 · 4-STAGE SAFETY</text>
+
+                <!-- Isometric Plate 3: Step-Checked Task Runner -->
+                <polygon points="180,252 320,210 460,252 320,294" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <polygon points="180,252 320,294 320,306 180,264" fill="var(--border)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <polygon points="320,294 460,252 460,264 320,306" fill="var(--control)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="320" y="256" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">03 · CHECKED RUNNER</text>
+
+                <!-- Isometric Plate 2: Multi-Core Split-Pool Router -->
+                <polygon points="180,184 320,142 460,184 320,226" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <polygon points="180,184 320,226 320,238 180,196" fill="var(--border)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <polygon points="320,226 460,184 460,196 320,238" fill="var(--control)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="320" y="188" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">02 · SPLIT-POOL ROUTER</text>
+
+                <!-- Isometric Plate 1 (Top Accent): Policy & Approval Control Plane -->
+                <polygon points="180,116 320,74 460,116 320,158" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+                <polygon points="180,116 320,158 320,170 180,128" fill="var(--peach)" stroke="var(--accent)" stroke-width="1.4"/>
+                <polygon points="320,158 460,116 460,128 320,170" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="320" y="120" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">01 · CONTROL PLANE</text>
+
+                <!-- Left Callout Rail -->
+                <line x1="36" y1="116" x2="168" y2="116" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="116" r="3.5" fill="var(--accent)"/>
+                <text x="34" y="110" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--accent)">Budgets &amp; Gates</text>
+                <text x="34" y="128" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Tenant caps first</text>
+
+                <line x1="36" y1="184" x2="168" y2="184" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="184" r="3" fill="var(--control)"/>
+                <text x="34" y="178" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Pool Isolation</text>
+                <text x="34" y="196" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Read vs. write chips</text>
+
+                <line x1="36" y1="252" x2="168" y2="252" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="252" r="3" fill="var(--control)"/>
+                <text x="34" y="246" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Step Checks</text>
+                <text x="34" y="264" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Trimmed tool logs</text>
+
+                <line x1="36" y1="320" x2="168" y2="320" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="320" r="3" fill="var(--control)"/>
+                <text x="34" y="314" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Runtime Safety</text>
+                <text x="34" y="332" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Four ordered checks</text>
+
+                <line x1="36" y1="388" x2="168" y2="388" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="388" r="3" fill="var(--control)"/>
+                <text x="34" y="382" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Audit Custody</text>
+                <text x="34" y="400" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Locked tenant rows</text>
+
+                <line x1="36" y1="456" x2="168" y2="456" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="168" cy="456" r="3" fill="var(--control)"/>
+                <text x="34" y="450" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Held-Out Proof</text>
+                <text x="34" y="468" font-family="var(--font-body)" font-size="11" fill="var(--ink-muted)">Matched task replay</text>
+
+                <!-- Right Vertical Contract Bracket -->
+                <path d="M478,116 H502 V456 H478" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+                <text x="526" y="286" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)" transform="rotate(90 526 286)">NARROW MODULE CONTRACTS · ZERO VENDOR LOCK-IN</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>AetherStack Keynote · Platform Architecture &amp; Field Map (2026–2031)</span>
+            <span>01 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Welcome to this architecture keynote on AetherStack and the five-year direction of AI systems. Most teams chase cheaper word prices while ignoring failed retries, stalled queues, and locked audit trails. Today we walk through six reusable modular building blocks and five structural shifts shaping 2026 through 2031. Every claim stays anchored to clear readiness gates and open offline checks.
+          </div>
+        </section>
+
+        <!-- SLIDE 02: WHY FIXING ONE AI LAYER BREAKS ANOTHER -->
+        <section class="slide" data-slide="1" data-title="Speeding Up One AI Layer Shifts Pressure to the Next Queue" data-sub="Queues, saved notes, tool waits, and retries form one closed loop">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">System Coupling · First-Principles Diagnosis</p>
+              <h2>Speeding Up One AI Layer Shifts Pressure to the Next Queue</h2>
+            </div>
+            <span class="slide-meta-pill">Closed-Loop Bottlenecks</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-right">
+              <div class="stack">
+                <div class="card card-accent">
+                  <h3>Faster Chips Expose Memory Limits</h3>
+                  <p>Accelerating raw word generation floods chip memory with saved chat notes from longer sessions. Active users then pause while older prompts wait for room.</p>
+                </div>
+                <div class="card">
+                  <h3>Tool Waits Hold Scarce Chip Memory</h3>
+                  <p>Multi-step agents pause for slow search, database, or code calls. Saved conversation notes stay pinned in chip memory while hardware sits idle.</p>
+                </div>
+                <div class="card">
+                  <h3>Unchecked Errors Multiply Every Queue</h3>
+                  <p>One missed error triggers a full task restart. Retries send longer logs back into the prompt queue and double peak load.</p>
+                </div>
+              </div>
+
+              <div class="svg-panel" aria-label="Causal feedback loop diagram connecting prompt queues, saved chat notes, tool waits, and silent retries">
+                <svg viewBox="0 0 680 470" role="img" aria-label="Four-node causal loop showing how faster generation feeds prompt queues, saved notes, tool waits, and silent retries">
+                  <defs>
+                    <marker id="arrowRust2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                    </marker>
+                    <marker id="arrowInk2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                    </marker>
+                  </defs>
+
+                  <rect x="10" y="10" width="660" height="450" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="340" y="38" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">FOUR COUPLED QUEUES IN ONE CLOSED SYSTEM LOOP</text>
+
+                  <!-- Center Diagnosis Hub -->
+                  <circle cx="340" cy="240" r="68" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3"/>
+                  <text x="340" y="232" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--accent)">Single-Layer</text>
+                  <text x="340" y="252" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--accent)">Fix Fails</text>
+                  <text x="340" y="272" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-muted)">PRESSURE RELOCATES</text>
+
+                  <!-- Node 1: Top -->
+                  <rect x="215" y="64" width="250" height="72" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="340" y="90" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">1. Prompt &amp; Reply Queues</text>
+                  <text x="340" y="112" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Long prompts block live replies</text>
+
+                  <!-- Node 2: Right -->
+                  <rect x="444" y="204" width="206" height="76" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="547" y="230" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">2. Saved Chat Notes</text>
+                  <text x="547" y="252" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Growing history fills chip memory</text>
+
+                  <!-- Node 3: Bottom -->
+                  <rect x="215" y="346" width="250" height="72" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="340" y="372" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">3. External Tool Waits</text>
+                  <text x="340" y="394" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Slow calls pin active memory</text>
+
+                  <!-- Node 4: Left (Rust Accent) -->
+                  <rect x="30" y="204" width="206" height="76" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                  <text x="133" y="230" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--accent)">4. Silent Task Retries</text>
+                  <text x="133" y="252" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">Missed errors resend full logs</text>
+
+                  <!-- Curved Connectors -->
+                  <path d="M465,100 Q547,108 547,198" fill="none" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arrowInk2)"/>
+                  <text x="556" y="142" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">More turns</text>
+
+                  <path d="M547,280 Q547,376 471,382" fill="none" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arrowInk2)"/>
+                  <text x="548" y="344" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">Pinned state</text>
+
+                  <path d="M215,382 Q133,376 133,286" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrowRust2)"/>
+                  <text x="48" y="344" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">Late failures</text>
+
+                  <path d="M133,204 Q133,108 209,100" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrowRust2)"/>
+                  <text x="44" y="142" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">Retry flood</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>System Physics · Isolated tuning shifts waste downstream instead of removing it</span>
+            <span>02 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Teams often buy faster model serving and wonder why monthly bills barely move. The reason is coupling across four interacting queues. Faster replies push more turns into saved chat notes, tool waits pin that memory, and late errors trigger full retries that flood the front queue again. You only cut total spend when you govern all four boundaries together.
+          </div>
+        </section>
+
+        <!-- SLIDE 03: THE REAL METRIC -->
+        <section class="slide" data-slide="2" data-title="Sticker Word Price Hides Retries, Tool Waits, and Idle Capacity" data-sub="Full spend attribution for Cost per Accepted On-Time Task">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Economic Accounting · North-Star Metric</p>
+              <h2>Sticker Word Price Hides Retries, Tool Waits, and Idle Capacity</h2>
+            </div>
+            <span class="slide-meta-pill">Cost per Accepted On-Time Task</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Spend attribution waterfall chart showing four cost buckets that build total cost per accepted on-time task">
+                <svg viewBox="0 0 720 440" role="img" aria-label="Waterfall chart adding passed work, silent retries, tool wait holds, and idle peak capacity into total accepted task cost">
+                  <rect x="8" y="8" width="704" height="424" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="360" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">SPEND ATTRIBUTION WATERFALL · ILLUSTRATIVE UNIT SHARE</text>
+
+                  <!-- Baseline & Gridlines -->
+                  <line x1="60" y1="350" x2="680" y2="350" stroke="var(--espresso)" stroke-width="1.5"/>
+                  <line x1="60" y1="280" x2="680" y2="280" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="60" y1="210" x2="680" y2="210" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="60" y1="140" x2="680" y2="140" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="60" y1="70" x2="680" y2="70" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+
+                  <!-- Bar 1: Passed Work -->
+                  <rect x="82" y="275" width="96" height="75" rx="4" fill="var(--espresso)"/>
+                  <text x="130" y="266" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">Base Work</text>
+                  <text x="130" y="372" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Passed</text>
+                  <text x="130" y="388" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Work Only</text>
+
+                  <!-- Connector 1->2 -->
+                  <line x1="178" y1="275" x2="206" y2="275" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+                  <!-- Bar 2: Silent Retries -->
+                  <rect x="206" y="175" width="96" height="100" rx="4" fill="var(--accent)"/>
+                  <text x="254" y="166" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">+ Retry Tax</text>
+                  <text x="254" y="372" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--accent)">Failed</text>
+                  <text x="254" y="388" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Retries</text>
+
+                  <!-- Connector 2->3 -->
+                  <line x1="302" y1="175" x2="330" y2="175" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+                  <!-- Bar 3: Tool Waits -->
+                  <rect x="330" y="122" width="96" height="53" rx="4" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1.2"/>
+                  <text x="378" y="113" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">+ Wait Hold</text>
+                  <text x="378" y="372" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Tool Wait</text>
+                  <text x="378" y="388" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Memory Hold</text>
+
+                  <!-- Connector 3->4 -->
+                  <line x1="426" y1="122" x2="454" y2="122" stroke="var(--control)" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+                  <!-- Bar 4: Idle Peak Capacity -->
+                  <rect x="454" y="82" width="96" height="40" rx="4" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.2"/>
+                  <text x="502" y="73" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">+ Peak Buffer</text>
+                  <text x="502" y="372" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--ink)">Idle Peak</text>
+                  <text x="502" y="388" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Capacity</text>
+
+                  <!-- Connector 4->5 -->
+                  <line x1="550" y1="82" x2="578" y2="82" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+                  <!-- Bar 5: Total True Cost -->
+                  <rect x="578" y="82" width="92" height="268" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+                  <text x="624" y="73" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">TRUE BILL</text>
+                  <text x="624" y="210" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--accent)">Accepted</text>
+                  <text x="624" y="230" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--accent)">On-Time</text>
+                  <text x="624" y="250" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--accent)">Task Cost</text>
+                  <text x="624" y="372" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--accent)">Full Unit</text>
+                  <text x="624" y="388" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Spend</text>
+
+                  <!-- Annotation -->
+                  <text x="360" y="418" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">Proportional diagram · Exact shares depend on each team's workload and check pass rate</text>
+                </svg>
+              </div>
+
+              <div class="stack">
+                <div class="card card-accent">
+                  <h3>Why Sticker Word Price Misleads</h3>
+                  <p>A lower price per million words hides wasted runs that fail checks or miss user deadlines. Teams pay for every abandoned attempt.</p>
+                </div>
+                <div class="card">
+                  <h3>Four Required Accounting Buckets</h3>
+                  <ul class="bullet-list">
+                    <li><strong>Passed Work:</strong> Compute spent on steps that pass checks.</li>
+                    <li><strong>Silent Retries:</strong> Repeated attempts after late errors.</li>
+                    <li><strong>Tool Waits:</strong> Reserved memory held during slow tool calls.</li>
+                    <li><strong>Idle Capacity:</strong> Extra chips rented to absorb traffic bursts.</li>
+                  </ul>
+                </div>
+                <div class="card card-alt">
+                  <h3>The Engineering Rule</h3>
+                  <p>Track spend per accepted on-time task across every release. Reject any change that lowers word price while raising total task spend.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Outcome Accounting · Measure completed, checked, on-time work instead of raw word counts</span>
+            <span>03 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Every vendor advertises a cheaper price per word piece. In production, raw passed work is often the smallest slice of the monthly bill. Failed retries, pinned memory during slow tool calls, and idle peak buffers dominate real unit spend. AetherStack accounts for all four buckets under one clear metric: cost per accepted on-time task.
+          </div>
+        </section>
+
+        <!-- SLIDE 04: SIX REUSABLE MODULAR BUILDING BLOCKS -->
+        <section class="slide" data-slide="3" data-title="Six Independent Modules Separate Control, Serving, Safety, and Custody" data-sub="Full-stack AetherStack architecture blueprint and narrow contracts">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Platform Blueprint · Core Architecture</p>
+              <h2>Six Independent Modules Separate Control, Serving, Safety, and Custody</h2>
+            </div>
+            <span class="slide-meta-pill">6 Reusable Building Blocks</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.3;" aria-label="Full-stack AetherStack platform architecture blueprint showing six modular blocks and contract boundaries">
+              <svg viewBox="0 0 1160 365" role="img" aria-label="Six modular building blocks arranged across Control, Execution, and Trust planes with typed contract arrows">
+                <defs>
+                  <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                  </marker>
+                  <marker id="arr4r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                  </marker>
+                </defs>
+
+                <!-- Plane Bands -->
+                <rect x="10" y="10" width="1140" height="106" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+                <text x="26" y="30" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em" fill="var(--accent)">PLANE A · ENTRY, BUDGETS &amp; POOL ROUTING</text>
+
+                <rect x="10" y="128" width="1140" height="106" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+                <text x="26" y="148" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">PLANE B · CHECKED EXECUTION &amp; RUNTIME SAFETY</text>
+
+                <rect x="10" y="246" width="1140" height="108" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+                <text x="26" y="266" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">PLANE C · TENANT CUSTODY &amp; REPLAY PROOF</text>
+
+                <!-- Block 1 -->
+                <rect x="28" y="40" width="510" height="64" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="44" y="64" font-family="var(--font-display)" font-size="16" fill="var(--accent)">01 · Policy &amp; Approval Control Plane</text>
+                <text x="44" y="88" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Tenant spend caps, approval rules, identity checks, and task deadlines</text>
+
+                <!-- Arrow 1 -> 2 -->
+                <line x1="538" y1="72" x2="614" y2="72" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr4r)"/>
+                <text x="576" y="64" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">ticket</text>
+
+                <!-- Block 2 -->
+                <rect x="622" y="40" width="510" height="64" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <text x="638" y="64" font-family="var(--font-display)" font-size="16" fill="var(--ink)">02 · Multi-Core Split-Pool Router</text>
+                <text x="638" y="88" font-family="var(--font-body)" font-size="12.5" fill="var(--ink-muted)">Separates prompt-read pools from reply-write pools across providers</text>
+
+                <!-- Down Arrow 2 -> 3 -->
+                <path d="M877,104 V118 H283 V154" fill="none" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr4)"/>
+
+                <!-- Block 3 -->
+                <rect x="28" y="158" width="510" height="64" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <text x="44" y="182" font-family="var(--font-display)" font-size="16" fill="var(--ink)">03 · Step-Checked Task Runner</text>
+                <text x="44" y="206" font-family="var(--font-body)" font-size="12.5" fill="var(--ink-muted)">Runs pass-or-fail checks per step and compacts bulky tool logs</text>
+
+                <!-- Arrow 3 <-> 4 -->
+                <line x1="538" y1="190" x2="614" y2="190" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arr4)"/>
+                <text x="576" y="182" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-muted)">inspect</text>
+
+                <!-- Block 4 -->
+                <rect x="622" y="158" width="510" height="64" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <text x="638" y="182" font-family="var(--font-display)" font-size="16" fill="var(--ink)">04 · Four-Stage Runtime Safety Sidecar</text>
+                <text x="638" y="206" font-family="var(--font-body)" font-size="12.5" fill="var(--ink-muted)">Screens inputs, tool permissions, draft replies, and escalation gates</text>
+
+                <!-- Down Arrow 4 -> 5 -->
+                <path d="M877,222 V236 H283 V272" fill="none" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr4)"/>
+
+                <!-- Block 5 -->
+                <rect x="28" y="276" width="510" height="66" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <text x="44" y="300" font-family="var(--font-display)" font-size="16" fill="var(--ink)">05 · Tenant Row Locks &amp; Append-Only Audit Custody</text>
+                <text x="44" y="324" font-family="var(--font-body)" font-size="12.5" fill="var(--ink-muted)">Database-enforced tenant isolation with write-once customer logs</text>
+
+                <!-- Arrow 5 -> 6 -->
+                <line x1="538" y1="309" x2="614" y2="309" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr4r)"/>
+                <text x="576" y="301" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">traces</text>
+
+                <!-- Block 6 -->
+                <rect x="622" y="276" width="510" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="638" y="300" font-family="var(--font-display)" font-size="16" fill="var(--accent)">06 · Matched Held-Out Replay Engine</text>
+                <text x="638" y="324" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Replays identical historical tasks to test any candidate before rollout</text>
+              </svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <h3>Adopt One Block at a Time</h3>
+                <p>Each module exposes a narrow contract. Teams can deploy safety checks or replay testing without replacing existing model hosts.</p>
+              </div>
+              <div class="card">
+                <h3>Clear Failure Containment</h3>
+                <p>When a model host slows down, the router shifts traffic while row locks and audit logs remain untouched.</p>
+              </div>
+              <div class="card">
+                <h3>Shared Unit Accounting</h3>
+                <p>Every module stamps task identity and spend into the same append-only record for full cost visibility.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Platform Architecture · Six independent blocks with explicit runtime contracts</span>
+            <span>04 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Here is the full AetherStack blueprint in six modular building blocks across three planes. Plane A handles policy budgets and split-pool routing. Plane B runs step-checked tasks alongside a four-stage safety sidecar. Plane C locks tenant rows, writes append-only audit trails, and feeds matched held-out replays. Teams can adopt one module at a time without a full platform rewrite.
+          </div>
+        </section>
+
+        <!-- SLIDE 05: POLICY CONTROL PLANE & SPLIT-POOL ROUTER -->
+        <section class="slide" data-slide="4" data-title="Splitting Prompt Readers From Reply Writers Ends Queue Freezes" data-sub="Blocks 01 & 02: Policy Control Plane and Multi-Core Split-Pool Router">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Blocks 01 &amp; 02 · Traffic Isolation &amp; Budget Gates</p>
+              <h2>Splitting Prompt Readers From Reply Writers Ends Queue Freezes</h2>
+            </div>
+            <span class="slide-meta-pill">Control Plane + Split-Pool Router</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.25;" aria-label="Traffic isolation and budget gate flow from incoming requests through policy gates and split prompt-read and reply-write pools">
+              <svg viewBox="0 0 1160 330" role="img" aria-label="Flow diagram from tenant requests through Policy Control Plane and Split-Pool Router into separate Prompt-Read and Reply-Write chip pools">
+                <defs>
+                  <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                  </marker>
+                  <marker id="arr5r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                  </marker>
+                </defs>
+
+                <rect x="8" y="8" width="1144" height="314" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Incoming Traffic -->
+                <rect x="24" y="64" width="166" height="90" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="107" y="96" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--ink)">Long Prompts</text>
+                <text x="107" y="118" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Docs, code, tool logs</text>
+                <text x="107" y="138" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">HEAVY READ</text>
+
+                <rect x="24" y="182" width="166" height="90" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="107" y="214" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--ink)">Live Chats</text>
+                <text x="107" y="236" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Interactive replies</text>
+                <text x="107" y="256" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-muted)">STRICT DEADLINE</text>
+
+                <!-- Arrows to Gate -->
+                <line x1="190" y1="109" x2="244" y2="148" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr5)"/>
+                <line x1="190" y1="227" x2="244" y2="188" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr5)"/>
+
+                <!-- Policy & Budget Control Plane -->
+                <rect x="252" y="76" width="218" height="184" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="361" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">BLOCK 01</text>
+                <text x="361" y="130" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Policy &amp; Approval</text>
+                <text x="361" y="150" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Control Plane</text>
+                <line x1="274" y1="168" x2="448" y2="168" stroke="var(--border)" stroke-width="1"/>
+                <text x="361" y="190" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">1. Check tenant budget</text>
+                <text x="361" y="212" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">2. Verify action approval</text>
+                <text x="361" y="234" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">3. Stamp priority deadline</text>
+
+                <!-- Arrow Gate -> Router -->
+                <line x1="470" y1="168" x2="528" y2="168" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr5r)"/>
+
+                <!-- Multi-Core Split-Pool Router -->
+                <rect x="536" y="76" width="210" height="184" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.8"/>
+                <text x="641" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">BLOCK 02</text>
+                <text x="641" y="130" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Multi-Core</text>
+                <text x="641" y="150" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Split-Pool Router</text>
+                <line x1="556" y1="168" x2="726" y2="168" stroke="var(--border)" stroke-width="1"/>
+                <text x="641" y="190" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">Match prompt prefix</text>
+                <text x="641" y="212" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">Route by queue depth</text>
+                <text x="641" y="234" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">Isolate heavy bursts</text>
+
+                <!-- Split Arrows to Pools -->
+                <line x1="746" y1="130" x2="818" y2="96" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr5r)"/>
+                <line x1="746" y1="206" x2="818" y2="236" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arr5)"/>
+
+                <!-- Pool A: Prompt Read Pool -->
+                <rect x="826" y="42" width="304" height="96" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="978" y="68" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--accent)">Prompt-Read Chip Pool</text>
+                <text x="978" y="92" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Absorbs long documents in parallel</text>
+                <text x="978" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">BUILDS SAVED CHAT NOTES</text>
+
+                <!-- Fast Handoff Arrow between Pools -->
+                <line x1="978" y1="138" x2="978" y2="188" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr5r)"/>
+                <rect x="892" y="150" width="172" height="22" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1"/>
+                <text x="978" y="165" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--accent)">FAST MEMORY HANDOFF</text>
+
+                <!-- Pool B: Reply Write Pool -->
+                <rect x="826" y="196" width="304" height="96" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.8"/>
+                <text x="978" y="222" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">Reply-Write Chip Pool</text>
+                <text x="978" y="246" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Streams smooth words to live users</text>
+                <text x="978" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">ZERO LONG-PROMPT STALLS</text>
+              </svg>
+            </div>
+
+            <div class="cols-2">
+              <div class="card">
+                <h3>Block 01: Policy Gates Stop Runaway Spend</h3>
+                <p>Every request clears tenant spending limits and approval checks before reserving chip time. Unapproved or over-budget loops stop at the front door.</p>
+              </div>
+              <div class="card">
+                <h3>Block 02: Split Pools Protect Interactive Users</h3>
+                <p>Prompt reading needs heavy math while reply writing needs fast memory reads. Separate chip pools stop one huge prompt from freezing active chats.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Blocks 01 &amp; 02 · Budget enforcement and read/write traffic separation</span>
+            <span>05 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Blocks one and two control who enters the system and which chips serve them. The Policy Control Plane checks tenant budgets, approvals, and deadlines before any chip memory is reserved. The Multi-Core Split-Pool Router sends heavy prompt reading to one chip pool and live reply writing to another. Fast links transfer saved notes so big prompts never freeze interactive users.
+          </div>
+        </section>
+
+        <!-- SLIDE 06: STEP-CHECKED RUNNER & LAYERED SAFETY SIDECAR -->
+        <section class="slide" data-slide="5" data-title="Checking Each Step Early Stops Small Errors From Snowballing" data-sub="Blocks 03 & 04: Step-Checked Task Runner and Four-Stage Runtime Safety Sidecar">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Blocks 03 &amp; 04 · Execution &amp; Runtime Governance</p>
+              <h2>Checking Each Step Early Stops Small Errors From Snowballing</h2>
+            </div>
+            <span class="slide-meta-pill">Checked Runner + 4-Stage Safety</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.3;" aria-label="Step-checked multi-step loop paired with four-stage runtime safety sidecar pipeline">
+              <svg viewBox="0 0 1160 350" role="img" aria-label="Top band shows Plan, Act, Check, Trim Log loop; bottom band shows four-stage runtime safety sidecar filters">
+                <defs>
+                  <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                  </marker>
+                  <marker id="arr6r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                  </marker>
+                </defs>
+
+                <!-- Top Band: Block 03 -->
+                <rect x="10" y="10" width="1140" height="156" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+                <text x="28" y="32" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">BLOCK 03 · STEP-CHECKED TASK RUNNER (FAIL FAST, COMPACT STATE)</text>
+
+                <rect x="34" y="52" width="210" height="72" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="139" y="80" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">1. Plan Next Step</text>
+                <text x="139" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Bounded working context</text>
+
+                <line x1="244" y1="88" x2="294" y2="88" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+                <rect x="302" y="52" width="210" height="72" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="407" y="80" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">2. Run Tool Action</text>
+                <text x="407" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Scoped read or write call</text>
+
+                <line x1="512" y1="88" x2="562" y2="88" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr6r)"/>
+
+                <rect x="570" y="52" width="236" height="72" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="688" y="80" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--accent)">3. Pass / Fail Check</text>
+                <text x="688" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">Verify output before continuing</text>
+
+                <line x1="806" y1="88" x2="856" y2="88" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+                <rect x="864" y="52" width="256" height="72" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="992" y="80" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">4. Compact Tool Log</text>
+                <text x="992" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Keep facts, drop raw clutter</text>
+
+                <!-- Feedback Loop Arc -->
+                <path d="M688,124 V148 H139 V130" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr6r)"/>
+                <text x="415" y="144" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">LOCAL RETRY ON SINGLE FAILED STEP · NEVER RESTART WHOLE TASK</text>
+
+                <!-- Bottom Band: Block 04 -->
+                <rect x="10" y="182" width="1140" height="158" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+                <text x="28" y="204" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="0.06em" fill="var(--accent)">BLOCK 04 · FOUR-STAGE RUNTIME SAFETY SIDECAR (INDEPENDENT OF MODEL WEIGHTS)</text>
+
+                <rect x="34" y="226" width="242" height="88" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="50" y="248" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STAGE 1 · INPUT SCREEN</text>
+                <text x="50" y="272" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Prompt &amp; Data Hygiene</text>
+                <text x="50" y="294" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Blocks hidden override text</text>
+
+                <line x1="276" y1="270" x2="310" y2="270" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+                <rect x="318" y="226" width="242" height="88" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="334" y="248" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STAGE 2 · TOOL GATE</text>
+                <text x="334" y="272" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Action Permission Check</text>
+                <text x="334" y="294" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Enforces read/write scope</text>
+
+                <line x1="560" y1="270" x2="594" y2="270" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr6)"/>
+
+                <rect x="602" y="226" width="242" height="88" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="618" y="248" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STAGE 3 · OUTPUT CHECK</text>
+                <text x="618" y="272" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Leak &amp; Policy Filter</text>
+                <text x="618" y="294" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Stops secret or rule leaks</text>
+
+                <line x1="844" y1="270" x2="878" y2="270" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr6r)"/>
+
+                <rect x="886" y="226" width="234" height="88" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="902" y="248" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STAGE 4 · ESCALATION</text>
+                <text x="902" y="272" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Human Hold or Block</text>
+                <text x="902" y="294" font-family="var(--font-body)" font-size="11.5" fill="var(--ink)">Pauses risky writes cleanly</text>
+              </svg>
+            </div>
+
+            <div class="cols-2">
+              <div class="card">
+                <h3>Block 03: Local Checks Replace Full Restarts</h3>
+                <p>Multi-step tasks fail quietly when early mistakes go unchecked. Verifying each step and trimming tool logs keeps context short and failure recovery local.</p>
+              </div>
+              <div class="card">
+                <h3>Block 04: Safety Lives Outside Model Weights</h3>
+                <p>Model alignment alone cannot enforce company tool permissions. Four ordered sidecar stages inspect inputs, actions, drafts, and high-risk escalations.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Blocks 03 &amp; 04 · Step-checked execution and layered runtime safety</span>
+            <span>06 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Blocks three and four govern multi-step execution. In block three, every step passes an explicit check before moving on, and bulky tool logs are trimmed to needed facts. In block four, an independent safety sidecar runs four ordered checks: input hygiene, tool permissions, output filtering, and human escalation for risky writes. Safety stays enforceable even when you switch models.
+          </div>
+        </section>
+
+        <!-- SLIDE 07: TENANT ROW LOCKS, APPEND-ONLY CUSTODY & REPLAY -->
+        <section class="slide" data-slide="6" data-title="Customer-Owned Row Locks and Immutable Logs Keep Audit Proof Portable" data-sub="Blocks 05 & 06: Tenant Row Locks, Append-Only Custody, and Matched Held-Out Replay">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Blocks 05 &amp; 06 · Trust Boundary &amp; Evidence Custody</p>
+              <h2>Customer-Owned Row Locks and Immutable Logs Keep Audit Proof Portable</h2>
+            </div>
+            <span class="slide-meta-pill">Row Locks + Custody + Replay</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Trust boundary diagram showing database-enforced tenant row locks, append-only audit vault with customer keys, and matched held-out replay engine">
+                <svg viewBox="0 0 720 450" role="img" aria-label="Tenant A and Tenant B isolated by database row locks writing into customer-keyed append-only custody and feeding matched held-out replay">
+                  <defs>
+                    <marker id="arr7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                    </marker>
+                    <marker id="arr7r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                    </marker>
+                  </defs>
+
+                  <rect x="8" y="8" width="704" height="434" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="360" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">CUSTOMER-OWNED TRUST BOUNDARY (OUTSIDE MODEL HOSTS)</text>
+
+                  <!-- Outer Customer Boundary Box -->
+                  <rect x="26" y="48" width="668" height="378" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+                  <!-- Tenant Row Locks -->
+                  <rect x="46" y="68" width="290" height="114" rx="6" fill="var(--surface)" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="62" y="92" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">BLOCK 05A · DATABASE ROW LOCKS</text>
+                  <rect x="62" y="106" width="118" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.2"/>
+                  <text x="121" y="130" text-anchor="middle" font-family="var(--font-display)" font-size="14" fill="var(--ink)">Tenant A</text>
+                  <text x="121" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-muted)">LOCKED ROWS</text>
+
+                  <line x1="191" y1="104" x2="191" y2="166" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2"/>
+
+                  <rect x="202" y="106" width="118" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.2"/>
+                  <text x="261" y="130" text-anchor="middle" font-family="var(--font-display)" font-size="14" fill="var(--ink)">Tenant B</text>
+                  <text x="261" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-muted)">LOCKED ROWS</text>
+
+                  <!-- Arrow to Audit Vault -->
+                  <line x1="336" y1="125" x2="378" y2="125" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arr7)"/>
+
+                  <!-- Append-Only Audit Custody -->
+                  <rect x="386" y="68" width="288" height="114" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="402" y="92" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">BLOCK 05B · APPEND-ONLY VAULT</text>
+                  <text x="402" y="118" font-family="var(--font-display)" font-size="16" fill="var(--ink)">Write-Once Audit Trail</text>
+                  <text x="402" y="140" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Signed file fingerprints · No silent edits</text>
+                  <text x="402" y="162" font-family="var(--font-mono)" font-size="10" fill="var(--espresso)">ENCRYPTED WITH CUSTOMER-HELD KEYS</text>
+
+                  <!-- Arrow down to Replay Engine -->
+                  <line x1="530" y1="182" x2="530" y2="232" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr7r)"/>
+                  <text x="542" y="212" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">frozen task sample</text>
+
+                  <!-- Block 06: Matched Held-Out Replay Engine -->
+                  <rect x="46" y="240" width="628" height="164" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+                  <text x="64" y="264" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">BLOCK 06 · MATCHED HELD-OUT REPLAY ENGINE</text>
+
+                  <rect x="66" y="282" width="166" height="98" rx="5" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.3"/>
+                  <text x="149" y="310" text-anchor="middle" font-family="var(--font-display)" font-size="14.5" fill="var(--ink)">Baseline Stack</text>
+                  <text x="149" y="332" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink-muted)">Current model &amp; rules</text>
+                  <text x="149" y="356" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-muted)">SAME TASK SET</text>
+
+                  <rect x="260" y="282" width="166" height="98" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+                  <text x="343" y="310" text-anchor="middle" font-family="var(--font-display)" font-size="14.5" fill="var(--accent)">Candidate Stack</text>
+                  <text x="343" y="332" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--ink)">New model or router</text>
+                  <text x="343" y="356" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">SAME TASK SET</text>
+
+                  <line x1="426" y1="331" x2="464" y2="331" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr7r)"/>
+
+                  <rect x="472" y="282" width="182" height="98" rx="5" fill="var(--espresso)"/>
+                  <text x="563" y="310" text-anchor="middle" font-family="var(--font-display)" font-size="15" fill="var(--on-espresso)">Release Gate</text>
+                  <text x="563" y="334" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--peach)">Compare pass rate,</text>
+                  <text x="563" y="352" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--peach)">tail wait &amp; full cost</text>
+                </svg>
+              </div>
+
+              <div class="stack">
+                <div class="card">
+                  <h3>Database-Enforced Row Isolation</h3>
+                  <p>Tenant separation lives inside the database engine, not only in app code. One tenant query can never read another tenant's rows.</p>
+                </div>
+                <div class="card card-alt">
+                  <h3>Tamper-Evident Customer Custody</h3>
+                  <p>Every prompt decision, safety block, and spend record writes to append-only storage encrypted under customer-held keys.</p>
+                </div>
+                <div class="card card-accent">
+                  <h3>Replay Before Any Cutover</h3>
+                  <p>Matched held-out replay tests new models or routing rules against frozen production tasks before live traffic ever moves.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Blocks 05 &amp; 06 · Tenant row isolation, append-only custody, and matched replay</span>
+            <span>07 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Blocks five and six establish trust and proof. Database row locks isolate tenants even if an application bug occurs. Append-only audit vaults encrypted with customer-held keys keep compliance records under buyer control. Those same signed traces feed the Matched Held-Out Replay Engine so teams verify new models on real past tasks before moving live traffic.
+          </div>
+        </section>
+
+        <!-- SLIDE 08: WHY CLEAN MODULE BOUNDARIES STOP VENDOR LOCK-IN -->
+        <section class="slide" data-slide="7" data-title="Narrow Module Contracts Let Teams Swap Any Chip, Model, or Checker" data-sub="Decoupling application code from fast-moving model and hardware vendors">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Portability &amp; Longevity · Anti-Lock-In Architecture</p>
+              <h2>Narrow Module Contracts Let Teams Swap Any Chip, Model, or Checker</h2>
+            </div>
+            <span class="slide-meta-pill">Zero App Rewrites</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.28;" aria-label="Swap matrix showing how narrow module contracts isolate application code when swapping models, chip pools, safety checkers, or audit vaults">
+              <svg viewBox="0 0 1160 340" role="img" aria-label="Architectural swap matrix comparing monolithic lock-in against narrow AetherStack module adapters">
+                <rect x="8" y="8" width="1144" height="324" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Top Bar: Stable Customer Application Code -->
+                <rect x="28" y="24" width="1104" height="54" rx="6" fill="var(--espresso)"/>
+                <text x="580" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="18" fill="var(--on-espresso)">Your Application Workflows &amp; Business Logic (Untouched During Vendor Swaps)</text>
+                <text x="580" y="67" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--peach)">TALKS ONLY TO STABLE AETHERSTACK MODULE CONTRACTS</text>
+
+                <!-- Contract Strip -->
+                <rect x="28" y="92" width="1104" height="34" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="166" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">MODEL CONTRACT</text>
+                <text x="442" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">SERVING POOL CONTRACT</text>
+                <text x="718" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">SAFETY &amp; CHECK CONTRACT</text>
+                <text x="994" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">CUSTODY &amp; KEY CONTRACT</text>
+
+                <!-- 4 Swappable Columns -->
+                <!-- Col 1 -->
+                <rect x="28" y="140" width="262" height="174" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.4"/>
+                <text x="159" y="164" text-anchor="middle" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Swap Model Weights</text>
+                <rect x="44" y="178" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="159" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Frontier Hosted Models</text>
+                <rect x="44" y="220" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="159" y="242" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Open-Weight Specialist Models</text>
+                <rect x="44" y="262" width="230" height="34" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="159" y="284" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">ROUTED BY TASK DIFFICULTY</text>
+
+                <!-- Col 2 -->
+                <rect x="308" y="140" width="262" height="174" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.4"/>
+                <text x="439" y="164" text-anchor="middle" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Swap Chip Pools</text>
+                <rect x="324" y="178" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="439" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Cloud Managed Clusters</text>
+                <rect x="324" y="220" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="439" y="242" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Private On-Site Hardware</text>
+                <rect x="324" y="262" width="230" height="34" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="439" y="284" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">SPLIT READ / WRITE POOLS</text>
+
+                <!-- Col 3 -->
+                <rect x="588" y="140" width="262" height="174" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.4"/>
+                <text x="719" y="164" text-anchor="middle" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Swap Safety &amp; Checks</text>
+                <rect x="604" y="178" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="719" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Code &amp; Schema Verifiers</text>
+                <rect x="604" y="220" width="230" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="719" y="242" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Domain Compliance Rules</text>
+                <rect x="604" y="262" width="230" height="34" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="719" y="284" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">FOUR-STAGE SIDECAR</text>
+
+                <!-- Col 4 -->
+                <rect x="868" y="140" width="264" height="174" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.4"/>
+                <text x="1000" y="164" text-anchor="middle" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Keep Your Custody</text>
+                <rect x="884" y="178" width="232" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="1000" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Your Database &amp; Row Locks</text>
+                <rect x="884" y="220" width="232" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="1000" y="242" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">Your Encryption Keys &amp; Vault</text>
+                <rect x="884" y="262" width="232" height="34" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="1000" y="284" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">ZERO VENDOR DATA HOSTAGE</text>
+              </svg>
+            </div>
+
+            <div class="cols-2">
+              <div class="card card-accent">
+                <h3>Why Monolithic Suites Trap Buyers</h3>
+                <p>When routing, prompts, safety rules, and logs live inside one vendor portal, switching models forces a risky rewrite of every product flow.</p>
+              </div>
+              <div class="card">
+                <h3>How Modular Contracts Protect Buyer Choice</h3>
+                <p>Narrow interfaces keep your audit history, safety policies, and replay tests portable. You negotiate model and chip pricing from strength.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Architecture Longevity · Model leaders rotate every quarter; clean boundaries endure</span>
+            <span>08 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Leading models and chip prices shift every few months. If your safety checks, prompt histories, and audit logs live inside one vendor's proprietary portal, you cannot move without rewriting your applications. Narrow module contracts let you swap models, chip pools, or checkers behind stable boundaries while keeping full custody of your data and replay suite.
+          </div>
+        </section>
+
+        <!-- SLIDE 09: BROAD FIELD MAP — FIVE STRUCTURAL SHIFTS (2026–2031) -->
+        <section class="slide" data-slide="8" data-title="Five Structural Shifts Redefine AI Systems From Silicon to Governance" data-sub="Broad state of the field: 5 structural trends and 15 subtrends for 2026–2031">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">State of the Field · 2026–2031 Outlook</p>
+              <h2>Five Structural Shifts Redefine AI Systems From Silicon to Governance</h2>
+            </div>
+            <span class="slide-meta-pill">5 Trends × 15 Subtrends</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1;" aria-label="Five-year horizon chart mapping five major structural shifts and fifteen subtrends across 2026 to 2031">
+              <svg viewBox="0 0 1160 475" role="img" aria-label="Horizon chart showing five structural trends and three subtrends each from 2026 to 2031">
+                <rect x="8" y="8" width="1144" height="459" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Header Row -->
+                <rect x="20" y="20" width="248" height="32" rx="4" fill="var(--espresso)"/>
+                <text x="144" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-espresso)">STRUCTURAL SHIFT (PLANE)</text>
+
+                <rect x="280" y="20" width="282" height="32" rx="4" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1"/>
+                <text x="421" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">SUBTREND A · 2026–2027</text>
+
+                <rect x="572" y="20" width="282" height="32" rx="4" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1"/>
+                <text x="713" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">SUBTREND B · 2027–2029</text>
+
+                <rect x="864" y="20" width="276" height="32" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="1002" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">SUBTREND C · 2029–2031</text>
+
+                <!-- Row 1: Silicon & Memory Wires -->
+                <rect x="20" y="64" width="248" height="68" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+                <text x="34" y="88" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--accent)">TREND 01 · SILICON</text>
+                <text x="34" y="110" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Memory-Wire Relief</text>
+
+                <rect x="280" y="64" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="294" y="90" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">1. Four-Bit Stored Weights</text>
+                <text x="294" y="112" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Cuts memory wire reads per reply word</text>
+
+                <rect x="572" y="64" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="586" y="90" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">2. On-Chip Tiled Math Blocks</text>
+                <text x="586" y="112" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Keeps hot arrays inside fast on-chip memory</text>
+
+                <rect x="864" y="64" width="276" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="878" y="90" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">3. Optical &amp; Rack Fabrics</text>
+                <text x="878" y="112" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Widens multi-rack memory pooling</text>
+
+                <!-- Row 2: Sparse & Compact Models -->
+                <rect x="20" y="144" width="248" height="68" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="34" y="168" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--ink-muted)">TREND 02 · MODELS</text>
+                <text x="34" y="190" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Sparse &amp; Compact Notes</text>
+
+                <rect x="280" y="144" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="294" y="170" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">4. Sparse Specialist Routing</text>
+                <text x="294" y="192" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Activates small slices per input word</text>
+
+                <rect x="572" y="144" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="586" y="170" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">5. Compressed Chat Notes</text>
+                <text x="586" y="192" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Shrinks saved conversation memory</text>
+
+                <rect x="864" y="144" width="276" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="878" y="170" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">6. Hybrid Linear-Cost Layers</text>
+                <text x="878" y="192" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Bounds long-document memory growth</text>
+
+                <!-- Row 3: Async Learning & Checking -->
+                <rect x="20" y="224" width="248" height="68" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="34" y="248" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--ink-muted)">TREND 03 · LEARNING</text>
+                <text x="34" y="270" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Async Checks &amp; Search</text>
+
+                <rect x="280" y="224" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="294" y="250" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">7. Automatic Code Graders</text>
+                <text x="294" y="272" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Replaces slow manual grading loops</text>
+
+                <rect x="572" y="224" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="586" y="250" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">8. Uncoupled Worker Pools</text>
+                <text x="586" y="272" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Ends lockstep idle chip stalls</text>
+
+                <rect x="864" y="224" width="276" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="878" y="250" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">9. Budgeted Test-Time Search</text>
+                <text x="878" y="272" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Spends extra checks only on hard steps</text>
+
+                <!-- Row 4: Split-Pool Serving & Routing -->
+                <rect x="20" y="304" width="248" height="68" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="34" y="328" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--ink-muted)">TREND 04 · SERVING</text>
+                <text x="34" y="350" font-family="var(--font-display)" font-size="15.5" fill="var(--ink)">Split Pools &amp; Routing</text>
+
+                <rect x="280" y="304" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="294" y="330" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">10. Split Read / Write Pools</text>
+                <text x="294" y="352" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Separates long reads from live chats</text>
+
+                <rect x="572" y="304" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="586" y="330" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">11. Shared Prefix Note Reuse</text>
+                <text x="586" y="352" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Avoids rereading repeated system prompts</text>
+
+                <rect x="864" y="304" width="276" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="878" y="330" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">12. Deadline-Aware Routing</text>
+                <text x="878" y="352" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Matches model tier to strict wait caps</text>
+
+                <!-- Row 5: Agent Harnesses & Governance -->
+                <rect x="20" y="384" width="248" height="68" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+                <text x="34" y="408" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--accent)">TREND 05 · AGENTS</text>
+                <text x="34" y="430" font-family="var(--font-display)" font-size="15.5" fill="var(--accent)">Harnesses &amp; Custody</text>
+
+                <rect x="280" y="384" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="294" y="410" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">13. Fixed-Window Compaction</text>
+                <text x="294" y="432" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Stops runaway multi-step log bills</text>
+
+                <rect x="572" y="384" width="282" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="586" y="410" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">14. Independent Safety Sidecars</text>
+                <text x="586" y="432" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Enforces tool rules outside models</text>
+
+                <rect x="864" y="384" width="276" height="68" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="878" y="410" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--ink)">15. Portable Audit &amp; Replay</text>
+                <text x="878" y="432" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Turns live logs into release proof</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>2026–2031 Field Map · Five structural shifts and fifteen subtrends across the full stack</span>
+            <span>09 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Zooming out to the broader AI systems field, five structural shifts and fifteen subtrends are driving engineering from 2026 to 2031. They span silicon memory wires, sparse and compact models, asynchronous verification, split-pool serving, and governed agent harnesses. Notice how every shift targets a concrete physical or operational limit rather than chasing raw parameter counts alone.
+          </div>
+        </section>
+
+        <!-- SLIDE 10: TREND DEEP DIVE — SILICON MEMORY WALLS & SPARSE HYBRID MODELS -->
+        <section class="slide" data-slide="9" data-title="Fast Math Circuits Stall Waiting on Slow Memory Wires and Chat Notes" data-sub="Trends 01 & 02: Memory-wire limits, four-bit weights, and compressed saved notes">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Trends 01 &amp; 02 · Silicon &amp; Model Physics</p>
+              <h2>Fast Math Circuits Stall Waiting on Slow Memory Wires and Chat Notes</h2>
+            </div>
+            <span class="slide-meta-pill">Memory Wall + Compact Notes</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.32;" aria-label="Two-panel chart showing rising gap between math speed and memory wire speed alongside raw versus compact saved note memory growth">
+              <svg viewBox="0 0 1160 355" role="img" aria-label="Left chart plots widening compute-to-memory wire gap; right chart compares unbounded raw chat notes against compressed notes staying under chip memory ceiling">
+                <rect x="8" y="8" width="1144" height="339" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Left Panel: Compute vs Memory Wire Gap -->
+                <rect x="24" y="24" width="546" height="307" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="297" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">PANEL A · CHIP MATH VS. MEMORY WIRE SPEED</text>
+
+                <!-- Axes -->
+                <line x1="76" y1="280" x2="536" y2="280" stroke="var(--espresso)" stroke-width="1.5"/>
+                <line x1="76" y1="74" x2="76" y2="280" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="306" y="306" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">HARDWARE GENERATIONS (2020 → 2031)</text>
+                <text x="44" y="178" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)" transform="rotate(-90 44 178)">RELATIVE SPEED</text>
+
+                <!-- Shaded Gap -->
+                <path d="M90,256 Q270,224 516,92 L516,220 Q290,248 90,262 Z" fill="var(--accent-soft)"/>
+
+                <!-- Math Circuit Curve -->
+                <path d="M90,256 Q270,224 516,92" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                <text x="424" y="96" font-family="var(--font-body)" font-size="12.5" font-weight="600" fill="var(--accent)">Chip Math Speed</text>
+
+                <!-- Memory Wire Curve -->
+                <path d="M90,262 Q290,248 516,220" fill="none" stroke="var(--espresso)" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="380" y="244" font-family="var(--font-body)" font-size="12.5" font-weight="600" fill="var(--ink)">Memory Wire Speed</text>
+
+                <!-- Gap Callout -->
+                <line x1="392" y1="154" x2="392" y2="226" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="382" y="194" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">WIDENING WAIT GAP</text>
+
+                <!-- Right Panel: Raw vs Compact Saved Notes -->
+                <rect x="590" y="24" width="546" height="307" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="863" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">PANEL B · SAVED CHAT NOTES VS. CHIP MEMORY CEILING</text>
+
+                <!-- Axes -->
+                <line x1="642" y1="280" x2="1102" y2="280" stroke="var(--espresso)" stroke-width="1.5"/>
+                <line x1="642" y1="74" x2="642" y2="280" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="872" y="306" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">CONVERSATION LENGTH &amp; ACTIVE SESSIONS</text>
+                <text x="612" y="178" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)" transform="rotate(-90 612 178)">MEMORY FOOTPRINT</text>
+
+                <!-- Chip Memory Ceiling -->
+                <line x1="642" y1="120" x2="1102" y2="120" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4"/>
+                <text x="1096" y="112" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">CHIP MEMORY CEILING</text>
+
+                <!-- Raw Saved Notes Line (hits ceiling early) -->
+                <line x1="654" y1="266" x2="878" y2="88" stroke="var(--accent)" stroke-width="3"/>
+                <circle cx="838" cy="120" r="5" fill="var(--accent)"/>
+                <text x="846" y="140" font-family="var(--font-body)" font-size="12" font-weight="600" fill="var(--accent)">Raw Notes Hit Wall</text>
+
+                <!-- Compressed + Hybrid Notes Line -->
+                <path d="M654,268 Q850,240 1090,210" fill="none" stroke="var(--espresso)" stroke-width="3"/>
+                <text x="955" y="238" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="600" fill="var(--ink)">Compressed &amp; Hybrid Notes</text>
+                <text x="955" y="256" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink-muted)">STAYS BELOW CEILING</text>
+              </svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <h3>Four-Bit Weights Cut Wire Traffic</h3>
+                <p>Interactive reply writing spends most cycles fetching model weights from off-chip memory. Storing compact four-bit weights moves far fewer bytes per word.</p>
+              </div>
+              <div class="card">
+                <h3>Sparse Specialists Keep Math Selective</h3>
+                <p>Routing each input word to a small subset of specialist sub-networks holds compute bills steady while total model knowledge grows.</p>
+              </div>
+              <div class="card card-accent">
+                <h3>Compressed Notes Fit More Long Sessions</h3>
+                <p>Shrinking saved conversation notes and mixing linear-cost layers lets chips serve more concurrent long sessions before hitting memory ceilings.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Trends 01 &amp; 02 · Memory wires and saved chat notes dominate interactive chip limits</span>
+            <span>10 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Trends one and two address physical silicon limits. On-chip math speed has grown much faster than memory wire speed, leaving fast circuits idle while waiting on weights and saved chat notes. Four-bit stored weights, sparse specialist routing, and compressed hybrid conversation notes shrink byte movement so chips stay useful on long interactive sessions.
+          </div>
+        </section>
+
+        <!-- SLIDE 11: TREND DEEP DIVE — ASYNCHRONOUS VERIFICATION & SPLIT-POOL SERVING -->
+        <section class="slide" data-slide="10" data-title="Decoupled Workers and Split Pools Remove Wait-for-Slowest Stalls" data-sub="Trends 03 & 04: Asynchronous grading loops and split read/write serving">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Trends 03 &amp; 04 · Training &amp; Serving Architecture</p>
+              <h2>Decoupled Workers and Split Pools Remove Wait-for-Slowest Stalls</h2>
+            </div>
+            <span class="slide-meta-pill">Async Workers + Split Pools</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.32;" aria-label="Timeline comparison of lockstep batch stalls versus asynchronous continuous workers and split read/write pools">
+              <svg viewBox="0 0 1160 350" role="img" aria-label="Top timeline shows fast workers sitting idle waiting for the slowest task; bottom timeline shows continuous asynchronous workers and split serving">
+                <rect x="8" y="8" width="1144" height="334" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Top Panel: Lockstep Batch Barrier -->
+                <rect x="24" y="22" width="1112" height="142" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <text x="40" y="44" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">OLD PATTERN · LOCKSTEP BATCH BARRIER (FAST CHIPS WAIT ON SLOWEST TASK)</text>
+
+                <!-- Worker 1 -->
+                <text x="40" y="76" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Worker 1</text>
+                <rect x="120" y="60" width="210" height="22" rx="3" fill="var(--espresso)"/>
+                <rect x="330" y="60" width="540" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2"/>
+                <text x="600" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">IDLE WAIT FOR BARRIER</text>
+
+                <!-- Worker 2 -->
+                <text x="40" y="108" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Worker 2</text>
+                <rect x="120" y="92" width="320" height="22" rx="3" fill="var(--espresso)"/>
+                <rect x="440" y="92" width="430" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2"/>
+                <text x="655" y="107" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">IDLE WAIT FOR BARRIER</text>
+
+                <!-- Worker 3 (Slowest) -->
+                <text x="40" y="140" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Worker 3</text>
+                <rect x="120" y="124" width="750" height="22" rx="3" fill="var(--accent)"/>
+                <text x="495" y="139" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--on-espresso)">LONGEST ROLLOUT OR HUGE PROMPT FREEZES EVERY PEER</text>
+
+                <!-- Barrier Line -->
+                <line x1="874" y1="54" x2="874" y2="152" stroke="var(--accent)" stroke-width="2.2"/>
+                <rect x="890" y="76" width="228" height="54" rx="5" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.2"/>
+                <text x="1004" y="100" text-anchor="middle" font-family="var(--font-display)" font-size="14.5" fill="var(--ink)">Update Step</text>
+                <text x="1004" y="120" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">STARTS ONLY AFTER SLOWEST</text>
+
+                <!-- Bottom Panel: Asynchronous Continuous Flow -->
+                <rect x="24" y="182" width="1112" height="146" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.4"/>
+                <text x="40" y="204" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">NEW PATTERN · ASYNC WORKERS + SPLIT READ / WRITE POOLS (STEADY CHIP WORK)</text>
+
+                <!-- Stream 1 -->
+                <text x="40" y="238" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Pool A</text>
+                <rect x="120" y="222" width="170" height="22" rx="3" fill="var(--espresso)"/>
+                <rect x="298" y="222" width="190" height="22" rx="3" fill="var(--espresso)"/>
+                <rect x="496" y="222" width="160" height="22" rx="3" fill="var(--espresso)"/>
+                <rect x="664" y="222" width="206" height="22" rx="3" fill="var(--espresso)"/>
+
+                <!-- Stream 2 -->
+                <text x="40" y="270" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Pool B</text>
+                <rect x="120" y="254" width="240" height="22" rx="3" fill="var(--control)"/>
+                <rect x="368" y="254" width="150" height="22" rx="3" fill="var(--control)"/>
+                <rect x="526" y="254" width="210" height="22" rx="3" fill="var(--control)"/>
+                <rect x="744" y="254" width="126" height="22" rx="3" fill="var(--control)"/>
+
+                <!-- Stream 3 -->
+                <text x="40" y="302" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Checks</text>
+                <rect x="120" y="286" width="140" height="22" rx="3" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1"/>
+                <rect x="268" y="286" width="140" height="22" rx="3" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1"/>
+                <rect x="416" y="286" width="140" height="22" rx="3" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1"/>
+                <rect x="564" y="286" width="140" height="22" rx="3" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1"/>
+                <rect x="712" y="286" width="158" height="22" rx="3" fill="var(--peach)" stroke="var(--espresso)" stroke-width="1"/>
+
+                <rect x="890" y="236" width="228" height="62" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+                <text x="1004" y="262" text-anchor="middle" font-family="var(--font-display)" font-size="14.5" fill="var(--accent)">Continuous Queue</text>
+                <text x="1004" y="284" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--ink)">ZERO BARRIER FREEZES</text>
+              </svg>
+            </div>
+
+            <div class="cols-2">
+              <div class="card">
+                <h3>Trend 03: Automatic Checks + Async Workers</h3>
+                <p>Long reasoning chains vary wildly in length. Decoupling rollout workers from weight updates keeps fast workers busy while automatic code checks grade outputs.</p>
+              </div>
+              <div class="card card-accent">
+                <h3>Trend 04: Split Pools + Shared Prefix Notes</h3>
+                <p>Dedicated prompt-read pools absorb heavy context while reply-write pools stream steady answers. Reusing shared prompt prefixes cuts repeated reading work.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Trends 03 &amp; 04 · Eliminating wait-for-slowest stalls across training and live serving</span>
+            <span>11 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Trends three and four solve the same fundamental waiting problem in both training and serving. Whenever fast workers must wait at a lockstep barrier for the slowest rollout or longest prompt, expensive hardware sits idle. Asynchronous worker queues paired with automatic checks and split read/write serving pools keep chips productively busy without freezing interactive users.
+          </div>
+        </section>
+
+        <!-- SLIDE 12: TREND DEEP DIVE — AGENT HARNESSES, COMPACTION & GOVERNANCE -->
+        <section class="slide" data-slide="11" data-title="Unbounded Tool Logs and Missing Step Checks Turn Agents Into Spend Traps" data-sub="Trend 05: Fixed-window log compaction and layered runtime governance">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Trend 05 · Agent Harnesses &amp; Runtime Governance</p>
+              <h2>Unbounded Tool Logs and Missing Step Checks Turn Agents Into Spend Traps</h2>
+            </div>
+            <span class="slide-meta-pill">Log Compaction + Runtime Gates</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Chart comparing unbounded quadratic prompt log growth against flat fixed-window log compaction with layered runtime checks">
+                <svg viewBox="0 0 720 445" role="img" aria-label="Graph showing raw agent logs growing steeply across 20 steps versus bounded compacted logs held flat beneath budget cap">
+                  <rect x="8" y="8" width="704" height="429" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="360" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" letter-spacing="0.06em" fill="var(--ink-muted)">MULTI-STEP AGENT PROMPT SIZE · RAW LOGS VS. COMPACTED WINDOW</text>
+
+                  <!-- Axes -->
+                  <line x1="74" y1="306" x2="674" y2="306" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <line x1="74" y1="62" x2="74" y2="306" stroke="var(--espresso)" stroke-width="1.6"/>
+                  <text x="374" y="334" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">AGENT STEPS (STEP 1 → STEP 20)</text>
+                  <text x="40" y="184" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)" transform="rotate(-90 40 184)">WORDS RESENT PER TURN</text>
+
+                  <!-- Gridlines -->
+                  <line x1="74" y1="246" x2="674" y2="246" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="74" y1="186" x2="674" y2="186" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="74" y1="126" x2="674" y2="126" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+
+                  <!-- Shaded Wasted Area -->
+                  <path d="M90,288 Q360,248 656,76 L656,246 L90,288 Z" fill="var(--accent-soft)"/>
+
+                  <!-- Raw Unbounded Curve -->
+                  <path d="M90,288 Q360,248 656,76" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                  <text x="540" y="96" text-anchor="end" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--accent)">Raw Appended Tool Logs</text>
+                  <text x="540" y="114" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">RESENDS ENTIRE HISTORY EVERY TURN</text>
+
+                  <!-- Fixed Window Compacted Line -->
+                  <path d="M90,288 L190,254 L656,248" fill="none" stroke="var(--espresso)" stroke-width="3"/>
+                  <circle cx="190" cy="254" r="4.5" fill="var(--espresso)"/>
+                  <circle cx="345" cy="252" r="4.5" fill="var(--espresso)"/>
+                  <circle cx="500" cy="250" r="4.5" fill="var(--espresso)"/>
+                  <circle cx="656" cy="248" r="4.5" fill="var(--espresso)"/>
+                  <text x="470" y="274" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="600" fill="var(--ink)">Fixed-Window Compaction + Step Checks</text>
+
+                  <!-- Layered Governance Bar at Bottom -->
+                  <rect x="44" y="354" width="632" height="62" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.3"/>
+                  <text x="64" y="376" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--accent)">LAYERED RUNTIME CHECKPOINTS</text>
+                  <text x="64" y="399" font-family="var(--font-body)" font-size="12" fill="var(--ink)">1. Input Screen  →  2. Tool Scope Gate  →  3. Step Pass Check  →  4. Audit Stamp</text>
+                </svg>
+              </div>
+
+              <div class="stack">
+                <div class="card card-accent">
+                  <h3>Why Multi-Step Costs Compound</h3>
+                  <p>Appending every raw search result and terminal output to the next prompt makes turn twenty far costlier than turn one.</p>
+                </div>
+                <div class="card">
+                  <h3>Bounded Memory Keeps Spend Flat</h3>
+                  <p>Compacting finished steps into structured facts holds working context inside a predictable window across long tasks.</p>
+                </div>
+                <div class="card card-alt">
+                  <h3>Harnesses Beat Bigger Models</h3>
+                  <p>In production, clean step checks, scoped tool permissions, and compact state beat dropping raw prompts into a larger model.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Trend 05 · Agent reliability and unit cost depend on harness discipline</span>
+            <span>12 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Trend five is where most enterprise spend leaks today. Multi-step agents append raw tool logs on every turn, turning small tasks into huge prompts. Combining fixed-window log compaction with step-level checks and four-stage runtime safety keeps agent spend flat and prevents silent failures from compounding across twenty steps.
+          </div>
+        </section>
+
+        <!-- SLIDE 13: HOW REAL TEAMS SEPARATE PRODUCTION GAINS FROM BENCHMARK NOISE -->
+        <section class="slide" data-slide="12" data-title="Matched Held-Out Replays and Explicit Kill Rules Filter Real Gains" data-sub="Evaluation discipline: frozen task sets, shared scoring, and written stop gates">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Verification Method · Separating Signal From Hype</p>
+              <h2>Matched Held-Out Replays and Explicit Kill Rules Filter Real Gains</h2>
+            </div>
+            <span class="slide-meta-pill">Replay + Kill Criteria</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 1.3;" aria-label="Matched held-out replay pipeline comparing baseline and candidate stacks against explicit written kill criteria">
+              <svg viewBox="0 0 1160 340" role="img" aria-label="Frozen held-out task set feeds parallel Baseline and Candidate stacks into a shared scorer and explicit Promote, Revise, or Reject gate">
+                <defs>
+                  <marker id="arr13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--espresso)"/>
+                  </marker>
+                  <marker id="arr13r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L9,5 L0,9 Z" fill="var(--accent)"/>
+                  </marker>
+                </defs>
+
+                <rect x="8" y="8" width="1144" height="324" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Frozen Held-Out Set -->
+                <rect x="28" y="96" width="212" height="148" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.8"/>
+                <text x="134" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STEP 1 · FROZEN INPUT</text>
+                <text x="134" y="156" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Held-Out Task Set</text>
+                <text x="134" y="182" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Signed real workflow traces</text>
+                <text x="134" y="202" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Never tuned during training</text>
+                <text x="134" y="226" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--espresso)">FIXED FILE FINGERPRINT</text>
+
+                <!-- Split Arrows -->
+                <line x1="240" y1="140" x2="306" y2="96" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr13)"/>
+                <line x1="240" y1="200" x2="306" y2="244" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr13r)"/>
+
+                <!-- Parallel Lane A: Baseline -->
+                <rect x="314" y="42" width="244" height="106" rx="6" fill="var(--surface-alt)" stroke="var(--espresso)" stroke-width="1.5"/>
+                <text x="436" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">LANE A · BASELINE</text>
+                <text x="436" y="96" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--ink)">Current Production Stack</text>
+                <text x="436" y="120" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink-muted)">Same prompts, tools &amp; deadlines</text>
+
+                <!-- Parallel Lane B: Candidate -->
+                <rect x="314" y="192" width="244" height="106" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="436" y="220" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">LANE B · CANDIDATE</text>
+                <text x="436" y="246" text-anchor="middle" font-family="var(--font-display)" font-size="16" fill="var(--accent)">New Model, Pool, or Rule</text>
+                <text x="436" y="270" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">One isolated change at a time</text>
+
+                <!-- Merge Arrows -->
+                <line x1="558" y1="96" x2="626" y2="144" stroke="var(--espresso)" stroke-width="1.8" marker-end="url(#arr13)"/>
+                <line x1="558" y1="244" x2="626" y2="196" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr13r)"/>
+
+                <!-- Shared Scorer -->
+                <rect x="634" y="84" width="224" height="172" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.8"/>
+                <text x="746" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--accent)">STEP 2 · SHARED SCORER</text>
+                <text x="746" y="138" text-anchor="middle" font-family="var(--font-display)" font-size="16.5" fill="var(--ink)">Three Paired Checks</text>
+                <line x1="654" y1="154" x2="838" y2="154" stroke="var(--border)" stroke-width="1"/>
+                <text x="746" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">• Accepted pass rate</text>
+                <text x="746" y="202" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">• Slowest tail wait time</text>
+                <text x="746" y="226" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--ink)">• Full spend per passed task</text>
+
+                <!-- Arrow to Kill Gate -->
+                <line x1="858" y1="170" x2="910" y2="170" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr13r)"/>
+
+                <!-- Written Kill Gate -->
+                <rect x="918" y="64" width="214" height="212" rx="6" fill="var(--espresso)"/>
+                <text x="1025" y="94" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--peach)">STEP 3 · KILL GATE</text>
+                <text x="1025" y="120" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--on-espresso)">Written Decision</text>
+
+                <rect x="938" y="138" width="174" height="34" rx="4" fill="var(--surface)" stroke="var(--peach)" stroke-width="1"/>
+                <text x="1025" y="160" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">PROMOTE · ALL 3 PASS</text>
+
+                <rect x="938" y="182" width="174" height="34" rx="4" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1"/>
+                <text x="1025" y="204" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">REVISE · MIXED DELTA</text>
+
+                <rect x="938" y="226" width="174" height="34" rx="4" fill="var(--accent)"/>
+                <text x="1025" y="248" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-espresso)">KILL · ANY REGRESSION</text>
+              </svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="card">
+                <h3>Public Leaderboards Miss Reality</h3>
+                <p>Public test suites measure short single-turn puzzles. They hide tool errors, long-log memory stalls, and safety false blocks.</p>
+              </div>
+              <div class="card">
+                <h3>Paired Runs Remove Traffic Drift</h3>
+                <p>Running baseline and candidate stacks on the exact same frozen tasks prevents daily traffic changes from faking a win.</p>
+              </div>
+              <div class="card card-accent">
+                <h3>Write Kill Rules Before Testing</h3>
+                <p>Teams define unacceptable safety, wait, or cost regressions in advance so hype never pushes a fragile model into production.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Evaluation Discipline · Matched held-out replay with written promotion and kill gates</span>
+            <span>13 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            How do serious engineering teams separate real gains from benchmark noise? They freeze a held-out set of real historical tasks and run baseline and candidate stacks side by side. A shared scorer compares pass rate, slowest tail waits, and full accepted task spend together. Most importantly, they write down kill criteria before running the test so regressions never ship.
+          </div>
+        </section>
+
+        <!-- SLIDE 14: HONEST READINESS BOUNDARY & CONFERENCE TAKEAWAYS -->
+        <section class="slide" data-slide="13" data-title="Open Offline Math Works Today; Live Sign-Off Requires External Proof" data-sub="Honest readiness gate and four architectural takeaways">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">Readiness Gate &amp; Closing Takeaways</p>
+              <h2>Open Offline Math Works Today; Live Sign-Off Requires External Proof</h2>
+            </div>
+            <span class="slide-meta-pill">Honest Evidence Boundary</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex: 0.95;" aria-label="Readiness boundary diagram separating verified offline components today from external owner sign-off milestones">
+              <svg viewBox="0 0 1160 220" role="img" aria-label="Two-zone readiness gate separating offline verified architecture on the left from external owner verification on the right">
+                <rect x="8" y="8" width="1144" height="204" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+
+                <!-- Left Zone: Works Today -->
+                <rect x="24" y="24" width="414" height="172" rx="6" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <text x="42" y="48" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--espresso)">VERIFIED OFFLINE TODAY</text>
+                <text x="42" y="74" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Modular service contracts &amp; six-block layout</text>
+                <text x="42" y="98" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Repeatable local Python verification scripts</text>
+                <text x="42" y="122" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Source-pinned architecture &amp; study guides</text>
+                <text x="42" y="146" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Database row-lock &amp; custody blueprints</text>
+                <text x="42" y="176" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">REPRODUCIBLE ON ANY LAPTOP WITHOUT CHIPS</text>
+
+                <!-- Center Gate -->
+                <rect x="462" y="24" width="236" height="172" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="580" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">EXPLICIT RELEASE GATE</text>
+                <text x="580" y="84" text-anchor="middle" font-family="var(--font-display)" font-size="17" fill="var(--ink)">Current Status</text>
+                <rect x="482" y="100" width="196" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="580" y="119" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">claims_allowed: false</text>
+                <rect x="482" y="138" width="196" height="28" rx="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="580" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">production_authorized: false</text>
+
+                <!-- Right Zone: External Owners Must Verify -->
+                <rect x="722" y="24" width="414" height="172" rx="6" fill="var(--surface-alt)" stroke="var(--control)" stroke-width="1.6"/>
+                <text x="740" y="48" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--accent)">EXTERNAL OWNERS MUST VERIFY</text>
+                <text x="740" y="74" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Live cluster load under real tenant bursts</text>
+                <text x="740" y="98" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Matched replay on customer held-out tasks</text>
+                <text x="740" y="122" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Independent security &amp; key custody review</text>
+                <text x="740" y="146" font-family="var(--font-body)" font-size="13" fill="var(--ink)">• Human meaning sign-off on all claims</text>
+                <text x="740" y="176" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">REQUIRED BEFORE FLIPPING GATES TO TRUE</text>
+              </svg>
+            </div>
+
+            <table class="board-table" aria-label="Four conference takeaways">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Keynote Takeaway</th>
+                  <th>Engineering Rule to Apply Tomorrow</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Bill Accepted Work</strong></td>
+                  <td>Replace raw word-price spreadsheets with cost per accepted on-time task across retries and waits.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Separate the Six Blocks</strong></td>
+                  <td>Keep budgets, split-pool routing, step checks, runtime safety, custody, and replay behind narrow contracts.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Build for Five-Year Physics</strong></td>
+                  <td>Expect memory wires, compact notes, async checks, split pools, and log compaction to govern unit cost.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Demand Matched Replay</strong></td>
+                  <td>Test every model or routing swap on frozen held-out tasks with explicit written kill criteria.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="gov-banner" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+              <div><strong>Next Step:</strong> Inspect the open local scripts and bring one real multi-step workflow for a matched replay trial.</div>
+              <div style="white-space:nowrap;font-weight:600;">claims_allowed: false · production_authorized: false</div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>AetherStack Keynote · Honest boundaries, modular contracts, and verifiable math</span>
+            <span>14 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            We close with an honest readiness boundary. Today, our modular architecture, offline checks, and custody blueprints run locally without invented customer metrics. Before flipping claims_allowed or production_authorized to true, external owners must verify live cluster load, matched customer replays, security audits, and human meaning review. Thank you for joining this session.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="Speaker notes">
+    <div class="notes-header">
+      <span id="notesHeading">Speaker Notes — Slide 01 / 14</span>
+      <span>Press S to toggle · Esc to close</span>
+    </div>
+    <p class="notes-text" id="notesText"></p>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <section class="overview-overlay" id="overviewOverlay" aria-label="Slide overview grid">
+    <div style="max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <p class="eyebrow" style="margin:0;">Slide Overview · 14 Slides</p>
+        <h2 style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:28px;">Jump to Any Slide</h2>
+      </div>
+      <button class="chrome-btn" id="btnCloseOverview" type="button" style="color:var(--ink);border-color:var(--control);">Close Grid <kbd>Esc</kbd></button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </section>
+
+  <!-- Plain-English Word Key Overlay (All technical industry terms live here) -->
+  <section class="glossary-overlay" id="glossaryOverlay" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="glossary-panel">
+      <div class="glossary-header">
+        <div>
+          <p class="eyebrow" style="margin:0;">Zero Background Needed</p>
+          <h2 id="glossaryTitle" style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:26px;">Plain-English Word Key</h2>
+        </div>
+        <button class="chrome-btn" id="btnCloseGlossary" type="button" style="color:var(--ink);border-color:var(--control);">Close Key <kbd>Esc</kbd></button>
+      </div>
+      <p class="glossary-intro">Translate common AI systems terms into plain English without leaving your current slide.</p>
+      <div class="glossary-grid">
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Token</span>
+            <span class="glossary-plain">word piece</span>
+          </div>
+          <p class="glossary-desc">Software splits text into short word pieces and bills most model services by piece count.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">KV Cache</span>
+            <span class="glossary-plain">saved chat notes in chip memory</span>
+          </div>
+          <p class="glossary-desc">Saved summary numbers from past words so chips avoid rereading the full prompt on every reply.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Prefill &amp; Decode</span>
+            <span class="glossary-plain">prompt reading vs. reply writing</span>
+          </div>
+          <p class="glossary-desc">Reading a long input happens in parallel, while writing reply words happens one step at a time.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Disaggregated Serving</span>
+            <span class="glossary-plain">split read and write chip pools</span>
+          </div>
+          <p class="glossary-desc">Separating prompt-reading chips from reply-writing chips so long inputs never freeze active chats.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">RDMA</span>
+            <span class="glossary-plain">fast server-to-server memory link</span>
+          </div>
+          <p class="glossary-desc">Direct network cables that copy saved chat notes between server pools in milliseconds.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">W4A16 Quantization</span>
+            <span class="glossary-plain">four-bit stored model weights</span>
+          </div>
+          <p class="glossary-desc">Storing model weights in four bits cuts memory wire traffic during interactive reply writing.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Sparse MoE</span>
+            <span class="glossary-plain">sparse specialist sub-networks</span>
+          </div>
+          <p class="glossary-desc">Routing each input word to a small slice of specialist weights instead of activating every weight.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">p99 Latency</span>
+            <span class="glossary-plain">slowest tail reply wait</span>
+          </div>
+          <p class="glossary-desc">The wait cap that ninety-nine percent of replies beat, showing worst-case user pauses.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Async RLVR</span>
+            <span class="glossary-plain">uncoupled workers with automatic checks</span>
+          </div>
+          <p class="glossary-desc">Running independent workers with pass-or-fail code graders so fast chips never wait on slow tasks.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Log Compaction</span>
+            <span class="glossary-plain">trimming bulky tool transcripts</span>
+          </div>
+          <p class="glossary-desc">Keeping only needed facts from past tool outputs so prompts stay inside a bounded window.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Postgres RLS</span>
+            <span class="glossary-plain">database-enforced tenant row locks</span>
+          </div>
+          <p class="glossary-desc">Database rules that stop one customer tenant from reading another tenant's stored rows.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">WORM &amp; KMS</span>
+            <span class="glossary-plain">append-only logs and customer keys</span>
+          </div>
+          <p class="glossary-desc">Write-once storage blocks silent audit edits while external key services keep keys with buyers.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">SHA-256 Pin</span>
+            <span class="glossary-plain">exact file fingerprint</span>
+          </div>
+          <p class="glossary-desc">A fixed byte fingerprint so any single changed character produces a different signature.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head">
+            <span class="glossary-term">Held-Out Replay</span>
+            <span class="glossary-plain">matched test on frozen past tasks</span>
+          </div>
+          <p class="glossary-desc">Running baseline and candidate stacks on identical historical tasks before any live rollout.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const stageWrapper = document.getElementById('stageWrapper');
+      const viewport = document.getElementById('viewport');
+      const slideCounter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const notesHeading = document.getElementById('notesHeading');
+      const notesText = document.getElementById('notesText');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const glossaryOverlay = document.getElementById('glossaryOverlay');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnGlossary = document.getElementById('btnGlossary');
+      const btnCloseGlossary = document.getElementById('btnCloseGlossary');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnCloseOverview = document.getElementById('btnCloseOverview');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnPrint = document.getElementById('btnPrint');
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function scaleStage() {
+        const rect = viewport.getBoundingClientRect();
+        const availW = Math.max(280, rect.width - 36);
+        const availH = Math.max(180, rect.height - 36);
+        const scale = Math.min(availW / 1280, availH / 720, 1.35);
+        stageWrapper.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'overview-card' + (idx === current ? ' current' : '');
+          btn.innerHTML =
+            `<span class="overview-num">SLIDE ${pad(idx + 1)} / ${pad(total)}</span>` +
+            `<span class="overview-title">${s.dataset.title || ''}</span>` +
+            `<span class="overview-sub">${s.dataset.sub || ''}</span>`;
+          btn.addEventListener('click', () => {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        slideCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+
+        const noteEl = slides[current].querySelector('.speaker-note');
+        notesHeading.textContent = `Speaker Notes — Slide ${pad(current + 1)} / ${pad(total)}: ${slides[current].dataset.title || ''}`;
+        notesText.textContent = noteEl ? noteEl.textContent.trim() : '';
+
+        if (window.location.hash !== `#slide-${current + 1}`) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+
+        Array.from(overviewGrid.children).forEach((card, i) => {
+          card.classList.toggle('current', i === current);
+        });
+      }
+
+      function toggleNotes(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('notes-open');
+        document.body.classList.toggle('notes-open', open);
+        btnNotes.setAttribute('aria-pressed', String(open));
+        setTimeout(scaleStage, 210);
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('overview-open');
+        if (open) toggleGlossary(false);
+        document.body.classList.toggle('overview-open', open);
+        btnOverview.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleGlossary(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('glossary-open');
+        if (open) {
+          document.body.classList.remove('overview-open');
+          btnOverview.setAttribute('aria-pressed', 'false');
+        }
+        document.body.classList.toggle('glossary-open', open);
+        btnGlossary.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('signal-desk-keynote-theme', next); } catch (_) {}
+      }
+
+      try {
+        const saved = localStorage.getItem('signal-desk-keynote-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const startIndex = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+
+      buildOverview();
+      goTo(startIndex);
+      scaleStage();
+
+      window.addEventListener('resize', scaleStage);
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      btnGlossary.addEventListener('click', () => toggleGlossary());
+      btnCloseGlossary.addEventListener('click', () => toggleGlossary(false));
+      glossaryOverlay.addEventListener('click', (e) => {
+        if (e.target === glossaryOverlay) toggleGlossary(false);
+      });
+      btnNotes.addEventListener('click', () => toggleNotes());
+      btnOverview.addEventListener('click', () => toggleOverview());
+      btnCloseOverview.addEventListener('click', () => toggleOverview(false));
+      btnTheme.addEventListener('click', toggleTheme);
+      btnPrint.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const key = e.key;
+        const modalOpen =
+          document.body.classList.contains('overview-open') ||
+          document.body.classList.contains('glossary-open');
+        if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current + 1);
+        } else if (key === 'ArrowLeft' || key === 'PageUp') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current - 1);
+        } else if (key === 'Home') {
+          e.preventDefault();
+          if (!modalOpen) goTo(0);
+        } else if (key === 'End') {
+          e.preventDefault();
+          if (!modalOpen) goTo(total - 1);
+        } else if (key === 'w' || key === 'W') {
+          e.preventDefault();
+          toggleGlossary();
+        } else if (key === 's' || key === 'S') {
+          e.preventDefault();
+          toggleNotes();
+        } else if (key === 'g' || key === 'G') {
+          e.preventDefault();
+          toggleOverview();
+        } else if (key === 't' || key === 'T') {
+          e.preventDefault();
+          toggleTheme();
+        } else if (key === 'Escape') {
+          toggleGlossary(false);
+          toggleOverview(false);
+          toggleNotes(false);
+        }
+      });
+
+      let touchStartX = null;
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

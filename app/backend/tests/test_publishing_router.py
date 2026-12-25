@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.backend.main import app
 from app.backend.middleware import reset_middleware_metrics, reset_rate_limiter
+from app.backend.routers import publishing as publishing_router
 from app.backend.routers.publishing import EXPECTED_FONTS, _render_publishing_html
 from scripts.check_openapi_contracts import validate_openapi_schema
 from scripts.validate_course_publishing import EXPECTED_ILLUSTRATIONS
@@ -196,6 +197,61 @@ def test_publishing_font_rejects_traversal_and_unknown_files(
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize(
+    "route",
+    ["/publishing/platform-whitepaper", "/api/v1/publishing/platform-whitepaper"],
+)
+def test_publishing_platform_whitepaper_serves_html_and_rewrites_fonts(
+    client: TestClient, route: str
+):
+    response = client.get(route)
+    assert response.status_code == 200
+    content_type = response.headers["content-type"].lower()
+    assert "text/html" in content_type
+    assert "utf-8" in content_type
+
+    body = response.text
+    assert "../site/guide/fonts/" not in body
+    for filename in EXPECTED_FONTS:
+        assert f"/publishing/assets/fonts/{filename}" in body
+
+
+@pytest.mark.parametrize(
+    "route",
+    ["/publishing/platform-keynote", "/api/v1/publishing/platform-keynote"],
+)
+def test_publishing_platform_keynote_serves_html_and_rewrites_fonts(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    route: str,
+):
+    real_keynote = publishing_router.REPO_ROOT / publishing_router.PLATFORM_KEYNOTE_HTML_REL
+    if not real_keynote.is_file():
+        staged = tmp_path / publishing_router.PLATFORM_KEYNOTE_HTML_REL
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        font_faces = "".join(
+            f"@font-face{{src:url('../site/guide/fonts/{name}') format('woff2');}}"
+            for name in EXPECTED_FONTS
+        )
+        staged.write_text(
+            f"<!DOCTYPE html><html><head><style>{font_faces}</style></head><body><h1>Platform Keynote</h1></body></html>",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(publishing_router, "REPO_ROOT", tmp_path)
+
+    response = client.get(route)
+    assert response.status_code == 200
+    content_type = response.headers["content-type"].lower()
+    assert "text/html" in content_type
+    assert "utf-8" in content_type
+
+    body = response.text
+    assert "../site/guide/fonts/" not in body
+    for filename in EXPECTED_FONTS:
+        assert f"/publishing/assets/fonts/{filename}" in body
+
+
 def test_openapi_schema_has_zero_duplicate_operation_ids_and_passes_contracts():
     app.openapi_schema = None
     with warnings.catch_warnings(record=True) as caught:
@@ -211,6 +267,10 @@ def test_openapi_schema_has_zero_duplicate_operation_ids_and_passes_contracts():
     assert "/api/v1/publishing/manifest" in schema["paths"]
     assert "/publishing/whitepaper" in schema["paths"]
     assert "/publishing/slides" in schema["paths"]
+    assert "/publishing/platform-keynote" in schema["paths"]
+    assert "/api/v1/publishing/platform-keynote" in schema["paths"]
+    assert "/publishing/platform-whitepaper" in schema["paths"]
+    assert "/api/v1/publishing/platform-whitepaper" in schema["paths"]
     assert "/publishing/assets/illustrations/{filename}" in schema["paths"]
     assert "/publishing/assets/fonts/{filename}" in schema["paths"]
     assert "/api/v1/publishing/assets/fonts/{filename}" in schema["paths"]
