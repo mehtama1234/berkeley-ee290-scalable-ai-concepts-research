@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/multi-dimensional-parallelism-and-communication.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "First-order alpha-beta communication models do not capture tail congestion, silent data corruption, or cluster restart downtime seen in real multi-thousand-GPU pre-training runs.",
-    "source_sha256": "c4b27018fb1a501bcda8f6238f556d74aa71ad6548c05ddf4c0e073fdd2202e5"
+    "source_sha256": "070771a11d39b2428f7ed61544062bd1e05f9ea5dd0e609e0c7d7b2f499573e5"
   },
   "challenge": "Objection: Why not just increase Pipeline Parallelism instead of Tensor Parallelism to avoid AllReduce? Check: With PP=8 and only M=8 microbatches, the 1F1B bubble wastes 7/15 = 46.7% of GPU time unless global batch size scales up.",
   "transfer": {

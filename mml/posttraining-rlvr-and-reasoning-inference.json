@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "Strong RLVR gains on verifiable math, code, and OSWorld GUI tasks (Nemotron 3 Nano Omni 11.1 to 47.4) do not prove equivalent gains on open-ended writing or judgment tasks lacking deterministic checkers.",
-    "source_sha256": "027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9"
+    "source_sha256": "0016495fb2009b1922a823ba24a99c8327e0a8e05a1bee2679c9d7ecc7818769"
   },
   "challenge": "Objection: Why not just increase batch size to hide RL rollout cost? Check: Increasing synchronous batch size draws an even longer maximum straggler from a heavy-tailed length distribution, worsening GPU idle percentage unless rollouts are capped or made asynchronous.",
   "transfer": {

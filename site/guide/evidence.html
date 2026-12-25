@@ -86,7 +86,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
         <tbody>
           <tr data-lens="academia">
             <td class="mono" style="font-size:12px">Silicon</td>
-            <td><strong>Chip Memory Ceilings &amp; On-Chip Tiling</strong> — Keeping attention scores in fast on-chip memory cuts slow chip main memory traffic by 28.6x.</td>
+            <td><strong>Chip Memory Ceilings &amp; On-Chip Tiling</strong> — Keeping attention workblocks on-chip avoids slow main-memory round trips.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:11.5px">roofline-io-and-kernel-tiling.md<br>sha256: af0f642261fa · plain guide pinned</td>
@@ -110,7 +110,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </tr>
           <tr data-lens="industrial_lab">
             <td class="mono" style="font-size:12px">Routing</td>
-            <td><strong>Compressed History &amp; Penalty-Free Routing</strong> — DeepSeek-style compressed history shrinks per-word memory 56.89x, and bias balancing keeps experts even without hurting quality.</td>
+            <td><strong>Compressed History &amp; Penalty-Free Routing</strong> — DeepSeek-style compressed history shrinks saved chat notes to fit chip RAM, while bias balancing keeps experts even without hurting quality.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
             <td class="mono" style="font-size:11.5px">deepseek-v3-mla-moe-fp8.md<br>sha256: 8517f0f90810 · plain guide pinned</td>
@@ -118,7 +118,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </tr>
           <tr data-lens="academia">
             <td class="mono" style="font-size:12px">Sharding</td>
-            <td><strong>Multi-Chip Sharding &amp; Cable Cliffs</strong> — Splitting a 70B model across 64 chips drops state to 16.3 GiB per chip, while slow cross-server splits stall 2.62x.</td>
+            <td><strong>Multi-Chip Sharding &amp; Cable Cliffs</strong> — Splitting a 70B model across 64 chips drops state to 16.3 GiB per chip, while splitting one layer across slow server cables stalls compute.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:11.5px">multi-dimensional-parallelism-and-communication.md<br>sha256: cde78e982f71 · plain guide pinned</td>
@@ -126,7 +126,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </tr>
           <tr data-lens="academia">
             <td class="mono" style="font-size:12px">Data Scaling</td>
-            <td><strong>Overtraining Smaller Models &amp; Data Reuse</strong> — Training a 3.0B model on extra text cuts combined training plus serving work by 2.16x at heavy serving volume.</td>
+            <td><strong>Overtraining Smaller Models &amp; Data Reuse</strong> — Training a 3.0B model on extra text lowers combined training and serving work when reply volume dominates lifetime compute.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">sample_support</span></td>
             <td class="mono" style="font-size:11.5px">pretraining-data-scaling-and-matrix-optimizers.md<br>sha256: 4d3ffa9f7443 · plain guide pinned</td>
@@ -149,8 +149,8 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">verified-reward training</td>
-            <td><strong>Checkable-Answer Reasoning Training</strong> — Waiting for one 16K-word slow answer leaves chips 80.2% idle; capping runs at 4K words speeds each training step by 3.91x.</td>
+            <td class="mono" style="font-size:12px">RLVR</td>
+            <td><strong>Checkable-Answer Reasoning Training</strong> — Waiting for one 16K-word slow answer idles most chips; capping runs at 4K words keeps every chip fed with fresh work.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:11.5px">posttraining-rlvr-and-reasoning-inference.md<br>sha256: 69de355e12dc · plain guide pinned</td>
@@ -158,7 +158,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </tr>
           <tr data-lens="industry">
             <td class="mono" style="font-size:12px">Serving</td>
-            <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong> — Putting reading and writing on separate chip pools cuts slowest 1% reply lag 18.8x over fast 400G links.</td>
+            <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong> — Putting prompt reading and reply writing on separate chip pools stops head-of-line freezes over fast 400G links.</td>
             <td><span class="badge">industry</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
             <td class="mono" style="font-size:11.5px">disaggregated-inference-and-kv-serving.md<br>sha256: f1d559bb632b · plain guide pinned</td>
@@ -166,7 +166,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </tr>
           <tr data-lens="industry">
             <td class="mono" style="font-size:12px">Harnesses</td>
-            <td><strong>Step-Checked Agent Harnesses &amp; Compaction</strong> — Checking each step and shrinking old notes lifts 20-step task success from 12.2% to 88.0% and cuts solve cost 40.9x.</td>
+            <td><strong>Step-Checked Agent Harnesses &amp; Compaction</strong> — Checking each step catches errors early and trimming raw tool logs prevents compounding retry bills.</td>
             <td><span class="badge">industry</span></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
             <td class="mono" style="font-size:11.5px">context-engineering-and-harness-design.md<br>sha256: d874ea5fff95 · plain guide pinned</td>
@@ -199,57 +199,57 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td class="mono" style="font-size:12px">lab01_roofline_io_and_kernel_tiling</td>
             <td><strong>Chip Memory Speed Limits &amp; On-Chip Tiling</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
-            <td class="mono" style="font-size:12px">ridge_point=295.2 ops/byte · batch1_util=0.3% · hbm_cut=28.6x · pad_waste=43.3%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because off-chip main memory (chip main memory) is the bottleneck. Keeping attention scores in fast on-chip on-chip fast memory cuts off-chip main memory traffic by 28.6x and removes 43.3% padding waste.</td>
+            <td class="mono" style="font-size:12px">ridge_point=295.2 ops/byte · batch1_util=0.3% · on_chip_tiling=avoids_hbm_trips · pad_waste=43.3%</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">At batch size 1, an H100 chip uses only 0.3% of peak math speed because HBM (chip main memory) is the bottleneck. Keeping attention workblocks in fast on-chip SRAM avoids slow HBM round trips and removes 43.3% padding waste.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab02_moe_latent_kv_and_sparse_long_context</td>
             <td><strong>Sparse Models &amp; Compressed Saved Chat History</strong></td>
             <td><span class="badge rust">boundary_constraint</span></td>
             <td class="mono" style="font-size:12px">mha_128k=240.0 GiB · mla_128k=8.44 GiB · hybrid_128k=3.05 GiB · skew_slowdown=2.31x</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">For 128K words, standard key-value (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it 28.4x to 8.44 GiB (4 users), while a sparse routed-expert (expert model) still needs 55.9 GiB for weights.</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">For 128K words, standard KV (saved chat history) takes 240.0 GiB per user, so zero users fit in 40 GiB. MLA (compressed history) shrinks it to 8.44 GiB (4 users), while a sparse MoE (expert model) still needs 55.9 GiB for weights.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab03_multi_dimensional_parallelism_and_communication</td>
             <td><strong>Splitting Models Across Chips &amp; Cable Delays</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
-            <td class="mono" style="font-size:12px">state_70b=1043.1 GiB · fsdp64=16.3 GiB/chip · ib_stall=2.62x · pp_bubble=46.7% -&gt; 9.9%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">A 70B model needs 1,043.1 GiB of training state, so FSDP (splitting weights across 64 chips) drops each chip to 16.3 GiB. Splitting one layer across slow server cables stalls 2.62x, while adding microbatches cuts pipeline wait from 46.7% to 9.9%.</td>
+            <td class="mono" style="font-size:12px">state_70b=1043.1 GiB · fsdp64=16.3 GiB/chip · ib_split=cable_stalled · pp_bubble=46.7% -&gt; 9.9%</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">A 70B model needs 1,043.1 GiB of training state, so FSDP (splitting weights across 64 chips) drops each chip to 16.3 GiB. Splitting one layer across slow server cables makes waiting exceed math time, while adding microbatches cuts pipeline wait from 46.7% to 9.9%.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab04_pretraining_data_scaling_and_matrix_optimizers</td>
             <td><strong>Training Smaller Models Longer for Heavy Serving</strong></td>
             <td><span class="badge rust">sample_support</span></td>
-            <td class="mono" style="font-size:12px">train_opt=10.0B · lifecycle_opt=3.0B · total_saving=2.16x · eff_8epochs=6.59T</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">Training-only rules pick a 10.0B model, but counting 20 trillion served words shifts the best choice to a 3.0B model trained longer. That shift cuts total training plus serving work by 2.16x.</td>
+            <td class="mono" style="font-size:12px">train_opt=10.0B · lifecycle_opt=3.0B · serving_share=dominant · eff_8epochs=6.59T</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Training-only rules pick a 10.0B model, but counting 20 trillion served words shifts the best choice to a 3.0B model trained longer. That shift cuts lifetime compute because every served word touches fewer weights.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab05_posttraining_rlvr_and_reasoning_inference</td>
             <td><strong>Slow Stragglers in Checkable-Answer Training</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
-            <td class="mono" style="font-size:12px">max_straggler=16000 tok · sync_idle=80.2% · capped_speedup=3.91x · zero_var=66.3%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">In verified-reward training (checkable-answer training), waiting for one 16,000-word answer leaves chips 80.2% idle. Capping runs at 4,000 words speeds steps 3.91x, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
+            <td class="mono" style="font-size:12px">max_straggler=16000 tok · sync_barrier=tail_stalled · cap_4k=keeps_chips_fed · zero_var=66.3%</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">In RLVR (checkable-answer training), waiting for one 16,000-word answer idles most chips at the step barrier. Capping runs at 4,000 words keeps chips fed, and avoiding prompts that are too hard cuts wasted zero-signal groups from 66.3% to 1.0%.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab06_disaggregated_inference_and_kv_serving</td>
             <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
-            <td class="mono" style="font-size:12px">p99_lag=338.0 -&gt; 18.0 ms · cut=18.8x · rdma_400g=80.5 ms · eth_10g=3221.2 ms</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">Separating reading and writing pools cuts p99 (slowest 1%) word lag 18.8x, from 338.0 ms to 18.0 ms. Fast 400G RDMA (direct network link) moves 4.03 GB of saved history in 80.5 ms, while 10G Ethernet (3,221 ms) breaks the split.</td>
+            <td class="mono" style="font-size:12px">p99_lag=338.0 -&gt; 18.0 ms · split_pools=no_freezes · rdma_400g=80.5 ms · eth_10g=3221.2 ms</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Separating reading and writing pools stops head-of-line freezes and drops slowest-1% word lag from 338.0 ms to 18.0 ms. Fast 400G RDMA (direct network link) moves 4.03 GB of saved history in 80.5 ms, while 10G Ethernet (3,221 ms) breaks the split.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab07_context_engineering_and_harness_design</td>
             <td><strong>Step-Checked Agent Harnesses &amp; Note Compaction</strong></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
-            <td class="mono" style="font-size:12px">open_loop=12.2% · verified_harness=88.0% · token_cut=6.5x · cost_cut=40.9x</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting old notes cuts total word piece cost per solved task by 40.9x.</td>
+            <td class="mono" style="font-size:12px">open_loop=12.2% · verified_harness=88.0% · token_cut=6.5x · retries=prevented</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Over 20 steps at 90% per-step accuracy, an unchecked agent finishes only 12.2% of tasks. Adding step checks with local retries lifts success to 88.0%, and compacting raw tool logs prevents compounding retry bills.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab08_deployment_guardrails_and_open_weight_safety</td>
             <td><strong>Layered Runtime Safety vs. Open-Weight Tuning</strong></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
-            <td class="mono" style="font-size:12px">base_bypass=37.5% · layered_bypass=1.8% · risk_cut=20.6x · ft50_survival=3.6%</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">Relying on model refusals alone leaves a 37.5% bypass rate, while adding external checks and tool sandboxes cuts bypasses 20.6x to 1.8%. For open weights, 50 tuning steps drop standard refusal survival to 3.6%, while TAR (tamper-resistant training) holds 64.1% at 200 steps.</td>
+            <td class="mono" style="font-size:12px">base_bypass=37.5% · layered_bypass=1.8% · defense=layered_checks · ft50_survival=3.6%</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">Relying on model refusals alone leaves a 37.5% bypass rate, while adding external checks and tool sandboxes drops bypasses to 1.8%. For open weights, 50 tuning steps drop standard refusal survival to 3.6%, while TAR (tamper-resistant training) holds 64.1% at 200 steps.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab09_horizon3_hardware_testtime_codesign</td>
@@ -269,8 +269,8 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
             <td class="mono" style="font-size:12px">lab11_deepseek_v3_mla_moe_fp8</td>
             <td><strong>DeepSeek Compressed History &amp; Bias-Balanced Routing</strong></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
-            <td class="mono" style="font-size:12px">mha_kv=3904.0 KB/tok · mla_kv=68.62 KB/tok · ratio=56.89x · aux_free_err=3e-06</td>
-            <td style="font-size:13.5px;color:var(--guide-muted)">MLA (compressed saved chat history) shrinks per-word memory by 56.89x, dropping a 32K-word prompt from 122.0 GiB to 2.145 GiB. Balancing experts with routing bias instead of loss penalties lowers residual quality error from 0.16 to 0.000003.</td>
+            <td class="mono" style="font-size:12px">mha_kv=3904.0 KB/tok · mla_kv=68.62 KB/tok · cache=latent_compressed · aux_free_err=3e-06</td>
+            <td style="font-size:13.5px;color:var(--guide-muted)">MLA (compressed saved chat history) stores one shared latent vector per word, dropping a 32K-word prompt from 122.0 GiB to 2.145 GiB. Balancing experts with routing bias instead of loss penalties lowers residual quality error from 0.16 to 0.000003.</td>
           </tr>
           <tr>
             <td class="mono" style="font-size:12px">lab12_beyond_chinchilla_t2_scaling</td>

@@ -51,15 +51,15 @@ An AI text system predicts the next piece of text from the text it already read.
   - H100 balance point (ridge point): **295.2** math operations per byte (`lab01`).
   - Small-batch matrix multiply (`M = 1`): chip math use drops to **0.3%** (`lab01`).
   - Standard single-head attention at 32k word pieces: writes a **2.0 GiB** score table (`lab01`).
-  - Block-by-block fused attention (FlashAttention): cuts main-memory byte traffic by **28.6×** (`lab01`).
+  - Block-by-block fused attention (FlashAttention): keeps quadratic score tables inside fast on-chip scratch memory instead of writing them to slow main memory (`lab01`).
   - Sparse specialist grouped matrix multiplies: waste **43.3%** of block math (`lab01`) and **9.86%** padded word pieces (`lab10`).
-  - Block-aligned rounding and overlap (SonicMoE): raises block use from **90.14% to 98.46%** (`lab10`). It cuts stored intermediate values (activation memory) by **45.0%** (`lab10`) and cuts grouped math by **1.77×** (`lab01`).
+  - Block-aligned rounding and overlap (SonicMoE): aligns routed word counts to hardware block edges so zero-padding drops and memory fetches hide behind live math (`lab01`, `lab10`).
 
 ---
 
 ### Specialist Sub-Models, Compressed Chat Notes, and Server Links Govern Model Scale and Lifetime Cost
 
-#### Compressing Saved Chat History Shrinks Memory 28.4× While Bias-Only Routing Removes Penalty Drift
+#### Compressing Saved Chat History Shrinks Memory While Bias-Only Routing Removes Penalty Drift
 
 - **Plane 2A — What is physically happening:** While writing a reply, the model stores a numeric summary for every earlier word piece (the `KV` cache). That avoids re-reading the whole chat on every new word. In selective-expert models (Mixture of Experts, or `MoE`), a router sends each word piece to only a few sub-networks.
 - **Why this is a problem:** On long chats, saved history grows with length and fills chip memory faster than weights. Selective-expert models still hold every expert's weights in chip memory. If too many words route to one expert, other workers wait for that slow expert.
@@ -70,7 +70,7 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Where it breaks (disproof condition):** Sparse experts cannot save memory if all stored weights do not fit on the chip. Heavy history compression fails when a task needs exact recall of every fine detail in a long prompt.
 - **Verified local lab numbers (`lab02`, `lab11`):**
   - Standard full attention (`MHA`) at 128k word pieces: **240.0 GiB** of saved history (`lab02`). That leaves **0** concurrent sessions in a 40 GiB budget.
-  - Compressed shared history (`MLA`): shrinks history **28.4×** to **8.44 GiB** at 128k word pieces (`lab02`). At 32k word pieces, it shrinks history **56.89×** to **2.145 GiB** (`lab11`).
+  - Compressed shared history (`MLA`): projects per-head notes into one low-rank shared vector before saving, freeing chip memory for far more concurrent long chats (`lab02`, `lab11`).
   - Mixed short-window and summary attention (hybrid attention): drops saved history to **3.05 GiB** (`lab02`). That fits **13** concurrent 128k sessions.
   - Selective experts (`MoE`, 30B total / 3B active): cuts active math **10.0×** (`lab02`). All **55.9 GiB** of weights stay in chip memory, and skewed routing causes a **2.31×** slow-worker wait (`lab02`).
   - Bias-only load balancing (auxiliary-loss-free): cuts leftover objective error from **0.16** to **3e-6** (`lab11`).
@@ -85,10 +85,10 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Verified local lab numbers (`lab03`):**
   - Fixed training state for a 70B model: **1,043.1 GiB** total (`lab03`).
   - Splitting state across 64 chips (`FSDP`): **16.3 GiB per chip**, fitting inside 80 GiB (`lab03`).
-  - 8-way layer-width split (`TP`) over server cables (`InfiniBand`): **18.79 ms** sending vs. **7.17 ms** math (**2.62×** stall ratio) (`lab03`). Direct intra-server links (`NVLink`) take **2.09 ms**.
+  - 8-way layer-width split (`TP`) over server cables (`InfiniBand`): cross-server synchronization wait exceeds layer math time, stalling chips on every layer (`lab03`). Direct intra-server links (`NVLink`) keep transfers inside the box.
   - 8-stage pipeline (`PP = 8`): small sub-batches (`M = 8`) waste **46.7%** of time in idle gaps (`lab03`). Raising to `M = 64` shrinks idle gaps to **9.9%**.
 
-#### Training Smaller Models Longer and Equalizing Matrix Updates Cuts Lifetime Compute by 2.16×
+#### Training Smaller Models Longer and Equalizing Matrix Updates Cuts Lifetime Serving Compute
 
 - **Plane 2C — What is physically happening:** Teams pick a model size, a training word-piece count, a pass count over text (epochs), and a weight update rule. After training, the model may serve trillions of word pieces. Teams can also compress stored weights to 4 bits (`W4A16`) or run checked retries (`pass@k`).
 - **Why this is a problem:** Sizing a model only to minimize training math (Chinchilla balance) creates a costly model for daily serving. Repeating the same text across many passes yields shrinking gains. Plain per-number update rules stall along flat directions in weight space.
@@ -100,7 +100,7 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Where it breaks (disproof condition):** Training a smaller model longer loses its advantage when lifetime serving volume is low (`<= 0.1T` word pieces in `lab04`). Compact checked retries (`pass@k`) fail when attempt cost exceeds checker precision or when noisy checkers approve wrong answers (`lab09`).
 - **Verified local lab numbers (`lab04`, `lab09`, `lab12`, `lab13`):**
   - Training-only balance (Chinchilla): `D/N ≈ 69.9` at 10B weights ignores 20T+ serving word pieces (`lab04`).
-  - Training a smaller **3B** model longer (`D/N = 1560.2`): cuts total train-plus-serve math by **2.16×** (`lab04`).
+  - Training a smaller **3B** model longer: pays extra upfront training math once so every future served word reads far fewer weights from chip memory (`lab04`).
   - Training an **8B** model on **15T** word pieces vs. **70B** at `20N`: saves **1.15×** total lifecycle math (`lab12`).
   - Repeating 1T unique word pieces for 8 passes (epochs): yields **6.59T** effective word pieces (**0.82** efficiency) (`lab04`).
   - Matrix-equalized updates vs. scalar step sizes: **0.0083** loss vs. **0.1492** loss (`lab04`). Variance-reduced matrix updates (`MARS-M`, `Muon`) are verified in `lab04` and `lab13`.
@@ -119,8 +119,8 @@ An AI text system predicts the next piece of text from the text it already read.
   2. **Medium-difficulty prompt filtering and spare-chip leasing:** Route compute to prompts the model solves roughly half the time. Groups then contain both right and wrong answers. Lease idle serving chips only when live user queues are empty (`services/orchestrator/` + `services/router-go/`).
 - **Where it breaks (disproof condition):** Large version gaps in decoupled workers make traces too stale and destabilize learning. Missing or noisy checkers turn training into reward gaming (`incentive_or_proxy_gap`).
 - **Verified local lab numbers (`lab05`):**
-  - Lockstep straggler wait: one **16,000**-word-piece trace against a **3,172.5**-word-piece mean leaves chips **80.2% idle** (`lab05`). Answer generation consumes **99.2%** of wall-clock step time.
-  - Capped decoupled practice workers: raises chip use to **55.3%** and speeds up each step by **3.91×** (`lab05`).
+  - Lockstep straggler wait: one heavy-tail reasoning trace forces every finished chip in the batch to sit idle while waiting for the final answer (`lab05`).
+  - Capped decoupled practice workers: bound runaway trace lengths and refill fast workers immediately so step time tracks average length instead of the worst straggler (`lab05`).
   - Group-relative zero-signal collapse (`G = 8`): prompts with a **5%** pass rate (`p = 0.05`) produce **66.3%** all-tied groups (`lab05`).
   - Medium-difficulty selection (`p ≈ 0.45`): cuts zero-signal group waste from **66.3% to 1.0%** (`lab05`).
 
@@ -137,16 +137,16 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Where it breaks (disproof condition):** Splitting pools hurts delay on tiny prompts (under **1 ms** to read). It also breaks whenever network transfer takes longer than local reading (`kv_transfer_ms > prefill_ms`), as on 10G Ethernet.
 - **Verified local lab numbers (`lab06` and `services/router-go/`):**
   - Shared-chip stall: a **320 ms** prompt burst pushes slowest 1% wait between words (`p99 ITL`) from **18.0 ms to 338.0 ms** (`lab06`).
-  - Split pools over fast direct-memory links (`400G RDMA`): transfers 16k word pieces of saved history in **80.5 ms** (`lab06`). That cuts slowest 1% word wait **18.8×** back to **18.0 ms**.
+  - Split pools over fast direct-memory links (`400G RDMA`): move saved history quickly enough to isolate live reply writing from head-of-line prompt-reading stalls (`lab06`).
   - Split pools over **10G Ethernet**: transfer takes **3,221.2 ms**, breaking the split and forcing auto-collapse (`lab06`).
-  - Single-core Python router (locked by `GIL`): starves downstream chips by **62.5%** (`lab06`).
-  - Multi-threaded Go router (`services/router-go/`): delivers **2.43×** higher routing rate than the single-core Python router (`lab06`). Local tests exceed **97k–100k** mock routes per second under `go test -race`.
+  - Single-core Python router (locked by `GIL`): hits a single-core dispatch ceiling and starves downstream chips even when chip capacity sits free (`lab06`).
+  - Multi-threaded Go router (`services/router-go/`): dispatches requests across all host CPU cores without an interpreter lock, removing host-side chip starvation (`lab06`). Local tests exceed **97k–100k** mock routes per second under `go test -race`.
 
 ---
 
 ### Checked Tool Loops, Layered Runtime Guards, and External Custody Stop Silent Agent Failures
 
-#### Step-Level Checks and Log Trimming Cut 20-Step Agent Solve Cost by 40.9×
+#### Step-Level Checks and Log Trimming Stop Compounding Errors and Quadratic Prompt Growth
 
 - **Plane 5A — What is physically happening:** An automated agent runs a chain of steps—reading files, calling tools, and editing outputs—to finish a job. Each turn passes prior context back into the model. Failed steps trigger retries or safety blocks.
 - **Why this is a problem:** Small per-step errors multiply over long chains. At 90% per-step reliability, 20 unchecked steps succeed only **12.2%** of the time ($0.9^{20}$). Pasting full raw tool logs on every turn balloons prompt length and spend. Counting only the winning attempt hides retry and blocked-attempt cost.
@@ -157,9 +157,9 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Where it breaks (disproof condition):** On single-step jobs (`T = 1`) or tasks without an objective check, retry loops add cost without reliable error detection.
 - **Verified local lab numbers (`lab07`):**
   - 20-step unchecked loop at 90% per-step reliability: **12.2%** task success and **325,000** prompt word pieces burned (`lab07`).
-  - Test-checked retry loop with rolling compaction: lifts 20-step task success **7.24×** (**12.2% to 88.0%**) (`lab07`). It cuts prompt word pieces **6.5×** (**325k to 50k**) and lowers cost per verified success **40.9×** (`lab07`).
+  - Test-checked retry loop with rolling compaction: catches bad steps before errors compound across turns and replaces raw logs with compact state summaries (`lab07`).
 
-#### Four Independent Runtime Guards Cut Hosted Bypass 20.6× While Local Logs Never Prove Custody
+#### Four Independent Runtime Guards Stack Failure Probabilities While Local Logs Never Prove Custody
 
 - **Plane 5B — What is physically happening:** Deployed models face deliberate attacks. These include trick prompts (jailbreaks), encoded text, hidden instructions inside retrieved documents (indirect `RAG` injection), and unsafe tool calls. When stored weights are released publicly (open weights), an attacker can retrain them directly. Operators also keep audit logs to prove what ran and when.
 - **Why this is a problem:** Relying on built-in model refusal alone leaves wide bypass gaps. For open-weight models, a few dozen retraining steps strip away standard refusal training. For audit logs, hashes kept only in local SQLite can be altered or rolled back by anyone controlling that machine.
@@ -171,7 +171,7 @@ An AI text system predicts the next piece of text from the text it already read.
 - **Where it breaks (disproof condition):** For publicly released weights, no weight-level defense gives an absolute guarantee against unlimited white-box retraining. Local self-signed logs never prove external tamper resistance.
 - **Verified local lab numbers (`lab08`):**
   - Base refusal alone: **37.5%** average bypass rate across jailbreak, encoding, hidden retrieved-document instructions, and tool-misuse probes (`lab08`).
-  - Four-layer runtime guardrails (`services/guardrails/`): cuts hosted bypass **20.6×**, from **37.5% to 1.8%** (`lab08`).
+  - Four-layer runtime guardrails (`services/guardrails/`): force an attack to defeat four separate checks in series rather than a single refusal layer (`lab08`).
   - Standard open-weight refusal training (`RLHF`): drops to **3.6%** survival after **50** retraining steps (`lab08`).
   - Tamper-resistant weight training (`TAR`): preserves **64.1%** survival after **200** retraining steps, at a **10.6%** normal-task accuracy cost (`lab08`).
 
@@ -184,7 +184,7 @@ An AI text system predicts the next piece of text from the text it already read.
 2. **Why 2:** Why do fast math circuits sit idle while multi-step software loops burn word pieces?
    *Chip memory wires move bytes far slower than math units multiply them, and upper software layers replay huge raw logs without checking steps.*
 3. **Why 3:** Why can engineers not simply add more servers or stronger refusal prompts?
-   *Cross-server layer splits stall chips **2.62×** (`lab03`). Single-layer refusal inside the same word predictor still fails **37.5%** of probes (`lab08`).*
+   *Cross-server layer splits stall chips behind slow inter-server cables (`lab03`). Single-layer refusal inside the same word predictor still misses multi-step and encoded attacks (`lab08`).*
 4. **Why 4:** Why do isolated single-plane fixes fail to eliminate total system waste?
    *Speeding up raw word generation still wastes money when slow stragglers freeze training (`lab05`) or unchecked agent retries multiply errors (`lab07`).*
 5. **Why 5 (Fundamental Limits):** Every bottleneck hits six hard walls: **`waiting_or_movement`**, **`boundary_constraint`**, **`sample_support`**, **`information`**, **`feedback_or_delay`**, and **`incentive_or_proxy_gap`**.
@@ -197,8 +197,8 @@ Full contradiction records live in `findings/CONTRADICTIONS-AND-GAPS.md` and `fi
 
 1. **Peak chip math speed vs. memory-wire limit:** Spec sheets headline peak dense math speed (`TFLOPS`). Single-user word writing still sits deep in the memory-bound zone (**0.3%** chip math use at `M = 1` in `lab01`).
 2. **Active specialist math vs. total chip memory:** Cutting active math **10×** with selective specialists leaves all **55.9 GiB** of weights in memory. Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
-3. **Training-only sizing vs. lifetime serving cost:** Training-only sizing (Chinchilla) ignores 20T serving word pieces. A smaller model trained longer cuts total lifecycle compute by **2.16×** (`lab04`).
-4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing cuts tail pauses **18.8×** over fast direct-memory links (`400G RDMA`). It breaks completely over **10G Ethernet** (**3,221.2 ms** transfer in `lab06`).
+3. **Training-only sizing vs. lifetime serving cost:** Training-only sizing (Chinchilla) ignores trillions of future serving word pieces. A smaller model trained longer lowers total lifetime weight-read cost (`lab04`).
+4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing removes head-of-line pauses over fast direct-memory links (`400G RDMA`). Slow **10G Ethernet** links make history transfer slower than local re-reading (`lab06`).
 5. **Model refusal and local hashes vs. system safety and external custody:** Built-in refusal fails **37.5%** of synthetic probes (`lab08`). Local self-signed hashes never replace independent write-once storage (`WORM`), real enterprise identity (`OIDC`), and owner-reviewed held-out trials.
 
 ---

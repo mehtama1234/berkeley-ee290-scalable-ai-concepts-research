@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/context-engineering-and-harness-design.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "Strong harness gains on coding and software workflows (Anthropic Mar 2026, LangChain Feb 2026) do not prove that generic one-size-fits-all harnesses beat lightweight prompts on simple or unverifiable creative tasks.",
-    "source_sha256": "d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b"
+    "source_sha256": "3fae72383b750ac927208589007a892542e7fcd21b92c5e6e16119b3a8720127"
   },
   "challenge": "Objection: Doesn't running a verifier and retrying steps double my API bill? Check: At p=0.90 over 20 steps, open-loop succeeds only 12.2% of the time (~8 full failed runs per success), so paying ~15% extra for local checks cuts cost per successful task by >10x.",
   "transfer": {

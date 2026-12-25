@@ -41,13 +41,13 @@ Welcome. AetherStack solves one clear budget problem for enterprise AI teams. Ch
 1. **Why 1 — Rising Bills:** Model vendors cut per-word prices every quarter, yet monthly enterprise AI bills keep rising.
 2. **Why 2 — Silent Retries:** Multi-step software agents fail often when nobody checks intermediate work between steps.
 3. **Why 3 — Multiplying Error:** At 90% per-step reliability, a 20-step unchecked task finishes cleanly only **12.2%** of the time (`lab07`).
-4. **Why 4 — Re-Sending Raw Logs:** Failed runs restart from scratch and resend **325,000** raw tool log words, inflating verified solve cost **40.9×** (`lab07`).
+4. **Why 4 — Re-Sending Raw Logs:** Failed runs restart from scratch and resend **325,000** raw tool log words, multiplying total spend per verified solve (`lab07`).
 5. **Why 5 — Queue Blocking:** Mixing prompt reading with live replies stalls the slowest 1% of replies at **338 ms** instead of **18 ms** (`lab06`). That hits `waiting_or_movement` and `feedback_or_delay`.
 
 - **Direct Fix (`lab07`):** Adding automatic step checks and compact history raises 20-step completion from **12.2%** to **88.0%**.
 
 **Speaker Notes:**
-Buyers often ask why their AI bill grows even as word-piece prices fall. The physical cause is multiplying step error plus silent retry spend. When an AI agent runs twenty steps without automatic checks, a small error at each step compounds fast. Our offline lab shows completion drops to 12.2 percent. Teams then restart failed tasks and resend 325,000 raw log words. That unchecked loop costs 40.9 times more per finished answer than a checked workflow. Meanwhile, mixing heavy prompt reading with live replies freezes the slowest 1% of user replies at 338 milliseconds. Lower word prices cannot fix broken system control.
+Buyers often ask why their AI bill grows even as word-piece prices fall. The physical cause is multiplying step error plus silent retry spend. When an AI agent runs twenty steps without automatic checks, a small error at each step compounds fast. Our offline lab shows completion drops to 12.2 percent. Teams then restart failed tasks and resend 325,000 raw log words. That unchecked loop wastes most spend on failed runs instead of finished answers. Meanwhile, mixing heavy prompt reading with live replies freezes the slowest 1% of user replies at 338 milliseconds. Lower word prices cannot fix broken system control.
 
 ---
 
@@ -62,7 +62,7 @@ Buyers often ask why their AI bill grows even as word-piece prices fall. The phy
 6. **Incentive or Proxy Gap (`incentive_or_proxy_gap`):** Per-word billing hides retry waste, and base refusal filters allow **37.5%** bypass (`lab08`).
 
 **Why Single-Layer Tuning Wastes Budget:**
-- Buying faster AI chips cannot fix a **338 ms** serving queue stall or a **40.9×** agent retry loop.
+- Buying faster AI chips cannot fix a **338 ms** serving queue stall or an unchecked multi-step agent retry loop.
 - Real cost control requires one control plane that measures and bounds all six physical limits together.
 
 **Speaker Notes:**
@@ -89,20 +89,20 @@ AetherStack is not a slide concept. The repository contains four working referen
 
 ## Why Every Core Speedup Comes From Fixing One Physical Bottleneck
 
-**Six Deterministic Laptop Ratios (`python3 labs/run_all_labs.py`):**
-- **28.6×** slow main chip memory traffic cut via small-block on-chip attention (`lab01`).
-- **96.5%** saved chat note memory cut via shared compressed notes (`240.0 GiB -> 8.44 GiB`, `lab02`).
-- **3.91×** reasoning training step speedup by removing lockstep worker waits (`lab05`).
-- **18.8×** slowest-1% reply wait cut via split prompt-read and reply-write pools (`338 ms -> 18 ms`, `lab06`).
-- **40.9×** cost per verified solve cut via automatic step checks plus log compaction (`lab07`).
-- **20.6×** hosted safety bypass cut via four runtime safety checks (`37.5% -> 1.8%`, `lab08`).
+**Six Physical Bottlenecks Modeled Offline (`python3 labs/run_all_labs.py`):**
+- **On-Chip Attention Tiling (`lab01`):** Keeps small score blocks in fast chip memory (`SRAM`) instead of writing a `2.0 GiB` table to slow main memory.
+- **Shared Compressed Notes (`lab02`):** Shrinks a 128k-word saved chat cache from `240.0 GiB` down to `8.44 GiB` so multiple chats fit in chip memory.
+- **Independent Rollout Workers (`lab05`):** Caps long straggler answers (`16,000` words) and decouples rollout generation from weight updates so fast chips stay busy.
+- **Split Read/Write Pools (`lab06`):** Isolates heavy `320 ms` prompt reads from reply writes over fast `400G` links, keeping slowest-1% waits at `18 ms` instead of `338 ms`.
+- **Checked Step Harness (`lab07`):** Automatic step checks plus log compaction (`325,000 -> 50,000` words) lift 20-step completion from `12.2%` to `88.0%`.
+- **Layered Runtime Safety (`lab08`):** Four runtime safety checks catch attacks that bypass base model refusal, dropping synthetic bypass from `37.5%` to `1.8%`.
 
 **Open Formulas Beat Opaque Vendor Benchmarks:**
 - Any buyer or investor can run `python3 labs/run_all_labs.py` on a standard laptop with zero AI chips.
 - Every formula is open, deterministic, and separated from unverified live cluster claims.
 
 **Speaker Notes:**
-Before asking any enterprise for live cluster time, we prove the physical math in open, repeatable code. Anyone can run `python3 labs/run_all_labs.py` on a normal laptop in seconds. The thirteen Zero-GPU labs measure six major physical deltas. Small-block on-chip reads cut slow memory traffic by 28.6 times. Shared compressed notes cut long-chat memory by 96.5 percent. Capping slow straggler workers speeds training steps by 3.91 times. Splitting prompt reading from reply writing cuts worst-case reply wait by 18.8 times. Checked agent loops cut cost per finished task by 40.9 times. Four runtime safety checks cut bypass rates by 20.6 times.
+Before asking any enterprise for live cluster time, we prove the physical math in open, repeatable code. Anyone can run `python3 labs/run_all_labs.py` on a normal laptop in seconds. The thirteen Zero-GPU labs model six major physical bottlenecks. Small-block on-chip reads keep attention tiles in fast chip memory instead of slow main memory. Shared compressed notes shrink long-chat memory from 240 gigabytes down to 8.44 gigabytes. Capping slow straggler workers keeps reasoning chips from waiting on one long answer. Splitting prompt reading from reply writes stops heavy prompts from freezing active chats. Checked agent loops catch errors early and trim bulky tool logs. Four runtime safety checks catch attacks that slip past base refusal.
 
 ---
 
@@ -110,24 +110,24 @@ Before asking any enterprise for live cluster time, we prove the physical math i
 
 **Five-Plane Trajectory: Today -> 3–5 Years (Inline SVG Board):**
 - **Plane 1 — Silicon & Math Blocks:** 16-bit memory-bound chips -> 4-bit compact weights (`W4A16`) lifting interactive chip use from **21.7%** to **86.7%** (`lab09`).
-- **Plane 2 — Models & Saved Notes:** Dense full-history models -> sparse specialist layers with compressed saved chat notes (**56.9×** smaller, `lab11`).
+- **Plane 2 — Models & Saved Notes:** Dense full-history models -> sparse specialist layers with compressed saved chat notes (`2.145 GiB` at 32k words, `lab11`).
 - **Plane 3 — Training & Automatic Checks:** Human-rated text loops -> automatic answer checks and smaller models trained longer (`lab04`, `lab12`).
 - **Plane 4 — Serving Fabrics:** Mixed single-pool servers -> split prompt-read and reply-write pools linked by fast inter-server cables (`RDMA`, `lab06`).
 - **Plane 5 — Agent Control Planes:** Unchecked per-word chat wrappers -> outcome-billed harnesses with runtime safety and append-only custody (`lab07`, `lab08`).
 
 **Speaker Notes:**
-Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, compact 4-bit weights cut memory traffic fourfold and lift interactive chip use. On Plane 2, sparse specialist models and compressed saved chat notes shrink memory by more than fifty times. On Plane 3, automatic answer checks replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast inter-server cables. On Plane 5, buyers stop paying for raw word streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
+Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, compact 4-bit weights cut memory traffic fourfold and lift interactive chip use. On Plane 2, sparse specialist models and compressed saved chat notes shrink long-context memory dramatically. On Plane 3, automatic answer checks replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast inter-server cables. On Plane 5, buyers stop paying for raw word streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
 
 ---
 
 ## Five Buyer Wedges Where Neutral Control Beats Single-Vendor Clouds
 
 **Five Concrete Enterprise Buyer Wedges:**
-1. **Cross-Model Evaluation:** Score compact models plus retries against large models using real verified solve costs (`12.9×` gap in `lab09`).
+1. **Cross-Model Evaluation:** Score compact models plus retries against large models using real verified solve costs (`lab09`).
 2. **Neutral Retry-Cost Accounting:** Track exact spend per finished workflow across multiple model providers without vendor bias.
 3. **Tenant-Owned Audit Custody:** Keep append-only SHA-256 audit chains inside the buyer's own database and external signing keys (`KMS`).
 4. **Multi-Pool Serving Routers:** Run our Go router across mixed cloud and local chip pools to eliminate **338 ms** reply pauses.
-5. **Runtime Safety Sidecars:** Enforce one consistent safety policy across open-weight and hosted models (`20.6×` bypass drop in `lab08`).
+5. **Runtime Safety Sidecars:** Enforce one consistent safety policy across open-weight and hosted models (`37.5% -> 1.8%` synthetic bypass in `lab08`).
 
 **Model Vendors Profit From Raw Word Volume, Including Retries:**
 - Cloud model vendors earn revenue on raw word volume, including wasted retries.
@@ -141,8 +141,8 @@ Enterprise teams rarely want to replace their entire cloud stack on day one. The
 ## Why Compact Logs and Step Checks Collapse Cost per Verified Task
 
 **Cost Waterfall: Unchecked Loop vs. Verified Harness (Inline SVG — `lab07`):**
-- **Unchecked 20-Step Loop:** **325,000** raw prompt words × **12.2%** pass rate = heavy retry waste (**40.9×** higher cost per verified solve).
-- **Compact + Checked Harness:** **50,000** compacted words (**6.5×** smaller) × **88.0%** pass rate (**7.24×** higher) = **40.9×** lower cost per verified solve.
+- **Unchecked 20-Step Loop:** **325,000** raw prompt words × **12.2%** pass rate = most runs fail and restart with bloated raw logs.
+- **Compact + Checked Harness:** **50,000** compacted words × **88.0%** pass rate = catch errors early and keep context tight.
 
 **Open-Core Commercial Model (No Invented Pricing or Revenue):**
 - **Community Tier: Zero-Cost Proof on Any Laptop:** Free access to all Zero-GPU labs, plain guides, and local reference services.
@@ -150,7 +150,7 @@ Enterprise teams rarely want to replace their entire cloud stack on day one. The
 - **Commercial Alignment:** Pricing tracks verified workflow capacity and tenant compliance modules, never raw retry volume.
 
 **Speaker Notes:**
-This chart compares two ways to finish the same twenty-step task, using exact numbers from Lab 07. An unchecked loop sends 325,000 raw log words and succeeds only 12.2 percent of the time. Buyers pay over and over for failed attempts. Our checked harness shrinks logs to 50,000 words and verifies each step, raising completion to 88 percent. That cuts cost per verified solve by 40.9 times. Our commercial model follows an open-core path. Engineers adopt the free labs, guides, and local stack first. Enterprises later license database tenant row locks, external company sign-in, append-only logs, and production routing support.
+This chart compares two ways to finish the same twenty-step task, using exact inputs from Lab 07. An unchecked loop sends 325,000 raw log words and succeeds only 12.2 percent of the time. Buyers pay over and over for failed attempts. Our checked harness shrinks logs to 50,000 words and verifies each step, raising completion to 88 percent. Catching errors early and trimming raw logs eliminates compounding retry bills. Our commercial model follows an open-core path. Engineers adopt the free labs, guides, and local stack first. Enterprises later license database tenant row locks, external company sign-in, append-only logs, and production routing support.
 
 ---
 

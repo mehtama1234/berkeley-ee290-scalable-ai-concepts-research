@@ -1,7 +1,7 @@
 # Why One Endless Reasoning Answer Freezes an Entire Training Fleet — and How Capped Practice Fixes It
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9`
+- **Pinned Source SHA-256:** `0016495fb2009b1922a823ba24a99c8327e0a8e05a1bee2679c9d7ecc7818769`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **Plane:** Plane 3 — Training Models to Reason Without Waiting
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -49,14 +49,14 @@ Pinned evidence in `research/deep-surveys/posttraining-rlvr-and-reasoning-infere
 
 - **Rising reasoning-training share:** In DeepSeek-V3, post-training used about 0.2% of initial training compute (5,000 of 2.788 million chip-hours). In DeepSeek-V3.2, post-training compute **exceeded 10% of initial training cost**.
 - **Sandboxed practice gains:** NVIDIA Nemotron 3 Nano Omni pairs NeMo RL with NeMo Gym (group-compared updates). That setup raises OSWorld desktop-agent task accuracy from **11.1 to 47.4**.
-- **Slowest-draft idle math (`lab05`):** A 32-draft lockstep round averages **3,172.5** word pieces with one **16,000**-piece straggler. Chips sit **80.2%** idle, and draft writing consumes **99.2%** of step time.
-- **Length limits and continuous refilling (`lab05`):** Capping practice drafts at **4,096** word pieces lifts chip use to **55.3%**. That cap speeds up each round by **3.91x**. Teams also refill rounds continuously between serving engines (vLLM or SGLang) and trainers (FSDP).
+- **Slowest-draft idle math (`lab05`):** A 32-draft lockstep round averages **3,172.5** word pieces with one **16,000**-piece straggler. Finished chips sit idle waiting for that heavy-tail trace, and draft writing consumes **99.2%** of step time.
+- **Length limits and continuous refilling (`lab05`):** Capping practice drafts at **4,096** word pieces lifts chip use to **55.3%**. Step time then tracks typical draft lengths instead of one runaway straggler. Teams also refill rounds continuously between serving engines (vLLM or SGLang) and trainers (FSDP).
 - **Picking medium-difficulty problems (`lab05`):** With 8 drafts per prompt, overly hard prompts (5% pass rate) waste **66.3%** of groups on zero contrast. Picking medium-difficulty prompts (45% pass rate) cuts zero-contrast waste to **1.0%**.
 
 | Practice Strategy | Measured Effect (Source / `lab05`) | Concrete Tradeoff or Failure Mode |
 | :--- | :--- | :--- |
-| Lockstep uncapped practice | **80.2%** chip idle time; **99.2%** time spent writing drafts (`lab05`). | Simple to coordinate, but one 16,000-piece draft stalls the whole cluster. |
-| Length-capped / continuous refill | **3.91x** faster step time; **55.3%** chip use at 4,096 cap (`lab05`). | Needs live weight syncing between writers and trainers; caps may cut valid long proofs. |
+| Lockstep uncapped practice | Heavy-tail stragglers stall finished chips; **99.2%** time spent writing drafts (`lab05`). | Simple to coordinate, but one 16,000-piece draft stalls the whole cluster. |
+| Length-capped / continuous refill | Step time tracks typical draft length; **55.3%** chip use at 4,096 cap (`lab05`). | Needs live weight syncing between writers and trainers; caps may cut valid long proofs. |
 | Medium-difficulty prompt selection | Zero-contrast waste drops from **66.3%** (5% pass) to **1.0%** (45% pass) (`lab05`). | Requires ongoing difficulty tracking as the model improves over time. |
 | Automatic sandbox graders | Raises OSWorld score from **11.1 to 47.4** (`05-nemotron-nemo-rl-posttraining.md`). | Domains without fast, cheat-proof checkers fall back to noisy human-preference proxies. |
 
@@ -70,7 +70,7 @@ This diagnosis fails under two measurable conditions:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9`
+- **Pinned Source SHA-256:** `0016495fb2009b1922a823ba24a99c8327e0a8e05a1bee2679c9d7ecc7818769`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **What the source does not prove:** `lab05` is a deterministic offline timing model with fixed writing (60 word pieces/s) and update (12,000 word pieces/s) speeds. It is not a live cluster trace.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out benchmarks complete.

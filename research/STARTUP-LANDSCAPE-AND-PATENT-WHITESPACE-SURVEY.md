@@ -99,7 +99,7 @@ Almost every managed host still bills per raw input and output word piece. That 
 ### Reasoning Labs Replace Human Grading With Pass/Fail Checkers Only in Code and Math
 
 **Plane 3 — The Physical Problem:**
-Early post-training relied on humans ranking model replies. Human grading is slow, costly, and inconsistent on complex technical work. Automated pass/fail checkers fix grading noise, yet introduce a severe hardware stall. In lockstep training, all chips wait for the single longest reasoning answer to finish. In `lab05`, that waiting leaves training chips **80.2%** idle.
+Early post-training relied on humans ranking model replies. Human grading is slow, costly, and inconsistent on complex technical work. Automated pass/fail checkers fix grading noise, yet introduce a severe hardware stall. In lockstep training, all chips wait for the single longest reasoning answer to finish. In `lab05`, one heavy-tail reasoning trace freezes finished workers across the whole batch until the straggler ends.
 
 **Verified Labs & Startups:**
 - **OpenAI:** Trains reasoning models with automated verifiable tasks across math, software, and structured benchmarks.
@@ -151,7 +151,7 @@ Plane 5 tooling is deeply fragmented. Coding harnesses, observability logs, and 
 | :--- | :--- | :--- | :--- | :--- |
 | **Plane 1: Silicon & Compilers** | Cerebras Systems, Groq, SambaNova Systems, Etched, d-Matrix, Modular (`MAX`/`Mojo`) | Main memory (`HBM`) starves math cores (`0.3%` active use at batch 1, `lab01`) | Large on-chip `SRAM`, wafer-scale chips, fixed transformer `ASICs`, portable compilers | Hardware lock-in, compiler fragmentation, zero visibility into agent retry waste |
 | **Plane 2 & 4: Serving & Routing** | Fireworks AI, Together AI, Baseten, Modal, fal, DeepInfra, OpenRouter; vLLM, SGLang, NVIDIA Dynamo/NIXL, Mooncake, Splitwise, llm-d | `KV cache` hits `240.0 GiB` at 128K context (`lab02`); mixed serving hits `338 ms` tail waits (`lab06`) | Fast managed endpoints, compressed `KV caches`, split read/write GPU pools, multi-host routing | Per-token billing rewards retries; routing ignores verified completion and external audit custody |
-| **Plane 3: Post-Training & Verifiers** | OpenAI, Anthropic, DeepSeek, Scale AI, Prime Intellect | Human grading is slow and noisy; lockstep rollouts leave chips `80.2%` idle (`lab05`) | Automated math/code verifiers, `GRPO` updates, asynchronous rollout pools | Low-noise verifiers outside code/math; bounded staleness in async training |
+| **Plane 3: Post-Training & Verifiers** | OpenAI, Anthropic, DeepSeek, Scale AI, Prime Intellect | Human grading is slow and noisy; heavy-tail stragglers stall lockstep rollouts (`lab05`) | Automated math/code verifiers, `GRPO` updates, asynchronous rollout pools | Low-noise verifiers outside code/math; bounded staleness in async training |
 | **Plane 5: Harnesses, Evals & Safety** | Cursor, Cognition (Devin), Claude Code, Codex; Braintrust, Portkey, Langfuse; Lakera, Guardrails AI, Patronus AI | Unchecked 20-step loops succeed only `12.2%` (`lab07`); base refusal fails `37.5%` of probes (`lab08`) | Programmable harnesses, trace-to-eval logs, gateway rules, injection classifiers | Siloed tools miss cost-per-verified-task control, `SHA-256` pinning, and external `WORM`/`KMS` custody |
 
 ---

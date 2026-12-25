@@ -82,7 +82,7 @@ This market map organizes over twenty-five verified startups and open systems in
 - **Modular:** Unifies hardware compilation with MAX and Mojo; focuses on chip math code rather than agent budgets.
 
 **Cross-Plane Limit:**
-- Faster chips cut per-word compute time, yet cannot stop 40.9× agent retry loops or 338 ms queue stalls.
+- Faster chips cut per-word compute time, yet cannot stop unchecked agent retry loops or prompt-blocking queue stalls.
 
 **Speaker Notes:**
 Plane 1 startups attack the hardest physical wall in AI: slow memory wires feeding fast math units. Cerebras and Groq keep learned numbers inside fast on-chip memory to stream replies quickly. SambaNova and d-Matrix rethink chip memory layouts for reply serving. Etched burns transformer math directly into fixed single-purpose chips for raw speed. Modular builds a unified compiler layer to reduce lock-in to one chip vendor. Yet faster chips alone do not check multi-step agent accuracy or enforce tenant audit rules.
@@ -214,18 +214,18 @@ Five concrete white-space opportunities sit directly across plane boundaries. Fi
 ## Why Fixing Only One Layer Leaves Most Cost Behind
 
 **5-Whys Physical Proof (`python3 labs/run_all_labs.py`, Inline SVG):**
-- **Why 1 — Slow Memory Wires (`lab01`):** Small-block on-chip attention cuts slow main chip memory (`HBM`) reads **28.6×**.
-- **Why 2 — Full Saved Chat Notes (`lab02`):** Shared compressed notes cut saved chat note (`KV cache`) memory **96.5%** (`240.0 GiB → 8.44 GiB`).
-- **Why 3 — Lockstep Reasoning Waits (`lab05`):** Capping straggler workers speeds automatic answer-checked training (`RLVR`) **3.91×**.
-- **Why 4 — Shared-Chip Queue Stalls (`lab06`):** Split prompt-read and reply-write pools cut slowest-1% reply wait (`p99`) **18.8×** (`338 ms → 18 ms`).
-- **Why 5 — Unchecked Loops & Refusals (`lab07`, `lab08`):** Step checks plus compaction cut verified solve cost **40.9×**. Four runtime safety checks cut bypass **20.6×** (`37.5% → 1.8%`).
+- **Why 1 — Slow Memory Wires (`lab01`):** Small-block on-chip attention keeps score tiles in fast chip memory (`SRAM`) and skips writing `2.0 GiB` off chip.
+- **Why 2 — Full Saved Chat Notes (`lab02`):** Shared compressed notes shrink 128k-word chat memory from `240.0 GiB` down to `8.44 GiB`.
+- **Why 3 — Lockstep Reasoning Waits (`lab05`):** Capping long straggler answers and splitting rollout workers from weight updates stops fast chips from sitting idle.
+- **Why 4 — Shared-Chip Queue Stalls (`lab06`):** Splitting prompt-read and reply-write pools keeps heavy `320 ms` prompt bursts from freezing chats at `338 ms`.
+- **Why 5 — Unchecked Loops & Refusals (`lab07`, `lab08`):** Step checks and log compaction stop failed 20-step restarts. Four runtime safety checks drop synthetic bypass from `37.5%` to `1.8%`.
 
-**Faster Chips Cannot Stop 40.9× Agent Retry Loops:**
-- Optimizing only Plane 1 leaves a 40.9× agent retry leak and an 18.8× serving stall untouched.
-- Anyone can reproduce all six ratios on a standard laptop in seconds with zero AI chips.
+**Faster Chips Cannot Stop Unchecked Agent Retry Loops:**
+- Optimizing only Plane 1 leaves compounding agent retries and shared-chip queue stalls untouched.
+- Anyone can reproduce all five physical limits on a standard laptop in seconds with zero AI chips.
 
 **Speaker Notes:**
-Why does cross-plane control beat single-layer tuning? Our offline labs prove the physical math across every layer. Small-block on-chip math cuts slow main memory reads 28.6 times in lab01. Compressed saved notes cut chat memory 96.5 percent in lab02. Capping straggler workers speeds automatic answer-checked training 3.91 times in lab05. Splitting prompt reads from reply writes cuts slowest-1% reply waits 18.8 times in lab06. Step checks plus history compaction cut cost per verified solve 40.9 times in lab07. Four runtime safety checks cut safety bypasses 20.6 times in lab08.
+Why does cross-plane control beat single-layer tuning? Our offline labs trace the physical bottleneck at every layer. Small-block on-chip attention keeps score tiles in fast chip memory instead of slow main memory in lab01. Shared compressed notes shrink long-chat memory from 240 gigabytes to 8.44 gigabytes in lab02. Capping straggler answers stops lockstep reasoning chips from waiting on one long reply in lab05. Splitting prompt reads from reply writes stops heavy prompts from freezing active chats in lab06. Step checks plus history compaction stop full-log agent restarts in lab07. Four runtime safety checks catch attacks that bypass base refusal in lab08.
 
 ---
 
@@ -252,7 +252,7 @@ AetherStack turns those five white-space wedges into one clean control plane. It
    - Model labs sell their own words and face a direct conflict routing traffic to rival models.
    - Enterprises need a neutral broker that switches models and chips without rewriting policies.
 2. **Why not just buy faster silicon or cheaper model hosts?**
-   - Faster chips speed single words, yet `lab07` proves unchecked 20-step agents still waste 40.9× on retries.
+   - Faster chips speed single words, yet `lab07` shows unchecked 20-step agents still fail most runs and resend raw tool logs.
    - Real budget control requires coupling serving queues, step checks, and history compaction.
 3. **How do you handle patent risk from cloud giants?**
    - Crowded filings target single-chip interconnects and single-node saved-note tricks.
@@ -262,7 +262,7 @@ AetherStack turns those five white-space wedges into one clean control plane. It
    - Live cluster benchmarks, customer workloads, and independent security audits remain external partner gates.
 
 **Speaker Notes:**
-Investors and enterprise buyers always ask four direct questions. First, why will model labs not own this layer? Because single vendors do not want neutral routing to cheaper rivals. Second, why not buy faster chips? Because lab07 proves unchecked retries waste 40.9 times more than raw word savings. Third, what about patent risk? We map crowded single-layer filings clearly and require formal counsel review before commercial release. Fourth, what is real today? You can run our four services and thirteen labs locally right now.
+Investors and enterprise buyers always ask four direct questions. First, why will model labs not own this layer? Because single vendors do not want neutral routing to cheaper rivals. Second, why not buy faster chips? Because lab07 shows unchecked retries fail most multi-step runs and resend huge raw tool logs. Third, what about patent risk? We map crowded single-layer filings clearly and require formal counsel review before commercial release. Fourth, what is real today? You can run our four services and thirteen labs locally right now.
 
 ---
 

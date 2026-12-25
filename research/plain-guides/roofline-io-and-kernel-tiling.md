@@ -1,7 +1,7 @@
 # Why Fast AI Chips Spend Most of Their Time Waiting on Memory Wires, Not Doing Math
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
+- **Pinned Source SHA-256:** `03dfff02dbe86971113e845d34c46bfab0d51116d97ac9275632da01671e9a41`
 - **Verification Lab:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -53,15 +53,15 @@ Doing fewer math steps does not speed up a job that is already waiting on memory
 ### Three Real Changes That Keep Chip Math Circuits Fed
 
 - **Reuse Loaded Numbers:** In `labs/lab01_roofline_io_and_kernel_tiling.py`, an H100 chip needs **295.2** math steps per byte to stay busy. Running a 16-bit number-grid multiply on 1 request reaches only **0.3%** of peak speed. Grouping 1,024 requests together reaches **100.0%** because each loaded weight serves 1,024 answers.
-- **On-Chip Word Matching (FlashAttention):** The program splits score tables into small on-chip workblocks instead of writing them to slow main memory. It updates running row highs and totals on the fly, then recomputes scores during the learning pass. The math result matches exactly. In `labs/lab01_roofline_io_and_kernel_tiling.py`, this cuts slow main memory trips by **28.6x** at 32,768 word pieces.
-- **Overlapped Reads and Clean Counts (SonicMoE):** Specialist layers (Mixture-of-Experts) overlap memory reads with math to avoid pauses and save fewer middle results. Rounding each specialist's word-piece count to a hardware block size removes zero-padding waste. On H100 chips for a 7-billion-number specialist model, this cuts saved middle results by **45%** and reaches **1.86x** speed over ScatterMoE. On 64 H100 chips, it trains **213 billion** word pieces per day, matching **225 billion** on 96 H100 chips. On Blackwell chips, it adds **25%** forward and **15%** backward speedups over DeepGEMM. Under high sparsity, count rounding adds **1.16x** extra speedup. In `labs/lab01_roofline_io_and_kernel_tiling.py`, naive zero-padding wastes **43.3%** of math, and block-aligned rounding cuts that math by **1.77x**.
+- **On-Chip Word Matching (FlashAttention):** The program splits score tables into small on-chip workblocks instead of writing them to slow main memory. It updates running row highs and totals on the fly, then recomputes scores during the learning pass. The math result matches exactly. In `labs/lab01_roofline_io_and_kernel_tiling.py`, keeping quadratic 32,768-piece score tables on chip removes repeated trips across slow main memory wires.
+- **Overlapped Reads and Clean Counts (SonicMoE):** Specialist layers (Mixture-of-Experts) overlap memory reads with math to avoid pauses and save fewer middle results. Rounding each specialist's word-piece count to a hardware block size removes zero-padding waste. On H100 chips for a 7-billion-number specialist model, this cuts saved middle results by **45%** and reaches **1.86x** speed over ScatterMoE. On 64 H100 chips, it trains **213 billion** word pieces per day, matching **225 billion** on 96 H100 chips. On Blackwell chips, it adds **25%** forward and **15%** backward speedups over DeepGEMM. Under high sparsity, count rounding adds **1.16x** extra speedup. In `labs/lab01_roofline_io_and_kernel_tiling.py`, naive zero-padding wastes **43.3%** of grouped math, and block-aligned rounding eliminates those empty padded tiles.
 
 ### What Each Speedup Costs in Extra Work or Custom Code
 
 | Change Made | Measured Gain | Real Cost or Limit |
 | :--- | :--- | :--- |
 | Group many requests together | Lifts H100 usage from 0.3% (1 request) to 100.0% (1,024 requests) | Live single-user chat cannot wait to collect 1,024 requests without adding delay. |
-| Small on-chip workblocks (FlashAttention) | Cuts slow memory traffic 28.6x at 32,768 word pieces with exact math | Repeats score math during the learning pass instead of saving the big table. |
+| Small on-chip workblocks (FlashAttention) | Keeps quadratic 32,768-piece score tables on chip with exact math | Repeats score math during the learning pass instead of saving the big table. |
 | Overlapped reads and block rounding (SonicMoE) | Cuts saved middle data 45%; 1.86x H100 speed; 1.16x extra rounding gain | Requires custom chip programs and small routing adjustments for specialist groups. |
 
 ---
@@ -80,6 +80,6 @@ If splitting into small workblocks or recomputing scores still speeds up either 
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
+- **Pinned Source SHA-256:** `03dfff02dbe86971113e845d34c46bfab0d51116d97ac9275632da01671e9a41`
 - **Deterministic Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until a human completes Meaning Review and checks every claim on live hardware telemetry.

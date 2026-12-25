@@ -934,7 +934,7 @@
               <text x="24" y="36" font-size="11" font-weight="700" fill="var(--rust)">PLANE 1 · CHIP MATH</text>
               <text x="24" y="66" font-size="13" font-weight="700" fill="var(--ink)">Memory &amp; Blocks</text>
               <text x="24" y="88" font-size="11.5" fill="var(--ink-muted)">295 math steps / byte</text>
-              <text x="24" y="106" font-size="11.5" fill="var(--ink-muted)">28.6× less traffic</text>
+              <text x="24" y="106" font-size="11.5" fill="var(--ink-muted)">On-chip SRAM blocks</text>
               <text x="24" y="124" font-size="11.5" fill="var(--ink-muted)">98.5% block use</text>
               <rect x="24" y="148" width="136" height="24" rx="5" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="92" y="164" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab01 · lab10</text>
@@ -949,7 +949,7 @@
               <text x="204" y="66" font-size="13" font-weight="700" fill="var(--ink)">Notes, Split &amp; Cost</text>
               <text x="204" y="88" font-size="11.5" fill="var(--ink-muted)">240 → 3.05 GiB notes</text>
               <text x="204" y="106" font-size="11.5" fill="var(--ink-muted)">16.3 GiB / chip split</text>
-              <text x="204" y="124" font-size="11.5" fill="var(--ink-muted)">2.16× lifetime cut</text>
+              <text x="204" y="124" font-size="11.5" fill="var(--ink-muted)">Serving-first sizing</text>
               <rect x="204" y="148" width="136" height="24" rx="5" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="272" y="164" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab02–04,09,11–13</text>
 
@@ -961,8 +961,8 @@
               <rect x="372" y="34" width="160" height="12" fill="var(--roast-soft)" />
               <text x="384" y="36" font-size="11" font-weight="700" fill="var(--roast)">PLANE 3 · REASONING</text>
               <text x="384" y="66" font-size="13" font-weight="700" fill="var(--ink)">No-Wait Practice</text>
-              <text x="384" y="88" font-size="11.5" fill="var(--ink-muted)">80.2% lockstep idle</text>
-              <text x="384" y="106" font-size="11.5" fill="var(--ink-muted)">3.91× decoupled speed</text>
+              <text x="384" y="88" font-size="11.5" fill="var(--ink-muted)">Straggler barrier wall</text>
+              <text x="384" y="106" font-size="11.5" fill="var(--ink-muted)">Decoupled workers</text>
               <text x="384" y="124" font-size="11.5" fill="var(--ink-muted)">66.3% → 1.0% waste</text>
               <rect x="384" y="148" width="136" height="24" rx="5" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="452" y="164" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab05</text>
@@ -977,7 +977,7 @@
               <text x="564" y="66" font-size="13" font-weight="700" fill="var(--ink)">Split &amp; Routing</text>
               <text x="564" y="88" font-size="11.5" fill="var(--ink-muted)">338 → 18 ms word wait</text>
               <text x="564" y="106" font-size="11.5" fill="var(--ink-muted)">80.5 ms fast link</text>
-              <text x="564" y="124" font-size="11.5" fill="var(--ink-muted)">2.43× multi-core Go</text>
+              <text x="564" y="124" font-size="11.5" fill="var(--ink-muted)">Multi-core Go router</text>
               <rect x="564" y="148" width="136" height="24" rx="5" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="632" y="164" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab06 · router-go</text>
 
@@ -990,7 +990,7 @@
               <text x="744" y="36" font-size="11" font-weight="700" fill="var(--rust)">PLANE 5 · LOOPS</text>
               <text x="744" y="66" font-size="13" font-weight="700" fill="var(--ink)">Checks &amp; Safety</text>
               <text x="744" y="88" font-size="11.5" fill="var(--ink-muted)">12.2% → 88.0% ok</text>
-              <text x="744" y="106" font-size="11.5" fill="var(--ink-muted)">40.9× lower cost</text>
+              <text x="744" y="106" font-size="11.5" fill="var(--ink-muted)">Step checks + trimming</text>
               <text x="744" y="124" font-size="11.5" fill="var(--ink-muted)">37.5% → 1.8% bypass</text>
               <rect x="744" y="148" width="132" height="24" rx="5" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="810" y="164" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab07 · lab08</text>
@@ -1381,7 +1381,7 @@
         <div class="two-col">
           <div class="panel mechanism">
             <h4>Keeping Work Inside Fast On-Chip Scratch Memory Ends Slow Main-Memory Trips</h4>
-            <p><strong>Block-by-block fused attention (<code>FlashAttention</code>)</strong> loads small word blocks into fast on-chip scratch memory (SRAM). It updates a running max and total one block at a time, cutting main memory traffic <strong>28.6×</strong> (<code>lab01</code>). <strong>Block-aligned word rounding (<code>SonicMoE</code>)</strong> rounds specialist word counts to hardware block edges and overlaps memory loads. Block use rises from <strong>90.14% to 98.46%</strong>, activation memory drops <strong>45.0%</strong> (<code>lab10</code>), and grouped math drops <strong>1.77×</strong> (<code>lab01</code>).</p>
+            <p><strong>Block-by-block fused attention (<code>FlashAttention</code>)</strong> loads small word blocks into fast on-chip scratch memory (SRAM). It updates a running max and total one block at a time, avoiding repeated main-memory round trips (<code>lab01</code>). <strong>Block-aligned word rounding (<code>SonicMoE</code>)</strong> rounds specialist word counts to hardware block edges and overlaps memory loads. Block use rises from <strong>90.14% to 98.46%</strong>, activation memory drops <strong>45.0%</strong> (<code>lab10</code>), and grouped math stops multiplying dead zero-padded rows (<code>lab01</code>).</p>
           </div>
           <div class="panel break">
             <h4>Disproof Condition: Large Batches Already Fill Math Circuits</h4>
@@ -1407,7 +1407,7 @@
               <!-- Left Panel -->
               <rect x="10" y="10" width="420" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="36" font-size="13" font-weight="700" fill="var(--ink)">Active Math Circuits on H100 (16-Bit)</text>
-              <text x="28" y="54" font-size="10.5" fill="var(--ink-muted)">Balance: 295.2 steps/byte · Block attention: 28.6× less traffic</text>
+              <text x="28" y="54" font-size="10.5" fill="var(--ink-muted)">Balance: 295.2 steps/byte · SRAM blocks avoid HBM round trips</text>
 
               <text x="28" y="90" font-size="12" font-weight="600" fill="var(--ink)">One user, one word (batch 1)</text>
               <rect x="28" y="99" width="310" height="22" rx="5" fill="var(--surface-warm)" />
@@ -1448,8 +1448,8 @@
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Numbers (lab01, lab10)</strong>
-          <code>lab01</code>: H100 balance point = <strong>295.2</strong> math steps/byte · 1-word batch active = <strong>0.3%</strong> vs. 1,024-word batch = <strong>100.0%</strong> · 32k single-head basic score table = <strong>2.0 GiB</strong> · block attention main-memory traffic cut = <strong>28.6×</strong> · specialist padding waste = <strong>43.3%</strong> · aligned rounding math cut = <strong>1.77×</strong>. <code>lab10</code>: useful words = <strong>16,384</strong>, basic padded = <strong>18,176</strong> (<strong>9.86%</strong> waste), rounded = <strong>16,640</strong> · block use = <strong>90.14% → 98.46%</strong> · activation cut = <strong>45.0%</strong> (<code>550.0 MB/1,000 words</code>).
+          <strong class="ev-title">Pinned Lab Mechanics (lab01, lab10)</strong>
+          <code>lab01</code>: H100 balance point = <strong>295.2</strong> math steps/byte · 1-word batch active = <strong>0.3%</strong> vs. 1,024-word batch = <strong>100.0%</strong> · 32k single-head basic score table = <strong>2.0 GiB</strong> · on-chip SRAM blocks avoid repeated HBM round trips · specialist padding waste = <strong>43.3%</strong> · aligned rounding removes zero-padded rows. <code>lab10</code>: useful words = <strong>16,384</strong>, basic padded = <strong>18,176</strong> (<strong>9.86%</strong> waste), rounded = <strong>16,640</strong> · block use = <strong>90.14% → 98.46%</strong> · activation cut = <strong>45.0%</strong> (<code>550.0 MB/1,000 words</code>).
         </div>
       </section>
 
@@ -1501,7 +1501,7 @@
           <div class="two-col">
             <div class="panel mechanism">
               <h4>Shared Compressed Notes Reclaim Chip Memory and Bias Balancing Ends Specialist Crowding</h4>
-              <p><strong>Compressed shared notes (<code>MLA</code>)</strong> pack each word into one compact shared vector and rebuild per-head values during math. That shrinks 128k notes <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> users in <code>lab02</code>) and 32k notes <strong>56.89×</strong> (<code>2.145 GiB</code> in <code>lab11</code>). <strong>Mixed-layer attention (<code>Hybrid</code>)</strong> drops 128k notes to <strong>3.05 GiB</strong> (<strong>13</strong> users). <strong>Bias-only balancing</strong> adjusts routing offsets without distorting weights, cutting residual error from <strong>0.16 to 3e-6</strong> (<code>lab11</code>).</p>
+              <p><strong>Compressed shared notes (<code>MLA</code>)</strong> pack each word into one compact low-rank vector and rebuild per-head values during math. That shrinks 128k notes from <code>240.0</code> to <code>8.44 GiB</code> (<strong>4</strong> users in <code>lab02</code>) and 32k notes from <code>122.0</code> to <code>2.145 GiB</code> (<code>lab11</code>). <strong>Mixed-layer attention (<code>Hybrid</code>)</strong> drops 128k notes to <strong>3.05 GiB</strong> (<strong>13</strong> users). <strong>Bias-only balancing</strong> adjusts routing offsets without distorting weights, cutting residual error from <strong>0.16 to 3e-6</strong> (<code>lab11</code>).</p>
             </div>
             <div class="panel break">
               <h4>Disproof Condition: Short Prompts and Sudden Topic Spikes Limit Gains</h4>
@@ -1567,12 +1567,12 @@
           </div>
 
           <h4>Cross-Server Layer Splits Spend Longer Waiting on Cables Than Doing Math</h4>
-          <p>Keeping a full copy on every chip needs <strong>1,043.1 GiB</strong> and overflows 80 GiB (<code>lab03</code>). Splitting individual layers across 8 chips requires adding partial sums on every layer. Inside one server over fast internal links, that exchange takes <strong>2.09 ms</strong> against <strong>7.17 ms</strong> of layer math. Across separate servers over slower cables, it jumps to <strong>18.79 ms</strong>. That <strong>2.62×</strong> stall leaves chips waiting over twice as long as they compute. Meanwhile, 8 sequential stages with 8 work chunks leave chips <strong>46.7%</strong> idle.</p>
+          <p>Keeping a full copy on every chip needs <strong>1,043.1 GiB</strong> and overflows 80 GiB (<code>lab03</code>). Splitting individual layers across 8 chips requires adding partial sums on every layer. Inside one server over fast internal links, that exchange stays short (<strong>2.09 ms</strong> against <strong>7.17 ms</strong> of layer math) so chips stay compute-busy. Across separate servers over slower cables, it jumps to <strong>18.79 ms</strong>, stalling every step behind cable traffic. Meanwhile, 8 sequential stages with 8 work chunks leave chips <strong>46.7%</strong> idle.</p>
 
           <h4>5-Whys Chain: Optical Server Cables Cannot Hide Per-Layer Sum Exchanges</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why 1 — Why does splitting one layer across servers slow training down?</strong> Cross-server 8-chip communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer math (<code>2.62×</code> stall).</li>
+              <li><strong>Why 1 — Why does splitting one layer across servers slow training down?</strong> Cross-server 8-chip communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer math, stalling every step.</li>
               <li><strong>Why 2 — Why must layer splitting communicate on every single layer?</strong> Each split matrix multiply produces partial sums that must be added across all chips before the next layer can start.</li>
               <li><strong>Why 3 — Why not avoid layer splitting with a full copy on every chip?</strong> Static 70-billion-weight training tables take <strong>1,043.1 GiB</strong>, over 13× larger than an 80 GiB chip.</li>
               <li><strong>Why 4 — Why are cables between servers slower than wires inside one server?</strong> Cross-rack optical cables and switches have fewer parallel lanes and higher signal delay than short copper traces inside one server box.</li>
@@ -1602,12 +1602,12 @@
           </div>
 
           <h4>Training-Only Sizing Ignores Serving Traffic While Full-Precision Weights Starve Interactive Replies</h4>
-          <p>At target error <code>2.05</code> (<code>lab04</code>), training-only sizing picks a <strong>10.0B</strong> model (<code>69.9</code> words/weight). Over 20 trillion served words, an over-trained <strong>3.0B</strong> model (<code>1,560.2</code> words/weight) cuts total lifetime compute <strong>2.16×</strong>. In <code>lab12</code>, an 8B model trained on 15 trillion words cuts lifetime compute <strong>1.15×</strong> versus a training-balanced 70B model. Serving share drops from <code>32.26%</code> to <code>4.26%</code> at matched proxy error (<code>1.9485</code> vs. <code>1.9366</code>). Repeating 1 trillion unique words for 8 passes yields only <strong>6.59 trillion</strong> effective words (<strong>0.82</strong> efficiency in <code>lab04</code>). Scalar updates stall at <strong>0.1492</strong> error versus <strong>0.0083</strong> for equalized matrix updates (<code>lab04</code>). Noisy updates finish at <strong>0.5494</strong> vs. <strong>0.5361</strong> for <strong>MARS-M</strong> (<code>lab13</code>), while 16-bit weights leave 64 users at <strong>21.7%</strong> math use (<code>lab09</code>).</p>
+          <p>At target error <code>2.05</code> (<code>lab04</code>), training-only sizing picks a <strong>10.0B</strong> model (<code>69.9</code> words/weight). Over 20 trillion served words, reading fewer weights per reply makes an over-trained <strong>3.0B</strong> model (<code>1,560.2</code> words/weight) burn far less total compute. In <code>lab12</code>, an 8B model trained on 15 trillion words drops serving share from <code>32.26%</code> to <code>4.26%</code> versus a 70B model. Both reach nearly matched proxy error (<code>1.9485</code> vs. <code>1.9366</code>). Repeating 1 trillion unique words for 8 passes yields only <strong>6.59 trillion</strong> effective words (<strong>0.82</strong> efficiency in <code>lab04</code>). Scalar updates stall at <strong>0.1492</strong> error versus <strong>0.0083</strong> for equalized matrix updates (<code>lab04</code>). Noisy updates finish at <strong>0.5494</strong> vs. <strong>0.5361</strong> for <strong>MARS-M</strong> (<code>lab13</code>), while 16-bit weights leave 64 users at <strong>21.7%</strong> math use (<code>lab09</code>).</p>
 
           <h4>5-Whys Chain: Finite Unique Data, Uneven Curvature, and Memory Caps Govern Lifetime Cost</h4>
           <div class="whys-chain">
             <ol>
-              <li><strong>Why 1 — Why do teams train 3B–8B models far past 20 word pieces per weight?</strong> Per-word serving math and memory traffic scale with model size, saving <strong>1.15×–2.16×</strong> total lifetime compute over trillions of served words (<code>lab04</code>, <code>lab12</code>).</li>
+              <li><strong>Why 1 — Why do teams train 3B–8B models far past 20 word pieces per weight?</strong> Per-word serving math and memory reads scale with model size, so smaller models cut total lifetime compute over trillions of replies (<code>lab04</code>, <code>lab12</code>).</li>
               <li><strong>Why 2 — Why can teams not loop the same text archive forever?</strong> Repeated passes yield shrinking marginal novelty (<code>6.59T</code> effective from <code>8T</code> seen in <code>lab04</code>).</li>
               <li><strong>Why 3 — Why do single-step-size updates stall during long training runs?</strong> Steep error directions force a tiny global step size that slows progress along flat directions (<code>0.1492</code> vs. <code>0.0083</code>).</li>
               <li><strong>Why 4 — Why pair 4-bit stored weights (<code>W4A16</code>) with compact multi-try search?</strong> Cutting weight bytes 4× drops H100 balance batch from <strong>295.2 → 73.8</strong>, raising 64-user math use from <strong>21.7% → 86.7%</strong> (<code>lab09</code>).</li>
@@ -1618,7 +1618,7 @@
           <div class="two-col">
             <div class="panel mechanism">
               <h4>Serving-First Sizing, Matrix Updates, and Compact Weights Cut Lifetime Compute</h4>
-              <p><strong>Lifetime-aware over-training</strong> pays extra upfront training once to cut weight reads across trillions of replies. <strong>Equalized and variance-reduced matrix updates (<code>Muon</code>, <code>MARS-M</code>)</strong> scale steps evenly across directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>4-bit weights plus checked 8-try search</strong> lifts 64-user math use to <strong>86.7%</strong>. Under clean checking, 8 compact tries reach <strong>92.8%</strong> vs. <strong>62.0%</strong> for one large try (<strong>12.9×</strong> modeled cost/success in <code>lab09</code>).</p>
+              <p><strong>Lifetime-aware over-training</strong> pays extra upfront training once to cut weight reads across trillions of replies. <strong>Equalized and variance-reduced matrix updates (<code>Muon</code>, <code>MARS-M</code>)</strong> scale steps evenly across directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>4-bit weights plus checked 8-try search</strong> lifts 64-user math use to <strong>86.7%</strong>. Under clean checking, 8 compact tries reach <strong>92.8%</strong> vs. <strong>62.0%</strong> for one large try (<code>lab09</code>).</p>
             </div>
             <div class="panel break">
               <h4>Disproof Condition: Low Serving Traffic or Noisy Checkers Reverse Over-Training Gains</h4>
@@ -1630,8 +1630,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-title">Cross-Server Layer Splits Stall 2.62× While 4-Bit Weights Lift 64-User Math Use to 86.7%</div>
-                <div class="chart-sub">Left: Cross-server layer splits stall 2.62× behind math; 64 chunks shrink stage gaps to 9.9%. Right: 4-bit weights lift 64-user math use 4× and smaller models cut lifetime compute (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>).</div>
+                <div class="chart-title">Cross-Server Layer Splits Stall Behind Cables While 4-Bit Weights Lift 64-User Math Use to 86.7%</div>
+                <div class="chart-sub">Left: Splitting layers across servers stalls every step behind cable traffic; 64 chunks shrink stage gaps to 9.9%. Right: 4-bit weights lift 64-user math use 4× and smaller models cut serving reads (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>).</div>
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-dot rust"></span>Stall / High Cost</span>
@@ -1652,11 +1652,11 @@
 
                 <text x="24" y="126" font-size="11.5" font-weight="600" fill="var(--ink)">Fast link inside one server (NVLink)</text>
                 <rect x="24" y="133" width="25" height="18" rx="4" fill="var(--espresso)" />
-                <text x="57" y="146" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">2.09 ms (fits inside math)</text>
+                <text x="57" y="146" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">2.09 ms (compute-busy)</text>
 
                 <text x="24" y="168" font-size="11.5" font-weight="600" fill="var(--ink)">Slow cable between servers (InfiniBand)</text>
                 <rect x="24" y="175" width="220" height="18" rx="4" fill="var(--rust)" />
-                <text x="252" y="188" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rust)">18.79 ms (2.62× stall)</text>
+                <text x="252" y="188" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rust)">18.79 ms (cable stall)</text>
 
                 <line x1="24" y1="205" x2="416" y2="205" stroke="var(--border)" />
                 <text x="24" y="224" font-size="11.5" font-weight="600" fill="var(--ink)">8-Stage Idle Gap (small vs. larger chunks)</text>
@@ -1668,7 +1668,7 @@
                 <!-- Right Panel -->
                 <rect x="448" y="10" width="424" height="258" rx="10" fill="var(--surface)" stroke="var(--border)" />
                 <text x="464" y="36" font-size="13" font-weight="700" fill="var(--ink)">4-Bit Weights &amp; Lifetime Compute Savings</text>
-                <text x="464" y="54" font-size="11" fill="var(--ink-muted)">lab09 (64 users) · lab12 (serving share) · lab04 (2.16× total cut)</text>
+                <text x="464" y="54" font-size="11" fill="var(--ink-muted)">lab09 (64 users) · lab12 (serving share) · lab04 (serving-first)</text>
 
                 <text x="464" y="84" font-size="11.5" font-weight="600" fill="var(--ink)">64-User Active Math: 16-Bit → 4-Bit (lab09)</text>
                 <rect x="464" y="92" width="320" height="18" rx="4" fill="var(--surface-warm)" />
@@ -1685,17 +1685,17 @@
                 <text x="632" y="193" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rust)">70B standard: 32.26%</text>
 
                 <rect x="464" y="204" width="22" height="18" rx="4" fill="var(--espresso)" />
-                <text x="494" y="217" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">8B over-trained: 4.26% (1.15× total cut)</text>
+                <text x="494" y="217" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">8B over-trained: 4.26% serving share</text>
 
                 <rect x="464" y="234" width="392" height="24" rx="5" fill="var(--surface-warm)" />
-                <text x="660" y="250" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab04: 3B cuts 2.16× · lab13: MARS-M 0.5361 vs 0.5494</text>
+                <text x="660" y="250" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink)">lab04: 3B beats 10B at 20T · lab13: MARS-M 0.5361 vs 0.5494</text>
               </g>
             </svg>
           </div>
 
           <div class="evidence-strip">
-            <strong class="ev-title">Pinned Lab Numbers (lab02, lab03, lab04, lab09, lab11, lab12, lab13)</strong>
-            <code>lab02/11</code>: 128k saved notes = <strong>240.0 → 8.44 → 3.05 GiB</strong>; 32k compressed = <strong>56.89×</strong>; bias-only error = <strong>0.16 → 3e-6</strong>. <code>lab03</code>: 64-chip split = <strong>16.3 GiB/chip</strong>; inside server = <strong>2.09 ms</strong> vs. cross-server = <strong>18.79 ms</strong>; 8-stage gap = <strong>46.7% → 9.9%</strong>. <code>lab04/12</code>: lifetime cut = <strong>2.16×</strong> (3B vs 10B) &amp; <strong>1.15×</strong> (8B vs 70B); 8-pass text efficiency = <strong>0.82</strong> (<code>6.59T</code>). <code>lab09/13</code>: 4-bit 64-user math = <strong>21.7% → 86.7%</strong>; compact 8-try = <strong>92.8%</strong> (<strong>60.3%</strong> under noise); MARS-M = <strong>0.5361</strong> vs. <strong>0.5494</strong>.
+            <strong class="ev-title">Pinned Lab Mechanics (lab02, lab03, lab04, lab09, lab11, lab12, lab13)</strong>
+            <code>lab02/11</code>: 128k saved notes = <strong>240.0 → 8.44 → 3.05 GiB</strong>; 32k MLA = <strong>122.0 → 2.145 GiB</strong>; bias-only error = <strong>0.16 → 3e-6</strong>. <code>lab03</code>: 64-chip split = <strong>16.3 GiB/chip</strong>; inside server = <strong>2.09 ms</strong> vs. cross-server = <strong>18.79 ms</strong>; 8-stage gap = <strong>46.7% → 9.9%</strong>. <code>lab04/12</code>: serving-first sizing shifts optimum to <strong>3.0B</strong> (vs. 10B) &amp; <strong>8B</strong> (vs. 70B); 8-pass text efficiency = <strong>0.82</strong> (<code>6.59T</code>). <code>lab09/13</code>: 4-bit 64-user math = <strong>21.7% → 86.7%</strong>; compact 8-try = <strong>92.8%</strong> (<strong>60.3%</strong> under noise); MARS-M = <strong>0.5361</strong> vs. <strong>0.5494</strong>.
           </div>
         </div>
       </section>
@@ -1727,12 +1727,12 @@
         </div>
 
         <h4>One Long Straggler Freezes the Whole Cluster While All-Right or All-Wrong Groups Teach Nothing</h4>
-        <p>In <code>lab05</code>, the average practice answer finishes at <strong>3,172.5 word pieces</strong>, while the longest answer (<strong>straggler</strong>) runs to <strong>16,000 word pieces</strong>. Holding a shared barrier leaves chips <strong>80.2% idle</strong>, and writing practice answers takes <strong>99.2%</strong> of step wall-clock time. Simultaneously, on very hard questions (5% pass rate), all 8 tries fail together <strong>66.3%</strong> of the time, producing zero pass/fail contrast and zero weight update. Speeding up update math barely helps (0.8% of step time), and pushing harder questions increases zero-contrast waste.</p>
+        <p>In <code>lab05</code>, the average practice answer finishes at <strong>3,172.5 word pieces</strong>, while the longest runaway trace stretches to <strong>16,000 word pieces</strong>. Holding a shared barrier forces every chip to wait on that single straggler, while writing practice answers consumes <strong>99.2%</strong> of step wall-clock time. Simultaneously, on very hard questions (5% pass rate), all 8 tries fail together <strong>66.3%</strong> of the time, producing zero pass/fail contrast and zero weight update. Speeding up update math barely helps (0.8% of step time), and pushing harder questions increases zero-contrast waste.</p>
 
         <h4>5-Whys Chain: Heavy-Tailed Answers and End-Only Tests Stall Lockstep Clusters</h4>
         <div class="whys-chain">
           <ol>
-            <li><strong>Why 1 — Why do lockstep reasoning chips sit 80.2% idle?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-word-piece</strong> answer while average answers end at <strong>3,172.5 word pieces</strong> (<code>lab05</code>).</li>
+            <li><strong>Why 1 — Why do lockstep reasoning chips sit idle most of the step?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-word-piece</strong> answer while average answers end at <strong>3,172.5 word pieces</strong> (<code>lab05</code>).</li>
             <li><strong>Why 2 — Why do reasoning answers vary so wildly in length?</strong> Multi-step search, code writing, and backtracking produce heavy-tailed lengths 5×–10× longer than typical answers.</li>
             <li><strong>Why 3 — Why do very hard questions (5% pass rate) stall learning?</strong> Group-compared updates require pass/fail contrast inside the group; when all 8 tries fail (<strong>66.3%</strong> of groups), the update is zero.</li>
             <li><strong>Why 4 — Why can the system not grade each word during writing?</strong> Automated tests (unit tests, math solvers) only run after a complete candidate answer finishes.</li>
@@ -1743,7 +1743,7 @@
         <div class="two-col">
           <div class="panel mechanism">
             <h4>Decoupling Practice From Weight Updates Ends Barrier Waits and Mid-Difficulty Selection Ends Zero-Signal Groups</h4>
-            <p><strong>Length-capped and decoupled practice engines</strong> remove the global barrier wait, lifting active chip use to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty question selection</strong> routes compute near a 45% pass rate, cutting zero-update group waste from <strong>66.3% to 1.0%</strong>. Off-peak chip leasing also uses idle serving chips when live queues are empty.</p>
+            <p><strong>Length-capped and decoupled practice engines</strong> cap runaway lengths and decouple generation from weight updates, eliminating the global barrier stall (<code>lab05</code>). <strong>Mid-difficulty question selection</strong> routes compute near a 45% pass rate, cutting zero-update group waste from <strong>66.3% to 1.0%</strong>. Off-peak chip leasing also uses idle serving chips when live queues are empty.</p>
           </div>
           <div class="panel break">
             <h4>Disproof Condition: Stale Weights or Loophole Tests Break Decoupled Gains</h4>
@@ -1755,8 +1755,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Decoupling 16k Stragglers Speeds Steps 3.91× and Mid-Difficulty Routing Cuts Group Waste to 1.0%</div>
-              <div class="chart-sub">Writing answers takes 99.2% of step time; removing the 16k barrier gives a 3.91× speedup and mid-difficulty questions cut wasted groups to 1.0% (<code>lab05</code>).</div>
+              <div class="chart-title">Decoupling 16k Stragglers Eliminates Barrier Stalls and Mid-Difficulty Routing Cuts Group Waste to 1.0%</div>
+              <div class="chart-sub">Writing answers takes 99.2% of step time; capping runaway traces and decoupling workers removes the 16k barrier while mid-difficulty questions cut wasted groups to 1.0% (<code>lab05</code>).</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot espresso"></span>Active Work / Low Waste</span>
@@ -1768,7 +1768,7 @@
               <!-- Left Panel -->
               <rect x="8" y="8" width="478" height="234" rx="10" fill="var(--surface)" stroke="var(--border)" />
               <text x="24" y="34" font-size="13" font-weight="700" fill="var(--ink)">Lockstep Barrier Idle Time (lab05)</text>
-              <text x="24" y="52" font-size="11" fill="var(--ink-muted)">Average answer: 3,173 words · Longest straggler: 16,000 words · 80.2% idle</text>
+              <text x="24" y="52" font-size="11" fill="var(--ink-muted)">Average answer: 3,173 words · Longest straggler: 16,000 words · barrier stall</text>
 
               <text x="24" y="84" font-size="11.5" font-weight="600" fill="var(--ink)">Chip 1</text>
               <rect x="96" y="70" width="68" height="18" rx="4" fill="var(--espresso)" />
@@ -1789,7 +1789,7 @@
 
               <line x1="442" y1="64" x2="442" y2="180" stroke="var(--ink)" stroke-width="2" />
               <rect x="24" y="194" width="444" height="32" rx="6" fill="var(--espresso-soft)" stroke="var(--espresso)" stroke-width="1" />
-              <text x="246" y="214" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Capped (4k) / Decoupled: 55.3% active · 3.91× faster</text>
+              <text x="246" y="214" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Capped (4k) + Decoupled: No Global Barrier Stall</text>
 
               <!-- Right Panel -->
               <rect x="502" y="8" width="370" height="234" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -1812,8 +1812,8 @@
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Numbers (lab05)</strong>
-          Average answer = <strong>3,172.5 word pieces</strong> · Longest straggler = <strong>16,000 word pieces</strong> · Lockstep idle = <strong>80.2%</strong> · Answer-writing share of step time = <strong>99.2%</strong> · Capped 4k active use = <strong>55.3%</strong> · Step speedup = <strong>3.91×</strong> · 8-try zero-update group waste = <strong>66.3%</strong> (5% pass rate) vs. <strong>1.0%</strong> (45% pass rate).
+          <strong class="ev-title">Pinned Lab Mechanics (lab05)</strong>
+          Average answer = <strong>3,172.5 word pieces</strong> · Longest straggler = <strong>16,000 word pieces</strong> · Lockstep barrier stalls finished chips · Answer-writing share of step time = <strong>99.2%</strong> · Capped 4k + decoupled workers remove barrier wait · 8-try zero-update group waste = <strong>66.3%</strong> (5% pass rate) vs. <strong>1.0%</strong> (45% pass rate).
         </div>
       </section>
 
@@ -1844,7 +1844,7 @@
         </div>
 
         <h4>Shared Chips Stall Every Active Reply While Single-Core Routers Starve Downstream Chips</h4>
-        <p>Sharing one chip between prompt reading and reply writing stalls active users during a 320 ms prompt burst. Slowest 1% word wait (<strong>p99 ITL</strong>) spikes from <strong>18.0 ms to 338.0 ms</strong> (<code>lab06</code>). Yet splitting over standard 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k saved-note block. That is over 10× slower than recomputing the 320 ms prompt locally. Separately, a single-core Python router (locked by Python's <strong>GIL</strong>) starves downstream graphics chips by <strong>62.5%</strong> even when chip pools are fast.</p>
+        <p>Sharing one chip between prompt reading and reply writing stalls active users during a 320 ms prompt burst. Slowest 1% word wait (<strong>p99 ITL</strong>) spikes from <strong>18.0 ms to 338.0 ms</strong> (<code>lab06</code>). Yet splitting over standard 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k saved-note block. That is over 10× slower than recomputing the 320 ms prompt locally. Separately, a single-core Python router (locked by Python's <strong>GIL</strong>) serializes concurrent requests onto one core and starves downstream graphics chips even when chip pools are fast.</p>
 
         <h4>5-Whys Chain: Head-of-Line Queuing, Cable Caps, and CPU Locks Govern Tail Latency</h4>
         <div class="whys-chain">
@@ -1852,7 +1852,7 @@
             <li><strong>Why 1 — Why does one long prompt spike other users' slowest 1% word wait to 338.0 ms?</strong> Prompt reading and reply writing share one chip queue, so a 320 ms prompt burst blocks every reply step behind it (<code>lab06</code>).</li>
             <li><strong>Why 2 — Why do prompt reading and reply writing clash on one chip?</strong> Prompt reading fills math circuits with thousands of words at once, while reply writing runs one word at a time and needs tight millisecond spacing.</li>
             <li><strong>Why 3 — Why does splitting fail on 10G Ethernet?</strong> Sending the <strong>4.03 GB</strong> saved-note block takes <strong>3,221.2 ms</strong>—slower than recomputing the 320 ms prompt locally.</li>
-            <li><strong>Why 4 — Why do chips sit 62.5% starved behind a Python router?</strong> Python's single-core lock (GIL) serializes concurrent network parsing, prefix lookups, and scheduling onto one CPU core.</li>
+            <li><strong>Why 4 — Why do chips sit starved behind a Python router?</strong> Python's single-core lock (GIL) serializes concurrent network parsing, prefix lookups, and scheduling onto one CPU core.</li>
             <li><strong>Why 5 (Fundamental Limits — <code>waiting_or_movement</code> &amp; <code>boundary_constraint</code>):</strong> Head-of-line queuing, network byte transport, single-core CPU lock contention, and cable speed caps.</li>
           </ol>
         </div>
@@ -1860,7 +1860,7 @@
         <div class="two-col">
           <div class="panel mechanism">
             <h4>Fast-Link Split Pools Keep Replies Smooth and Multi-Core Routing Keeps Chips Fed</h4>
-            <p>Over a fast <strong>400G RDMA</strong> link, shipping the 4.03 GB note block takes <strong>80.5 ms</strong> (&lt; 320 ms prompt read). Dedicated reply chips hold p99 word wait at <strong>18.0 ms</strong> (<strong>18.8×</strong> cut in <code>lab06</code>). When live checks detect a slow link, the router auto-collapses to shared mode. Moving routing, preemption, tracing, and shadow copies into multi-core Go (<code>services/router-go/</code>) lifts throughput <strong>2.43×</strong> (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
+            <p>Over a fast <strong>400G RDMA</strong> link, shipping the 4.03 GB note block takes <strong>80.5 ms</strong> (&lt; 320 ms prompt read). Separate read and write pools isolate both workloads, holding p99 reply wait at <strong>18.0 ms</strong> instead of freezing at <strong>338.0 ms</strong> (<code>lab06</code>). When live checks detect a slow link, the router auto-collapses to shared mode. Moving routing, preemption, tracing, and shadow copies into multi-core Go (<code>services/router-go/</code>) removes GIL serialization (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
           </div>
           <div class="panel break">
             <h4>Disproof Condition: Slow Cables and Sub-Millisecond Prompts Erase Split Gains</h4>
@@ -1869,8 +1869,8 @@
         </div>
 
         <div class="evidence-strip">
-          <strong class="ev-title">Pinned Lab Numbers (lab06)</strong>
-          Shared slowest 1% word wait = <strong>338.0 ms</strong> vs. Split = <strong>18.0 ms</strong> (<strong>18.8×</strong> cut) · 16,000-word saved notes = <strong>4.03 GB</strong> · 400G link = <strong>80.5 ms</strong> vs. 10G cable = <strong>3,221.2 ms</strong> · Single-core router chip starvation = <strong>62.5%</strong> · Multi-core Go throughput gain = <strong>2.43×</strong>.
+          <strong class="ev-title">Pinned Lab Mechanics (lab06)</strong>
+          Shared slowest 1% word wait = <strong>338.0 ms</strong> vs. Split pools = <strong>18.0 ms</strong> (isolated read/write pools) · 16,000-word saved notes = <strong>4.03 GB</strong> · 400G link = <strong>80.5 ms</strong> vs. 10G cable = <strong>3,221.2 ms</strong> · Single-core Python GIL starves downstream chips; multi-core Go removes CPU serialization.
         </div>
       </section>
 
@@ -1921,7 +1921,7 @@
           <div class="two-col">
             <div class="panel mechanism">
               <h4>Test-Checked Local Retries Stop Error Compounding and State Summaries Shrink Prompt Growth</h4>
-              <p><strong>Test-checked local retry loops</strong> catch errors before they spread, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured state summaries</strong> cut prompt volume <strong>6.5×</strong> (<strong>325,000 → 50,000</strong> word pieces). Combined, cost per verified success drops <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> tracks full retry plus blocked spend with 95% Wilson confidence bounds and automatic rollback triggers.</p>
+              <p><strong>Test-checked local retry loops</strong> catch errors before they spread, lifting 20-step success from <strong>12.2% to 88.0%</strong>. <strong>Structured state summaries</strong> trim prompt volume from <strong>325,000 down to 50,000</strong> word pieces. Together, step checks and log trimming eliminate compounding retry spend (<code>lab07</code>). <code>shadow_evaluator.py</code> tracks full retry plus blocked spend with 95% Wilson confidence bounds and automatic rollback triggers.</p>
             </div>
             <div class="panel break">
               <h4>Disproof Condition: Single-Step or Unverifiable Tasks Gain Nothing From Retries</h4>
@@ -1956,7 +1956,7 @@
           <div class="two-col">
             <div class="panel mechanism">
               <h4>External Runtime Layers Block Tool Bypass While Tamper-Hardened Weights Resist Fine-Tuning</h4>
-              <p><strong>Four-layer runtime safety checks (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, retrieved-document quarantine, and strict tool allowlists to cut hosted bypass <strong>20.6×</strong> (<strong>37.5% → 1.8%</strong>). For open weights, <strong>tamper-resistant training (<code>TAR</code>)</strong> preserves <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> normal-task accuracy cost (<code>lab08</code>). <strong>External write-once storage (<code>WORM</code>) &amp; independent key signing (<code>KMS</code>)</strong> enforce append-only custody once provisioned.</p>
+              <p><strong>Four-layer runtime safety checks (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, retrieved-document quarantine, and strict tool allowlists. Multi-stage checks close single-point bypasses from <strong>37.5% down to 1.8%</strong>. For open weights, <strong>tamper-resistant training (<code>TAR</code>)</strong> preserves <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> normal-task accuracy cost (<code>lab08</code>). <strong>External write-once storage (<code>WORM</code>) &amp; independent key signing (<code>KMS</code>)</strong> enforce append-only custody once provisioned.</p>
             </div>
             <div class="panel break">
               <h4>Disproof Condition: Full Retraining and Unprovisioned Custody Remain Open Risks</h4>
@@ -1968,8 +1968,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-title">Split Serving Cuts Pauses 18.8×, Checked Loops Cut Cost 40.9×, and Layered Safety Cuts Bypass 20.6×</div>
-                <div class="chart-sub">Three measured system multipliers across Plane 4 and Plane 5: word-wait reduction (<code>lab06</code>), cost-per-success cut (<code>lab07</code>), and hosted bypass reduction (<code>lab08</code>).</div>
+                <div class="chart-title">Split Serving Isolates Pauses, Step Checks Stop Retry Tax, and Layered Defense Closes Bypasses</div>
+                <div class="chart-sub">Three physical fixes across Plane 4 and Plane 5: isolated read/write pools (<code>lab06</code>), step-checked log trimming (<code>lab07</code>), and multi-stage safety layers (<code>lab08</code>).</div>
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-dot rust"></span>Baseline Problem</span>
@@ -1989,14 +1989,14 @@
 
                 <text x="24" y="112" font-size="11.5" font-weight="600" fill="var(--ink)">Split pools (fast 400G link)</text>
                 <rect x="24" y="120" width="14" height="18" rx="3" fill="var(--espresso)" />
-                <text x="46" y="133" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">18.0 ms (18.8× faster)</text>
+                <text x="46" y="133" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">18.0 ms (isolated pools)</text>
 
                 <line x1="24" y1="152" x2="270" y2="152" stroke="var(--border)" />
                 <text x="24" y="170" font-size="10.5" fill="var(--ink-muted)">Moving 4.03 GB saved notes:</text>
                 <text x="24" y="190" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">400G link: 80.5 ms (fits)</text>
                 <text x="24" y="208" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rust)">10G cable: 3,221.2 ms (breaks)</text>
                 <rect x="24" y="220" width="246" height="24" rx="5" fill="var(--surface-warm)" />
-                <text x="147" y="236" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">Multi-core Go: 2.43× throughput</text>
+                <text x="147" y="236" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">Multi-core Go: no GIL lock</text>
 
                 <!-- Card 2: Plane 5A -->
                 <rect x="301" y="10" width="278" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -2015,9 +2015,9 @@
                 <line x1="317" y1="152" x2="563" y2="152" stroke="var(--border)" />
                 <text x="317" y="170" font-size="10.5" fill="var(--ink-muted)">20-step prompt volume:</text>
                 <text x="317" y="190" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rust)">Raw logs: 325,000 words</text>
-                <text x="317" y="208" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Trimmed: 50,000 (6.5× less)</text>
+                <text x="317" y="208" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Trimmed: 50,000 words</text>
                 <rect x="317" y="220" width="246" height="24" rx="5" fill="var(--surface-warm)" />
-                <text x="440" y="236" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">Cost/Success: 40.9× lower</text>
+                <text x="440" y="236" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">Stops compounding retry tax</text>
 
                 <!-- Card 3: Plane 5B -->
                 <rect x="594" y="10" width="278" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -2044,8 +2044,8 @@
           </div>
 
           <div class="evidence-strip">
-            <strong class="ev-title">Pinned Lab Numbers (lab07, lab08)</strong>
-            <code>lab07</code>: 20 steps at 90% → <strong>12.2%</strong> unchecked vs. <strong>88.0%</strong> verified (<strong>7.24×</strong>); prompt words <strong>325,000 → 50,000</strong> (<strong>6.5×</strong>); cost per verified success = <strong>40.9×</strong> lower. <code>lab08</code>: hosted bypass <strong>37.5% → 1.8%</strong> (<strong>20.6×</strong> risk cut); open-weight standard survival (50 steps) = <strong>3.6%</strong> vs. hardened (200 steps) = <strong>64.1%</strong> at <strong>10.6%</strong> normal-task accuracy cost.
+            <strong class="ev-title">Pinned Lab Mechanics (lab07, lab08)</strong>
+            <code>lab07</code>: 20 steps at 90% → <strong>12.2%</strong> unchecked (<code>0.90^20</code>) vs. <strong>88.0%</strong> verified; prompt words <strong>325,000 → 50,000</strong>; step checks plus log trimming eliminate compounding retry spend. <code>lab08</code>: hosted bypass <strong>37.5% → 1.8%</strong> via 4-layer runtime checks; open-weight standard survival (50 steps) = <strong>3.6%</strong> vs. hardened (200 steps) = <strong>64.1%</strong> at <strong>10.6%</strong> normal-task accuracy cost.
           </div>
         </div>
       </section>
@@ -2086,32 +2086,32 @@
               <tr>
                 <td><strong>Plane 2B</strong></td>
                 <td>"Split every layer across all cluster servers."</td>
-                <td>8-chip layer splits across servers take <strong>18.79 ms</strong> vs. <strong>7.17 ms</strong> math (<strong>2.62×</strong> stall); inside one server takes <strong>2.09 ms</strong> (<code>lab03</code>).</td>
+                <td>8-chip layer splits across servers take <strong>18.79 ms</strong> vs. <strong>7.17 ms</strong> math and stall every step; inside one server takes <strong>2.09 ms</strong> (<code>lab03</code>).</td>
                 <td>Keep layer splits inside one server; divide training tables across servers (<strong>16.3 GiB/chip</strong>); feed 64 work chunks into 8 stages (<strong>9.9%</strong> idle).</td>
               </tr>
               <tr>
                 <td><strong>Plane 2C</strong></td>
                 <td>"20 words per weight is always the right training recipe."</td>
-                <td>Over 20 trillion served words, smaller models trained on more text cut lifetime compute <strong>2.16×</strong> (<code>lab04</code>) and <strong>1.15×</strong> (<code>lab12</code>).</td>
+                <td>Over 20 trillion served words, smaller models trained on more text load far fewer weight bytes per reply (<code>lab04</code>, <code>lab12</code>).</td>
                 <td>Size models for total lifetime compute (training plus serving), unless lifetime serving volume stays <code>&lt;= 0.1 trillion</code> words.</td>
               </tr>
               <tr>
                 <td><strong>Plane 3</strong></td>
                 <td>"Harder reasoning questions always train stronger models."</td>
-                <td>Lockstep training leaves chips <strong>80.2%</strong> idle on 16k stragglers; 5%-pass questions waste <strong>66.3%</strong> of 8-try groups (<code>lab05</code>).</td>
-                <td>Cap/decouple practice answers (<strong>3.91×</strong> speedup) and schedule mid-difficulty questions near a 45% pass rate (<strong>1.0%</strong> waste).</td>
+                <td>Lockstep training stalls every chip behind 16k stragglers; 5%-pass questions waste <strong>66.3%</strong> of 8-try groups (<code>lab05</code>).</td>
+                <td>Cap runaway lengths, decouple practice workers from weight updates, and schedule mid-difficulty questions near a 45% pass rate (<strong>1.0%</strong> waste).</td>
               </tr>
               <tr>
                 <td><strong>Plane 4</strong></td>
                 <td>"Always split prompt reading and reply writing everywhere."</td>
-                <td>Cuts slowest 1% word wait <strong>18.8×</strong> over 400G links (<strong>80.5 ms</strong>), yet breaks on 10G cables (<strong>3,221.2 ms</strong>); single-core Python starves <strong>62.5%</strong> (<code>lab06</code>).</td>
+                <td>Separate read/write pools isolate reply wait at <strong>18.0 ms</strong> over 400G links (<strong>80.5 ms</strong>), yet break on 10G cables (<strong>3,221.2 ms</strong>); single-core Python starves chips (<code>lab06</code>).</td>
                 <td>Split only when note transfer time is shorter than prompt-read time; auto-collapse on slow cables; route in multi-core Go.</td>
               </tr>
               <tr>
                 <td><strong>Plane 5</strong></td>
                 <td>"Built-in refusals, raw logs, and local hashes are production-ready."</td>
-                <td>20-step unchecked loops fail <strong>87.8%</strong> (<code>lab07</code>), base refusal has <strong>37.5%</strong> bypass (<code>lab08</code>), local hashes lack independent custody.</td>
-                <td>Combine test-checked retries + log trimming (<strong>40.9×</strong>), 4-layer safety checks (<strong>20.6×</strong>), and independent write-once custody.</td>
+                <td>20-step unchecked loops fail <strong>87.8%</strong> (<code>lab07</code>), base refusal leaks <strong>37.5%</strong> (<code>lab08</code>), local hashes lack independent custody.</td>
+                <td>Combine test-checked retries with log trimming to stop retry tax, 4-layer safety checks to close bypasses, and independent write-once custody.</td>
               </tr>
             </tbody>
           </table>
@@ -2137,11 +2137,11 @@
 
         <h3>Memory Compression, Checkable Training, and Outcome Billing Become Standard Over 3–5 Years</h3>
         <ul>
-          <li><strong>Plane 1 (Chip Math &amp; Memory).</strong> Today, H100 chips require <strong>295.2 ops/byte</strong>. Block attention cuts main memory trips <strong>28.6×</strong> (<code>lab01</code>). Over 2026–2031, 4-bit stored weights (<code>FP4</code> / <code>W4A16</code>) cut the batch wall <strong>4×</strong> to <strong>73.8</strong> word pieces (<code>lab09</code>). Stacked memory and block compilers shrink padding waste (<strong>43.3%</strong> in <code>lab01</code>; <strong>9.86%</strong> in <code>lab10</code>).</li>
-          <li><strong>Plane 2 (Sparse Models &amp; Parallelism).</strong> Compressed saved notes (<code>MLA</code>) cut 128k chat memory <strong>96.5%</strong> (<code>lab02</code>). Sixty-four-way table splitting (<code>FSDP</code>) holds <strong>16.3 GiB/chip</strong> (<code>lab03</code>). Over 2026–2031, ultra-sparse routing, compressed notes, optical rack links, and serving-first sizing (<strong>2.16×</strong> in <code>lab04</code>) become standard.</li>
-          <li><strong>Plane 3 (Checkable-Answer Training).</strong> Lockstep reasoning runs leave chips <strong>80.2%</strong> idle on 16,000-word stragglers (<code>lab05</code>). Async pools deliver a <strong>3.91×</strong> speedup. Mid-difficulty routing cuts zero-contrast waste from <strong>66.3%</strong> to <strong>1.0%</strong> (<code>lab05</code>). Over 2026–2031, automated checkers expand into spreadsheets, database queries, hardware design, and formal proofs.</li>
-          <li><strong>Plane 4 (Split-Phase Serving).</strong> Splitting prompt-reading and word-writing pools cuts slowest 1% wait <strong>18.8×</strong> on 400G links (<code>lab06</code>). That drops tail wait from <strong>338.0 ms</strong> to <strong>18.0 ms</strong>. Over 2026–2031, split pools, shared note caches, and multi-core routers (fixing <strong>62.5%</strong> starvation) become standard.</li>
-          <li><strong>Plane 5 (Task Harness, Cost &amp; Safety).</strong> Step checks plus log trimming cut cost per verified success <strong>40.9×</strong> (<code>lab07</code>). Four-layer runtime safety cuts hosted bypass <strong>20.6×</strong> (<code>lab08</code>). Over 2026–2031, contracts shift to verified solved tasks. Automated trimming, runtime safety sidecars, and tenant-owned <code>WORM</code> / <code>KMS</code> custody become mandatory.</li>
+          <li><strong>Plane 1 (Chip Math &amp; Memory).</strong> Today, H100 math circuits outrun main memory at <strong>295.2 ops/byte</strong>, so on-chip workblocks must avoid repeated round trips (<code>lab01</code>). Over 2026–2031, 4-bit stored weights (<code>FP4</code> / <code>W4A16</code>) cut the batch wall <strong>4×</strong> to <strong>73.8</strong> word pieces (<code>lab09</code>). Stacked memory and block compilers shrink padding waste (<strong>43.3%</strong> in <code>lab01</code>; <strong>9.86%</strong> in <code>lab10</code>).</li>
+          <li><strong>Plane 2 (Sparse Models &amp; Parallelism).</strong> Low-rank compressed notes (<code>MLA</code>) shrink 128k chat storage from <code>240.0</code> to <code>8.44 GiB</code> (<code>lab02</code>). Sixty-four-way table splitting (<code>FSDP</code>) holds <strong>16.3 GiB/chip</strong> (<code>lab03</code>). Over 2026–2031, ultra-sparse routing, compressed notes, optical rack links, and serving-first sizing (<code>lab04</code>) become standard.</li>
+          <li><strong>Plane 3 (Checkable-Answer Training).</strong> Lockstep reasoning runs stall every chip behind 16,000-word stragglers (<code>lab05</code>). Capping runaway lengths and decoupling workers removes the barrier stall. Mid-difficulty routing cuts zero-contrast waste from <strong>66.3%</strong> to <strong>1.0%</strong> (<code>lab05</code>). Over 2026–2031, automated checkers expand into spreadsheets, database queries, hardware design, and formal proofs.</li>
+          <li><strong>Plane 4 (Split-Phase Serving).</strong> Separate prompt-reading and reply-writing pools isolate tail wait on 400G links (<code>lab06</code>). That drops slowest 1% wait from <strong>338.0 ms</strong> to <strong>18.0 ms</strong>. Over 2026–2031, split pools, shared note caches, and multi-core routers (eliminating GIL starvation) become standard.</li>
+          <li><strong>Plane 5 (Task Harness, Cost &amp; Safety).</strong> Step checks plus log trimming eliminate compounding retry spend (<code>lab07</code>). Multi-stage runtime safety closes single-point refusal bypasses from <strong>37.5%</strong> to <strong>1.8%</strong> (<code>lab08</code>). Over 2026–2031, contracts shift to verified solved tasks. Automated trimming, runtime safety sidecars, and tenant-owned <code>WORM</code> / <code>KMS</code> custody become mandatory.</li>
         </ul>
 
         <!-- SVG CHART 12: 3-5 Year Bottleneck Shifts -->
@@ -2177,7 +2177,7 @@
               <text x="28" y="81" font-size="12" font-weight="700" fill="var(--ink)">Plane 1</text>
               <text x="28" y="98" font-size="10.5" fill="var(--ink-muted)">Chip Math &amp; Memory</text>
               <text x="188" y="81" font-size="11" font-weight="600" fill="var(--rust)">295.2 ops/byte wall; 0.3% active</text>
-              <text x="188" y="98" font-size="10.5" fill="var(--ink-muted)">28.6× HBM cut via tiling (lab01)</text>
+              <text x="188" y="98" font-size="10.5" fill="var(--ink-muted)">SRAM blocks avoid HBM trips (lab01)</text>
               <text x="430" y="81" font-size="11" font-weight="600" fill="var(--espresso)">FP4/4-bit weights (73.8 batch wall)</text>
               <text x="430" y="98" font-size="10.5" fill="var(--ink-muted)">On-chip memory stacking + block kernels</text>
               <text x="732" y="89" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
@@ -2186,10 +2186,10 @@
               <rect x="16" y="122" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="147" font-size="12" font-weight="700" fill="var(--ink)">Plane 2</text>
               <text x="28" y="164" font-size="10.5" fill="var(--ink-muted)">Sparse &amp; Parallel</text>
-              <text x="188" y="147" font-size="11" font-weight="600" fill="var(--rust)">240 GiB KV; 2.62× cluster stall</text>
-              <text x="188" y="164" font-size="10.5" fill="var(--ink-muted)">16.3 GiB/chip FSDP; 2.16× sizing</text>
+              <text x="188" y="147" font-size="11" font-weight="600" fill="var(--rust)">240 GiB KV; cross-box TP stall</text>
+              <text x="188" y="164" font-size="10.5" fill="var(--ink-muted)">16.3 GiB/chip FSDP; serving-first</text>
               <text x="430" y="147" font-size="11" font-weight="600" fill="var(--espresso)">Ultra-sparse MoE + MLA/hybrid notes</text>
-              <text x="430" y="164" font-size="10.5" fill="var(--ink-muted)">96.5% KV cut + optical rack links</text>
+              <text x="430" y="164" font-size="10.5" fill="var(--ink-muted)">Low-rank KV + optical rack links</text>
               <text x="732" y="148" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">boundary_constraint</text>
               <text x="732" y="164" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">sample_support</text>
 
@@ -2197,9 +2197,9 @@
               <rect x="16" y="188" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="213" font-size="12" font-weight="700" fill="var(--ink)">Plane 3</text>
               <text x="28" y="230" font-size="10.5" fill="var(--ink-muted)">Checkable Training</text>
-              <text x="188" y="213" font-size="11" font-weight="600" fill="var(--rust)">80.2% idle on 16k stragglers</text>
+              <text x="188" y="213" font-size="11" font-weight="600" fill="var(--rust)">Lockstep stall on 16k stragglers</text>
               <text x="188" y="230" font-size="10.5" fill="var(--ink-muted)">66.3% zero-contrast waste (lab05)</text>
-              <text x="430" y="213" font-size="11" font-weight="600" fill="var(--espresso)">Async worker pools (3.91× faster)</text>
+              <text x="430" y="213" font-size="11" font-weight="600" fill="var(--espresso)">Capped + decoupled worker pools</text>
               <text x="430" y="230" font-size="10.5" fill="var(--ink-muted)">Checkers for SQL, sheets, EDA, proofs</text>
               <text x="732" y="214" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">feedback_or_delay</text>
               <text x="732" y="230" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
@@ -2208,9 +2208,9 @@
               <rect x="16" y="254" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="279" font-size="12" font-weight="700" fill="var(--ink)">Plane 4</text>
               <text x="28" y="296" font-size="10.5" fill="var(--ink-muted)">Split-Phase Serving</text>
-              <text x="188" y="279" font-size="11" font-weight="600" fill="var(--rust)">338 ms p99 wait; 62.5% GIL starve</text>
+              <text x="188" y="279" font-size="11" font-weight="600" fill="var(--rust)">338 ms p99 wait; GIL CPU stall</text>
               <text x="188" y="296" font-size="10.5" fill="var(--ink-muted)">10G breaks split at 3,221 ms (lab06)</text>
-              <text x="430" y="279" font-size="11" font-weight="600" fill="var(--espresso)">Standard split pools (18.8× wait cut)</text>
+              <text x="430" y="279" font-size="11" font-weight="600" fill="var(--espresso)">Isolated read/write pools (18 ms)</text>
               <text x="430" y="296" font-size="10.5" fill="var(--ink-muted)">Shared KV caches + multi-core routing</text>
               <text x="732" y="280" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
               <text x="732" y="296" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">boundary_constraint</text>
@@ -2221,8 +2221,8 @@
               <text x="28" y="362" font-size="10.5" fill="var(--ink-muted)">Harness &amp; Safety</text>
               <text x="188" y="345" font-size="11" font-weight="600" fill="var(--rust)">87.8% 20-step fail; 37.5% bypass</text>
               <text x="188" y="362" font-size="10.5" fill="var(--ink-muted)">Raw logs burn 325k words (lab07/08)</text>
-              <text x="430" y="345" font-size="11" font-weight="600" fill="var(--espresso)">Verified-task billing (40.9× cost cut)</text>
-              <text x="430" y="362" font-size="10.5" fill="var(--ink-muted)">20.6× safety sidecars + WORM/KMS</text>
+              <text x="430" y="345" font-size="11" font-weight="600" fill="var(--espresso)">Verified-task billing + log trimming</text>
+              <text x="430" y="362" font-size="10.5" fill="var(--ink-muted)">4-layer safety sidecars + WORM/KMS</text>
               <text x="732" y="346" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">feedback_or_delay</text>
               <text x="732" y="362" font-size="10.5" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">incentive_proxy_gap</text>
             </g>
@@ -2237,7 +2237,7 @@
             <ul>
               <li><strong>Retries multiplying bills:</strong> Unchecked 20-step loops fail <strong>87.8%</strong> of runs and replay <strong>325,000 word pieces</strong> (<code>lab07</code>).</li>
               <li><strong>Memory-bound idle chips:</strong> Small-batch 16-bit decoding leaves <strong>99.7%</strong> (batch 1) to <strong>78.3%</strong> (batch 64) of math idle (<code>lab01</code>, <code>lab09</code>).</li>
-              <li><strong>Tail-latency timeouts:</strong> Shared chips push slowest 1% wait to <strong>338.0 ms</strong>, and single-core routers starve <strong>62.5%</strong> of chips (<code>lab06</code>).</li>
+              <li><strong>Tail-latency timeouts:</strong> Shared chips push slowest 1% wait to <strong>338.0 ms</strong>, and single-core routers serialize requests and starve chips (<code>lab06</code>).</li>
               <li><strong>Unverified agent edits:</strong> Base refusal fails <strong>37.5%</strong> of synthetic attack probes across hidden document text and tools (<code>lab08</code>).</li>
             </ul>
           </div>
@@ -2255,14 +2255,14 @@
         <div class="evidence-strip" style="margin-bottom: 20px;">
           <strong class="ev-title">Business Model Shift: Per-Token Billing → Per-Verified-Outcome Billing</strong>
           <code>Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate</code><br />
-          Cutting raw token price by <strong>20%</strong> lowers total spend by only <strong>1.25×</strong>. On the 20-step workflow in <code>lab07</code>, step checks (<strong>7.24×</strong> success gain) plus log trimming (<strong>6.5×</strong> fewer prompt words) cut cost per verified outcome by <strong>40.9×</strong>.
+          In a 20-step workflow (<code>lab07</code>), even <strong>90%</strong> per-step reliability compounds into frequent full-run failures (<code>0.90^20 = 12.2%</code>), inflating spend far beyond raw word prices. Cutting token price by <strong>20%</strong> barely dents that retry tax, whereas step checks (<strong>12.2% → 88.0%</strong>) plus log trimming (<strong>325,000 → 50,000</strong> words) stop wasted retries.
         </div>
 
         <!-- SVG CHART 13: Commercial Value Map -->
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Step Checks and Log Trimming Cut Cost per Outcome 40.9× vs. 1.25× From a 20% Token Discount</div>
+              <div class="chart-title">Step Checks and Log Trimming Stop Compounding Retry Tax Far Better Than a 20% Token Discount</div>
               <div class="chart-sub">Why neutral software fixing retries, idle silicon, tail stalls, and audit custody outperforms raw per-token price discounts.</div>
             </div>
             <div class="chart-legend">
@@ -2276,9 +2276,9 @@
               <!-- Top Unit-Economics Banner -->
               <rect x="16" y="12" width="888" height="58" rx="8" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="32" y="34" font-size="11.5" font-weight="700" fill="var(--ink)">UNIT ECONOMICS SHIFT (lab07 20-STEP WORKFLOW)</text>
-              <text x="32" y="54" font-size="11" font-family="var(--font-mono)" fill="var(--rust)">20% Token Discount = 1.25× cost cut</text>
+              <text x="32" y="54" font-size="11" font-family="var(--font-mono)" fill="var(--rust)">20% Token Discount leaves p^20 retry tax</text>
               <text x="340" y="54" font-size="11" font-weight="700" fill="var(--ink-muted)">vs.</text>
-              <text x="380" y="54" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Step Checks + Log Trimming = 40.9× Cost/Outcome Cut</text>
+              <text x="380" y="54" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--espresso)">Step Checks + Log Trimming Stop Wasted Retries</text>
 
               <!-- Column Headers -->
               <rect x="16" y="84" width="265" height="30" rx="6" fill="var(--rust-soft)" stroke="var(--rust)" />
@@ -2297,25 +2297,25 @@
               <text x="307" y="148" font-size="11.5" font-weight="700" fill="var(--espresso)">Block-Aligned 4-Bit Kernel &amp; KV Optimizer</text>
               <text x="307" y="165" font-size="10.5" fill="var(--ink-muted)">Auto-packs FP4/W4A16 + compresses saved notes</text>
               <text x="701" y="148" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">4× batch wall cut</text>
-              <text x="701" y="165" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">96.5% KV cut (lab02/09)</text>
+              <text x="701" y="165" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">240 → 8.44 GiB KV (lab02)</text>
 
               <!-- Row 2 -->
               <rect x="16" y="188" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="210" font-size="11.5" font-weight="700" fill="var(--rust)">Straggler Training Stalls</text>
-              <text x="28" y="227" font-size="10.5" fill="var(--ink-muted)">80.2% idle; 66.3% batch waste</text>
+              <text x="28" y="227" font-size="10.5" fill="var(--ink-muted)">Barrier stall; 66.3% batch waste</text>
               <text x="307" y="210" font-size="11.5" font-weight="700" fill="var(--espresso)">Domain Verifier &amp; Async RLVR Studio</text>
               <text x="307" y="227" font-size="10.5" fill="var(--ink-muted)">Sandboxed SQL/sheet checkers + async workers</text>
-              <text x="701" y="210" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">3.91× step speedup</text>
+              <text x="701" y="210" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">No barrier stall</text>
               <text x="701" y="227" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">1.0% batch waste (lab05)</text>
 
               <!-- Row 3 -->
               <rect x="16" y="250" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="272" font-size="11.5" font-weight="700" fill="var(--rust)">Tail-Latency Timeouts</text>
-              <text x="28" y="289" font-size="10.5" fill="var(--ink-muted)">338 ms wait; 62.5% GIL starve</text>
+              <text x="28" y="289" font-size="10.5" fill="var(--ink-muted)">338 ms wait; GIL CPU stall</text>
               <text x="307" y="272" font-size="11.5" font-weight="700" fill="var(--espresso)">Link-Aware Multi-Core Serving Router</text>
               <text x="307" y="289" font-size="10.5" fill="var(--ink-muted)">Splits pools on 400G; auto-collapses on 10G</text>
-              <text x="701" y="272" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">18.8× p99 wait cut</text>
-              <text x="701" y="289" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">2.43× router gain (lab06)</text>
+              <text x="701" y="272" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">338 → 18 ms wait</text>
+              <text x="701" y="289" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">Multi-core Go (lab06)</text>
 
               <!-- Row 4 -->
               <rect x="16" y="312" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
@@ -2323,8 +2323,8 @@
               <text x="28" y="351" font-size="10.5" fill="var(--ink-muted)">87.8% loop fail; 37.5% bypass</text>
               <text x="307" y="334" font-size="11.5" font-weight="700" fill="var(--espresso)">Verified Harness, Safety Sidecar &amp; Custody OS</text>
               <text x="307" y="351" font-size="10.5" fill="var(--ink-muted)">Step checks + 4-layer safety + buyer WORM/KMS</text>
-              <text x="701" y="334" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">40.9× solve-cost cut</text>
-              <text x="701" y="351" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">20.6× bypass cut (lab07/08)</text>
+              <text x="701" y="334" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--roast)">12.2% → 88.0% ok</text>
+              <text x="701" y="351" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-muted)">37.5% → 1.8% bypass</text>
             </g>
           </svg>
         </div>

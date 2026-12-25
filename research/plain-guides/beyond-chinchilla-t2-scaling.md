@@ -1,7 +1,7 @@
 # Why Training Smaller Models on More Text Cuts Lifetime Math When Live Replies Dwarf Training
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
-- **Pinned Source SHA-256:** `98723825b3b38be9ca7ee92c0c2fa023d2ead6b41f98271951bbe891971a027d`
+- **Pinned Source SHA-256:** `b6c1bbc9e044d35aef614601a47384ae64b9e3154f94b4dab96c1e10c3838a62`
 - **Verification Lab:** `labs/lab12_beyond_chinchilla_t2_scaling.py` (also cross-checked by `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`)
 - **Plane:** Plane 2C — Lifetime Cost, Data Limits & Updates
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -79,7 +79,7 @@ This lifetime sizing rule fails under two measurable conditions:
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
-- **Pinned Source SHA-256:** `98723825b3b38be9ca7ee92c0c2fa023d2ead6b41f98271951bbe891971a027d`
+- **Pinned Source SHA-256:** `b6c1bbc9e044d35aef614601a47384ae64b9e3154f94b4dab96c1e10c3838a62`
 - **Verification Lab:** `labs/lab12_beyond_chinchilla_t2_scaling.py`
 - **What the source does not prove:** The source summarizes selected sections of arXiv:2401.00448 and arXiv:2604.01411v1. It omits exact task scaling curves and does not prove steady gains past 10,000 word pieces per stored number.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human Meaning Review and external held-out tests complete.

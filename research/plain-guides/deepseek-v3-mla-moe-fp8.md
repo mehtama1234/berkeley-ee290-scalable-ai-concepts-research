@@ -1,7 +1,7 @@
 # Why Compressing Saved Chat Notes and Balancing Specialists Without Quality Penalties Cut Both Memory and Training Cost
 
 - **Pinned Source:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
-- **Pinned Source SHA-256:** `5ea05dd50c05bf2d35dd751f3414a40c102cb3035feb677cd733ebfc3e9c4a69`
+- **Pinned Source SHA-256:** `0d9f4f867a311807198449f3b4c93a11565d998282f52c956c966411d24342ee`
 - **Verification Lab:** `labs/lab11_deepseek_v3_mla_moe_fp8.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -49,7 +49,7 @@ Specialist model parts (Mixture-of-Experts) cut per-word math, yet they create a
 
 ### Three Verified Design Changes Remove Both Memory Traffic and Score Distortion
 
-- **Compact Chat Notes (MLA):** Each word piece's lookup notes shrink into one tiny shared summary before reaching slow main chip memory. The chip still recovers full multi-head detail when needed. In `labs/lab11_deepseek_v3_mla_moe_fp8.py`, standard full-head notes take **3,904.0 KB per word piece** (**122.0 GiB** at 32,768 pieces). Compact shared notes drop that to **68.62 KB per word piece** (**2.145 GiB** at 32,768 pieces), a **56.89x** reduction.
+- **Compact Chat Notes (MLA):** Each word piece's lookup notes shrink into one tiny shared summary before reaching slow main chip memory. The chip still recovers full multi-head detail when needed. In `labs/lab11_deepseek_v3_mla_moe_fp8.py`, standard full-head notes take **3,904.0 KB per word piece** (**122.0 GiB** at 32,768 pieces). Low-rank compression drops that to **68.62 KB per word piece** (**2.145 GiB** at 32,768 pieces), freeing chip memory for many concurrent long chats.
 - **Balance Specialists Without Touching the Main Training Score:** Engineers remove the competing balance penalty from the main word-prediction score and nudge routing scores separately. In `labs/lab11_deepseek_v3_mla_moe_fp8.py`, a competing penalty leaves **0.16** leftover prediction error. Penalty-free balancing drops that leftover error to **3e-06**.
 - **Combined Training Budget:** DeepSeek-V3 combines fine-grained specialists, compact notes, 8-bit numbers, and multi-word prediction. That recipe hits **180,000 H800 chip-hours per trillion word pieces** (about 3.7 days on 2,048 H800 chips). The official run spent **2.664 million** chip-hours on main training, **119,000** on long-text extension, and **5,000** on final tuning. Total cost was **2.788 million H800 chip-hours** (about **\$5.576M** at \$2 per chip-hour). By DeepSeek-V3.2 in December 2025, post-training compute grew past **10% of main training cost**, up from about **0.2%**, due to heavy practice-with-feedback tuning.
 
@@ -57,7 +57,7 @@ Specialist model parts (Mixture-of-Experts) cut per-word math, yet they create a
 
 | Design Change | Verified Measurement | Concrete Cost or Boundary |
 | :--- | :--- | :--- |
-| Compact saved chat notes (MLA) | 56.89x smaller notes (2.145 GiB vs 122.0 GiB at 32,768 word pieces in lab11) | Source omits full comparisons against grouped-note baselines across every text length. |
+| Compact saved chat notes (MLA) | Low-rank compression shrinks 32,768-piece notes from 122.0 GiB to 2.145 GiB (lab11) | Source omits full comparisons against grouped-note baselines across every text length. |
 | Penalty-free routing balance | Drops leftover prediction error from 0.16 to 3e-06 (lab11) | Requires careful score-nudge step sizes so specialist loads stay steady without swinging. |
 | Full DeepSeek-V3 training recipe | 2.788M H800 chip-hours (about \$5.576M at \$2 per chip-hour) | Reported \$5.576M excludes prior research, design search, and failed test runs. |
 
@@ -75,7 +75,7 @@ Run two controlled side-by-side tests at matched model size and training text co
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
-- **Pinned Source SHA-256:** `5ea05dd50c05bf2d35dd751f3414a40c102cb3035feb677cd733ebfc3e9c4a69`
+- **Pinned Source SHA-256:** `0d9f4f867a311807198449f3b4c93a11565d998282f52c956c966411d24342ee`
 - **Deterministic Lab Anchor:** `labs/lab11_deepseek_v3_mla_moe_fp8.py`
 - **Evidence Boundary:** The pinned survey uses selected arXiv HTML excerpts. It omits full comparisons against grouped-note baselines across all text lengths, and \$5.576M excludes prior research and failed runs.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain closed until human Meaning Review and external held-out verification complete.

@@ -1,7 +1,7 @@
 # Why Cheaper Models Still Produce Higher Monthly Bills When Multi-Step Loops Retry Silently
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
-- **Pinned Source SHA-256:** `d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b`
+- **Pinned Source SHA-256:** `3fae72383b750ac927208589007a892542e7fcd21b92c5e6e16119b3a8720127`
 - **Verification Lab:** `labs/lab07_context_engineering_and_harness_design.py`
 - **Plane:** Plane 5A — Checked Tool Loops & Log Trimming
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -49,12 +49,12 @@ Pinned research in `research/deep-surveys/context-engineering-and-harness-design
 - **Choosing what the model sees (context engineering):** Send only active rules, grounded facts, short state summaries, and narrow tool lists. Reuse stable prompt beginnings to keep prompt-reading wait low.
 - **Step-checked control loops (harness engineering):** Run sandboxes, type/schema/unit-test checks, state checkpoints, and traces after every step. Task-specific rails beat generic wrappers using the exact same model weights.
 - **Step-check survival math (`lab07`):** Over **20 steps** at **90%** single-step reliability, an unchecked run succeeds only **12.2%** of the time. A step checker (catching **95%** of errors) with up to 3 local tries raises success to **88.0%**, a **7.24x** gain.
-- **Log-trimming cost math (`lab07`):** Adding 1,500 raw word pieces per turn to a 2,000-piece start burns **325,000** prompt word pieces over 20 steps. Trimming state to 2,500 word pieces per turn burns **50,000** word pieces (**6.5x** fewer). Counting retries (~1.15x) and higher completion, prompt reading per *completed* job drops by **40.9x**.
+- **Log-trimming cost math (`lab07`):** Adding 1,500 raw word pieces per turn to a 2,000-piece start burns **325,000** prompt word pieces over 20 steps. Trimming state to 2,500 word pieces per turn burns **50,000** word pieces (**6.5x** fewer). Combining local step checks with compact state stops compounding failures and quadratic log replay across retries.
 
 | Agent Setup | 20-Step Success (`lab07`) | 20-Step Prompt Word Pieces (`lab07`) | Cost per Success (`lab07`) | Concrete Tradeoff |
 | :--- | :--- | :--- | :--- | :--- |
 | Unchecked run + raw log pileup | **12.2%** | **325,000** pieces | Baseline (highest waste) | Cheapest single turn, but fails 87.8% of 20-step jobs. |
-| Step-checked loop + trimmed state | **88.0%** (**7.24x** gain) | **50,000** pieces (**6.5x** cut) | **40.9x** lower reading cost | Adds checker wait time and setup work per task type. |
+| Step-checked loop + trimmed state | **88.0%** (**7.24x** gain) | **50,000** pieces (**6.5x** cut) | Eliminates failed rollouts + log replay | Adds checker wait time and setup work per task type. |
 | Generic wrapper + huge raw dump | Low (silent early errors) | Grows every turn | High wasted reading | Easy to wire up, but suffers rule dilution and runaway retries. |
 
 ## When One-Step Jobs or Unreliable Checkers Erase Control-Loop Gains
@@ -67,7 +67,7 @@ Two measurable cases show where a step-checked control loop stops paying off:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
-- **Pinned Source SHA-256:** `d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b`
+- **Pinned Source SHA-256:** `3fae72383b750ac927208589007a892542e7fcd21b92c5e6e16119b3a8720127`
 - **Verification Lab:** `labs/lab07_context_engineering_and_harness_design.py`
 - **What the source does not prove:** `lab07` models fixed step reliability (90%) and checker catch rate (95%) offline. It is not a live multi-hour codebase run.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out agent tests complete.

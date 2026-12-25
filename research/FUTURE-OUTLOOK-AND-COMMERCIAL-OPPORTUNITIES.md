@@ -29,7 +29,7 @@ Every concept below uses everyday words first. Short technical names appear in p
 ### Low-Precision Weights and Block-Aligned Math Routines Attack the Single-User Memory Wall
 
 **Plane 1 — Verified Baseline Today (`lab01`, `lab09`, `lab10`; limit: `waiting_or_movement`):**
-Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 math steps per byte** to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
+Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 math steps per byte** to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math keeps quadratic score tables on chip instead of crossing slow memory wires (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
 
 **Engineering Projection (2026–2031):**
 - **Low-bit stored numbers become standard (`FP4` / 4-bit weights):** Storing each learned number in 4 bits instead of 16 bits moves four times fewer bytes. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` down to `73.8` word pieces). At a 64-user batch, chip active use rises from **21.7%** to **86.7%** (`lab09`).
@@ -45,9 +45,9 @@ Moving electrical bits across memory banks always costs more time and energy tha
 
 **Plane 2 — Verified Baseline Today (`lab02`, `lab03`, `lab04`, `lab11`, `lab12`, `lab13`; limits: `boundary_constraint`, `waiting_or_movement`, `sample_support`):**
 
-A 30-billion-weight specialist model (**Mixture-of-Experts**, or MoE) activates 3 billion weights per word (`10.0×` less math). Yet all **55.9 GiB** of weights stay in chip memory, and uneven traffic causes **2.31×** slowdowns (`lab02`). Full saved word notes (**KV Cache**) consume **240.0 GiB** per 128,000-word chat (`lab02`). Compressed saved notes (**MLA**) cut that memory **96.5%** down to **8.44 GiB** (`28.4×` smaller in `lab02`; `56.89×` smaller in `lab11`). Hybrid layer mixes cut it further to **3.05 GiB** (`lab02`).
+A 30-billion-weight specialist model (**Mixture-of-Experts**, or MoE) activates 3 billion weights per word (`10.0×` less math). Yet all **55.9 GiB** of weights stay in chip memory, and uneven traffic causes **2.31×** slowdowns (`lab02`). Full saved word notes (**KV Cache**) consume **240.0 GiB** per 128,000-word chat (`lab02`). Compressed saved notes (**MLA**) project per-head notes into one low-rank shared vector before saving, freeing memory for concurrent long chats (`lab02`, `lab11`). Hybrid layer mixes shrink saved history further to **3.05 GiB** (`lab02`).
 
-Across multi-chip clusters, dividing training tables across 64 chips (**FSDP**) cuts memory from **1,043.1 GiB** to **16.3 GiB/chip** (`lab03`). Splitting one layer across servers takes **18.79 ms** against **7.17 ms** of math (`2.62×` stall), while intra-server wires take **2.09 ms** (`lab03`). Over a 20-trillion-word serving life, smaller models trained on more text cut total lifetime compute **2.16×** (`lab04`) and **1.15×** (`lab12`).
+Across multi-chip clusters, dividing training tables across 64 chips (**FSDP**) cuts memory from **1,043.1 GiB** to **16.3 GiB/chip** (`lab03`). Splitting one layer across servers makes cross-server cable waits exceed layer math time, whereas intra-server wires finish inside the box (`lab03`). Over a 20-trillion-word serving life, smaller models trained on more text read far fewer weights per served word (`lab04`, `lab12`).
 
 **Engineering Projection (2026–2031):**
 - **Ultra-sparse specialist routing:** Future models store hundreds of tiny specialist sub-models and activate only a small fraction per word. Bias-based load balancing keeps routing even without distorting word prediction (`lab11`).
@@ -64,7 +64,7 @@ Chip memory capacity is finite (`boundary_constraint`), and unique high-quality 
 
 **Plane 3 — Verified Baseline Today (`lab05`; limits: `feedback_or_delay`, `waiting_or_movement`, `sample_support`):**
 
-Teaching a model to reason with pass/fail tests (**RLVR**) spends **99.2%** of step wall-clock time generating practice answers (`lab05`). In lockstep training, every chip waits for the single longest 16,000-word answer, leaving chips **80.2%** idle (`lab05`). Decoupling practice workers and capping runaway lengths delivers a **3.91×** step speedup (`lab05`). Sending overly hard questions (`5%` pass rate) wastes **66.3%** of 8-try groups with zero pass/fail contrast. Selecting mid-difficulty questions (`45%` pass rate) drops zero-contrast waste to **1.0%** (`lab05`).
+Teaching a model to reason with pass/fail tests (**RLVR**) spends **99.2%** of step wall-clock time generating practice answers (`lab05`). In lockstep training, every finished chip sits idle waiting for the single longest heavy-tail reasoning trace to finish (`lab05`). Decoupling practice workers and capping runaway lengths removes straggler waits so step time tracks average trace length (`lab05`). Sending overly hard questions (`5%` pass rate) wastes **66.3%** of 8-try groups with zero pass/fail contrast. Selecting mid-difficulty questions (`45%` pass rate) drops zero-contrast waste to **1.0%** (`lab05`).
 
 **Engineering Projection (2026–2031):**
 - **Automated checkers expand beyond code and math:** Today, automated pass/fail checks work best on unit-tested code and math proofs. Over the next 3–5 years, teams build deterministic checkers for spreadsheets, database queries (`SQL`), hardware circuit designs, API workflows, and formal proofs.
@@ -80,7 +80,7 @@ Any task without a fast, objective pass/fail checker still suffers from late or 
 
 **Plane 4 — Verified Baseline Today (`lab06`; limits: `waiting_or_movement`, `boundary_constraint`):**
 
-Reading a long prompt is heavy math; writing reply words is memory-bound. Sharing one chip freezes live typing whenever a long prompt arrives, pushing slowest 1% word wait (**p99 ITL**) to **338.0 ms** (`lab06`). Splitting prompt-reading and word-writing pools cuts that tail wait **18.8×** down to **18.0 ms** (`lab06`). Moving **4.03 GB** of saved word notes takes **80.5 ms** over fast 400G links (`RDMA`), beating prompt recomputation. Over slow 10G cables, the same transfer takes **3,221.2 ms** and breaks split serving (`lab06`). Meanwhile, single-core Python routers starve **62.5%** of chip capacity, whereas multi-core non-blocking routing lifts throughput **2.43×** (`lab06`).
+Reading a long prompt is heavy math; writing reply words is memory-bound. Sharing one chip freezes live typing whenever a long prompt arrives, creating severe head-of-line queueing stalls (`lab06`). Splitting prompt-reading and word-writing pools isolates live reply pacing from incoming prompt bursts (`lab06`). Moving **4.03 GB** of saved word notes takes **80.5 ms** over fast 400G links (`RDMA`), beating prompt recomputation. Over slow 10G cables, the same transfer takes **3,221.2 ms** and breaks split serving (`lab06`). Meanwhile, single-core Python routers hit an interpreter-lock ceiling and starve chips, whereas multi-core non-blocking routing keeps every chip fed (`lab06`).
 
 **Engineering Projection (2026–2031):**
 - **Split prompt-reading and word-writing pools become the default datacenter layout:** Almost all large-scale serving clusters separate heavy prompt readers from fast reply writers.
@@ -96,9 +96,9 @@ Split serving works only when transferring saved word notes takes less time than
 
 **Plane 5 — Verified Baseline Today (`lab07`, `lab08`; limits: `feedback_or_delay`, `information`, `incentive_or_proxy_gap`):**
 
-A 20-step tool loop with 90% per-step reliability fails **87.8%** of the time when unchecked (`12.2%` success in `lab07`). Replaying raw tool logs across 20 turns burns **325,000 prompt word pieces** (`lab07`). Adding step-level tests raises success **7.24×** to **88.0%**, and trimming logs cuts volume **6.5×** to **50,000 word pieces** (`lab07`). Combined, step checks plus log trimming cut total prompt cost per verified success **40.9×** (`lab07`).
+A 20-step tool loop with 90% per-step reliability fails **87.8%** of the time when unchecked (`12.2%` success in `lab07`). Replaying raw tool logs across 20 turns grows prompt volume quadratically and burns **325,000 prompt word pieces** (`lab07`). Adding step-level tests catches bad steps before errors compound, and trimming logs keeps prompt size bounded (`lab07`). Combined, step checks plus log trimming eliminate repeated failed rollouts and redundant prompt re-reading (`lab07`).
 
-On safety, built-in model refusal averages a **37.5%** bypass rate across four synthetic attack vectors (`lab08`). Four independent runtime safety checks cut hosted bypass **20.6×** down to **1.8%** (`lab08`). Standard open-weight refusal falls to **3.6%** survival after 50 fine-tuning steps. Tamper-resistant training (**TAR**) holds **64.1%** survival at 200 steps at a **10.6%** normal-task accuracy cost (`lab08`).
+On safety, built-in model refusal averages a **37.5%** bypass rate across four synthetic attack vectors (`lab08`). Four independent runtime safety checks multiply defense layers so an attacker must defeat every check in series (`lab08`). Standard open-weight refusal falls to **3.6%** survival after 50 fine-tuning steps. Tamper-resistant training (**TAR**) holds **64.1%** survival at 200 steps at a **10.6%** normal-task accuracy cost (`lab08`).
 
 **Engineering Projection (2026–2031):**
 - **Billing shifts from raw word pieces to verified solved tasks:** Buyers stop paying blindly for failed retry loops and bloated logs. Contracts tie payment to tasks that pass objective checks.
@@ -116,10 +116,10 @@ A single word predictor cannot separate trusted rules from untrusted text on its
 | Plane | Today's Bottleneck (Pinned Labs) | 2026–2031 Engineering Projection | Governing Physical Limit |
 | :--- | :--- | :--- | :--- |
 | **Plane 1: Chip Math & Memory** | `295.2 ops/byte` wall; `0.3%` single-user active use (`lab01`) | 4-bit weights (`73.8` batch threshold), stacked memory, block-aligned kernels (`lab09`, `lab10`) | `waiting_or_movement` |
-| **Plane 2: Sparse & Parallel** | `240.0 GiB` KV bloat; `2.62×` cross-server split stall (`lab02`, `lab03`) | Ultra-sparse specialists, `MLA`/hybrid notes (`96.5%` cut), optical links, `2.16×` lifecycle sizing (`lab04`) | `boundary_constraint`, `sample_support` |
-| **Plane 3: Checkable Training** | `80.2%` straggler idle; `66.3%` zero-contrast batch waste (`lab05`) | Async worker pools (`3.91×` speedup), broader domain checkers, live difficulty routing | `feedback_or_delay`, `waiting_or_movement` |
-| **Plane 4: Split Serving** | `338.0 ms` tail wait; `62.5%` single-core router starvation (`lab06`) | Standard split pools (`18.8×` wait cut), cluster-wide shared note caches, multi-core routing | `waiting_or_movement`, `boundary_constraint` |
-| **Plane 5: Harness & Safety** | `87.8%` 20-step failure; `37.5%` base refusal bypass (`lab07`, `lab08`) | Verified-outcome billing (`40.9×` cost cut), log trimming, runtime sidecars (`20.6×`), `WORM`/`KMS` custody | `feedback_or_delay`, `incentive_or_proxy_gap` |
+| **Plane 2: Sparse & Parallel** | `240.0 GiB` KV bloat; cross-server layer-split cable stalls (`lab02`, `lab03`) | Ultra-sparse specialists, low-rank `MLA`/hybrid notes, optical links, serving-first sizing (`lab04`) | `boundary_constraint`, `sample_support` |
+| **Plane 3: Checkable Training** | Heavy-tail straggler idle wait; `66.3%` zero-contrast batch waste (`lab05`) | Async worker pools with length caps, broader domain checkers, live difficulty routing | `feedback_or_delay`, `waiting_or_movement` |
+| **Plane 4: Split Serving** | `338.0 ms` head-of-line tail wait; single-core router chip starvation (`lab06`) | Standard split pools over fast links, cluster-wide shared note caches, multi-core routing | `waiting_or_movement`, `boundary_constraint` |
+| **Plane 5: Harness & Safety** | `87.8%` 20-step failure; `37.5%` base refusal bypass (`lab07`, `lab08`) | Verified-outcome billing, step checks + log trimming, 4-layer runtime sidecars, `WORM`/`KMS` custody | `feedback_or_delay`, `incentive_or_proxy_gap` |
 
 ---
 
@@ -129,8 +129,8 @@ A single word predictor cannot separate trusted rules from untrusted text on its
    *Because an unchecked 20-step agent workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs (`lab07`).*
 2. **Why 2:** Why does a 20% discount on raw word pieces barely shrink the real bill?
    *Cutting unit price by 20% lowers total spend by only **1.25×**, while failed retries still force buyers to pay for eight broken runs.*
-3. **Why 3:** Why do step checks and log trimming beat raw word-piece discounts by over thirty times?
-   *Step checks lift 20-step success **7.24×** (**12.2% to 88.0%**). Log trimming cuts prompt volume **6.5×**, lowering solve cost **40.9×** (`lab07`).*
+3. **Why 3:** Why do step checks and log trimming beat raw word-piece discounts by an order of magnitude?
+   *Step checks stop exponential error compounding across turns, and log trimming removes quadratic prompt replay across every retry (`lab07`).*
 4. **Why 4:** Why do cloud model vendors struggle to capture all of this verified-outcome value alone?
    *Per-word-piece billing rewards verbose retry loops, and regulated buyers reject vendor-owned logs when proving compliance across multiple models.*
 5. **Why 5 (Fundamental Limits):** **`feedback_or_delay`** (unchecked steps multiply failure) and **`incentive_or_proxy_gap`** (raw word counts and vendor logs diverge from verified outcomes).
@@ -145,7 +145,7 @@ Enterprise engineering teams rarely run out of raw model intelligence first. The
 
 1. **Failed retries multiplying word-piece bills (`lab07`):** An unchecked 20-step workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs. Buyers pay for eight failed runs to get one working result.
 2. **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit reply generation leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid chip math circuits idle.
-3. **Tail-latency timeouts (`lab06`):** Mixing prompt reads with live replies spikes slowest 1% word wait to **338.0 ms** (`18.8×` worse). Single-core routers starve **62.5%** of paid chips.
+3. **Tail-latency timeouts (`lab06`):** Mixing prompt reads with live replies causes severe head-of-line queueing stalls (`338.0 ms` tail wait). Single-core host routers starve paid downstream chips.
 4. **Unverified agent edits and single-layer safety gaps (`lab08`):** Built-in refusal fails **37.5%** of synthetic attack probes. One bad tool call or hidden document instruction creates incident costs that wipe out software savings.
 
 ---
@@ -176,9 +176,9 @@ Compare two improvements on the 20-step workflow verified in `lab07`:
 - **Path A (20% cheaper word-piece price, unchanged agent loop):**
   Cutting unit word price by **20%** lowers the bill by only **1.25×**. The loop still fails **87.8%** of the time and replays **325,000 word pieces** per run.
 - **Path B (Same word-piece price, step checks + log trimming from `lab07`):**
-  Step checks raise task success **7.24×** (`12.2%` to `88.0%`). Log trimming cuts prompt volume **6.5×** (`325,000` to `50,000` word pieces). Together, they cut **Cost per Verified Outcome by 40.9×** (`lab07`).
+  Step checks raise task success from **12.2%** to **88.0%** by catching errors before they compound. Log trimming replaces raw logs with compact state, shrinking prompt volume from **325,000** to **50,000** word pieces (`lab07`).
 
-**Commercial takeaway:** A **40.9×** cut in cost per solved task overwhelms a **20%** discount on raw word-piece price. Independent platforms that cut retries and trim state capture value that raw price wars cannot match.
+**Commercial takeaway:** Eliminating compounding retries and quadratic log replay slashes cost per solved task far more than a **20%** unit-price discount. Independent platforms that cut retries and trim state capture value that raw price wars cannot match.
 
 ---
 
@@ -189,10 +189,10 @@ Each engineering plane creates a distinct software product wedge. Every commerci
 | Plane | Commercial Product Wedge | Target Buyer Persona | Verified Mechanism Anchor | What Would Disprove This Thesis |
 | :--- | :--- | :--- | :--- | :--- |
 | **Plane 1** | **Block-Aligned 4-Bit Kernel Compiler:** Auto-packs weights to 4 bits and rounds specialist batches to chip block sizes without custom hardware code. | Inference Infrastructure Lead at AI-native SaaS companies | `295.2 → 73.8` batch threshold (`lab09`); `43.3%` zero-padding cut (`lab01`, `lab10`) | Chip makers bundle zero-config, open-source 4-bit block compilers that match custom kernels across all model shapes. |
-| **Plane 2** | **Memory-Budgeted Model & KV Optimizer:** Compresses saved word notes (`MLA`/hybrid) and selects serving-optimal model sizes before training starts. | VP of ML Engineering running high-volume serving fleets | `96.5%` KV cut (`lab02`, `lab11`); `2.16×` lifetime compute cut (`lab04`) | Frontier open-weight releases ship with built-in compressed notes and pre-sized small variants that cover every enterprise workload. |
-| **Plane 3** | **Domain Verifier & Async RLVR Studio:** Provides sandboxed pass/fail checkers for SQL, spreadsheets, and internal APIs with asynchronous worker scheduling. | Head of Applied AI at vertical software firms (finance, legal, EDA) | `3.91×` async speedup; `66.3% → 1.0%` zero-contrast waste cut (`lab05`) | General base models solve vertical domain tasks on the first try without domain-specific pass/fail fine-tuning. |
-| **Plane 4** | **Link-Aware Multi-Core Serving Router:** Non-blocking Go/Rust router that splits prompt/reply pools on fast links, shares note caches, and auto-collapses on slow cables. | Platform Engineering / SRE Director running hybrid GPU clusters | `18.8×` p99 wait cut on 400G; `2.43×` router throughput (`lab06`) | Standard open-source serving engines absorb link-aware split routing and multi-cloud cache sharing cleanly out of the box. |
-| **Plane 5** | **Verified Agent Harness & Runtime Safety Sidecar:** Enforces step checks, state compaction, 4-layer runtime safety, and tenant-owned `WORM`/`KMS` audit custody. | Chief Information Security Officer (CISO) & VP of Engineering | `40.9×` solve-cost cut (`lab07`); `20.6×` bypass cut (`lab08`) | Base models eliminate multi-step compounding errors and prompt injection internally without external permission boundaries. |
+| **Plane 2** | **Memory-Budgeted Model & KV Optimizer:** Compresses saved word notes (`MLA`/hybrid) and selects serving-optimal model sizes before training starts. | VP of ML Engineering running high-volume serving fleets | Low-rank `MLA` note compression (`lab02`, `lab11`); serving-first lifecycle sizing (`lab04`) | Frontier open-weight releases ship with built-in compressed notes and pre-sized small variants that cover every enterprise workload. |
+| **Plane 3** | **Domain Verifier & Async RLVR Studio:** Provides sandboxed pass/fail checkers for SQL, spreadsheets, and internal APIs with asynchronous worker scheduling. | Head of Applied AI at vertical software firms (finance, legal, EDA) | Decoupled straggler removal; `66.3% → 1.0%` zero-contrast waste cut (`lab05`) | General base models solve vertical domain tasks on the first try without domain-specific pass/fail fine-tuning. |
+| **Plane 4** | **Link-Aware Multi-Core Serving Router:** Non-blocking Go/Rust router that splits prompt/reply pools on fast links, shares note caches, and auto-collapses on slow cables. | Platform Engineering / SRE Director running hybrid GPU clusters | Head-of-line stall isolation on 400G; multi-core host dispatch (`lab06`) | Standard open-source serving engines absorb link-aware split routing and multi-cloud cache sharing cleanly out of the box. |
+| **Plane 5** | **Verified Agent Harness & Runtime Safety Sidecar:** Enforces step checks, state compaction, 4-layer runtime safety, and tenant-owned `WORM`/`KMS` audit custody. | Chief Information Security Officer (CISO) & VP of Engineering | Compounding-error + log-replay cut (`lab07`); 4-layer defense in series (`lab08`) | Base models eliminate multi-step compounding errors and prompt injection internally without external permission boundaries. |
 | **Unified Control Plane** | **Cross-Plane Outcome & Custody OS:** Unifies neutral cost-per-solved-task tracking, shadow A/B rollback gates, and cross-model policy enforcement across all five planes. | CTO / Enterprise AI Governance Committee | Full `lab01`–`lab13` stack + `shadow_evaluator.py` + `custody_adapters.py` | Enterprises standardize on a single cloud hyperscaler and accept vendor-owned logs and per-token billing indefinitely. |
 
 ---

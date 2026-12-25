@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/disaggregated-inference-and-kv-serving.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "Throughput differences in one March 2026 high-concurrency stress test (vLLM 363.8 req/s vs SGLang 150 req/s on sglang#21061) reflect that specific router configuration and do not mean RadixAttention loses on prefix-heavy workloads.",
-    "source_sha256": "aef21ec7cd3b83e2a3f777d03356fef833972ec289155f8e99b786e67d75d1f5"
+    "source_sha256": "94a45c8d79abff1e9afa247bd266669f84e3c8a0c16882c5d9923d6afb020786"
   },
   "challenge": "Objection: Doesn't copying a 4 GB KV cache between servers waste too much time? Check: Over 400 Gbps RDMA (50 GB/s), 4 GB transfers in ~80 ms—far less than a 320 ms long-prompt prefill stall—whereas over 10G Ethernet (1.25 GB/s) it takes 3,200 ms and fails.",
   "transfer": {
