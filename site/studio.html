@@ -8,14 +8,14 @@
   <style>
     :root, [data-theme="paper"] {
       --st-bg: #f8f6f1;
-      --st-surface: #ffffff;
+      --st-surface: #fbf8f2;
       --st-surface-2: #f1eee7;
       --st-ink: #17181c;
       --st-muted: #525660;
       --st-line: #dcd7cc;
       --st-band-bg: #14161a;
       --st-band-ink: #f8f6f1;
-      --st-accent: #1d4ed8;
+      --st-accent: #9b4019;
       --st-gold: #f6d38b;
       --st-warn-bg: #fffbeb;
       --st-warn-ink: #5c4308;
@@ -23,14 +23,14 @@
       --st-kill-ink: #7f1d1d;
     }
     [data-theme="light"] {
-      --st-bg: #ffffff;
-      --st-surface: #ffffff;
+      --st-bg: #fbf8f2;
+      --st-surface: #fbf8f2;
       --st-surface-2: #f4f5f7;
       --st-ink: #111827;
       --st-muted: #4b5563;
       --st-line: #e5e7eb;
-      --st-band-bg: #0f172a;
-      --st-band-ink: #f8fafc;
+      --st-band-bg: #211a16;
+      --st-band-ink: #f4ede1;
     }
     [data-theme="dark"] {
       --st-bg: #0e1014;
@@ -40,7 +40,7 @@
       --st-muted: #9ca3af;
       --st-line: #2d323f;
       --st-band-bg: #090b0e;
-      --st-band-ink: #f8fafc;
+      --st-band-ink: #f4ede1;
       --st-warn-bg: #29200b;
       --st-warn-ink: #fde68a;
       --st-kill-bg: #2a1215;
@@ -76,7 +76,7 @@
       margin-right: 14px;
       font-size: 0.9rem;
     }
-    .st-topbar a:hover { color: #fff; text-decoration: underline; }
+    .st-topbar a:hover { color: #fbf8f2; text-decoration: underline; }
     .st-topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .st-btn {
       padding: 5px 11px;
@@ -144,7 +144,7 @@
     .sd-sq { height: 15px; border-radius: 3px; display: block; }
     .sd-sq--academia { background: #2dd4bf; }
     .sd-sq--industrial_lab { background: #fbbf24; }
-    .sd-sq--industry { background: #818cf8; }
+    .sd-sq--industry { background: #e3b98f; }
     .st-boundary {
       background: var(--st-warn-bg);
       color: var(--st-warn-ink);
@@ -219,7 +219,7 @@
     }
     .st-pill--academia { background: #ccfbf1; color: #115e59; border-color: #99f6e4; }
     .st-pill--industrial_lab { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .st-pill--industry { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .st-pill--industry { background: #ece4d5; color: #9b4019; border-color: #dccfba; }
     .st-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; color: var(--st-muted); }
     .st-kill {
       font-size: 0.86rem;
@@ -343,6 +343,18 @@
       .st-panel { display: block !important; page-break-after: always; }
     }
   </style>
+<style id="s2s-house-kit">
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
+:root,:root[data-theme="dark"],:root[data-theme="light"],:root[data-theme="auto"],:root[data-theme="research-light"]{color-scheme:light;--page:#f4ede1;--paper:#fbf8f2;--cream:#ece4d5;--sand:#dccfba;--ink:#211a16;--muted:#54493f;--espresso:#3a2e26;--peach:#e3b98f;--rust:#9b4019;--s2s-page:#f4ede1;--s2s-paper:#fbf8f2;--s2s-cream:#ece4d5;--s2s-line:#dccfba;--s2s-ink:#211a16;--s2s-muted:#54493f;--s2s-espresso:#3a2e26;--s2s-peach:#e3b98f;--s2s-rust:#9b4019;--font-display:'Fraunces',Georgia,serif;--font-body:'Inter Tight',system-ui,sans-serif;--font-sans:'Inter Tight',system-ui,sans-serif;--font-label:'JetBrains Mono',ui-monospace,monospace;--font-mono:'JetBrains Mono',ui-monospace,monospace;}
+body{background:#f4ede1;color:#211a16;font-family:'Inter Tight',system-ui,sans-serif}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif}
+code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
 </head>
 <body>
   <nav class="st-topbar" aria-label="Course Studio Navigation">
@@ -663,7 +675,7 @@
           const mapped = Math.max(78, 96 - 0.21 * n);
           document.getElementById('chart-auth').innerHTML = svgBars([
             { label: 'No Authority Map', val: flat, display: flat.toFixed(1) + '%', color: '#dc2626' },
-            { label: 'With Authority Map', val: mapped, display: mapped.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'With Authority Map', val: mapped, display: mapped.toFixed(1) + '%', color: '#9b4019' },
           ], 100);
         };
         const updCage = () => {
@@ -675,7 +687,7 @@
           const falseGreen = Math.min(35, (1 - Math.pow(1 - f, s)) * 11.6);
           document.getElementById('chart-cage').innerHTML = svgBars([
             { label: 'Open-Loop True Pass', val: openLoop, display: openLoop.toFixed(1) + '%', color: '#d97706' },
-            { label: 'Immutable Cage True Pass', val: 100, display: '100.0%', color: '#0f766e' },
+            { label: 'Immutable Cage True Pass', val: 100, display: '100.0%', color: '#9b4019' },
             { label: 'Tamperable False-Green', val: falseGreen, display: falseGreen.toFixed(1) + '%', color: '#dc2626' },
           ], 100);
         };
@@ -688,7 +700,7 @@
           const sastUtil = 60.6 * (0.55 + 0.28 * pr);
           document.getElementById('chart-queue').innerHTML = svgBars([
             { label: 'Raw AI Scanner Queue', val: rawUtil, display: rawUtil.toFixed(1) + '%', color: rawUtil > 100 ? '#dc2626' : '#d97706' },
-            { label: 'SAST + ExplainGate', val: sastUtil, display: sastUtil.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'SAST + ExplainGate', val: sastUtil, display: sastUtil.toFixed(1) + '%', color: '#9b4019' },
           ], Math.max(160, rawUtil));
         };
         const updCost = () => {
@@ -700,7 +712,7 @@
           const cached = uncached * 0.145 * (1 - 0.48 * fast);
           document.getElementById('chart-cost').innerHTML = svgBars([
             { label: 'Uncached Frontier O(T²)', val: uncached, display: '$' + uncached.toFixed(2), color: '#dc2626' },
-            { label: 'KV-Cached + Tiered', val: cached, display: '$' + cached.toFixed(2), color: '#0f766e' },
+            { label: 'KV-Cached + Tiered', val: cached, display: '$' + cached.toFixed(2), color: '#9b4019' },
           ], Math.max(25, uncached));
         };
         ['s-files'].forEach(id => document.getElementById(id).addEventListener('input', updAuth));
@@ -739,7 +751,7 @@
           const effK = 1 + (k - 1) * (1 - corr);
           const redun = (1 - Math.pow(1 - 0.38, effK)) * 100;
           document.getElementById('chart-passk').innerHTML = svgBars([
-            { label: 'Independent Pass@K', val: indep, display: indep.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'Independent Pass@K', val: indep, display: indep.toFixed(1) + '%', color: '#9b4019' },
             { label: 'Redundant Samples', val: redun, display: redun.toFixed(1) + '%', color: '#d97706' },
           ], 100);
         };
@@ -750,7 +762,7 @@
           const h80 = -Math.log(0.8) / lam;
           const h95 = -Math.log(0.95) / lam;
           document.getElementById('chart-cliff').innerHTML = svgBars([
-            { label: '50% Reliability Horizon', val: h50, display: h50.toFixed(1) + ' min', color: '#1d4ed8' },
+            { label: '50% Reliability Horizon', val: h50, display: h50.toFixed(1) + ' min', color: '#9b4019' },
             { label: '80% Reliability Horizon', val: h80, display: h80.toFixed(1) + ' min', color: '#d97706' },
             { label: '95% Reliability Horizon', val: h95, display: h95.toFixed(1) + ' min', color: '#dc2626' },
           ], 120);
@@ -762,7 +774,7 @@
           const mult = (450 / watts) * (0.94 + 0.06 * (1 - loc));
           document.getElementById('chart-watt').innerHTML = svgBars([
             { label: 'Avg Power (Watts)', val: watts, display: watts.toFixed(0) + ' W', color: '#d97706' },
-            { label: 'Intel/Watt Gain (x100)', val: mult * 100, display: mult.toFixed(2) + 'x', color: '#0f766e' },
+            { label: 'Intel/Watt Gain (x100)', val: mult * 100, display: mult.toFixed(2) + 'x', color: '#9b4019' },
           ], 500);
         };
         ['c-k', 'c-corr'].forEach(id => document.getElementById(id).addEventListener('input', updPassK));
@@ -793,7 +805,7 @@
           const remErr = Math.pow(g, k) * 100;
           document.getElementById('chart-bellman').innerHTML = svgBars([
             { label: 'Remaining Error γ^k', val: remErr, display: remErr.toFixed(2) + '%', color: '#dc2626' },
-            { label: 'Converged Signal', val: 100 - remErr, display: (100 - remErr).toFixed(2) + '%', color: '#0f766e' },
+            { label: 'Converged Signal', val: 100 - remErr, display: (100 - remErr).toFixed(2) + '%', color: '#9b4019' },
           ], 100);
         };
         const updKL = () => {
@@ -803,7 +815,7 @@
           const heldOut = 15.9 + 46 * (1 - Math.exp(-3.4 * b)) * Math.exp(-0.22 * b);
           document.getElementById('chart-kl').innerHTML = svgBars([
             { label: 'Proxy Reward Score', val: proxy, display: proxy.toFixed(1) + '%', color: '#d97706' },
-            { label: 'True Held-Out Quality', val: heldOut, display: heldOut.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'True Held-Out Quality', val: heldOut, display: heldOut.toFixed(1) + '%', color: '#9b4019' },
           ], 100);
         };
         ['rl-g', 'rl-sw'].forEach(id => document.getElementById(id).addEventListener('input', updBell));
@@ -830,7 +842,7 @@
           const markup = (1 / (n + 1)) * 100;
           const deltaStar = ((n + 1) * (n + 1)) / ((n + 1) * (n + 1) + 4 * n) * 100;
           document.getElementById('chart-cournot').innerHTML = svgBars([
-            { label: 'Cournot Markup (1/(n+1))', val: markup, display: markup.toFixed(1) + '%', color: '#1d4ed8' },
+            { label: 'Cournot Markup (1/(n+1))', val: markup, display: markup.toFixed(1) + '%', color: '#9b4019' },
             { label: 'Min Cartel Patience δ*', val: deltaStar, display: (deltaStar / 100).toFixed(3), color: '#dc2626' },
           ], 100);
         };
@@ -840,7 +852,7 @@
           const p1 = (1 / (1 + d)) * 100;
           const p2 = 100 - p1;
           document.getElementById('chart-rub').innerHTML = svgBars([
-            { label: 'Proposer Share 1/(1+δ)', val: p1, display: p1.toFixed(1) + '%', color: '#0f766e' },
+            { label: 'Proposer Share 1/(1+δ)', val: p1, display: p1.toFixed(1) + '%', color: '#9b4019' },
             { label: 'Responder Share δ/(1+δ)', val: p2, display: p2.toFixed(1) + '%', color: '#d97706' },
           ], 100);
         };
@@ -867,7 +879,7 @@
           document.getElementById('gdlv-n').textContent = n;
           document.getElementById('chart-gdl-w').innerHTML = svgBars([
             { label: 'Unconstrained Linear (N²)', val: n * n, display: (n * n) + ' weights', color: '#dc2626' },
-            { label: '3x3 Equivariant Conv', val: 9, display: '9 weights', color: '#0f766e' },
+            { label: '3x3 Equivariant Conv', val: 9, display: '9 weights', color: '#9b4019' },
           ], Math.max(100, n * n));
         };
         const updGdlV = () => {
@@ -877,7 +889,7 @@
           const gridN = 2 * r * (r + 1) + 1;
           document.getElementById('chart-gdl-v').innerHTML = svgBars([
             { label: 'Tree Volume (exponential)', val: tree, display: tree + ' nodes', color: '#dc2626' },
-            { label: '2D Grid Volume (quadratic)', val: gridN, display: gridN + ' nodes', color: '#0f766e' },
+            { label: '2D Grid Volume (quadratic)', val: gridN, display: gridN + ' nodes', color: '#9b4019' },
           ], Math.max(50, tree));
         };
         document.getElementById('gdl-n').addEventListener('input', updGdlW);
@@ -904,9 +916,9 @@
           const dt = 1 / s;
           const dw = 0.5 / dt;
           document.getElementById('chart-ph').innerHTML = svgBars([
-            { label: 'Time Spread Δt', val: dt * 100, display: dt.toFixed(3), color: '#1d4ed8' },
+            { label: 'Time Spread Δt', val: dt * 100, display: dt.toFixed(3), color: '#9b4019' },
             { label: 'Frequency Spread Δω', val: dw * 20, display: dw.toFixed(3), color: '#d97706' },
-            { label: 'Uncertainty Product Δt·Δω', val: 50, display: (dt * dw).toFixed(4) + ' (>=0.5)', color: '#0f766e' },
+            { label: 'Uncertainty Product Δt·Δω', val: 50, display: (dt * dw).toFixed(4) + ' (>=0.5)', color: '#9b4019' },
           ], 100);
         };
         const updPhN = () => {
@@ -916,7 +928,7 @@
           const weak = n * 0.082;
           document.getElementById('chart-ph-n').innerHTML = svgBars([
             { label: 'Finite-Diff Error', val: fd, display: fd.toFixed(1) + '%', color: '#dc2626' },
-            { label: 'Weak-Form Integral Error', val: weak, display: weak.toFixed(2) + '%', color: '#0f766e' },
+            { label: 'Weak-Form Integral Error', val: weak, display: weak.toFixed(2) + '%', color: '#9b4019' },
           ], Math.max(100, fd));
         };
         document.getElementById('ph-w').addEventListener('input', updPh);

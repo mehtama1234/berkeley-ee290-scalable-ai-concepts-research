@@ -1,3 +1,9 @@
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url('../guide/fonts/fraunces-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('../guide/fonts/fraunces-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url('../guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url('../guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url('../guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
 /* house-kit tokens.css: colour (light and dark), type, spacing, motion. Link this FIRST; everything else reads from it.
    Palette: warm paper, a lighter card, espresso, ink, sand, and rust. No green anywhere (guards/token_guard.py fails on it).
    Rust marks the ONE thing in focus on a page or drawing, and nothing else. Never use it as a status or result colour.
@@ -32,10 +38,10 @@
   color-scheme:light;
 
   /* ---- type ---- */
-  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-display:'Fraunces',Georgia,serif;   /* headlines, answers, display figures */
   --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
   --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
-  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;           /* title blocks, scale ticks, part numbers */
   /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
   --t-label:.875rem;        /* 14px: the smallest text; never go under it */
   --t-body:1rem;            /* 16px: UI, notes, captions */

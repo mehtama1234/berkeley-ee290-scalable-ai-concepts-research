@@ -1,3 +1,9 @@
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url('../../guide/fonts/fraunces-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('../../guide/fonts/fraunces-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400;font-display:swap;src:url('../../guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500 600;font-display:swap;src:url('../../guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../../guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 600;font-display:swap;src:url('../../guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
 /* drawkit.css: styles for drawkit drawings. Uses only the tokens in ../tokens.css (so light and dark both work).
    Rust (--dk-focus) is for the ONE thing the drawing is about; everything else is ink and paper. */
 :root{--dk-hatch:var(--hatch-line,#7d7268);--dk-hatch-bg:var(--hatch-ground,#efe7da);--dk-shadow:var(--quiet,#6b5f54);--dk-focus:var(--rust,#9b4019);--dk-focus-bg:var(--rust-wash,#f6e9dc)}
