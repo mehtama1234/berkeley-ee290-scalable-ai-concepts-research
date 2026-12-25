@@ -198,6 +198,63 @@ def _make_valid_investor_deck_html(slide_count: int = 12, svg_count: int = 4) ->
     )
 
 
+def _make_valid_startup_patent_survey_md() -> str:
+    return (
+        "# Startup Landscape and Patent White-Space Survey\n\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "## Five-Plane Startup and Patent White-Space Map\n"
+        "This survey maps active startups and patent white space across all five system planes.\n\n"
+        "- Plane 1: Custom silicon teams target memory bandwidth and wafer packaging limits.\n"
+        "- Plane 2: Sparse routing startups cut weight movement across multi-chip fabrics.\n"
+        "- Plane 3: Verifier labs build automated grading harnesses for code and math tasks.\n"
+        "- Plane 4: Disaggregated serving engines separate prompt reading from token decoding.\n"
+        "- Plane 5: Governance tools enforce step-level checks and human approval gates.\n"
+    )
+
+
+def _make_valid_ecosystem_deck_md() -> str:
+    return (
+        "# Ecosystem, Startup Landscape, and Patent White-Space Deck\n\n"
+        "- claims_allowed: false\n"
+        "- production_authorized: false\n\n"
+        "## Deck Overview\n"
+        "This 14-slide deck maps startups, patent clusters, and open technical gaps across all five planes.\n"
+    )
+
+
+def _make_ecosystem_illustration_img_tags() -> str:
+    return "\n".join(
+        f'  <figure><img src="../research/assets/illustrations/{name}" alt="{name}"></figure>'
+        for name in pub_val.ECOSYSTEM_ILLUSTRATIONS
+    )
+
+
+def _make_valid_ecosystem_deck_html(
+    slide_count: int = 14,
+    svg_count: int = 8,
+    include_illustrations: bool = True,
+) -> str:
+    slides = "\n".join(
+        f'  <section class="slide" data-slide="{i}"><h2>Ecosystem Slide {i}</h2>'
+        f"<p>Short plain ecosystem point for slide {i}.</p></section>"
+        for i in range(1, slide_count + 1)
+    )
+    img_tags = _make_ecosystem_illustration_img_tags() if include_illustrations else ""
+    return (
+        "<!doctype html>\n"
+        "<html lang=\"en\">\n"
+        "<head><meta charset=\"utf-8\"><title>Ecosystem Landscape Deck</title></head>\n"
+        "<body>\n"
+        f"{slides}\n"
+        f"{img_tags}\n"
+        f"{_make_svg_blocks(svg_count)}\n"
+        "  <p>Gate: claims_allowed: false and production_authorized: false.</p>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
 def _build_synthetic_bundle(root: Path) -> Path:
     ill_dir = root / "research" / "assets" / "illustrations"
     wp_dir = root / "whitepaper"
@@ -209,7 +266,7 @@ def _build_synthetic_bundle(root: Path) -> Path:
         directory.mkdir(parents=True, exist_ok=True)
 
     jpeg_payload = _make_valid_jpeg_bytes()
-    for name in pub_val.EXPECTED_ILLUSTRATIONS:
+    for name in pub_val.ALL_ILLUSTRATIONS:
         (ill_dir / name).write_bytes(jpeg_payload)
 
     (wp_dir / pub_val.WHITEPAPER_MD_NAME).write_text(_make_valid_whitepaper_md(), encoding="utf-8")
@@ -219,8 +276,13 @@ def _build_synthetic_bundle(root: Path) -> Path:
     (slides_dir / "index.html").write_text(_make_valid_slides_html(), encoding="utf-8")
     (slides_dir / pub_val.INVESTOR_DECK_MD_NAME).write_text(_make_valid_investor_deck_md(), encoding="utf-8")
     (slides_dir / pub_val.INVESTOR_DECK_HTML_NAME).write_text(_make_valid_investor_deck_html(), encoding="utf-8")
+    (slides_dir / pub_val.ECOSYSTEM_DECK_MD_NAME).write_text(_make_valid_ecosystem_deck_md(), encoding="utf-8")
+    (slides_dir / pub_val.ECOSYSTEM_DECK_HTML_NAME).write_text(_make_valid_ecosystem_deck_html(), encoding="utf-8")
 
     (root / pub_val.FUTURE_ATLAS_REL).write_text(_make_valid_future_atlas_md(), encoding="utf-8")
+    (root / pub_val.STARTUP_PATENT_SURVEY_REL).write_text(
+        _make_valid_startup_patent_survey_md(), encoding="utf-8"
+    )
 
     survey_bytes = b"# Sample Deep Survey\n\nMeasured roofline numbers.\n"
     (surveys_dir / "sample-topic.md").write_bytes(survey_bytes)
@@ -254,6 +316,8 @@ def test_valid_synthetic_bundle_passes_validate_all(tmp_path: Path) -> None:
     assert report["guide_deck"]["ok"] is True
     assert report["future_atlas"]["ok"] is True
     assert report["investor_deck"]["ok"] is True
+    assert report["startup_patent_survey"]["ok"] is True
+    assert report["ecosystem_deck"]["ok"] is True
 
 
 def test_cli_exits_zero_on_valid_synthetic_bundle_and_one_on_failure(tmp_path: Path) -> None:
@@ -671,6 +735,74 @@ def test_investor_deck_valid_synthetic_passes_and_rejects_violations(tmp_path: P
     assert any("max 28" in e for e in errors), errors
 
 
+def test_startup_patent_survey_valid_synthetic_passes_and_rejects_violations(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    assert pub_val.validate_startup_patent_survey(bundle) == []
+
+    survey_path = bundle / pub_val.STARTUP_PATENT_SURVEY_REL
+    bad_survey = (
+        "# Startup Notes\n\n"
+        "This revolutionary chip acts like a master chef and delivers better performance.\n\n"
+        "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words in one sentence.\n"
+    )
+    survey_path.write_text(bad_survey, encoding="utf-8")
+
+    errors = pub_val.validate_startup_patent_survey(bundle)
+    assert any("patent white-space" in e for e in errors), errors
+    assert any("Plane 1" in e for e in errors), errors
+    assert any("claims_allowed: false" in e for e in errors), errors
+    assert any("production_authorized: false" in e for e in errors), errors
+    assert any("revolutionary" in e for e in errors), errors
+    assert any("master chef" in e for e in errors), errors
+    assert any("better performance" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
+def test_ecosystem_deck_valid_synthetic_passes_and_rejects_violations(tmp_path: Path) -> None:
+    bundle = _build_synthetic_bundle(tmp_path)
+    assert pub_val.validate_ecosystem_deck(bundle) == []
+
+    slides_dir = bundle / "slides"
+    bad_md = (
+        "# Ecosystem Deck\n\n"
+        "This seamless map unlocks better performance like a commercial kitchen.\n"
+    )
+    (slides_dir / pub_val.ECOSYSTEM_DECK_MD_NAME).write_text(bad_md, encoding="utf-8")
+
+    bad_html = _make_valid_ecosystem_deck_html(
+        slide_count=10,
+        svg_count=4,
+        include_illustrations=False,
+    )
+    bad_html = bad_html.replace("claims_allowed: false", "").replace("production_authorized: false", "")
+    bad_html = bad_html.replace(
+        "</body>",
+        "  <p>This game-changer acts like a walk-in freezer and works better at scale.</p>\n"
+        "  <p>One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four "
+        "twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty words.</p>\n"
+        "</body>",
+    )
+    (slides_dir / pub_val.ECOSYSTEM_DECK_HTML_NAME).write_text(bad_html, encoding="utf-8")
+
+    errors = pub_val.validate_ecosystem_deck(bundle)
+    assert any("ECOSYSTEM-LANDSCAPE-DECK.md" in e and "claims_allowed: false" in e for e in errors), errors
+    assert any("ECOSYSTEM-LANDSCAPE-DECK.md" in e and "production_authorized: false" in e for e in errors), errors
+    assert any("seamless" in e for e in errors), errors
+    assert any("commercial kitchen" in e for e in errors), errors
+    assert any("exactly 14 slides" in e for e in errors), errors
+    assert any("at least 8 <svg> elements" in e for e in errors), errors
+    for img_name in pub_val.ECOSYSTEM_ILLUSTRATIONS:
+        assert any(img_name in e for e in errors), (img_name, errors)
+    assert any("ecosystem-landscape-deck.html" in e and "claims_allowed: false" in e for e in errors), errors
+    assert any("ecosystem-landscape-deck.html" in e and "production_authorized: false" in e for e in errors), errors
+    assert any("game-changer" in e for e in errors), errors
+    assert any("walk-in freezer" in e for e in errors), errors
+    assert any("max 28" in e for e in errors), errors
+
+
 def test_real_repo_course_publishing_passes() -> None:
     report = pub_val.validate_all(REPO_ROOT)
     assert report["ok"] is True, report["errors"]
@@ -682,3 +814,5 @@ def test_real_repo_course_publishing_passes() -> None:
     assert report["guide_deck"]["ok"] is True
     assert report["future_atlas"]["ok"] is True
     assert report["investor_deck"]["ok"] is True
+    assert report["startup_patent_survey"]["ok"] is True
+    assert report["ecosystem_deck"]["ok"] is True

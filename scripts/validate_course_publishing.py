@@ -78,6 +78,14 @@ EXPECTED_ILLUSTRATIONS = (
     "plane5_harness_safety_25d.jpg",
 )
 
+ECOSYSTEM_ILLUSTRATIONS = (
+    "ecosystem_startup_landscape_25d.jpg",
+    "patent_whitespace_radar_25d.jpg",
+    "future_frontier_2031_25d.jpg",
+)
+
+ALL_ILLUSTRATIONS = EXPECTED_ILLUSTRATIONS + ECOSYSTEM_ILLUSTRATIONS
+
 JPEG_MAGIC_BYTES = b"\xff\xd8\xff"
 MIN_ILLUSTRATION_BYTES = 50_000
 MIN_WHITEPAPER_MD_CHARS = 4_000
@@ -87,6 +95,8 @@ MIN_SLIDE_COUNT = 16
 EXPECTED_GUIDE_DECK_SLIDES = 6
 EXPECTED_INVESTOR_DECK_SLIDES = 12
 MIN_INVESTOR_DECK_SVGS = 4
+EXPECTED_ECOSYSTEM_DECK_SLIDES = 14
+MIN_ECOSYSTEM_DECK_SVGS = 8
 MAX_PROSE_SENTENCE_WORDS = 28
 
 ILLUSTRATION_REL_PREFIX = "../research/assets/illustrations/"
@@ -95,6 +105,9 @@ SLIDES_MD_NAME = "SCALABLE-AI-CONFERENCE-DECK.md"
 FUTURE_ATLAS_REL = "research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md"
 INVESTOR_DECK_MD_NAME = "INVESTOR-PITCH-DECK.md"
 INVESTOR_DECK_HTML_NAME = "investor-deck.html"
+STARTUP_PATENT_SURVEY_REL = "research/STARTUP-LANDSCAPE-AND-PATENT-WHITESPACE-SURVEY.md"
+ECOSYSTEM_DECK_MD_NAME = "ECOSYSTEM-LANDSCAPE-DECK.md"
+ECOSYSTEM_DECK_HTML_NAME = "ecosystem-landscape-deck.html"
 
 
 def _compile_phrase_patterns(
@@ -139,6 +152,7 @@ _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[-'/][A-Za-z0-9]+)*")
 _THREE_TO_FIVE_YEAR_RE = re.compile(r"\b3\s*(?:[-–—]|to)\s*5\s*(?:[-–—]?\s*)?year", re.IGNORECASE)
 _COMMERCIAL_RE = re.compile(r"\bcommercial\b", re.IGNORECASE)
+_PATENT_WHITESPACE_RE = re.compile(r"\bpatent\s+white[\s-]*space\b", re.IGNORECASE)
 _SLIDE_CONTAINER_OPEN_RE = re.compile(r"<(?:section|article|div)\b[^>]*>", re.IGNORECASE | re.DOTALL)
 _EXACT_SLIDE_CLASS_RE = re.compile(
     r"""\bclass\s*=\s*["'](?:[^"']*\s)?slide(?:\s[^"']*)?["']""",
@@ -686,8 +700,115 @@ def validate_investor_deck(repo_root: Path) -> list[str]:
     return errors
 
 
+def validate_startup_patent_survey(repo_root: Path) -> list[str]:
+    """Validate research/STARTUP-LANDSCAPE-AND-PATENT-WHITESPACE-SURVEY.md."""
+    survey_path = repo_root / STARTUP_PATENT_SURVEY_REL
+    if not survey_path.is_file():
+        return [f"{survey_path}: startup & patent white-space survey Markdown file does not exist"]
+
+    text = survey_path.read_text(encoding="utf-8")
+    label = str(survey_path)
+    errors: list[str] = []
+
+    if not _PATENT_WHITESPACE_RE.search(text):
+        errors.append(f"{label}: missing required patent white-space reference")
+
+    errors.extend(_validate_planes_and_gates(text, label))
+    errors.extend(validate_plain_direct_prose(text, label))
+    prose_blocks = _extract_markdown_prose_paragraphs(text)
+    errors.extend(
+        _validate_max_sentence_words(prose_blocks, label, MAX_PROSE_SENTENCE_WORDS)
+    )
+    return errors
+
+
+def validate_ecosystem_deck(repo_root: Path) -> list[str]:
+    """Validate slides/ECOSYSTEM-LANDSCAPE-DECK.md and slides/ecosystem-landscape-deck.html."""
+    slides_dir = repo_root / "slides"
+    illustrations_dir = repo_root / "research" / "assets" / "illustrations"
+    md_path = slides_dir / ECOSYSTEM_DECK_MD_NAME
+    html_path = slides_dir / ECOSYSTEM_DECK_HTML_NAME
+    errors: list[str] = []
+
+    for filename in ECOSYSTEM_ILLUSTRATIONS:
+        img_path = illustrations_dir / filename
+        if not img_path.is_file():
+            errors.append(f"{img_path}: missing required ecosystem illustration '{filename}'")
+            continue
+        size = img_path.stat().st_size
+        if size <= MIN_ILLUSTRATION_BYTES:
+            errors.append(
+                f"{img_path}: illustration size {size} bytes must be > {MIN_ILLUSTRATION_BYTES} bytes"
+            )
+        with img_path.open("rb") as fh:
+            header = fh.read(3)
+        if header != JPEG_MAGIC_BYTES:
+            errors.append(
+                f"{img_path}: invalid JPEG magic bytes {header!r} (expected {JPEG_MAGIC_BYTES!r})"
+            )
+
+    if not md_path.is_file():
+        errors.append(f"{md_path}: ecosystem landscape deck Markdown file does not exist")
+    else:
+        md_text = md_path.read_text(encoding="utf-8")
+        md_label = str(md_path)
+        if not _CLAIMS_ALLOWED_FALSE_RE.search(md_text):
+            errors.append(f"{md_label}: missing required gate 'claims_allowed: false'")
+        if not _PRODUCTION_AUTH_FALSE_RE.search(md_text):
+            errors.append(f"{md_label}: missing required gate 'production_authorized: false'")
+        errors.extend(validate_plain_direct_prose(md_text, md_label))
+        md_blocks = _extract_markdown_prose_paragraphs(md_text)
+        errors.extend(
+            _validate_max_sentence_words(md_blocks, md_label, MAX_PROSE_SENTENCE_WORDS)
+        )
+
+    if not html_path.is_file():
+        errors.append(f"{html_path}: ecosystem landscape deck HTML file does not exist")
+    else:
+        html_text = html_path.read_text(encoding="utf-8")
+        html_label = str(html_path)
+        if not _HTML5_DOCTYPE_RE.match(html_text):
+            errors.append(f"{html_label}: missing valid HTML5 <!DOCTYPE html> declaration")
+        slide_count = _count_investor_slides(html_text)
+        if slide_count != EXPECTED_ECOSYSTEM_DECK_SLIDES:
+            errors.append(
+                f"{html_label}: must contain exactly {EXPECTED_ECOSYSTEM_DECK_SLIDES} slides (found {slide_count})"
+            )
+        svg_count = len(_SVG_TAG_RE.findall(html_text))
+        if svg_count < MIN_ECOSYSTEM_DECK_SVGS:
+            errors.append(
+                f"{html_label}: must contain at least {MIN_ECOSYSTEM_DECK_SVGS} <svg> elements (found {svg_count})"
+            )
+        for rel_src in _ILLUSTRATION_SRC_RE.findall(html_text):
+            clean_src = rel_src.split("?", 1)[0].split("#", 1)[0]
+            rel_name = clean_src[len(ILLUSTRATION_REL_PREFIX) :]
+            candidate = illustrations_dir / rel_name
+            if not rel_name or ".." in Path(rel_name).parts or not candidate.is_file():
+                errors.append(
+                    f"{html_label}: illustration src '{rel_src}' does not resolve to an existing file in {illustrations_dir}"
+                )
+        for expected_name in ECOSYSTEM_ILLUSTRATIONS:
+            expected_ref = f"{ILLUSTRATION_REL_PREFIX}{expected_name}"
+            if expected_ref not in html_text:
+                errors.append(
+                    f"{html_label}: missing required ecosystem illustration reference '{expected_ref}'"
+                )
+        cleaned = _strip_html_style_and_script(html_text)
+        if not _CLAIMS_ALLOWED_FALSE_RE.search(cleaned):
+            errors.append(f"{html_label}: missing required gate 'claims_allowed: false'")
+        if not _PRODUCTION_AUTH_FALSE_RE.search(cleaned):
+            errors.append(f"{html_label}: missing required gate 'production_authorized: false'")
+        errors.extend(validate_plain_direct_prose(cleaned, html_label))
+        html_blocks = _extract_html_prose_blocks(html_text)
+        errors.extend(
+            _validate_max_sentence_words(html_blocks, html_label, MAX_PROSE_SENTENCE_WORDS)
+        )
+
+    return errors
+
+
 def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Validate illustrations, whitepaper, conference slides, plain guides, Guide deck, future atlas, and investor deck."""
+    """Validate illustrations, whitepaper, conference slides, plain guides, Guide deck, future atlas, investor deck, startup survey, and ecosystem deck."""
     illustrations_dir = repo_root / "research" / "assets" / "illustrations"
     whitepaper_dir = repo_root / "whitepaper"
     slides_dir = repo_root / "slides"
@@ -699,6 +820,8 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     guide_deck_errors = validate_guide_deck(repo_root)
     future_atlas_errors = validate_future_atlas(repo_root)
     investor_deck_errors = validate_investor_deck(repo_root)
+    startup_patent_survey_errors = validate_startup_patent_survey(repo_root)
+    ecosystem_deck_errors = validate_ecosystem_deck(repo_root)
 
     errors = (
         illustration_errors
@@ -708,6 +831,8 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         + guide_deck_errors
         + future_atlas_errors
         + investor_deck_errors
+        + startup_patent_survey_errors
+        + ecosystem_deck_errors
     )
 
     return {
@@ -747,6 +872,19 @@ def validate_all(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
             "html_path": str(slides_dir / INVESTOR_DECK_HTML_NAME),
             "error_count": len(investor_deck_errors),
             "errors": investor_deck_errors,
+        },
+        "startup_patent_survey": {
+            "ok": len(startup_patent_survey_errors) == 0,
+            "path": str(repo_root / STARTUP_PATENT_SURVEY_REL),
+            "error_count": len(startup_patent_survey_errors),
+            "errors": startup_patent_survey_errors,
+        },
+        "ecosystem_deck": {
+            "ok": len(ecosystem_deck_errors) == 0,
+            "md_path": str(slides_dir / ECOSYSTEM_DECK_MD_NAME),
+            "html_path": str(slides_dir / ECOSYSTEM_DECK_HTML_NAME),
+            "error_count": len(ecosystem_deck_errors),
+            "errors": ecosystem_deck_errors,
         },
     }
 

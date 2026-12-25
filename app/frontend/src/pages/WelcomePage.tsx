@@ -99,6 +99,14 @@ const PUBLISHING_SHOWCASE = [
     path: "/publishing/future-atlas",
     cta: "Open Future Atlas",
   },
+  {
+    index: "05 · Ecosystem & Patents",
+    title: "14-Slide SOTA, Startup Landscape & Patent White-Space Deck",
+    detail:
+      "25+ verified startups, granted vs. pending patent map, 2×2 quadrant, 3 new 2.5D illustrations, 10+ inline SVGs, and Word Key (W).",
+    path: "/publishing/ecosystem-deck",
+    cta: "Open Ecosystem Deck",
+  },
 ] as const;
 
 const ENTERPRISE_PREREQUISITES = [
