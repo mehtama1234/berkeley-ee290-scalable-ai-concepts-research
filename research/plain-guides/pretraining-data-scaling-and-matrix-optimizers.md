@@ -1,7 +1,7 @@
 # Sizing Models for Lifetime Use, Cleaning Text, and Balancing Weight Grids
 
 - **Pinned Source:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
-- **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`
+- **Pinned Source SHA-256:** `b8c93aacacb9f84145f2724a70a4e8f7b575e48200bf0c780dce724e5e263207`
 - **Verification Lab:** `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, `labs/lab12_beyond_chinchilla_t2_scaling.py`, `labs/lab13_mars_muon_optimizers.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -79,6 +79,6 @@ Run two controlled tests to check where these rules break:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source Path:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
-- **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`
+- **Pinned Source SHA-256:** `b8c93aacacb9f84145f2724a70a4e8f7b575e48200bf0c780dce724e5e263207`
 - **Deterministic Lab Anchors:** `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, `labs/lab12_beyond_chinchilla_t2_scaling.py`, `labs/lab13_mars_muon_optimizers.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out training runs confirm all sizing and update claims.

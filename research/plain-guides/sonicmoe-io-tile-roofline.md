@@ -1,7 +1,7 @@
 # Why Specialist Models Still Stall — And How Overlapped Memory Reads and Clean Workblock Counts Fix It
 
 - **Pinned Source:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
-- **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`
+- **Pinned Source SHA-256:** `7aeaee440e35e97f9de9e6acd7a663b0682c6fc858b77a997d87133706c8b8db`
 - **Verification Lab:** `labs/lab10_sonicmoe_io_tile_roofline.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -78,7 +78,7 @@ If count rounding still beats standard grouped math in test 1, the filler-row ex
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
-- **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`
+- **Pinned Source SHA-256:** `7aeaee440e35e97f9de9e6acd7a663b0682c6fc858b77a997d87133706c8b8db`
 - **Deterministic Lab Anchor:** `labs/lab10_sonicmoe_io_tile_roofline.py`
 - **Evidence Boundary:** The pinned survey covers selected sections of arXiv:2512.14080 and Lecture 6. It omits full layer-by-layer tests across every text length, specialist count, and server network layout.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain closed until human Meaning Review and external held-out verification complete.

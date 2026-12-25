@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "T2 scaling validations below 1B parameters and optimizer benchmarks on academic budgets do not automatically guarantee identical optimal overtraining ratios at 100B+ scale without accounting for data exhaustion.",
-    "source_sha256": "4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a"
+    "source_sha256": "b8c93aacacb9f84145f2724a70a4e8f7b575e48200bf0c780dce724e5e263207"
   },
   "challenge": "Objection: Doesn't Chinchilla prove D=20N is always optimal? Check: Chinchilla minimizes 6ND with zero inference term; once D_inf = 20T tokens, a smaller overtrained model cuts combined lifecycle FLOPs sharply.",
   "transfer": {

@@ -1,7 +1,7 @@
 # How Shrinking Saved Chat Notes 56.89x and Penalty-Free Routing Cut Training to 180,000 Chip-Hours per Trillion Word Pieces
 
 - **Pinned Source:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
-- **Pinned Source SHA-256:** `8517f0f9081051f16c0f30c89fadd03f3347227a2a58f8096a383a8899c333b3`
+- **Pinned Source SHA-256:** `5ea05dd50c05bf2d35dd751f3414a40c102cb3035feb677cd733ebfc3e9c4a69`
 - **Verification Lab:** `labs/lab11_deepseek_v3_mla_moe_fp8.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -75,7 +75,7 @@ Run two controlled side-by-side tests at matched model size and training text co
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
-- **Pinned Source SHA-256:** `8517f0f9081051f16c0f30c89fadd03f3347227a2a58f8096a383a8899c333b3`
+- **Pinned Source SHA-256:** `5ea05dd50c05bf2d35dd751f3414a40c102cb3035feb677cd733ebfc3e9c4a69`
 - **Deterministic Lab Anchor:** `labs/lab11_deepseek_v3_mla_moe_fp8.py`
 - **Evidence Boundary:** The pinned survey uses selected arXiv HTML excerpts. It omits full comparisons against grouped-note baselines across all text lengths, and \$5.576M excludes prior research and failed runs.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain closed until human Meaning Review and external held-out verification complete.
