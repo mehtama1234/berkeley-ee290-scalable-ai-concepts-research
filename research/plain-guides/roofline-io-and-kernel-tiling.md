@@ -1,7 +1,7 @@
 # Why Fast Chips Wait on Slow Memory — And How Small On-Chip Workblocks Cut Trips 28.6x
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`
+- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
 - **Verification Lab:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -80,6 +80,6 @@ If splitting into small workblocks or recomputing scores still speeds up either 
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`
+- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
 - **Deterministic Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until a human completes Meaning Review and checks every claim on live hardware telemetry.

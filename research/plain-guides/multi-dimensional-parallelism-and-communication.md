@@ -1,7 +1,7 @@
 # Matching How You Split a Model to Physical Cable Speeds Stops 2.62x Cross-Box Stalls
 
 - **Pinned Source:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
-- **Pinned Source SHA-256:** `cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f`
+- **Pinned Source SHA-256:** `c4b27018fb1a501bcda8f6238f556d74aa71ad6548c05ddf4c0e073fdd2202e5`
 - **Verification Lab:** `labs/lab03_multi_dimensional_parallelism_and_communication.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -77,6 +77,6 @@ Under those conditions, cross-box layer splitting and deep stage pipelines shoul
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
-- **Pinned Source SHA-256:** `cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f`
+- **Pinned Source SHA-256:** `c4b27018fb1a501bcda8f6238f556d74aa71ad6548c05ddf4c0e073fdd2202e5`
 - **Deterministic Lab Anchor:** `labs/lab03_multi_dimensional_parallelism_and_communication.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human Meaning Review and external held-out cluster telemetry confirm every operational assumption.

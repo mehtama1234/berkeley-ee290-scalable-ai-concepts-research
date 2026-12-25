@@ -1,7 +1,7 @@
 # Checking Every Step and Trimming Raw Tool Logs Cuts 20-Step Work Cost 40.9x
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
-- **Pinned Source SHA-256:** `d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92`
+- **Pinned Source SHA-256:** `d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b`
 - **Verification Lab:** `labs/lab07_context_engineering_and_harness_design.py`
 - **Plane:** Plane 5A — Checked Tool Loops & Log Trimming
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -67,7 +67,7 @@ Two measurable cases show where a step-checked control loop stops paying off:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
-- **Pinned Source SHA-256:** `d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92`
+- **Pinned Source SHA-256:** `d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b`
 - **Verification Lab:** `labs/lab07_context_engineering_and_harness_design.py`
 - **What the source does not prove:** `lab07` models fixed step reliability (90%) and checker catch rate (95%) offline. It is not a live multi-hour codebase run.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out agent tests complete.

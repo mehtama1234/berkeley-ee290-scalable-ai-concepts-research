@@ -1,7 +1,7 @@
 # Capping Long Practice Answers and Picking Medium Problems Recovers 80.2% Idle Chips
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d`
+- **Pinned Source SHA-256:** `027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **Plane:** Plane 3 — Training Models to Reason Without Waiting
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -70,7 +70,7 @@ This diagnosis fails under two measurable conditions:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d`
+- **Pinned Source SHA-256:** `027ccb9ed4b3d165c3c9695bf945f2586f98d57d5c126e4652441b8bfaf25ff9`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **What the source does not prove:** `lab05` is a deterministic offline timing model with fixed writing (60 word pieces/s) and update (12,000 word pieces/s) speeds. It is not a live cluster trace.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out benchmarks complete.

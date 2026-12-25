@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/deployment-guardrails-and-open-weight-safety.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "TAR surviving 26 fine-tuning adversaries on WMDP benchmarks (ICLR 2025) does not establish permanent immunity against unseen adaptive or non-fine-tuning attacks documented in 2026 follow-ups.",
-    "source_sha256": "d40f3ec57d047e14a11e1ae7f2206fb14ee5c1e3a4066cb89340358c9defe5ff"
+    "source_sha256": "1baf4bc30abc18946ab4594c3bae188dfa990b3cc0a3f2d6aef3e73426aa1d56"
   },
   "challenge": "Objection: Our base model scored 99% refusal on a safety benchmark—why do we need Garak and NeMo Guardrails? Check: Static base-model prompts ignore indirect prompt injection inside retrieved RAG documents and tool-escalation paths that only appear in the deployed app.",
   "transfer": {
