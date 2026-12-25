@@ -92,6 +92,8 @@ type PublishingPlainGuideArtifact = {
 type ExtendedPublishingManifestResponse = PublishingManifestResponse & {
   investor_deck?: PublishingInvestorDeckArtifact;
   future_atlas?: PublishingFutureAtlasArtifact;
+  ecosystem_deck?: PublishingInvestorDeckArtifact;
+  startup_patent_survey?: PublishingFutureAtlasArtifact;
   plain_guides?: PublishingPlainGuideArtifact[];
 };
 
@@ -815,6 +817,90 @@ export function PlatformDiagnosticsPanel() {
                   style={actionLinkStyle}
                 >
                   Open Future Atlas
+                </a>
+              </article>
+
+              {/* 14-Slide Ecosystem, Startup & Patent Deck Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Ecosystem, startups &amp; patents</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  14-Slide Ecosystem, Startup &amp; Patent Deck
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Maps 25+ verified startups, granted vs. pending patent clusters,
+                  2×2 quadrants, and 3 new 2.5D illustrations across Planes 1–5.
+                </p>
+                <div style={pillRowStyle}>
+                  <span
+                    style={
+                      pubState.data.ecosystem_deck?.exists
+                        ? passBadgeStyle
+                        : warnBadgeStyle
+                    }
+                  >
+                    {pubState.data.ecosystem_deck?.exists
+                      ? "AVAILABLE"
+                      : "NOT BUILT YET"}
+                  </span>
+                </div>
+                <div style={monoStyle}>
+                  HTML: {pubState.data.ecosystem_deck?.html_path ?? "slides/ecosystem-landscape-deck.html"}
+                  {pubState.data.ecosystem_deck?.html_sha256
+                    ? ` · ${shortSha(pubState.data.ecosystem_deck.html_sha256)} (${formatBytes(pubState.data.ecosystem_deck.html_bytes)})`
+                    : ""}
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.ecosystem_deck?.url,
+                    "/api/v1/publishing/ecosystem-deck",
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={actionLinkStyle}
+                >
+                  Open Ecosystem Deck
+                </a>
+              </article>
+
+              {/* Startup & Patent White-Space Survey Card */}
+              <article style={cardStyle}>
+                <div style={labelStyle}>Startup &amp; IP survey</div>
+                <h4 style={{ margin: 0, fontSize: "17px" }}>
+                  Startup &amp; Patent White-Space Survey
+                </h4>
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Evidence-pinned plain-English survey of startup moats, patent
+                  white space, and closed governance gates across all 5 planes.
+                </p>
+                <div style={pillRowStyle}>
+                  <span
+                    style={
+                      pubState.data.startup_patent_survey?.exists
+                        ? passBadgeStyle
+                        : warnBadgeStyle
+                    }
+                  >
+                    {pubState.data.startup_patent_survey?.exists
+                      ? "AVAILABLE"
+                      : "NOT BUILT YET"}
+                  </span>
+                </div>
+                <div style={monoStyle}>
+                  MD: {pubState.data.startup_patent_survey?.md_path ?? "research/STARTUP-LANDSCAPE-AND-PATENT-WHITESPACE-SURVEY.md"}
+                  {pubState.data.startup_patent_survey?.sha256
+                    ? ` · ${shortSha(pubState.data.startup_patent_survey.sha256)} (${formatBytes(pubState.data.startup_patent_survey.bytes)})`
+                    : ""}
+                </div>
+                <a
+                  href={resolveLaunchUrl(
+                    pubState.data.startup_patent_survey?.url,
+                    "/api/v1/publishing/startup-patent-survey",
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={actionLinkStyle}
+                >
+                  Open Startup &amp; Patent Survey
                 </a>
               </article>
 

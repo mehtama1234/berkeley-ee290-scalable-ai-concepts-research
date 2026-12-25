@@ -10,12 +10,16 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 
 from scripts.validate_course_publishing import (
+    ALL_ILLUSTRATIONS,
+    ECOSYSTEM_DECK_HTML_NAME,
+    ECOSYSTEM_DECK_MD_NAME,
     EXPECTED_ILLUSTRATIONS,
     FUTURE_ATLAS_REL,
     ILLUSTRATION_REL_PREFIX,
     INVESTOR_DECK_HTML_NAME,
     INVESTOR_DECK_MD_NAME,
     SLIDES_MD_NAME,
+    STARTUP_PATENT_SURVEY_REL,
     WHITEPAPER_MD_NAME,
     validate_all,
 )
@@ -29,12 +33,15 @@ SLIDES_MD_REL = f"slides/{SLIDES_MD_NAME}"
 SLIDES_HTML_REL = "slides/index.html"
 INVESTOR_DECK_MD_REL = f"slides/{INVESTOR_DECK_MD_NAME}"
 INVESTOR_DECK_HTML_REL = f"slides/{INVESTOR_DECK_HTML_NAME}"
+ECOSYSTEM_DECK_MD_REL = f"slides/{ECOSYSTEM_DECK_MD_NAME}"
+ECOSYSTEM_DECK_HTML_REL = f"slides/{ECOSYSTEM_DECK_HTML_NAME}"
 SOTA_ATLAS_REL = "research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md"
 PLAIN_GUIDES_REL_DIR = "research/plain-guides"
 ILLUSTRATIONS_REL_DIR = "research/assets/illustrations"
 ILLUSTRATIONS_URL_PREFIX = "/publishing/assets/illustrations/"
+API_ILLUSTRATIONS_URL_PREFIX = "/api/v1/publishing/assets/illustrations/"
 
-ALLOWED_ILLUSTRATIONS: frozenset[str] = frozenset(EXPECTED_ILLUSTRATIONS)
+ALLOWED_ILLUSTRATIONS: frozenset[str] = frozenset(ALL_ILLUSTRATIONS)
 _PLAIN_GUIDE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _SLIDE_SECTION_RE = re.compile(
     r"""<section\b[^>]*\bclass\s*=\s*["'][^"']*\bslide\b[^"']*["']""",
@@ -86,12 +93,15 @@ def _allowlisted_plain_guides() -> dict[str, Path]:
     return allowed
 
 
-def _render_publishing_html(html_path: Path) -> HTMLResponse:
+def _render_publishing_html(
+    html_path: Path,
+    illustration_url_prefix: str = ILLUSTRATIONS_URL_PREFIX,
+) -> HTMLResponse:
     """Read a publishing HTML file and rewrite relative illustration URLs for FastAPI serving."""
     if not html_path.is_file():
         raise HTTPException(status_code=404, detail="Publishing artifact not found")
     html_text = html_path.read_text(encoding="utf-8")
-    rewritten = html_text.replace(ILLUSTRATION_REL_PREFIX, ILLUSTRATIONS_URL_PREFIX)
+    rewritten = html_text.replace(ILLUSTRATION_REL_PREFIX, illustration_url_prefix)
     return HTMLResponse(
         content=rewritten,
         status_code=200,
@@ -107,6 +117,21 @@ def _render_publishing_markdown(md_path: Path) -> PlainTextResponse:
         content=md_path.read_text(encoding="utf-8"),
         status_code=200,
         media_type="text/markdown; charset=utf-8",
+    )
+
+
+def _serve_illustration_asset(filename: str) -> FileResponse:
+    """Serve an allowlisted 2.5D JPEG illustration from research/assets/illustrations/."""
+    if filename not in ALLOWED_ILLUSTRATIONS:
+        raise HTTPException(status_code=404, detail="Unknown illustration asset")
+    asset_path = (REPO_ROOT / ILLUSTRATIONS_REL_DIR / filename).resolve()
+    expected_dir = (REPO_ROOT / ILLUSTRATIONS_REL_DIR).resolve()
+    if asset_path.parent != expected_dir or not asset_path.is_file():
+        raise HTTPException(status_code=404, detail="Illustration asset not found")
+    return FileResponse(
+        path=asset_path,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=3600"},
     )
 
 
@@ -129,6 +154,14 @@ def publishing_manifest(request: Request) -> JSONResponse:
 
     future_atlas_path = REPO_ROOT / FUTURE_ATLAS_REL
     future_atlas_sha, future_atlas_bytes = _file_digest_and_size(future_atlas_path)
+
+    ecosystem_html_path = REPO_ROOT / ECOSYSTEM_DECK_HTML_REL
+    ecosystem_md_path = REPO_ROOT / ECOSYSTEM_DECK_MD_REL
+    ecosystem_html_sha, ecosystem_html_bytes = _file_digest_and_size(ecosystem_html_path)
+    ecosystem_md_sha, ecosystem_md_bytes = _file_digest_and_size(ecosystem_md_path)
+
+    startup_survey_path = REPO_ROOT / STARTUP_PATENT_SURVEY_REL
+    startup_survey_sha, startup_survey_bytes = _file_digest_and_size(startup_survey_path)
 
     plain_guides = [
         {
@@ -196,6 +229,25 @@ def publishing_manifest(request: Request) -> JSONResponse:
             "sha256": future_atlas_sha,
             "bytes": future_atlas_bytes,
         },
+        "ecosystem_deck": {
+            "html_path": ECOSYSTEM_DECK_HTML_REL,
+            "md_path": ECOSYSTEM_DECK_MD_REL,
+            "url": "/api/v1/publishing/ecosystem-deck",
+            "launch_url": "/publishing/ecosystem-deck",
+            "exists": ecosystem_html_path.is_file() and ecosystem_md_path.is_file(),
+            "html_sha256": ecosystem_html_sha,
+            "md_sha256": ecosystem_md_sha,
+            "html_bytes": ecosystem_html_bytes,
+            "md_bytes": ecosystem_md_bytes,
+        },
+        "startup_patent_survey": {
+            "md_path": STARTUP_PATENT_SURVEY_REL,
+            "url": "/api/v1/publishing/startup-patent-survey",
+            "launch_url": "/publishing/startup-patent-survey",
+            "exists": startup_survey_path.is_file(),
+            "sha256": startup_survey_sha,
+            "bytes": startup_survey_bytes,
+        },
         "plain_guides": plain_guides,
         "sota_atlas": {
             "path": SOTA_ATLAS_REL,
@@ -234,6 +286,27 @@ def api_serve_future_atlas() -> PlainTextResponse:
     return _render_publishing_markdown(REPO_ROOT / FUTURE_ATLAS_REL)
 
 
+@router.get("/api/v1/publishing/ecosystem-deck")
+def api_serve_ecosystem_deck() -> HTMLResponse:
+    """Serve the rendered 14-slide ecosystem, startup landscape, and patent white-space deck HTML."""
+    return _render_publishing_html(
+        REPO_ROOT / ECOSYSTEM_DECK_HTML_REL,
+        illustration_url_prefix=API_ILLUSTRATIONS_URL_PREFIX,
+    )
+
+
+@router.get("/api/v1/publishing/startup-patent-survey")
+def api_serve_startup_patent_survey() -> PlainTextResponse:
+    """Serve the Startup Landscape and Patent White-Space Survey Markdown."""
+    return _render_publishing_markdown(REPO_ROOT / STARTUP_PATENT_SURVEY_REL)
+
+
+@router.get("/api/v1/publishing/assets/illustrations/{filename:path}")
+def api_serve_publishing_illustration(filename: str) -> FileResponse:
+    """Serve an allowlisted 2.5D JPEG illustration via the /api/v1/publishing/ prefix."""
+    return _serve_illustration_asset(filename)
+
+
 @router.get("/api/v1/publishing/plain-guides/{slug}")
 def api_serve_plain_guide(slug: str) -> PlainTextResponse:
     """Serve an allowlisted plain-English topic guide Markdown file by exact slug."""
@@ -270,20 +343,25 @@ def serve_publishing_future_atlas() -> PlainTextResponse:
     return _render_publishing_markdown(REPO_ROOT / FUTURE_ATLAS_REL)
 
 
+@router.get("/publishing/ecosystem-deck")
+def serve_publishing_ecosystem_deck() -> HTMLResponse:
+    """Serve the rendered 14-slide ecosystem, startup landscape, and patent white-space deck HTML."""
+    return _render_publishing_html(
+        REPO_ROOT / ECOSYSTEM_DECK_HTML_REL,
+        illustration_url_prefix=API_ILLUSTRATIONS_URL_PREFIX,
+    )
+
+
+@router.get("/publishing/startup-patent-survey")
+def serve_publishing_startup_patent_survey() -> PlainTextResponse:
+    """Serve the Startup Landscape and Patent White-Space Survey Markdown."""
+    return _render_publishing_markdown(REPO_ROOT / STARTUP_PATENT_SURVEY_REL)
+
+
 @router.get("/publishing/assets/illustrations/{filename:path}")
 def serve_publishing_illustration(filename: str) -> FileResponse:
     """Serve an allowlisted 2.5D JPEG illustration from research/assets/illustrations/."""
-    if filename not in ALLOWED_ILLUSTRATIONS:
-        raise HTTPException(status_code=404, detail="Unknown illustration asset")
-    asset_path = (REPO_ROOT / ILLUSTRATIONS_REL_DIR / filename).resolve()
-    expected_dir = (REPO_ROOT / ILLUSTRATIONS_REL_DIR).resolve()
-    if asset_path.parent != expected_dir or not asset_path.is_file():
-        raise HTTPException(status_code=404, detail="Illustration asset not found")
-    return FileResponse(
-        path=asset_path,
-        media_type="image/jpeg",
-        headers={"Cache-Control": "public, max-age=3600"},
-    )
+    return _serve_illustration_asset(filename)
 
 
 @router.get("/publishing/{path:path}", include_in_schema=False)

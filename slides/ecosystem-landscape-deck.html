@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scalable AI: SOTA Research, Startup Landscape &amp; Patent White Space</title>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Signal Desk editorial warm-paper cream / espresso / terracotta / slate palette */
+      --bg: #f3ede2;
+      --surface: #fbf7f0;
+      --sand: #ece4d5;
+      --ink: #2b2622;
+      --muted: #5a5047;
+      --accent: #9a4a22;
+      --accent-dark: #6e3214;
+      --slate: #2f5563;
+      --slate-soft: #e2ecef;
+      --espresso: #3a2e26;
+      --on-espresso: #f3ede2;
+      --peach: #e3b98f;
+      --peach-soft: #f5e6d3;
+      --danger: #8b2e1f;
+      --danger-wash: #f4e1d8;
+      --ok: #2e6b4e;
+      --ok-wash: #e3efe8;
+      --border: #d9cdba;
+      --border-strong: #8f7d69;
+      --focus: #2b2622;
+      --hover-fill: #ece4d5;
+      --selected-fill: #f5e6d3;
+      --selected-line: #9a4a22;
+
+      /* Local/system typography stacks (zero external CDN requests) */
+      --font-display: Fraunces, Georgia, "Times New Roman", serif;
+      --font-body: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+      --font-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+      --stage-shadow: 0 24px 60px rgba(43, 38, 34, 0.16), 0 2px 10px rgba(43, 38, 34, 0.08);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #3b2f28;
+      --surface: #46382f;
+      --sand: #30261f;
+      --ink: #f3ece1;
+      --muted: #dccfbe;
+      --accent: #e3b98f;
+      --accent-dark: #f0c9a0;
+      --slate: #9bc4d3;
+      --slate-soft: #263840;
+      --espresso: #261e19;
+      --on-espresso: #f3ede2;
+      --peach: #e3b98f;
+      --peach-soft: #573f31;
+      --danger: #f2a48f;
+      --danger-wash: #4a2a22;
+      --ok: #9ad1b3;
+      --ok-wash: #293e33;
+      --border: #5a4a3e;
+      --border-strong: #b3a291;
+      --focus: #f3ece1;
+      --hover-fill: #30261f;
+      --selected-fill: #573f31;
+      --selected-line: #e3b98f;
+      --stage-shadow: 0 26px 64px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Chrome Bar */
+    .chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 40;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .chrome-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .chrome-brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .chrome-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+    }
+
+    .chrome-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--sand);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chrome-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chrome-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .chrome-btn:hover { background: var(--hover-fill); }
+    .chrome-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chrome-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .chrome-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .chrome-btn kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 0 4px;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 8px;
+      color: var(--muted);
+      min-width: 68px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .chrome { padding: 0 6px; gap: 4px; }
+      .chrome-brand, .chrome-badge, .chrome-title, .chrome-btn kbd, #btnPrint { display: none; }
+      .chrome-controls { width: 100%; justify-content: center; gap: 3px; }
+      .chrome-btn { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
+      .slide-counter { min-width: 44px; padding: 0 2px; font-size: 11px; }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border);
+      z-index: 41;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.1429%;
+      background: var(--accent);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Viewport & 16:9 Scaled Stage */
+    .viewport {
+      position: fixed;
+      top: 53px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+      transition: bottom 200ms ease;
+    }
+
+    body.notes-open .viewport { bottom: 188px; }
+
+    .stage-wrapper {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+    }
+
+    /* Individual 16:9 Slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: var(--stage-shadow);
+      padding: 26px 40px 20px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 3px;
+    }
+
+    .slide h1, .slide h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .slide h1 { font-size: 38px; }
+    .slide h2 { font-size: 28px; }
+
+    .slide-meta-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--sand);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+      margin-top: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Layouts */
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-left {
+      display: grid;
+      grid-template-columns: 1.28fr 0.72fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cols-wide-right {
+      display: grid;
+      grid-template-columns: 0.74fr 1.26fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .card-accent { background: var(--peach-soft); border-color: var(--accent); }
+    .card-slate { background: var(--slate-soft); border-color: var(--slate); }
+    .card-danger { background: var(--danger-wash); border-color: var(--danger); }
+    .card-ok { background: var(--ok-wash); border-color: var(--ok); }
+
+    .card h3 {
+      font-family: var(--font-label);
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.4;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .muted { color: var(--muted) !important; }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bullet-list li { font-size: 14px; line-height: 1.38; }
+
+    /* Shift pills on Slide 02 */
+    .shift-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 7px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shift-pill.slate { border-left-color: var(--slate); }
+    .shift-pill.ok { border-left-color: var(--ok); }
+
+    .shift-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .shift-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--sand);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .shift-pill p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    /* Image Frame (NEVER CROPPED) */
+    .img-frame {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--sand);
+      display: block;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .img-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--sand);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .svg-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .svg-panel svg {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      display: block;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--sand);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Compact Patent Table */
+    table.patent-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    table.patent-table th {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 6px 9px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border: 1px solid var(--border-strong);
+    }
+
+    table.patent-table td {
+      padding: 4.5px 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+
+    table.patent-table tr:nth-child(even) td { background: var(--surface); }
+
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .status-granted {
+      background: var(--ok-wash);
+      color: var(--ok);
+      border: 1px solid var(--ok);
+    }
+
+    .status-pending {
+      background: var(--peach-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
+    }
+
+    /* Cover Slide Specific */
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .cover-subtitle {
+      font-size: 16.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      margin: 7px 0 9px;
+      font-style: italic;
+    }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pillar-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+
+    .pillar-title {
+      font-family: var(--font-label);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .pillar-desc {
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .cover-stats strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .cover-stats span {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .gov-banner {
+      background: var(--danger-wash);
+      border: 1px solid var(--danger);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .notice-bar {
+      background: var(--slate-soft);
+      border: 1px solid var(--slate);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.38;
+      flex-shrink: 0;
+    }
+
+    .qa-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 188px;
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border-top: 2px solid var(--accent);
+      padding: 14px 28px;
+      z-index: 35;
+      transform: translateY(100%);
+      transition: transform 200ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.notes-open .notes-drawer { transform: translateY(0); }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--peach);
+    }
+
+    .notes-text {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-y: auto;
+      margin: 0;
+      max-width: 1120px;
+    }
+
+    /* Overview Grid Modal */
+    .overview-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: var(--bg);
+      z-index: 38;
+      padding: 24px 32px 48px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.overview-open .overview-overlay { display: block; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      max-width: 1440px;
+      margin: 14px auto 0;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+
+    .overview-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .overview-card.current { border-color: var(--accent); background: var(--selected-fill); }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .overview-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .overview-sub {
+      font-family: var(--font-label);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Plain-English Word Key Overlay */
+    .glossary-overlay {
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: rgba(43, 38, 34, 0.56);
+      z-index: 39;
+      padding: 20px 24px 40px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: none;
+    }
+
+    body.glossary-open .glossary-overlay { display: block; }
+
+    .glossary-panel {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 22px 26px 26px;
+      box-shadow: var(--stage-shadow);
+    }
+
+    .glossary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .glossary-intro {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .glossary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 9px;
+    }
+
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--peach-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    .glossary-plain {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .glossary-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .glossary-overlay, .overview-overlay { padding: 12px 10px 28px; }
+      .glossary-panel { padding: 16px 14px 18px; }
+      .glossary-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print-to-PDF 16:9 Landscape Mode */
+    @page { size: 16in 9in; margin: 0; }
+
+    @media print {
+      html, body { height: auto !important; overflow: visible !important; background: #ffffff !important; }
+      .chrome, .progress-track, .notes-drawer, .overview-overlay, .glossary-overlay { display: none !important; }
+      .viewport { position: static !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      .stage-wrapper, .deck { width: auto !important; height: auto !important; transform: none !important; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border: none !important;
+        border-top: 4px solid var(--accent) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="chrome" role="banner">
+    <div class="chrome-brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="chrome-title">Scalable AI — Ecosystem &amp; Patent White Space Deck</span>
+      <span class="chrome-badge">claims_allowed: false · production_authorized: false</span>
+    </div>
+    <div class="chrome-controls">
+      <button class="chrome-btn" id="btnPrev" type="button" title="Previous slide (Left Arrow)">← Prev</button>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">01 / 14</span>
+      <button class="chrome-btn" id="btnNext" type="button" title="Next slide (Right Arrow / Space)">Next →</button>
+      <button class="chrome-btn" id="btnGlossary" type="button" aria-pressed="false" title="Toggle plain-English word key (W)">Word Key <kbd>W</kbd></button>
+      <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false" title="Toggle speaker notes (S)">Notes <kbd>S</kbd></button>
+      <button class="chrome-btn" id="btnOverview" type="button" aria-pressed="false" title="Toggle overview grid (G)">Grid <kbd>G</kbd></button>
+      <button class="chrome-btn" id="btnTheme" type="button" title="Toggle light/dark theme (T)">Theme <kbd>T</kbd></button>
+      <button class="chrome-btn" id="btnPrint" type="button" title="Print / Save PDF">PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="deck" id="deck">
+
+        <!-- SLIDE 01: TITLE & SCOPE -->
+        <section class="slide active" data-slide="0" data-title="Scalable AI: SOTA Research, Startup Landscape &amp; Patent White Space" data-sub="Title &amp; Scope · Five-Plane Ecosystem Map">
+          <div class="cover-grid">
+            <div class="cover-left">
+              <div>
+                <p class="eyebrow">Conference, Investor &amp; Enterprise Briefing · EE290 Signal-Desk</p>
+                <h1>Scalable AI: SOTA Research, Startup Landscape &amp; Patent White Space</h1>
+                <p class="cover-subtitle">Startups crowd single hardware and serving layers while cross-plane cost control and verified audit custody stay open.</p>
+                <div class="pillar-grid">
+                  <div class="pillar-box">
+                    <div class="pillar-title">1. Five-Year Research Shifts</div>
+                    <div class="pillar-desc">Physical limits in memory, networks, and agent retries drive 2026–2031 engineering.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">2. 25+ Verified Startups</div>
+                    <div class="pillar-desc">Compare problems, unique value, and structural gaps across all five planes.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">3. Patent Density vs. White Space</div>
+                    <div class="pillar-desc">Separate crowded single-layer filings from open cross-plane coordination territory.</div>
+                  </div>
+                  <div class="pillar-box">
+                    <div class="pillar-title">4. AetherStack Cross-Plane Wedge</div>
+                    <div class="pillar-desc">Neutral control plane with offline Zero-GPU proof and honest release gates.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cover-stats">
+                <div><strong>5</strong><span>Linked Planes</span></div>
+                <div><strong>25+</strong><span>Verified Startups</span></div>
+                <div><strong>13</strong><span>Patent Filings</span></div>
+                <div><strong>13</strong><span>Zero-GPU Labs</span></div>
+              </div>
+
+              <div class="gov-banner">
+                <strong>Evidence &amp; Governance Boundary:</strong> Technical prior-art map only (not legal advice). All lab numbers come from <span class="code-inline">labs/run_all_labs.py</span>.<br />
+                Status gates: <span class="code-inline">claims_allowed: false</span> · <span class="code-inline">production_authorized: false</span> · <strong>Press W for Word Key</strong>.
+              </div>
+            </div>
+
+            <div class="img-frame">
+              <img src="../research/assets/illustrations/ecosystem_startup_landscape_25d.jpg" alt="2.5D editorial illustration of the five-plane scalable AI startup ecosystem" />
+              <div class="img-caption">Five-Plane Startup Ecosystem · research/assets/illustrations/ecosystem_startup_landscape_25d.jpg</div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Zero assumed background: Press W for the 14-term Plain-English Word Key on any slide.</span>
+            <span>01 / 14 · ← / → Slides · W Word Key · S Notes · G Grid</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Welcome to our 14-slide ecosystem and patent landscape briefing. We map where scalable AI research is heading over the next five years. We inspect over twenty-five verified startups and open systems across all five infrastructure planes. Next, we separate crowded single-layer patent filings from open cross-plane white space. Finally, we show how AetherStack pairs verified offline math with a neutral enterprise control plane. Both claims_allowed: false and production_authorized: false stay explicit throughout this deck. Press W at any time for the plain-English word key.
+          </div>
+        </section>
+
+        <!-- SLIDE 02: WHERE THE FIELD IS HEADED (2026-2031) -->
+        <section class="slide" data-slide="1" data-title="Five Physical Shifts Driving the Next Five Years" data-sub="Where the Field Is Headed (2026–2031)">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">02 · Where the Field Is Headed (2026–2031)</p>
+              <h2>Five Physical Shifts Driving the Next Five Years</h2>
+            </div>
+            <span class="slide-meta-pill">Physics replaces raw parameter hype</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-right">
+              <div class="img-frame">
+                <img src="../research/assets/illustrations/future_frontier_2031_25d.jpg" alt="2.5D editorial illustration showing five scalable AI physical shifts from 2026 to 2031" />
+                <div class="img-caption">2026–2031 SOTA Frontier · research/assets/illustrations/future_frontier_2031_25d.jpg</div>
+              </div>
+
+              <div class="stack" style="justify-content:space-between;">
+                <div class="shift-pill">
+                  <div class="shift-head"><span>Plane 1 — Silicon &amp; Tile-Aware Kernels</span><span class="shift-tag">lab01 · lab09</span></div>
+                  <p>Four-bit stored weights and fused on-chip tiles cut slow memory reads by 28.6×.</p>
+                </div>
+                <div class="shift-pill slate">
+                  <div class="shift-head"><span>Plane 2 — Compressed History &amp; Sparse Experts</span><span class="shift-tag">lab02 · lab11</span></div>
+                  <p>Latent KV caches shrink 128k-word chat RAM by 96.5% while sparse experts cut compute.</p>
+                </div>
+                <div class="shift-pill">
+                  <div class="shift-head"><span>Plane 3 — Asynchronous Verifiable RL</span><span class="shift-tag">lab05</span></div>
+                  <p>Code verifiers and capped async rollouts speed post-training steps by 3.91×.</p>
+                </div>
+                <div class="shift-pill slate">
+                  <div class="shift-head"><span>Plane 4 — Split Read/Write RDMA Pools</span><span class="shift-tag">lab06</span></div>
+                  <p>Separating prompt reads from reply writes cuts slowest-1% reply freezes from 338 ms to 18 ms.</p>
+                </div>
+                <div class="shift-pill ok">
+                  <div class="shift-head"><span>Plane 5 — Checked Harnesses &amp; Layered Safety</span><span class="shift-tag">lab07 · lab08</span></div>
+                  <p>Step checks and compact logs cut cost per solve 40.9×; layered filters cut bypasses 20.6×.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Every 2026–2031 shift attacks a measurable limit in memory movement, network wait, or retry waste.</span>
+            <span>02 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Over the next five years, AI engineering shifts from raw model size to system physics. In Plane 1, four-bit weights and tile-aware kernels cut chip memory reads 28.6 times. In Plane 2, compressed conversation memory cuts long-context RAM by 96.5 percent. In Plane 3, asynchronous training loops with code verifiers speed training 3.91 times. In Plane 4, teams separate prompt reading from reply writing over RDMA to cut latency freezes to 18 milliseconds. In Plane 5, verified harnesses cut solve cost 40.9 times and layered guardrails cut bypasses 20.6 times.
+          </div>
+        </section>
+
+        <!-- SLIDE 03: THE 5-PLANE STARTUP MARKET MAP -->
+        <section class="slide" data-slide="2" data-title="25+ Verified Startups &amp; Open Systems Across All Five Planes" data-sub="The 5-Plane Startup Market Map">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">03 · The 5-Plane Startup Market Map</p>
+              <h2>25+ Verified Startups &amp; Open Systems Across All Five Planes</h2>
+            </div>
+            <span class="slide-meta-pill">Vertical specialization · Cross-plane gap</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Five-plane market map of 25+ verified AI startups and open systems">
+              <svg viewBox="0 0 1190 475" role="img" aria-label="Five vertical columns mapping verified startups across Silicon, Models, Verifiers, Serving, and Agents">
+                <rect x="8" y="8" width="1174" height="459" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Column 1: Plane 1 -->
+                <rect x="24" y="24" width="214" height="388" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <rect x="24" y="24" width="214" height="58" rx="8" fill="var(--espresso)"/>
+                <!-- Chip Icon -->
+                <rect x="36" y="39" width="24" height="24" rx="3" fill="none" stroke="var(--peach)" stroke-width="2"/>
+                <rect x="43" y="46" width="10" height="10" fill="var(--peach)"/>
+                <text x="70" y="48" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--on-espresso)">PLANE 1</text>
+                <text x="70" y="66" font-family="var(--font-mono)" font-size="11" fill="var(--peach)">Silicon &amp; Compilers</text>
+                <g font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">
+                  <rect x="38" y="96" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="116">Cerebras (Wafer SRAM)</text>
+                  <rect x="38" y="136" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="156">Groq (LPU SRAM)</text>
+                  <rect x="38" y="176" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="196">SambaNova (Dataflow)</text>
+                  <rect x="38" y="216" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="236">Etched (Fixed ASIC)</text>
+                  <rect x="38" y="256" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="276">d-Matrix (In-Mem)</text>
+                  <rect x="38" y="296" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="48" y="316">Modular (MAX / Mojo)</text>
+                </g>
+                <text x="38" y="362" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Focus: Memory wall &amp;</text>
+                <text x="38" y="378" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">single-chip kernel speed</text>
+
+                <!-- Column 2: Plane 2 -->
+                <rect x="254" y="24" width="214" height="388" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <rect x="254" y="24" width="214" height="58" rx="8" fill="var(--slate)"/>
+                <!-- Layers Icon -->
+                <polygon points="278,40 291,47 278,54 265,47" fill="none" stroke="#fbf7f0" stroke-width="2"/>
+                <polyline points="265,54 278,61 291,54" fill="none" stroke="#fbf7f0" stroke-width="2"/>
+                <text x="300" y="48" font-family="var(--font-label)" font-size="14" font-weight="700" fill="#fbf7f0">PLANE 2</text>
+                <text x="300" y="66" font-family="var(--font-mono)" font-size="11" fill="#e2ecef">Models &amp; Compression</text>
+                <g font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">
+                  <rect x="268" y="96" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="278" y="116">OpenAI (Frontier)</text>
+                  <rect x="268" y="136" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="278" y="156">Anthropic (Frontier)</text>
+                  <rect x="268" y="176" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="278" y="196">DeepSeek (MLA + MoE)</text>
+                  <rect x="268" y="216" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="278" y="236">Fireworks AI (FP4/FP8)</text>
+                  <rect x="268" y="256" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="278" y="276">Together AI (Open Host)</text>
+                </g>
+                <text x="268" y="362" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Focus: Model weights,</text>
+                <text x="268" y="378" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">KV compression, APIs</text>
+
+                <!-- Column 3: Plane 3 -->
+                <rect x="484" y="24" width="214" height="388" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <rect x="484" y="24" width="214" height="58" rx="8" fill="var(--accent)"/>
+                <!-- Check Icon -->
+                <circle cx="508" cy="51" r="11" fill="none" stroke="#fbf7f0" stroke-width="2"/>
+                <polyline points="502,51 507,56 515,46" fill="none" stroke="#fbf7f0" stroke-width="2"/>
+                <text x="528" y="48" font-family="var(--font-label)" font-size="14" font-weight="700" fill="#fbf7f0">PLANE 3</text>
+                <text x="528" y="66" font-family="var(--font-mono)" font-size="11" fill="#f5e6d3">Verifiers &amp; Post-Train</text>
+                <g font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">
+                  <rect x="498" y="96" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="508" y="116">Scale AI (Eval Data)</text>
+                  <rect x="498" y="136" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="508" y="156">Prime Intellect (Dist RL)</text>
+                  <rect x="498" y="176" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="508" y="196">Braintrust (Eval Suite)</text>
+                  <rect x="498" y="216" width="186" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="508" y="236">Patronus AI (Grading)</text>
+                </g>
+                <text x="498" y="362" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Focus: Training reward,</text>
+                <text x="498" y="378" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">offline answer scoring</text>
+
+                <!-- Column 4: Plane 4 -->
+                <rect x="714" y="24" width="224" height="388" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <rect x="714" y="24" width="224" height="58" rx="8" fill="var(--espresso)"/>
+                <!-- Router Split Icon -->
+                <circle cx="732" cy="51" r="4" fill="var(--peach)"/>
+                <line x1="736" y1="51" x2="749" y2="43" stroke="var(--peach)" stroke-width="2"/>
+                <line x1="736" y1="51" x2="749" y2="59" stroke="var(--peach)" stroke-width="2"/>
+                <circle cx="752" cy="43" r="3" fill="var(--peach)"/>
+                <circle cx="752" cy="59" r="3" fill="var(--peach)"/>
+                <text x="764" y="48" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--on-espresso)">PLANE 4</text>
+                <text x="764" y="66" font-family="var(--font-mono)" font-size="11" fill="var(--peach)">Serving &amp; Routing</text>
+                <g font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">
+                  <rect x="726" y="94" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="113">vLLM &amp; SGLang (Open)</text>
+                  <rect x="726" y="128" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="147">NVIDIA Dynamo / NIXL</text>
+                  <rect x="726" y="162" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="181">Mooncake / Splitwise</text>
+                  <rect x="726" y="196" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="215">llm-d (K8s Serving)</text>
+                  <rect x="726" y="230" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="249">Baseten / Modal / fal</text>
+                  <rect x="726" y="264" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="283">DeepInfra / OpenRouter</text>
+                  <rect x="726" y="298" width="200" height="28" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="736" y="317">Portkey (API Gateway)</text>
+                </g>
+                <text x="728" y="362" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Focus: GPU pools, RDMA,</text>
+                <text x="728" y="378" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">raw token routing</text>
+
+                <!-- Column 5: Plane 5 -->
+                <rect x="954" y="24" width="212" height="388" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+                <rect x="954" y="24" width="212" height="58" rx="8" fill="var(--ok)"/>
+                <!-- Shield Icon -->
+                <path d="M978 39 L990 43 L990 53 C990 59 984 63 978 65 C972 63 966 59 966 53 L966 43 Z" fill="none" stroke="#fbf7f0" stroke-width="2"/>
+                <text x="1000" y="48" font-family="var(--font-label)" font-size="14" font-weight="700" fill="#fbf7f0">PLANE 5</text>
+                <text x="1000" y="66" font-family="var(--font-mono)" font-size="11" fill="#e3efe8">Agents &amp; Safety</text>
+                <g font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">
+                  <rect x="968" y="96" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="117">Cursor (IDE Agent)</text>
+                  <rect x="968" y="136" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="157">Cognition / Devin</text>
+                  <rect x="968" y="176" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="197">Claude Code / Codex</text>
+                  <rect x="968" y="216" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="237">Langfuse (Tracing)</text>
+                  <rect x="968" y="256" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="277">Lakera (Prompt Sec)</text>
+                  <rect x="968" y="296" width="184" height="32" rx="5" fill="var(--surface)" stroke="var(--border)"/><text x="980" y="317">Guardrails AI (Filters)</text>
+                </g>
+                <text x="968" y="362" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Focus: Multi-step UX,</text>
+                <text x="968" y="378" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">traces, point filters</text>
+
+                <!-- Bottom Cross-Plane Gap Banner -->
+                <rect x="24" y="422" width="1142" height="32" rx="6" fill="var(--peach-soft)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="595" y="443" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">STRUCTURAL GAP: Every vertical column optimizes one layer — none unify split-pool routing, step checks, safety, and tenant audit custody.</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Only verified public startups and open serving projects appear on this map.</span>
+            <span>03 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            This market map organizes over twenty-five verified startups and open systems into five layers. Plane 1 holds alternative silicon and compiler builders fighting the chip memory wall. Plane 2 covers frontier model labs and fast inference model hosts. Plane 3 tracks data pipelines, distributed training networks, and answer verifiers. Plane 4 contains open serving engines, disaggregated routers, and cloud GPU hosts. Plane 5 includes coding agents, trace dashboards, and prompt security filters. Notice the structural gap: almost every company lives inside one vertical column.
+          </div>
+        </section>
+
+        <!-- SLIDE 04: PLANE 1 STARTUPS (AI SILICON & COMPILERS) -->
+        <section class="slide" data-slide="3" data-title="Attacking the Chip Memory Wall" data-sub="Plane 1 Startups · AI Silicon &amp; Compilers">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">04 · Plane 1 Startups — AI Silicon &amp; Compilers</p>
+              <h2>Attacking the Chip Memory Wall</h2>
+            </div>
+            <span class="slide-meta-pill">HBM bandwidth vs. on-chip SRAM</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Comparison diagram of Plane 1 AI silicon and compiler startups">
+              <svg viewBox="0 0 1190 465" role="img" aria-label="Problem, UVP, and Gap matrix for Cerebras, Groq, SambaNova, Etched, d-Matrix, and Modular">
+                <rect x="8" y="8" width="1174" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Header Row -->
+                <rect x="24" y="22" width="210" height="34" rx="5" fill="var(--espresso)"/>
+                <text x="129" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--on-espresso)">STARTUP</text>
+                <rect x="244" y="22" width="290" height="34" rx="5" fill="var(--espresso)"/>
+                <text x="389" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--on-espresso)">PHYSICAL PROBLEM ATTACKED</text>
+                <rect x="544" y="22" width="320" height="34" rx="5" fill="var(--slate)"/>
+                <text x="704" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="#fbf7f0">UNIQUE VALUE (UVP)</text>
+                <rect x="874" y="22" width="292" height="34" rx="5" fill="var(--danger)"/>
+                <text x="1020" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="#fbf7f0">REMAINING SYSTEM GAP</text>
+
+                <!-- Row 1: Cerebras -->
+                <rect x="24" y="66" width="1142" height="50" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="38" y="96" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent)">Cerebras</text>
+                <text x="256" y="96" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Off-chip GPU memory wire stalls</text>
+                <text x="556" y="96" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Wafer-scale SRAM for ultra-fast decode</text>
+                <text x="886" y="96" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Proprietary hardware; no multi-cloud control</text>
+
+                <!-- Row 2: Groq -->
+                <rect x="24" y="124" width="1142" height="50" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="38" y="154" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent)">Groq</text>
+                <text x="256" y="154" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Unpredictable tail latency on GPUs</text>
+                <text x="556" y="154" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Deterministic LPU SRAM token streams</text>
+                <text x="886" y="154" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Many racks needed for huge weights</text>
+
+                <!-- Row 3: SambaNova -->
+                <rect x="24" y="182" width="1142" height="50" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="38" y="212" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent)">SambaNova</text>
+                <text x="256" y="212" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Rigid batching across large models</text>
+                <text x="556" y="212" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Reconfigurable dataflow + tiered RAM</text>
+                <text x="886" y="212" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Closed stack; no vendor-neutral router</text>
+
+                <!-- Row 4: Etched -->
+                <rect x="24" y="240" width="1142" height="50" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="38" y="270" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent)">Etched</text>
+                <text x="256" y="270" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">General-purpose GPU area overhead</text>
+                <text x="556" y="270" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Hardwired transformer-only ASIC silicon</text>
+                <text x="886" y="270" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Locked to one architecture family</text>
+
+                <!-- Row 5: d-Matrix -->
+                <rect x="24" y="298" width="1142" height="50" rx="6" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="38" y="328" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent)">d-Matrix</text>
+                <text x="256" y="328" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Energy cost of moving model weights</text>
+                <text x="556" y="328" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Digital in-memory compute chiplets</text>
+                <text x="886" y="328" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Early enterprise multi-cloud ecosystem</text>
+
+                <!-- Row 6: Modular -->
+                <rect x="24" y="356" width="1142" height="50" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="38" y="386" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--slate)">Modular</text>
+                <text x="256" y="386" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">CUDA lock-in and kernel fragmentation</text>
+                <text x="556" y="386" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Portable MAX engine + Mojo compiler</text>
+                <text x="886" y="386" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Kernel layer only; no agent verification</text>
+
+                <!-- Bottom Takeaway -->
+                <rect x="24" y="416" width="1142" height="30" rx="5" fill="var(--danger-wash)" stroke="var(--danger)"/>
+                <text x="595" y="436" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">CROSS-PLANE REALITY: Faster silicon cuts per-word time, yet cannot fix 40.9× agent retry loops (lab07).</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Single-user GPU math runs at 0.3% compute use (lab01); Plane 1 startups target that memory wall.</span>
+            <span>04 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Plane 1 startups attack the hardest physical wall in AI: slow memory wires feeding fast math units. Cerebras and Groq keep weights inside fast on-chip memory to stream replies quickly. SambaNova and d-Matrix rethink chip memory layouts for inference workloads. Etched burns transformer math directly into fixed silicon for raw speed. Modular builds a unified compiler layer to reduce lock-in to one GPU vendor. Yet faster chips alone do not check multi-step agent accuracy or enforce tenant audit rules.
+          </div>
+        </section>
+
+        <!-- SLIDE 05: PLANES 2 & 4 STARTUPS (SERVING, COMPRESSION & ROUTING) -->
+        <section class="slide" data-slide="4" data-title="Compressing History and Splitting Read/Write Pools" data-sub="Planes 2 &amp; 4 Startups · Serving, Compression &amp; Routing">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">05 · Planes 2 &amp; 4 Startups — Serving, Compression &amp; Routing</p>
+              <h2>Compressing History and Splitting Read/Write Pools</h2>
+            </div>
+            <span class="slide-meta-pill">96.5% KV cut · 18.8× p99 wait cut</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Comparison of Planes 2 and 4 serving engines, disaggregated routers, and inference clouds">
+              <svg viewBox="0 0 1190 465" role="img" aria-label="Four clusters of Planes 2 and 4 serving startups and open systems showing problem, UVP, and gap">
+                <rect x="8" y="8" width="1174" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Cluster 1: Open Serving Engines -->
+                <rect x="24" y="24" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="24" y="24" width="560" height="36" rx="8" fill="var(--espresso)"/>
+                <text x="40" y="47" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--on-espresso)">1. OPEN SERVING ENGINES: vLLM · SGLang</text>
+                <text x="40" y="84" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="115" y="84" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Fragmented KV cache wastes GPU memory on long chats.</text>
+                <text x="40" y="114" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="115" y="114" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Paged memory and Radix prefix reuse raise batch density.</text>
+                <text x="40" y="144" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="115" y="144" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Engine primitives only; buyers must build policy and custody.</text>
+                <text x="40" y="186" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Verified anchor: lab02 KV RAM drops 240.0 GiB → 8.44 GiB (96.5% cut)</text>
+
+                <!-- Cluster 2: Disaggregated Split-Pool Routers -->
+                <rect x="606" y="24" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="606" y="24" width="560" height="36" rx="8" fill="var(--slate)"/>
+                <text x="622" y="47" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="#fbf7f0">2. SPLIT-POOL SYSTEMS: Dynamo/NIXL · Mooncake · Splitwise · llm-d</text>
+                <text x="622" y="84" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="697" y="84" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Heavy prompt reads stall live reply tokens at 338 ms p99.</text>
+                <text x="622" y="114" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="697" y="114" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Split read/write GPU pools transfer KV over fast RDMA.</text>
+                <text x="622" y="144" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="697" y="144" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Focuses on serving speed; lacks agent step checks and billing.</text>
+                <text x="622" y="186" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Verified anchor: lab06 p99 reply wait drops 338 ms → 18 ms (18.8× cut)</text>
+
+                <!-- Cluster 3: Quantized Inference Clouds -->
+                <rect x="24" y="222" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="24" y="222" width="560" height="36" rx="8" fill="var(--accent)"/>
+                <text x="40" y="245" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="#fbf7f0">3. FAST API HOSTS: Fireworks AI · Together AI · DeepInfra</text>
+                <text x="40" y="282" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="115" y="282" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Self-hosting quantized models needs deep kernel teams.</text>
+                <text x="40" y="312" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="115" y="312" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Low per-token API prices with FP4/FP8 kernels out of the box.</text>
+                <text x="40" y="342" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="115" y="342" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Meters raw tokens, so failed agent loops still grow bills.</text>
+                <text x="40" y="384" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Incentive gap: Cheaper tokens do not stop unchecked retries.</text>
+
+                <!-- Cluster 4: Serverless GPU & Multi-API Routers -->
+                <rect x="606" y="222" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="606" y="222" width="560" height="36" rx="8" fill="var(--espresso)"/>
+                <text x="622" y="245" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--on-espresso)">4. SERVERLESS &amp; API ROUTERS: Baseten · Modal · fal · OpenRouter</text>
+                <text x="622" y="282" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="697" y="282" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Idle GPUs waste budget; single-vendor APIs create outage risk.</text>
+                <text x="622" y="312" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="697" y="312" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Fast cold-start GPUs and unified multi-provider API routing.</text>
+                <text x="622" y="342" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="697" y="342" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">No built-in step verifiers, log compaction, or RLS custody.</text>
+                <text x="622" y="384" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Missing link: Routing by verified solve cost instead of raw latency.</text>
+
+                <!-- Bottom Summary Bar -->
+                <rect x="24" y="416" width="1142" height="30" rx="5" fill="var(--peach-soft)" stroke="var(--accent)"/>
+                <text x="595" y="436" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">PLANES 2 &amp; 4 GAP: Serving speed is commoditizing; verified task economics and custody stay unowned.</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>RDMA beats recomputing prefill; slow 10G Ethernet breaks split-pool serving (lab06).</span>
+            <span>05 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Planes 2 and 4 are where inference speed wars happen today. Open engines like vLLM and SGLang cut memory waste by sharing saved prompt prefixes. Newer systems like NVIDIA Dynamo, Moonshot Mooncake, Microsoft Splitwise, and llm-d split prompt reading from reply writing. Cloud hosts like Fireworks, Together, Baseten, Modal, fal, and DeepInfra make fast endpoints easy to call. OpenRouter aggregates many model providers behind one API key. However, all of these layers still meter raw tokens rather than verified finished tasks.
+          </div>
+        </section>
+
+        <!-- SLIDE 06: PLANES 3 & 5 STARTUPS (VERIFIERS, CODING AGENTS & SAFETY) -->
+        <section class="slide" data-slide="5" data-title="Checking Answers, Running Loops, and Blocking Attacks" data-sub="Planes 3 &amp; 5 Startups · Verifiers, Coding Agents &amp; Safety">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">06 · Planes 3 &amp; 5 Startups — Verifiers, Agents &amp; Safety</p>
+              <h2>Checking Answers, Running Loops, and Blocking Attacks</h2>
+            </div>
+            <span class="slide-meta-pill">40.9× solve-cost cut · 20.6× safety gain</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Comparison of Planes 3 and 5 startups covering coding agents, RL verifiers, evals, and safety">
+              <svg viewBox="0 0 1190 465" role="img" aria-label="Four clusters of Planes 3 and 5 startups showing problem, UVP, and infrastructure disconnect">
+                <rect x="8" y="8" width="1174" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Cluster 1: Coding Agents -->
+                <rect x="24" y="24" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="24" y="24" width="560" height="36" rx="8" fill="var(--ok)"/>
+                <text x="40" y="47" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="#fbf7f0">1. CODING AGENTS: Cursor · Cognition/Devin · Claude Code · Codex</text>
+                <text x="40" y="84" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="115" y="84" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Single-turn chat cannot edit, test, and fix real repositories.</text>
+                <text x="40" y="114" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="115" y="114" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Multi-step tool loops run compilers and tests autonomously.</text>
+                <text x="40" y="144" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="115" y="144" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Rely on upstream APIs; cannot steer GPU pools or tenant RLS.</text>
+                <text x="40" y="186" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Verified anchor: lab07 20-step pass rises 12.2% → 88.0% with checks</text>
+
+                <!-- Cluster 2: Data & Verifiable RL -->
+                <rect x="606" y="24" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="606" y="24" width="560" height="36" rx="8" fill="var(--accent)"/>
+                <text x="622" y="47" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="#fbf7f0">2. POST-TRAINING &amp; RL: Scale AI · Prime Intellect</text>
+                <text x="622" y="84" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="697" y="84" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Models stall on hard tasks without verified reward signals.</text>
+                <text x="622" y="114" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="697" y="114" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Expert evaluation datasets and decentralized RL environments.</text>
+                <text x="622" y="144" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="697" y="144" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Training-time focus; does not operate live enterprise routing.</text>
+                <text x="622" y="186" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Verified anchor: lab05 capped async rollouts cut idle wait 3.91×</text>
+
+                <!-- Cluster 3: Eval, Tracing & Gateways -->
+                <rect x="24" y="222" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="24" y="222" width="560" height="36" rx="8" fill="var(--slate)"/>
+                <text x="40" y="245" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="#fbf7f0">3. EVAL &amp; GATEWAYS: Braintrust · Langfuse · Portkey</text>
+                <text x="40" y="282" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="115" y="282" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Teams ship prompt edits blind without trace history or scores.</text>
+                <text x="40" y="312" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="115" y="312" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Clean traces, regression scorecards, and API fallback gateways.</text>
+                <text x="40" y="342" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="115" y="342" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Observe failures after spend; cannot control split GPU pools.</text>
+                <text x="40" y="384" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Missing link: Real-time compaction + hardware-aware scheduling.</text>
+
+                <!-- Cluster 4: Prompt & Output Safety -->
+                <rect x="606" y="222" width="560" height="184" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1.3"/>
+                <rect x="606" y="222" width="560" height="36" rx="8" fill="var(--espresso)"/>
+                <text x="622" y="245" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--on-espresso)">4. SAFETY &amp; GUARDRAILS: Lakera · Guardrails AI · Patronus AI</text>
+                <text x="622" y="282" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--accent)">PROBLEM:</text>
+                <text x="697" y="282" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Base model refusal filters allow 37.5% hosted bypasses (lab08).</text>
+                <text x="622" y="312" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--slate)">UVP:</text>
+                <text x="697" y="312" font-family="var(--font-body)" font-size="13.5" fill="var(--ink)">Prompt-attack detectors, output validators, and hallucination checks.</text>
+                <text x="622" y="342" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">GAP:</text>
+                <text x="697" y="342" font-family="var(--font-body)" font-size="13.5" fill="var(--muted)">Point filters detached from multi-step retry budgets and WORM custody.</text>
+                <text x="622" y="384" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Verified anchor: lab08 layered stack cuts bypass 37.5% → 1.8% (20.6×)</text>
+
+                <!-- Bottom Summary Bar -->
+                <rect x="24" y="416" width="1142" height="30" rx="5" fill="var(--slate-soft)" stroke="var(--slate)"/>
+                <text x="595" y="436" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">PLANES 3 &amp; 5 GAP: Application tools see task errors clearly, yet sit above the serving physics underneath.</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Compacting 325,000 raw log words down to 50,000 verified facts cuts prompt waste 6.5× (lab07).</span>
+            <span>06 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Planes 3 and 5 focus on task quality, coding workflows, and attack defense. Coding agents like Cursor, Devin, Claude Code, and Codex prove that multi-step loops create real value. Scale AI and Prime Intellect push post-training data and verifiable RL forward. Braintrust and Langfuse give teams clear trace logs and scorecards. Portkey, Lakera, Guardrails AI, and Patronus AI add gateway controls and attack detection. The gap is clear: these tools sit above the API boundary and cannot steer serving physics underneath.
+          </div>
+        </section>
+
+        <!-- SLIDE 07: 2x2 COMPETITIVE POSITIONING QUADRANT -->
+        <section class="slide" data-slide="6" data-title="Where Incumbents Cluster vs. the Open Cross-Plane White Space" data-sub="2×2 Competitive Positioning Quadrant">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">07 · Competitive Positioning — 2×2 Market Quadrant</p>
+              <h2>Where Incumbents Cluster vs. the Open Cross-Plane White Space</h2>
+            </div>
+            <span class="slide-meta-pill">Top-right corner stays open</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="2x2 competitive positioning scatter plot showing AetherStack in the open top-right quadrant">
+                <svg viewBox="0 0 760 465" role="img" aria-label="2x2 quadrant: Horizontal axis Single-Layer Speed to Cross-Plane Verified Cost; Vertical axis Raw Token Billing to Tenant-Audited Outcome Control">
+                  <rect x="8" y="8" width="744" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                  <!-- Quadrant Backgrounds -->
+                  <rect x="78" y="42" width="320" height="184" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+                  <rect x="398" y="42" width="320" height="184" fill="var(--ok-wash)" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>
+                  <rect x="78" y="226" width="320" height="184" fill="var(--sand)" stroke="var(--border)" stroke-width="1"/>
+                  <rect x="398" y="226" width="320" height="184" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+
+                  <!-- Axes -->
+                  <line x1="398" y1="36" x2="398" y2="416" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <line x1="72" y1="226" x2="724" y2="226" stroke="var(--border-strong)" stroke-width="1.5"/>
+
+                  <!-- Axis Labels -->
+                  <text x="398" y="28" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">↑ TENANT-AUDITED OUTCOME CONTROL</text>
+                  <text x="398" y="438" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--muted)">↓ RAW TOKEN BILLING</text>
+                  <text x="84" y="425" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">← Single-Layer Speed</text>
+                  <text x="714" y="425" text-anchor="end" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--ok)">Cross-Plane Verified Cost →</text>
+
+                  <!-- Top-Left Cluster -->
+                  <text x="92" y="64" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--slate)">EVAL, GATEWAYS &amp; SAFETY TOOLS</text>
+                  <circle cx="150" cy="108" r="7" fill="var(--slate)"/><text x="163" y="112" font-family="var(--font-label)" font-size="13" fill="var(--ink)">Braintrust · Langfuse</text>
+                  <circle cx="215" cy="146" r="7" fill="var(--slate)"/><text x="228" y="150" font-family="var(--font-label)" font-size="13" fill="var(--ink)">Portkey</text>
+                  <circle cx="132" cy="182" r="7" fill="var(--slate)"/><text x="145" y="186" font-family="var(--font-label)" font-size="13" fill="var(--ink)">Lakera · Guardrails · Patronus</text>
+
+                  <!-- Bottom-Left Cluster -->
+                  <text x="92" y="248" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">SILICON &amp; FAST TOKEN APIS</text>
+                  <circle cx="130" cy="288" r="7" fill="var(--accent)"/><text x="143" y="292" font-family="var(--font-label)" font-size="13" fill="var(--ink)">Cerebras · Groq · Etched</text>
+                  <circle cx="168" cy="332" r="7" fill="var(--accent)"/><text x="181" y="336" font-family="var(--font-label)" font-size="13" fill="var(--ink)">SambaNova · d-Matrix · Modular</text>
+                  <circle cx="106" cy="376" r="7" fill="var(--accent)"/><text x="119" y="380" font-family="var(--font-label)" font-size="12" fill="var(--ink)">Fireworks · Together · DeepInfra · OpenRouter</text>
+
+                  <!-- Bottom-Right Cluster -->
+                  <text x="412" y="248" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--espresso)">SERVING &amp; SPLIT-POOL ENGINES</text>
+                  <circle cx="482" cy="292" r="7" fill="var(--espresso)"/><text x="495" y="296" font-family="var(--font-label)" font-size="13" fill="var(--ink)">vLLM · SGLang</text>
+                  <circle cx="520" cy="336" r="7" fill="var(--espresso)"/><text x="533" y="340" font-family="var(--font-label)" font-size="13" fill="var(--ink)">NVIDIA Dynamo · Mooncake</text>
+                  <circle cx="456" cy="378" r="7" fill="var(--espresso)"/><text x="469" y="382" font-family="var(--font-label)" font-size="13" fill="var(--ink)">Splitwise · llm-d · Baseten · Modal</text>
+
+                  <!-- Top-Right OPEN WHITE SPACE -->
+                  <text x="558" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--ok)">OPEN CROSS-PLANE WHITE SPACE</text>
+                  <circle cx="590" cy="126" r="24" fill="var(--ok)" opacity="0.2"/>
+                  <circle cx="590" cy="126" r="12" fill="var(--ok)"/>
+                  <text x="590" y="130" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="#fbf7f0">AS</text>
+                  <text x="590" y="168" text-anchor="middle" font-family="var(--font-display)" font-size="18" font-weight="700" fill="var(--ink)">AetherStack</text>
+                  <text x="590" y="190" text-anchor="middle" font-family="var(--font-label)" font-size="12.5" fill="var(--muted)">Split-Pool Routing + Step Checks</text>
+                  <text x="590" y="208" text-anchor="middle" font-family="var(--font-label)" font-size="12.5" fill="var(--muted)">+ Guardrails + Tenant RLS/WORM</text>
+                </svg>
+              </div>
+
+              <div class="stack" style="justify-content:space-between;">
+                <div class="card card-accent">
+                  <h3>Why Bottom-Left Is Crowded</h3>
+                  <p>Silicon and API vendors fight on raw token speed, yet token prices drop every quarter.</p>
+                </div>
+                <div class="card">
+                  <h3>Why Bottom-Right Stays Incomplete</h3>
+                  <p>Serving engines cut GPU queue stalls, yet cannot verify agent steps or isolate tenant audit logs.</p>
+                </div>
+                <div class="card card-slate">
+                  <h3>Why Top-Left Hits a Ceiling</h3>
+                  <p>Eval and safety point tools observe errors above the API without steering GPU pools below.</p>
+                </div>
+                <div class="card card-ok">
+                  <h3>The Top-Right Wedge</h3>
+                  <p>AetherStack binds verified task cost directly to split-pool routing and database-enforced custody.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Competition clusters in single-plane corners; cross-plane outcome control stays open.</span>
+            <span>07 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            This two-by-two map shows why the market feels crowded yet still leaves one high-value corner open. Most silicon and API startups cluster in the bottom-left, competing on raw speed per token. Serving engines move right by fixing GPU memory and queue physics, yet still meter raw tokens. Eval and safety startups move up toward auditability, yet stay disconnected from serving costs. The top-right quadrant combines cross-plane verified cost with tenant-audited outcome control. That open corner is where AetherStack builds.
+          </div>
+        </section>
+
+        <!-- SLIDE 08: PATENT DENSITY VS. OPEN WHITE SPACE -->
+        <section class="slide" data-slide="7" data-title="Crowded Single-Layer Filings vs. Open Cross-Plane Territory" data-sub="Patent Density vs. Open White Space">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">08 · Patent Landscape — Crowded vs. Open Territory</p>
+              <h2>Crowded Single-Layer Filings vs. Open Cross-Plane Territory</h2>
+            </div>
+            <span class="slide-meta-pill">Technical prior-art map · Not legal advice</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-right">
+              <div class="img-frame">
+                <img src="../research/assets/illustrations/patent_whitespace_radar_25d.jpg" alt="2.5D radar illustration contrasting dense single-layer patent clusters with open cross-plane white space" />
+                <div class="img-caption">Patent Density Radar · research/assets/illustrations/patent_whitespace_radar_25d.jpg</div>
+              </div>
+
+              <div class="stack" style="justify-content:space-between;">
+                <div class="card card-danger">
+                  <h3>Crowded Patent Zones (Avoid Direct Collision)</h3>
+                  <ul class="bullet-list">
+                    <li><strong>Plane 1 Silicon Fabrics:</strong> Dense granted claims cover systolic arrays, custom SRAM layouts, and chip interconnects.</li>
+                    <li><strong>Plane 2 &amp; 4 Single-Node Serving:</strong> Heavy filings cover KV cache paging, quantization formats, and local batch queues.</li>
+                    <li><strong>Plane 5 Isolated Classifiers:</strong> Growing applications cover standalone prompt filters and single-model refusal triggers.</li>
+                  </ul>
+                </div>
+
+                <div class="card card-ok">
+                  <h3>Open Cross-Plane White Space (High-Value Wedges)</h3>
+                  <ul class="bullet-list">
+                    <li><strong>Verified-Cost Control Loops:</strong> Routing traffic across mixed chips using live step-check pass rates and retry budgets.</li>
+                    <li><strong>Vendor-Neutral Audit Custody:</strong> Binding multi-vendor model calls to Postgres 16 RLS rows and WORM/KMS proof chains.</li>
+                  </ul>
+                </div>
+
+                <div class="notice-bar">
+                  <strong>Legal Boundary Notice:</strong> This deck provides a technical prior-art landscape only. It is NOT legal advice or a freedom-to-operate opinion.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Patent density mirrors startup crowding: dense inside single layers, sparse across plane boundaries.</span>
+            <span>08 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Patent activity mirrors the startup map closely. Large chipmakers and hyperscalers file densely inside single layers they already own. Plane 1 silicon interconnects and Plane 4 single-node cache tricks are crowded zones. Standalone safety classifiers also show steady filing growth. By contrast, cross-plane coordination remains much more open. Few filings tie live step-check verification directly to split-pool routing and cryptographic tenant audit custody. Remember that this is a technical prior-art map, not legal advice.
+          </div>
+        </section>
+
+        <!-- SLIDE 09: VERIFIED PATENT MAP ACROSS ALL FIVE PLANES -->
+        <section class="slide" data-slide="8" data-title="Granted Patents vs. Pending Applications (Technical Prior-Art Map)" data-sub="Verified Patent Map Across All Five Planes">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">09 · Verified Patent Map — 4 Granted vs. 9 Pending Applications</p>
+              <h2>Granted Patents vs. Pending Applications (Technical Prior-Art Map)</h2>
+            </div>
+            <span class="slide-meta-pill">NOT legal advice · Prior-art map only</span>
+          </div>
+          <div class="slide-body" style="gap:9px;">
+            <div class="svg-panel" style="padding:6px 10px; flex-shrink:0;" aria-label="Patent density heat-bar across Planes 1 through 5">
+              <svg viewBox="0 0 1190 88" role="img" aria-label="Heat bar showing Very High density in Plane 1, High in Plane 2, Medium in Plane 3, Medium-High in Plane 4, and Open Wedges in Cross-Plane 5">
+                <rect x="6" y="6" width="1178" height="76" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="20" y="25" font-family="var(--font-label)" font-size="12.5" font-weight="700" fill="var(--ink)">RELATIVE FILING DENSITY ACROSS PLANES (TECHNICAL OBSERVATION)</text>
+                <rect x="20" y="34" width="222" height="36" rx="5" fill="var(--danger)"/><text x="131" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#fbf7f0">P1 Silicon: VERY HIGH</text>
+                <rect x="250" y="34" width="222" height="36" rx="5" fill="var(--accent)"/><text x="361" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#fbf7f0">P2 Models: HIGH</text>
+                <rect x="480" y="34" width="222" height="36" rx="5" fill="var(--slate)"/><text x="591" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#fbf7f0">P3 Verifiers: MEDIUM</text>
+                <rect x="710" y="34" width="222" height="36" rx="5" fill="var(--accent-dark)"/><text x="821" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#fbf7f0">P4 Serving: MED-HIGH</text>
+                <rect x="940" y="34" width="230" height="36" rx="5" fill="var(--ok)"/><text x="1055" y="56" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#fbf7f0">P5 Cross-Plane: OPEN</text>
+              </svg>
+            </div>
+
+            <div class="cols-2" style="gap:14px;">
+              <div>
+                <table class="patent-table" aria-label="Verified granted patents and initial pending applications">
+                  <thead>
+                    <tr><th>Publication ID</th><th>Status</th><th>Plane</th><th>Technical Focus</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>US12242948B2</code></td><td><span class="status-badge status-granted">Granted</span></td><td>P2</td><td>Multitask MoE learned gating &amp; token routing</td></tr>
+                    <tr><td><code>US12130917B1</code></td><td><span class="status-badge status-granted">Granted</span></td><td>P5</td><td>Proxy-routed prompt-injection classifier training</td></tr>
+                    <tr><td><code>US12137118B1</code></td><td><span class="status-badge status-granted">Granted</span></td><td>P5</td><td>Prompt-injection classifier via intermediate states</td></tr>
+                    <tr><td><code>US12118471B2</code></td><td><span class="status-badge status-granted">Granted</span></td><td>P5</td><td>Prompt-injection mitigation via trusted token sets</td></tr>
+                    <tr><td><code>US20240370699A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P1</td><td>Weight &amp; KV-cache pre-fetch ahead of decode</td></tr>
+                    <tr><td><code>US20230419079A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P2</td><td>MoE sparse subnetwork gating &amp; combination</td></tr>
+                    <tr><td><code>US20260094232A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P2</td><td>Channel-dimension KV-cache pruning on old keys</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="stack" style="justify-content:space-between;">
+                <table class="patent-table" aria-label="Additional verified pending patent applications">
+                  <thead>
+                    <tr><th>Publication ID</th><th>Status</th><th>Plane</th><th>Technical Focus</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>CN121455846A</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P4</td><td>Look-ahead KV slots for speculative decoding</td></tr>
+                    <tr><td><code>WO2026150382A2</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P4</td><td>Protected prefill/decode handoff &amp; assignment</td></tr>
+                    <tr><td><code>WO2025193306A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P5</td><td>Decoupled prompt-injection classifier for agents</td></tr>
+                    <tr><td><code>US20260003958A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P5</td><td>Input-feature saliency prompt-injection detection</td></tr>
+                    <tr><td><code>CN123198787A</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P5</td><td>Pre-execution action auditing for indirect attacks</td></tr>
+                    <tr><td><code>US20250259042A1</code></td><td><span class="status-badge status-pending">Pending App</span></td><td>P5</td><td>Multi-agent orchestration with policy &amp; privacy</td></tr>
+                  </tbody>
+                </table>
+
+                <div class="notice-bar">
+                  <strong>Important Disclaimer:</strong> Pending applications (<span class="code-inline">A1</span>, <span class="code-inline">A2</span>, <span class="code-inline">A</span>) are NOT granted patents. Formal patent counsel must perform freedom-to-operate review before commercial launch.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>4 verified granted patents (B1/B2) and 9 pending applications (A1/A2/A) mapped honestly.</span>
+            <span>09 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            This slide separates four verified granted patents from nine pending patent applications. Granted patents carry B1 or B2 suffixes and cover mature hardware scheduling and cache paging. Pending applications carry A1, A2, or A suffixes and track newer disaggregated serving, reasoning checks, and agent guardrails. Notice that pending applications do not grant enforceable rights until examined and issued. This table serves as a technical prior-art map only and is not legal advice.
+          </div>
+        </section>
+
+        <!-- SLIDE 10: FIVE OPEN WHITE-SPACE OPPORTUNITIES -->
+        <section class="slide" data-slide="9" data-title="High-Value Gaps Where No Incumbent Owns the Full Loop" data-sub="Five Open White-Space Opportunities">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">10 · Five Open White-Space Opportunities</p>
+              <h2>High-Value Gaps Where No Incumbent Owns the Full Loop</h2>
+            </div>
+            <span class="slide-meta-pill">5 cross-plane product wedges</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Five-wedge white-space opportunity board">
+              <svg viewBox="0 0 1190 465" role="img" aria-label="Five vertical wedge cards detailing open cross-plane opportunities from verified-outcome routing to tenant custody ledgers">
+                <rect x="8" y="8" width="1174" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Wedge 1 -->
+                <rect x="24" y="24" width="218" height="378" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+                <rect x="24" y="24" width="218" height="62" rx="8" fill="var(--accent)"/>
+                <text x="40" y="48" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#f5e6d3">WEDGE 01 · P2 + P4 + P5</text>
+                <text x="40" y="71" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="#fbf7f0">Verified-Outcome Routing</text>
+                <text x="40" y="116" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Mechanism:</text>
+                <text x="40" y="138" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Route tasks by cost per</text>
+                <text x="40" y="156" font-family="var(--font-body)" font-size="13" fill="var(--muted)">passing check instead of</text>
+                <text x="40" y="174" font-family="var(--font-body)" font-size="13" fill="var(--muted)">raw per-token price.</text>
+                <line x1="40" y1="202" x2="226" y2="202" stroke="var(--border)"/>
+                <text x="40" y="226" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">Why Incumbents Miss:</text>
+                <text x="40" y="248" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Model APIs profit when</text>
+                <text x="40" y="266" font-family="var(--font-body)" font-size="13" fill="var(--muted)">retries burn extra tokens.</text>
+                <rect x="40" y="338" width="186" height="44" rx="5" fill="var(--peach-soft)"/>
+                <text x="133" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent-dark)">40.9× cost/solve cut</text>
+                <text x="133" y="373" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">verified in lab07</text>
+
+                <!-- Wedge 2 -->
+                <rect x="255" y="24" width="218" height="378" rx="8" fill="var(--bg)" stroke="var(--slate)" stroke-width="1.6"/>
+                <rect x="255" y="24" width="218" height="62" rx="8" fill="var(--slate)"/>
+                <text x="271" y="48" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#e2ecef">WEDGE 02 · P1 + P4</text>
+                <text x="271" y="71" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="#fbf7f0">Neutral Split-Pool Router</text>
+                <text x="271" y="116" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Mechanism:</text>
+                <text x="271" y="138" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Schedule prompt reads and</text>
+                <text x="271" y="156" font-family="var(--font-body)" font-size="13" fill="var(--muted)">reply writes across mixed</text>
+                <text x="271" y="174" font-family="var(--font-body)" font-size="13" fill="var(--muted)">GPU and ASIC fleets.</text>
+                <line x1="271" y1="202" x2="457" y2="202" stroke="var(--border)"/>
+                <text x="271" y="226" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">Why Incumbents Miss:</text>
+                <text x="271" y="248" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Chip vendors lock routing</text>
+                <text x="271" y="266" font-family="var(--font-body)" font-size="13" fill="var(--muted)">to their own silicon racks.</text>
+                <rect x="271" y="338" width="186" height="44" rx="5" fill="var(--slate-soft)"/>
+                <text x="364" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--slate)">18.8× p99 wait cut</text>
+                <text x="364" y="373" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">verified in lab06</text>
+
+                <!-- Wedge 3 -->
+                <rect x="486" y="24" width="218" height="378" rx="8" fill="var(--bg)" stroke="var(--espresso)" stroke-width="1.6"/>
+                <rect x="486" y="24" width="218" height="62" rx="8" fill="var(--espresso)"/>
+                <text x="502" y="48" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--peach)">WEDGE 03 · P3 + P5</text>
+                <text x="502" y="71" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--on-espresso)">Checked Log Compaction</text>
+                <text x="502" y="116" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Mechanism:</text>
+                <text x="502" y="138" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Shrink 325k raw tool logs</text>
+                <text x="502" y="156" font-family="var(--font-body)" font-size="13" fill="var(--muted)">to 50k verified facts each</text>
+                <text x="502" y="174" font-family="var(--font-body)" font-size="13" fill="var(--muted)">time a step check passes.</text>
+                <line x1="502" y1="202" x2="688" y2="202" stroke="var(--border)"/>
+                <text x="502" y="226" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">Why Incumbents Miss:</text>
+                <text x="502" y="248" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Tracing tools log bloat</text>
+                <text x="502" y="266" font-family="var(--font-body)" font-size="13" fill="var(--muted)">without pruning live runs.</text>
+                <rect x="502" y="338" width="186" height="44" rx="5" fill="var(--sand)"/>
+                <text x="595" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--ink)">6.5× prompt shrink</text>
+                <text x="595" y="373" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">verified in lab07</text>
+
+                <!-- Wedge 4 -->
+                <rect x="717" y="24" width="218" height="378" rx="8" fill="var(--bg)" stroke="var(--ok)" stroke-width="1.6"/>
+                <rect x="717" y="24" width="218" height="62" rx="8" fill="var(--ok)"/>
+                <text x="733" y="48" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#e3efe8">WEDGE 04 · PLANE 5</text>
+                <text x="733" y="71" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="#fbf7f0">External Tool Guardrails</text>
+                <text x="733" y="116" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Mechanism:</text>
+                <text x="733" y="138" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Inspect prompts, tool calls,</text>
+                <text x="733" y="156" font-family="var(--font-body)" font-size="13" fill="var(--muted)">and replies outside any</text>
+                <text x="733" y="174" font-family="var(--font-body)" font-size="13" fill="var(--muted)">single model vendor.</text>
+                <line x1="733" y1="202" x2="919" y2="202" stroke="var(--border)"/>
+                <text x="733" y="226" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">Why Incumbents Miss:</text>
+                <text x="733" y="248" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Open weights lose refusal</text>
+                <text x="733" y="266" font-family="var(--font-body)" font-size="13" fill="var(--muted)">after 50 fine-tune steps.</text>
+                <rect x="733" y="338" width="186" height="44" rx="5" fill="var(--ok-wash)"/>
+                <text x="826" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--ok)">20.6× bypass cut</text>
+                <text x="826" y="373" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">verified in lab08</text>
+
+                <!-- Wedge 5 -->
+                <rect x="948" y="24" width="218" height="378" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+                <rect x="948" y="24" width="218" height="62" rx="8" fill="var(--accent-dark)"/>
+                <text x="964" y="48" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="#f5e6d3">WEDGE 05 · P4 + P5</text>
+                <text x="964" y="71" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="#fbf7f0">Tenant Custody Ledger</text>
+                <text x="964" y="116" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Mechanism:</text>
+                <text x="964" y="138" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Bind every routed call to</text>
+                <text x="964" y="156" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Postgres 16 RLS rows,</text>
+                <text x="964" y="174" font-family="var(--font-body)" font-size="13" fill="var(--muted)">WORM logs, and KMS keys.</text>
+                <line x1="964" y1="202" x2="1150" y2="202" stroke="var(--border)"/>
+                <text x="964" y="226" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--danger)">Why Incumbents Miss:</text>
+                <text x="964" y="248" font-family="var(--font-body)" font-size="13" fill="var(--muted)">Point gateways skip hard</text>
+                <text x="964" y="266" font-family="var(--font-body)" font-size="13" fill="var(--muted)">database row isolation.</text>
+                <rect x="964" y="338" width="186" height="44" rx="5" fill="var(--peach-soft)"/>
+                <text x="1057" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent-dark)">RLS + WORM + KMS</text>
+                <text x="1057" y="373" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">in deploy/db &amp; services</text>
+
+                <!-- Bottom Bar -->
+                <rect x="24" y="414" width="1142" height="32" rx="6" fill="var(--sand)" stroke="var(--border-strong)"/>
+                <text x="595" y="435" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">Each wedge sits across plane boundaries where single-layer vendors face structural business conflicts.</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Five white-space wedges convert physics math into defensible enterprise control software.</span>
+            <span>10 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Five concrete white-space opportunities sit directly across plane boundaries. First, routing by verified task cost rather than raw word price. Second, coordinating split read and write pools across mixed chips without hardware lock-in. Third, compacting bulky agent logs automatically whenever a step check passes. Fourth, running layered tool and output guardrails outside the model vendor. Fifth, binding every routed decision to row-isolated tenant databases and append-only audit logs. No single-plane incumbent owns all five wedges together.
+          </div>
+        </section>
+
+        <!-- SLIDE 11: WHY SINGLE-LAYER OPTIMIZATION FAILS (VERIFIED OFFLINE PROOF) -->
+        <section class="slide" data-slide="10" data-title="Six Measured Ratios From python3 labs/run_all_labs.py" data-sub="Why Single-Layer Optimization Fails · Verified Offline Proof">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">11 · Verified Offline Proof — Zero-GPU Deterministic Labs</p>
+              <h2>Six Measured Ratios From <span class="code-inline">python3 labs/run_all_labs.py</span></h2>
+            </div>
+            <span class="slide-meta-pill">Reproducible on any laptop in seconds</span>
+          </div>
+          <div class="slide-body">
+            <div class="cols-wide-left">
+              <div class="svg-panel" aria-label="Multi-bar chart of six verified offline lab ratios">
+                <svg viewBox="0 0 760 455" role="img" aria-label="Six verified lab ratios: 40.9x solve cost cut, 28.6x HBM cut, 20.6x safety bypass cut, 18.8x p99 wait cut, 3.91x RLVR speedup, and 96.5 percent KV memory cut">
+                  <rect x="8" y="8" width="744" height="439" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text x="28" y="38" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--ink)">VERIFIED OFFLINE LAB DELTAS (ALL 5 PLANES)</text>
+                  <text x="28" y="56" font-family="var(--font-mono)" font-size="11.5" fill="var(--muted)">Deterministic Python math — zero GPUs required</text>
+
+                  <!-- Bar 1: lab07 40.9x -->
+                  <text x="28" y="96" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 5 · Checked Agent Solve Cost (lab07)</text>
+                  <rect x="28" y="104" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="104" width="526" height="24" rx="4" fill="var(--ok)"/>
+                  <text x="578" y="121" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--ok)">40.9× lower cost</text>
+
+                  <!-- Bar 2: lab01 28.6x -->
+                  <text x="28" y="156" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 1 · Tiled Attention HBM Reads (lab01)</text>
+                  <rect x="28" y="164" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="164" width="368" height="24" rx="4" fill="var(--accent)"/>
+                  <text x="578" y="181" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--accent)">28.6× less traffic</text>
+
+                  <!-- Bar 3: lab08 20.6x -->
+                  <text x="28" y="216" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 5 · Layered Safety Bypass Cut (lab08)</text>
+                  <rect x="28" y="224" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="224" width="265" height="24" rx="4" fill="var(--slate)"/>
+                  <text x="578" y="241" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--slate)">20.6× lower bypass</text>
+
+                  <!-- Bar 4: lab06 18.8x -->
+                  <text x="28" y="276" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 4 · Split Read/Write p99 Wait (lab06)</text>
+                  <rect x="28" y="284" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="284" width="242" height="24" rx="4" fill="var(--espresso)"/>
+                  <text x="578" y="301" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--ink)">18.8× faster p99</text>
+
+                  <!-- Bar 5: lab05 3.91x -->
+                  <text x="28" y="336" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 3 · Capped Async RLVR Step (lab05)</text>
+                  <rect x="28" y="344" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="344" width="90" height="24" rx="4" fill="var(--accent-dark)"/>
+                  <text x="578" y="361" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--accent-dark)">3.91× faster step</text>
+
+                  <!-- Bar 6: lab02 96.5% -->
+                  <text x="28" y="396" font-family="var(--font-label)" font-size="13.5" font-weight="700" fill="var(--ink)">Plane 2 · Latent KV Memory Cut at 128k (lab02)</text>
+                  <rect x="28" y="404" width="540" height="24" rx="4" fill="var(--sand)"/>
+                  <rect x="28" y="404" width="521" height="24" rx="4" fill="var(--slate)"/>
+                  <text x="578" y="421" font-family="var(--font-mono)" font-size="13.5" font-weight="700" fill="var(--slate)">96.5% RAM saved</text>
+                </svg>
+              </div>
+
+              <div class="stack" style="justify-content:space-between;">
+                <div class="card card-danger">
+                  <h3>Why Single-Layer Tuning Fails</h3>
+                  <p>Cutting Plane 1 chip reads by 28.6× still leaves a 40.9× agent retry leak untouched.</p>
+                </div>
+                <div class="card card-accent">
+                  <h3>Compounding Gains Across Planes</h3>
+                  <ul class="bullet-list">
+                    <li><strong>lab02:</strong> 240.0 GiB → 8.44 GiB KV RAM (96.5% cut).</li>
+                    <li><strong>lab06:</strong> 338 ms → 18 ms p99 wait (18.8× cut).</li>
+                    <li><strong>lab08:</strong> 37.5% → 1.8% bypass rate (20.6× cut).</li>
+                  </ul>
+                </div>
+                <div class="card card-ok">
+                  <h3>Audit It Yourself in 5 Seconds</h3>
+                  <p>Run <span class="code-inline">python3 labs/run_all_labs.py</span> on any laptop to verify all 13 labs locally.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Every bar above traces directly to deterministic formulas in labs/lab01 through labs/lab08.</span>
+            <span>11 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Why does cross-plane control beat single-layer tuning? Our offline labs prove the math across every layer. Tiled kernels cut memory reads 28.6 times in lab01. Compressed history cuts chat RAM 96.5 percent in lab02. Capping straggler workers speeds RLVR training 3.91 times in lab05. Splitting read and write pools cuts slowest-1% reply waits 18.8 times in lab06. Step checks plus history compaction cut cost per verified solve 40.9 times in lab07. Layered guardrails cut safety bypasses 20.6 times in lab08.
+          </div>
+        </section>
+
+        <!-- SLIDE 12: AETHERSTACK'S UNIQUE VALUE PROPOSITION -->
+        <section class="slide" data-slide="11" data-title="Neutral Cross-Plane Control Plane Above Any Chip or Model" data-sub="AetherStack's Unique Value Proposition">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">12 · AetherStack's Unique Value Proposition</p>
+              <h2>Neutral Cross-Plane Control Plane Above Any Chip or Model</h2>
+            </div>
+            <span class="slide-meta-pill">4 working reference services in repo</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-panel" style="flex:1;" aria-label="Layered bridge architecture showing AetherStack above all five planes">
+              <svg viewBox="0 0 1190 465" role="img" aria-label="Architecture diagram: Enterprise Buyers at top, AetherStack 4-service control plane and custody layer in middle, pluggable chips, models, verifiers, and serving engines at bottom">
+                <rect x="8" y="8" width="1174" height="449" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+
+                <!-- Top Layer: Buyers & Agents -->
+                <rect x="44" y="24" width="1102" height="58" rx="8" fill="var(--sand)" stroke="var(--border-strong)" stroke-width="1.3"/>
+                <text x="595" y="48" text-anchor="middle" font-family="var(--font-label)" font-size="15.5" font-weight="700" fill="var(--ink)">ENTERPRISE APPLICATIONS &amp; MULTI-STEP AGENTS</text>
+                <text x="595" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--muted)">Coding Agents (Cursor, Devin, Claude Code) · Internal Workflows · Explicit Cost, Latency &amp; Safety Budgets</text>
+
+                <!-- Down Arrows -->
+                <line x1="250" y1="82" x2="250" y2="108" stroke="var(--accent)" stroke-width="2.5"/>
+                <polygon points="244,104 256,104 250,113" fill="var(--accent)"/>
+                <line x1="595" y1="82" x2="595" y2="108" stroke="var(--accent)" stroke-width="2.5"/>
+                <polygon points="589,104 601,104 595,113" fill="var(--accent)"/>
+                <line x1="940" y1="82" x2="940" y2="108" stroke="var(--accent)" stroke-width="2.5"/>
+                <polygon points="934,104 946,104 940,113" fill="var(--accent)"/>
+
+                <!-- Middle Bridge: AetherStack Control Plane -->
+                <rect x="28" y="114" width="1134" height="202" rx="10" fill="var(--peach-soft)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="48" y="140" font-family="var(--font-label)" font-size="15" font-weight="700" fill="var(--accent-dark)">AETHERSTACK NEUTRAL CONTROL PLANE (BUILT IN REPOSITORY)</text>
+
+                <!-- 4 Service Cards -->
+                <rect x="48" y="152" width="260" height="94" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+                <text x="62" y="176" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">1. Policy &amp; Evidence API</text>
+                <text x="62" y="196" font-family="var(--font-mono)" font-size="11.5" fill="var(--accent)">app/backend/ (FastAPI)</text>
+                <text x="62" y="216" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Tenant budgets, approvals,</text>
+                <text x="62" y="233" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">SHA-256 pinned evidence.</text>
+
+                <rect x="326" y="152" width="260" height="94" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+                <text x="340" y="176" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">2. Split-Pool Go Router</text>
+                <text x="340" y="196" font-family="var(--font-mono)" font-size="11.5" fill="var(--slate)">services/router-go/</text>
+                <text x="340" y="216" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Multicore /readyz routing,</text>
+                <text x="340" y="233" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">read vs. write GPU pools.</text>
+
+                <rect x="604" y="152" width="260" height="94" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+                <text x="618" y="176" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">3. Checked Orchestrator</text>
+                <text x="618" y="196" font-family="var(--font-mono)" font-size="11.5" fill="var(--ok)">services/orchestrator/</text>
+                <text x="618" y="216" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Automated step checks,</text>
+                <text x="618" y="233" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">log compaction, retry caps.</text>
+
+                <rect x="882" y="152" width="260" height="94" rx="7" fill="var(--surface)" stroke="var(--border-strong)"/>
+                <text x="896" y="176" font-family="var(--font-label)" font-size="14.5" font-weight="700" fill="var(--ink)">4. Safety Sidecar</text>
+                <text x="896" y="196" font-family="var(--font-mono)" font-size="11.5" fill="var(--danger)">services/guardrails/</text>
+                <text x="896" y="216" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Input, tool, and reply checks</text>
+                <text x="896" y="233" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">outside model vendors.</text>
+
+                <!-- Custody Strip -->
+                <rect x="48" y="258" width="1094" height="44" rx="6" fill="var(--espresso)"/>
+                <text x="595" y="285" text-anchor="middle" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--on-espresso)">SHARED CUSTODY: Postgres 16 RLS Tenant Row Isolation (deploy/db/)  ·  WORM Append-Only Logs &amp; KMS Adapters (services/audit_retention/)</text>
+
+                <!-- Connectors to Bottom Pluggable Fleets -->
+                <line x1="178" y1="316" x2="178" y2="346" stroke="var(--slate)" stroke-width="2.5"/>
+                <line x1="456" y1="316" x2="456" y2="346" stroke="var(--slate)" stroke-width="2.5"/>
+                <line x1="734" y1="316" x2="734" y2="346" stroke="var(--slate)" stroke-width="2.5"/>
+                <line x1="1012" y1="316" x2="1012" y2="346" stroke="var(--slate)" stroke-width="2.5"/>
+
+                <!-- Bottom Layer: Pluggable Fleets -->
+                <rect x="44" y="348" width="268" height="92" rx="7" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="178" y="374" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">ANY PLANE 1 SILICON</text>
+                <text x="178" y="396" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">NVIDIA GPUs · Cerebras · Groq</text>
+                <text x="178" y="416" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">SambaNova · Modular MAX</text>
+
+                <rect x="322" y="348" width="268" height="92" rx="7" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="456" y="374" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">ANY PLANE 2 MODEL</text>
+                <text x="456" y="396" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">OpenAI · Anthropic · DeepSeek</text>
+                <text x="456" y="416" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Fireworks · Together · Open Weights</text>
+
+                <rect x="600" y="348" width="268" height="92" rx="7" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="734" y="374" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">ANY PLANE 3 VERIFIER</text>
+                <text x="734" y="396" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Unit Tests · Linters · Type Checks</text>
+                <text x="734" y="416" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Braintrust · Patronus · Custom Rubrics</text>
+
+                <rect x="878" y="348" width="268" height="92" rx="7" fill="var(--bg)" stroke="var(--border)"/>
+                <text x="1012" y="374" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="700" fill="var(--ink)">ANY PLANE 4 SERVING POOL</text>
+                <text x="1012" y="396" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">vLLM · SGLang · Dynamo/NIXL</text>
+                <text x="1012" y="416" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Mooncake · llm-d · Baseten · Modal</text>
+              </svg>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Vendor-neutral architecture lets enterprises swap chips or models without rewriting policy or audit rules.</span>
+            <span>12 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            AetherStack turns those five white-space wedges into one clean control plane. It sits neutrally above any chip, model vendor, verifier, or serving engine. Four working reference services already exist in this repository. The FastAPI backend enforces policy and SHA-256 pinned evidence. The Go router splits heavy prompt reads from live reply writes. The orchestrator runs step checks and compacts bulky logs. The guardrails sidecar screens prompts, tool calls, and replies. Underneath, Postgres 16 RLS and WORM/KMS adapters keep every tenant isolated and auditable.
+          </div>
+        </section>
+
+        <!-- SLIDE 13: ENTERPRISE & INVESTOR DILIGENCE Q&A -->
+        <section class="slide" data-slide="12" data-title="Four Hard Questions With Direct Evidence-Backed Answers" data-sub="Enterprise &amp; Investor Diligence Q&amp;A">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">13 · Enterprise &amp; Investor Diligence Q&amp;A</p>
+              <h2>Four Hard Questions With Direct Evidence-Backed Answers</h2>
+            </div>
+            <span class="slide-meta-pill">Zero hype · Direct mechanism answers</span>
+          </div>
+          <div class="slide-body">
+            <div class="grid-4">
+              <!-- Q1 -->
+              <div class="card card-accent">
+                <h3>
+                  <svg class="qa-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+                    <line x1="8" y1="16" x2="24" y2="16" stroke="var(--accent)" stroke-width="2"/>
+                    <line x1="16" y1="9" x2="16" y2="23" stroke="var(--accent)" stroke-width="2"/>
+                    <circle cx="11" cy="12" r="2.2" fill="var(--accent)"/>
+                    <circle cx="21" cy="20" r="2.2" fill="var(--accent)"/>
+                  </svg>
+                  Q1: Will frontier labs absorb this layer?
+                </h3>
+                <p><strong>Direct Answer:</strong> Model labs sell their own tokens and face a direct conflict routing traffic to rival models.</p>
+                <p class="muted">Enterprises need a neutral broker that switches chips and models without rewriting safety or audit rules.</p>
+              </div>
+
+              <!-- Q2 -->
+              <div class="card card-slate">
+                <h3>
+                  <svg class="qa-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="4" y="4" width="24" height="24" rx="5" fill="var(--surface)" stroke="var(--slate)" stroke-width="2"/>
+                    <rect x="10" y="10" width="12" height="12" rx="2" fill="var(--slate)"/>
+                  </svg>
+                  Q2: Why not just buy faster silicon?
+                </h3>
+                <p><strong>Direct Answer:</strong> Faster chips speed single words, yet <span class="code-inline">lab07</span> proves unchecked 20-step agents still waste 40.9× on retries.</p>
+                <p class="muted">Cutting real monthly bills requires coupling split serving pools, step checks, and history compaction.</p>
+              </div>
+
+              <!-- Q3 -->
+              <div class="card">
+                <h3>
+                  <svg class="qa-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M16 4 L27 8 L27 17 C27 23 22 27 16 29 C10 27 5 23 5 17 L5 8 Z" fill="var(--surface)" stroke="var(--espresso)" stroke-width="2"/>
+                    <polyline points="11,16 15,20 22,12" fill="none" stroke="var(--ok)" stroke-width="2.2"/>
+                  </svg>
+                  Q3: How do you manage hyperscaler patent risk?
+                </h3>
+                <p><strong>Direct Answer:</strong> Crowded filings cluster on chip interconnects and single-node cache tricks.</p>
+                <p class="muted">We map 13 verified filings honestly and require formal patent counsel review before commercial launch.</p>
+              </div>
+
+              <!-- Q4 -->
+              <div class="card card-ok">
+                <h3>
+                  <svg class="qa-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="5" y="5" width="22" height="22" rx="4" fill="var(--surface)" stroke="var(--ok)" stroke-width="2"/>
+                    <line x1="10" y1="12" x2="22" y2="12" stroke="var(--ok)" stroke-width="2"/>
+                    <line x1="10" y1="17" x2="22" y2="17" stroke="var(--ok)" stroke-width="2"/>
+                    <line x1="10" y1="22" x2="18" y2="22" stroke="var(--ok)" stroke-width="2"/>
+                  </svg>
+                  Q4: What is built today vs. needing partners?
+                </h3>
+                <p><strong>Direct Answer:</strong> Four services, 33 K8s manifests, 13 Zero-GPU labs, and 12 SHA-256 guides run locally today.</p>
+                <p class="muted">Live cluster telemetry, partner workloads, and external security audits remain explicit pre-release gates.</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Every diligence answer stays grounded in verifiable repository artifacts and explicit boundaries.</span>
+            <span>13 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            Investors and enterprise buyers always ask four direct questions. First, why will model labs not own this layer? Because single vendors do not want neutral routing to cheaper rivals. Second, why not buy faster chips? Because lab07 proves unchecked retries waste 40.9 times more than raw token savings. Third, what about patent risk? We map crowded single-layer filings clearly and require formal counsel review before commercial release. Fourth, what is real today? You can run our four services and thirteen labs locally right now.
+          </div>
+        </section>
+
+        <!-- SLIDE 14: HONEST MILESTONES & PARTNER CALL TO ACTION -->
+        <section class="slide" data-slide="13" data-title="Built in Repo Today vs. External Partner Cutover Gates" data-sub="Honest Milestones &amp; Partner Call to Action">
+          <div class="slide-header">
+            <div>
+              <p class="eyebrow">14 · Honest Milestones &amp; Partner Call to Action</p>
+              <h2>Built in Repo Today vs. External Partner Cutover Gates</h2>
+            </div>
+            <span class="slide-meta-pill">claims_allowed: false · production_authorized: false</span>
+          </div>
+          <div class="slide-body">
+            <!-- Milestone Progress SVG -->
+            <div class="svg-panel" style="padding:6px 10px; flex-shrink:0;" aria-label="Milestone progress strip showing completed local repo build versus external partner gates">
+              <svg viewBox="0 0 1190 70" role="img" aria-label="Four milestone stages: Local Services and Labs complete, Design Partner Baselines next, Live Cluster Audit next, Production Sign-Off gated">
+                <rect x="6" y="6" width="1178" height="58" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                <rect x="20" y="16" width="276" height="38" rx="5" fill="var(--ok)"/><text x="158" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="#fbf7f0">1. LOCAL REPO BUILD ✓</text>
+                <rect x="310" y="16" width="276" height="38" rx="5" fill="var(--peach-soft)" stroke="var(--accent)"/><text x="448" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--accent-dark)">2. PARTNER WORKLOADS →</text>
+                <rect x="600" y="16" width="276" height="38" rx="5" fill="var(--sand)" stroke="var(--border-strong)"/><text x="738" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--muted)">3. SECURITY &amp; FTO AUDIT</text>
+                <rect x="890" y="16" width="280" height="38" rx="5" fill="var(--danger-wash)" stroke="var(--danger)"/><text x="1030" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--danger)">4. PRODUCTION GATE (FALSE)</text>
+              </svg>
+            </div>
+
+            <div class="cols-2">
+              <div class="card card-ok" style="justify-content:space-between;">
+                <h3>Built &amp; Verifiable in Repository Today</h3>
+                <ul class="bullet-list">
+                  <li><strong>4 Reference Services:</strong> <span class="code-inline">app/backend/</span>, <span class="code-inline">services/router-go/</span>, <span class="code-inline">services/orchestrator/</span>, <span class="code-inline">services/guardrails/</span>.</li>
+                  <li><strong>33 Kubernetes Manifests:</strong> Production-shaped <span class="code-inline">deploy/k8s/</span> templates plus Postgres 16 RLS (<span class="code-inline">deploy/db/</span>).</li>
+                  <li><strong>13 Passing Zero-GPU Labs:</strong> Reproducible offline math verified by <span class="code-inline">python3 labs/run_all_labs.py</span>.</li>
+                  <li><strong>12 SHA-256 Plain Guides:</strong> Evidence-pinned guides plus 3 interactive decks in <span class="code-inline">slides/</span>.</li>
+                </ul>
+                <p class="muted" style="font-size:13px;">Zero invented revenue, zero fake customer logos, zero unverified cluster claims.</p>
+              </div>
+
+              <div class="card card-accent" style="justify-content:space-between;">
+                <h3>External Partner Cutover Gates (Next Steps)</h3>
+                <ul class="bullet-list">
+                  <li><strong>Design Partner Workloads:</strong> Measure real cost-per-verified-solve baselines on multi-step enterprise workflows.</li>
+                  <li><strong>Live Cluster Telemetry:</strong> Validate RDMA split-pool latency on real customer GPU infrastructure.</li>
+                  <li><strong>Security &amp; Patent Counsel:</strong> Complete third-party pen testing and formal freedom-to-operate review.</li>
+                  <li><strong>Human Sign-Off:</strong> Flip <span class="code-inline">claims_allowed</span> and <span class="code-inline">production_authorized</span> only after external owner approval.</li>
+                </ul>
+                <p style="font-size:13.5px;"><strong>Next Action:</strong> Run <span class="code-inline">python3 labs/run_all_labs.py</span> locally and bring one real workflow to benchmark.</p>
+              </div>
+            </div>
+
+            <div class="gov-banner">
+              <strong>Explicit Release Gate:</strong> <span class="code-inline">claims_allowed: false</span> · <span class="code-inline">production_authorized: false</span> · All patent citations are a technical prior-art map, not legal advice.
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>Inspect the code today; authorize production only after live partner gates pass.</span>
+            <span>14 / 14</span>
+          </div>
+          <div class="speaker-note" hidden>
+            We finish with clear separation between local code and external release gates. On the left is everything built and verifiable inside this repository today. On the right are the four external gates required before production authorization. We need design partner workflows, live cluster measurements, independent security and patent counsel review, and human sign-off. Until those gates pass, claims_allowed: false and production_authorized: false remain explicit. Run our offline labs on your laptop today, and bring one real workflow to test with us.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="Speaker notes">
+    <div class="notes-header">
+      <span id="notesHeading">Speaker Notes — Slide 01 / 14</span>
+      <span>Press S to toggle · Esc to close</span>
+    </div>
+    <p class="notes-text" id="notesText"></p>
+  </aside>
+
+  <!-- Overview Grid Modal -->
+  <section class="overview-overlay" id="overviewOverlay" aria-label="Slide overview grid">
+    <div style="max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <p class="eyebrow" style="margin:0;">Slide Overview · 14 Slides</p>
+        <h2 style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:28px;">Jump to Any Slide</h2>
+      </div>
+      <button class="chrome-btn" id="btnCloseOverview" type="button">Close Grid <kbd>Esc</kbd></button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </section>
+
+  <!-- Plain-English Word Key Overlay (14 Terms) -->
+  <section class="glossary-overlay" id="glossaryOverlay" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="glossary-panel">
+      <div class="glossary-header">
+        <div>
+          <p class="eyebrow" style="margin:0;">Plain-English Word Key · Zero Background Needed</p>
+          <h2 id="glossaryTitle" style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:26px;">14 Short Terms Used in This Ecosystem Deck</h2>
+        </div>
+        <button class="chrome-btn" id="btnCloseGlossary" type="button">Close Key <kbd>Esc</kbd></button>
+      </div>
+      <p class="glossary-intro">Check any short term below in one plain sentence without leaving your current slide.</p>
+      <div class="glossary-grid">
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Token</span><span class="glossary-plain">word piece</span></div>
+          <p class="glossary-desc">Software splits text into short word pieces and bills most model APIs by that count.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">SOTA</span><span class="glossary-plain">current leading published method</span></div>
+          <p class="glossary-desc">Short label for the strongest published research technique on a specific technical problem.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">HBM / Memory Wall</span><span class="glossary-plain">chip RAM speed limit</span></div>
+          <p class="glossary-desc">Fast math units sit idle while waiting for slow wires to fetch model numbers from chip memory.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">KV Cache</span><span class="glossary-plain">saved chat history in chip RAM</span></div>
+          <p class="glossary-desc">Stored summary numbers for past words so the chip avoids re-reading the prompt every word.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">MoE (Sparse Experts)</span><span class="glossary-plain">activating only part of a model</span></div>
+          <p class="glossary-desc">Routing each word to a small subset of model weights cuts compute while keeping wide knowledge.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">RLVR / Verifier</span><span class="glossary-plain">automated pass-or-fail check</span></div>
+          <p class="glossary-desc">Code tests that grade answers automatically so training and agents catch mistakes early.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Split Read/Write Pools</span><span class="glossary-plain">separate GPUs for prompts vs. replies</span></div>
+          <p class="glossary-desc">Running long prompt reading on dedicated GPUs keeps live reply streams free from stalls.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">RDMA</span><span class="glossary-plain">direct server-to-server memory cables</span></div>
+          <p class="glossary-desc">Fast network links that copy saved chat history directly between GPU servers in milliseconds.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">p99 Latency</span><span class="glossary-plain">slowest 1% of reply waits</span></div>
+          <p class="glossary-desc">The wait time that 99% of replies finish within, measuring worst-case pauses felt by users.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">History Compaction</span><span class="glossary-plain">shrinking bulky tool logs</span></div>
+          <p class="glossary-desc">Keeping only verified facts from past tool calls instead of resending raw log dumps.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Control Plane</span><span class="glossary-plain">shared routing, budget, and policy layer</span></div>
+          <p class="glossary-desc">Software that routes traffic, caps spend, checks outputs, and logs decisions outside models.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Granted vs. Pending</span><span class="glossary-plain">issued right vs. unexamined filing</span></div>
+          <p class="glossary-desc">B1/B2 codes mark granted patents; A1/A2/A codes mark pending applications not yet granted.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Patent White Space</span><span class="glossary-plain">area with sparse prior filings</span></div>
+          <p class="glossary-desc">Technical territory with fewer dense claims, mapped here for research rather than legal advice.</p>
+        </div>
+        <div class="glossary-card">
+          <div class="glossary-head"><span class="glossary-term">Zero-GPU Lab</span><span class="glossary-plain">offline deterministic Python check</span></div>
+          <p class="glossary-desc">A standalone Python script that verifies physical math on any laptop without renting GPUs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const stageWrapper = document.getElementById('stageWrapper');
+      const viewport = document.getElementById('viewport');
+      const slideCounter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const notesHeading = document.getElementById('notesHeading');
+      const notesText = document.getElementById('notesText');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const glossaryOverlay = document.getElementById('glossaryOverlay');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnGlossary = document.getElementById('btnGlossary');
+      const btnCloseGlossary = document.getElementById('btnCloseGlossary');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnOverview = document.getElementById('btnOverview');
+      const btnCloseOverview = document.getElementById('btnCloseOverview');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnPrint = document.getElementById('btnPrint');
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function scaleStage() {
+        const rect = viewport.getBoundingClientRect();
+        const availW = Math.max(300, rect.width - 36);
+        const availH = Math.max(180, rect.height - 36);
+        const scale = Math.min(availW / 1280, availH / 720, 1.35);
+        stageWrapper.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'overview-card' + (idx === current ? ' current' : '');
+          btn.innerHTML =
+            `<span class="overview-num">SLIDE ${pad(idx + 1)} / ${pad(total)}</span>` +
+            `<span class="overview-title">${s.dataset.title || ''}</span>` +
+            `<span class="overview-sub">${s.dataset.sub || ''}</span>`;
+          btn.addEventListener('click', () => {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        slideCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+
+        const noteEl = slides[current].querySelector('.speaker-note');
+        notesHeading.textContent = `Speaker Notes — Slide ${pad(current + 1)} / ${pad(total)}: ${slides[current].dataset.title || ''}`;
+        notesText.textContent = noteEl ? noteEl.textContent.trim() : '';
+
+        if (window.location.hash !== `#slide-${current + 1}`) {
+          history.replaceState(null, '', `#slide-${current + 1}`);
+        }
+
+        Array.from(overviewGrid.children).forEach((card, i) => {
+          card.classList.toggle('current', i === current);
+        });
+      }
+
+      function toggleNotes(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('notes-open');
+        document.body.classList.toggle('notes-open', open);
+        btnNotes.setAttribute('aria-pressed', String(open));
+        setTimeout(scaleStage, 210);
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('overview-open');
+        if (open) toggleGlossary(false);
+        document.body.classList.toggle('overview-open', open);
+        btnOverview.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleGlossary(force) {
+        const open = typeof force === 'boolean' ? force : !document.body.classList.contains('glossary-open');
+        if (open) {
+          document.body.classList.remove('overview-open');
+          btnOverview.setAttribute('aria-pressed', 'false');
+        }
+        document.body.classList.toggle('glossary-open', open);
+        btnGlossary.setAttribute('aria-pressed', String(open));
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('signal-desk-ecosystem-theme', next); } catch (_) {}
+      }
+
+      try {
+        const saved = localStorage.getItem('signal-desk-ecosystem-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      const startIndex = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+
+      buildOverview();
+      goTo(startIndex);
+      scaleStage();
+
+      window.addEventListener('resize', scaleStage);
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      btnGlossary.addEventListener('click', () => toggleGlossary());
+      btnCloseGlossary.addEventListener('click', () => toggleGlossary(false));
+      glossaryOverlay.addEventListener('click', (e) => {
+        if (e.target === glossaryOverlay) toggleGlossary(false);
+      });
+      btnNotes.addEventListener('click', () => toggleNotes());
+      btnOverview.addEventListener('click', () => toggleOverview());
+      btnCloseOverview.addEventListener('click', () => toggleOverview(false));
+      btnTheme.addEventListener('click', toggleTheme);
+      btnPrint.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const key = e.key;
+        const modalOpen =
+          document.body.classList.contains('overview-open') ||
+          document.body.classList.contains('glossary-open');
+        if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current + 1);
+        } else if (key === 'ArrowLeft' || key === 'PageUp') {
+          e.preventDefault();
+          if (!modalOpen) goTo(current - 1);
+        } else if (key === 'Home') {
+          e.preventDefault();
+          if (!modalOpen) goTo(0);
+        } else if (key === 'End') {
+          e.preventDefault();
+          if (!modalOpen) goTo(total - 1);
+        } else if (key === 'w' || key === 'W') {
+          e.preventDefault();
+          toggleGlossary();
+        } else if (key === 's' || key === 'S') {
+          e.preventDefault();
+          toggleNotes();
+        } else if (key === 'g' || key === 'G') {
+          e.preventDefault();
+          toggleOverview();
+        } else if (key === 't' || key === 'T') {
+          e.preventDefault();
+          toggleTheme();
+        } else if (key === 'Escape') {
+          toggleGlossary(false);
+          toggleOverview(false);
+          toggleNotes(false);
+        }
+      });
+
+      let touchStartX = null;
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
