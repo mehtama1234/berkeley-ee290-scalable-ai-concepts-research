@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Large-Scale AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps — 9-Slide Deck</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+  :root {
+    --bg: #f4ede1;
+    --surface: #fbf8f2;
+    --surface-alt: #ece4d5;
+    --line: #dccfba;
+    --ink: #211a16;
+    --muted: #54493f;
+    --line-strong: #8f7d69;
+    --espresso: #3a2e26;
+    --umber: #3a2e26;
+    --sand: #e3b98f;
+    --accent: #9b4019;
+    --rust: #9b4019;
+    --copper: #9b4019;
+    --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10);
+    --teal-soft: rgba(143, 125, 105, 0.10);
+    --umber-soft: rgba(58, 46, 38, 0.08);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); height: 100%; }
+  .deck-chrome {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px;
+    background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; z-index: 40; gap: 12px;
+  }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a {
+    font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none;
+    padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface);
+  }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso);
+    font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter { font: 600 12px/1 var(--font-mono); color: var(--espresso); padding: 0 6px; min-width: 68px; text-align: center; }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 10%; transition: width 180ms ease; }
+  .stage { padding: 68px 24px 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slide {
+    display: none; width: 100%; max-width: 1200px; min-height: 640px;
+    background: var(--surface); border: 1.5px solid var(--line-strong);
+    border-top: 5px solid var(--accent); border-radius: 12px; padding: 28px 34px 24px;
+    box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06);
+    flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .slide.active { display: flex; }
+  .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .eyebrow { font: 700 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--copper); margin: 0 0 5px; }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.7rem, 2.7vw, 2.3rem); }
+  .slide h2 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill {
+    font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px;
+    border-radius: 999px; border: 1.5px solid var(--teal); background: var(--teal-soft);
+    color: var(--teal); white-space: nowrap;
+  }
+  .limit-pill--copper { border-color: var(--copper); background: var(--accent-soft); color: var(--copper); }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; flex: 1; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card h3 { margin: 0 0 6px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.88rem; line-height: 1.48; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.15rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.copper { color: var(--copper); }
+  .kpi strong.teal { color: var(--teal); }
+  .visual-box {
+    background: var(--surface-alt); border: 1.5px solid var(--line-strong);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .visual-box svg { width: 100%; height: auto; display: block; background: #fbf8f2; border: 1px solid var(--line); border-radius: 6px; }
+  .callout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .callout-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; line-height: 1.4; color: var(--ink); }
+  .cnum {
+    flex: 0 0 20px; height: 20px; border-radius: 999px; background: var(--espresso);
+    color: var(--bg); font: 700 11px/20px var(--font-mono); text-align: center;
+  }
+  .cnum--teal { background: var(--teal); }
+  .cnum--copper { background: var(--accent); }
+  .ba-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .ba-table th, .ba-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .ba-table th { background: var(--espresso); color: var(--bg); font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; }
+  .ba-table tr:nth-child(even) td { background: var(--bg); }
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--line); padding-top: 10px;
+    font: 500 11.5px/1.2 var(--font-mono); color: var(--muted);
+  }
+  .overview-overlay {
+    display: none; position: fixed; inset: 55px 0 0 0;
+    background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto;
+  }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card {
+    background: var(--surface); border: 1.5px solid var(--line-strong);
+    border-radius: 9px; padding: 12px 14px; cursor: pointer; text-align: left;
+  }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); box-shadow: 0 4px 12px rgba(155, 64, 25, 0.14); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--copper); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer {
+    display: none; position: fixed; left: 20px; right: 20px; bottom: 14px; max-width: 1200px; margin: 0 auto;
+    background: var(--espresso); color: var(--bg); border-radius: 10px; padding: 14px 18px;
+    z-index: 45; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.28);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header { display: flex; justify-content: space-between; align-items: center; font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px; }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    .slide { padding: 18px; min-height: auto; }
+  }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide {
+      display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69;
+      min-height: 6.7in; max-width: none; margin: 0;
+      break-inside: avoid; page-break-inside: avoid; page-break-after: always; break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+  .sd-ico { flex-shrink: 0; vertical-align: middle; }
+  h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+</style>
+</head>
+<body>
+
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Conference Deck &middot; UC Berkeley EE 290/194</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="learn.html">Workbench</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-prev" title="Previous Slide (ArrowLeft)">&larr; Prev</button>
+    <span class="slide-counter" id="slide-counter">1 / 9</span>
+    <button type="button" class="btn" id="btn-next" title="Next Slide (ArrowRight / Space)">Next &rarr;</button>
+    <button type="button" class="btn" id="btn-grid" title="Overview Grid (G)">Grid (G)</button>
+    <button type="button" class="btn" id="btn-notes" title="Speaker Notes (N)">Notes (N)</button>
+    <button type="button" class="btn" onclick="window.print()" title="Export 1 slide per page">Print / Save PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage" id="deck-stage">
+
+  <!-- SLIDE 1 -->
+  <section class="slide active" data-title="Large-Scale AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps" data-notes="Open with the core thesis of UC Berkeley EE 290/194: frontier AI clusters stall on memory wires, cross-box cables, rollout stragglers, and unverified proxy goals rather than raw arithmetic.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Core Thesis · UC Berkeley EE 290/194</p>
+        <h1>Large-Scale AI Clusters Stall on Memory Movement, Stragglers, and Proxy Gaps—<em>Not Raw Math</em></h1>
+        <p class="dek">First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (<code>295.2</code> FLOP/byte H100 ridge) and <code>28.4x–56.9x</code> latent key-value compression to <code>40.9x</code> verified-agent cost savings.</p>
+      </div>
+      <span class="limit-pill">13 Verified Labs</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Why Fast Chips Sit Idle</h3>
+          <ul>
+            <li><strong>Memory Wires:</strong> Single-row <code>M=1</code> matrix multiply reaches <code>0.3%</code> of H100 peak (<code>295.2</code> ridge point, Lab 01).</li>
+            <li><strong>Cross-Box Cables:</strong> <code>TP=8</code> over <code>InfiniBand</code> takes <code>18.79 ms</code> vs <code>7.17 ms</code> compute (<code>2.62x</code> stall, Lab 03).</li>
+            <li><strong>Rollout Stragglers:</strong> Synchronous reasoning RL spends <code>99.2%</code> of wall-clock time on rollouts and sits <code>80.2%</code> idle (Lab 05).</li>
+            <li><strong>Open-Loop Collapse:</strong> Unverified <code>20</code>-step agents fail <code>87.8%</code> of the time (<code>12.2%</code> success) at <code>90%</code> per-step accuracy (Lab 07).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>H100 Ridge Point</span><strong>295.2 ops/B</strong></div>
+          <div class="kpi"><span>MLA KV Cut (32K)</span><strong class="copper">56.89x</strong></div>
+          <div class="kpi"><span>RL Sync Idle</span><strong class="copper">80.2%</strong></div>
+          <div class="kpi"><span>Agent Cost Cut</span><strong class="teal">40.9x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 270" role="img" aria-label="2.5D isometric diagram of off-chip HBM pantry wired to on-chip fast memory tiles and SonicMoE slot rounding">
+  <rect x="0" y="0" width="680" height="270" fill="#fbf8f2"/>
+  <g><polygon points="71.5,158.2 165.0,212.2 165.0,223.0 71.5,169.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="258.5,158.2 165.0,212.2 165.0,223.0 258.5,169.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="165.0,104.2 258.5,158.2 165.0,212.2 71.5,158.2" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="151.0,110.5 165.0,118.6 165.0,131.2 151.0,123.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,110.5 165.0,118.6 165.0,131.2 179.0,123.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,102.4 179.0,110.5 165.0,118.6 151.0,110.5" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,116.8 144.7,124.9 144.7,142.9 130.7,134.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,116.8 144.7,124.9 144.7,142.9 158.8,134.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,108.7 158.8,116.8 144.7,124.9 130.7,116.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="110.4,133.9 124.5,142.0 124.5,154.6 110.4,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="138.5,133.9 124.5,142.0 124.5,154.6 138.5,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,125.8 138.5,133.9 124.5,142.0 110.4,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="90.2,140.2 104.2,148.3 104.2,166.3 90.2,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="118.2,140.2 104.2,148.3 104.2,166.3 118.2,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="104.2,132.1 118.2,140.2 104.2,148.3 90.2,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,116.8 185.3,124.9 185.3,142.9 171.2,134.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,116.8 185.3,124.9 185.3,142.9 199.3,134.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,108.7 199.3,116.8 185.3,124.9 171.2,116.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,133.9 165.0,142.0 165.0,154.6 151.0,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,133.9 165.0,142.0 165.0,154.6 179.0,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,125.8 179.0,133.9 165.0,142.0 151.0,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,140.2 144.7,148.3 144.7,166.3 130.7,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,140.2 144.7,148.3 144.7,166.3 158.8,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,132.1 158.8,140.2 144.7,148.3 130.7,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="110.4,157.3 124.5,165.4 124.5,178.0 110.4,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="138.5,157.3 124.5,165.4 124.5,178.0 138.5,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,149.2 138.5,157.3 124.5,165.4 110.4,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="191.5,133.9 205.5,142.0 205.5,154.6 191.5,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="219.6,133.9 205.5,142.0 205.5,154.6 219.6,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,125.8 219.6,133.9 205.5,142.0 191.5,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,140.2 185.3,148.3 185.3,166.3 171.2,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,140.2 185.3,148.3 185.3,166.3 199.3,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,132.1 199.3,140.2 185.3,148.3 171.2,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,157.3 165.0,165.4 165.0,178.0 151.0,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,157.3 165.0,165.4 165.0,178.0 179.0,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,149.2 179.0,157.3 165.0,165.4 151.0,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,163.6 144.7,171.7 144.7,189.7 130.7,181.6" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,163.6 144.7,171.7 144.7,189.7 158.8,181.6" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,155.5 158.8,163.6 144.7,171.7 130.7,163.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="211.8,140.2 225.8,148.3 225.8,166.3 211.8,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="239.8,140.2 225.8,148.3 225.8,166.3 239.8,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="225.8,132.1 239.8,140.2 225.8,148.3 211.8,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="191.5,157.3 205.5,165.4 205.5,178.0 191.5,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="219.6,157.3 205.5,165.4 205.5,178.0 219.6,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,149.2 219.6,157.3 205.5,165.4 191.5,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,163.6 185.3,171.7 185.3,189.7 171.2,181.6" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,163.6 185.3,171.7 185.3,189.7 199.3,181.6" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,155.5 199.3,163.6 185.3,171.7 171.2,163.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,180.7 165.0,188.8 165.0,201.4 151.0,193.3" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,180.7 165.0,188.8 165.0,201.4 179.0,193.3" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,172.6 179.0,180.7 165.0,188.8 151.0,180.7" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="409.9,156.5 480.0,197.0 480.0,206.0 409.9,165.5" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="550.1,156.5 480.0,197.0 480.0,206.0 550.1,165.5" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="480.0,116.0 550.1,156.5 480.0,197.0 409.9,156.5" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="458.2,125.0 480.0,137.6 480.0,152.0 458.2,139.4" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="501.8,125.0 480.0,137.6 480.0,152.0 501.8,139.4" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="480.0,112.4 501.8,125.0 480.0,137.6 458.2,125.0" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="430.1,141.2 451.9,153.8 451.9,168.2 430.1,155.6" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="473.8,141.2 451.9,153.8 451.9,168.2 473.8,155.6" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="451.9,128.6 473.8,141.2 451.9,153.8 430.1,141.2" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="486.2,141.2 508.1,153.8 508.1,168.2 486.2,155.6" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="529.9,141.2 508.1,153.8 508.1,168.2 529.9,155.6" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="508.1,128.6 529.9,141.2 508.1,153.8 486.2,141.2" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="458.2,157.4 480.0,170.0 480.0,184.4 458.2,171.8" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="501.8,157.4 480.0,170.0 480.0,184.4 501.8,171.8" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="480.0,144.8 501.8,157.4 480.0,170.0 458.2,157.4" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <path d="M 272 175 L 395 175" stroke="#9b4019" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="395,175 387,170 387,180" fill="#9b4019"/>
+  <rect x="285" y="138" width="98" height="28" rx="5" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="334" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">28.6x fewer reads</text>
+  <text x="165" y="250" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Off-Chip Main Memory (2.0 GiB score matrix)</text>
+  <text x="480" y="242" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">On-Chip Fast Memory (0.9846 tile use)</text>
+  <rect x="24" y="18" width="240" height="44" rx="6" fill="#ece4d5" stroke="#dccfba"/>
+  <text x="36" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">H100 Ridge: 295.2 ops/byte</text>
+  <text x="36" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">M=1 hits 0.3% peak · M=1024 hits 100.0%</text>
+  <rect x="424" y="18" width="232" height="44" rx="6" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="436" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">SonicMoE: 16,384 in 16,640 slots</text>
+  <text x="436" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">45.0% activation RAM cut · 1.54% pad waste</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>On-chip fast memory tiling cuts off-chip attention reads <strong>28.6x</strong>.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>SonicMoE tile rounding lifts utilization from <code>0.9014</code> to <code>0.9846</code>.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>UC Berkeley EE 290/194 · Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>1 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-title="On-Chip Fast Memory Tiling and Tile-Aware Rounding" data-notes="Explain why naive attention and sparse specialist routing starve matrix-multiply units, and how FlashAttention tiling and SonicMoE tile rounding restore throughput.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 01 · Roofline &amp; SonicMoE</p>
+        <h2>On-Chip Fast Memory Tiling and Tile-Aware Rounding Break the Memory-Movement Wall</h2>
+        <p class="dek">Why do matrix-multiply units sit idle during naive attention and sparse specialist routing?</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Exact Measurements (Lab 01 &amp; Lab 10)</h3>
+          <ul>
+            <li><strong>Attention Off-Chip Cut (Lab 01):</strong> At <code>L=32,768</code>, naive attention writes <code>2.0 GiB</code> per head; on-chip fast memory tiling with online softmax cuts off-chip reads <strong>28.6x</strong>.</li>
+            <li><strong>Grouped GEMM Waste (Lab 01):</strong> Uneven sparse specialist routing forces <code>43.3%</code> zero-padding waste in naive grouped matrix multiplies.</li>
+            <li><strong>SonicMoE Rounding (Lab 10):</strong> Rounding <code>16,384</code> routed words to <code>16,640</code> tile-aligned slots raises tile utilization from <code>0.9014</code> to <code>0.9846</code> and cuts activation RAM <strong>45.0%</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 270" role="img" aria-label="2.5D isometric diagram of off-chip HBM pantry wired to on-chip fast memory tiles and SonicMoE slot rounding">
+  <rect x="0" y="0" width="680" height="270" fill="#fbf8f2"/>
+  <g><polygon points="71.5,158.2 165.0,212.2 165.0,223.0 71.5,169.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="258.5,158.2 165.0,212.2 165.0,223.0 258.5,169.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="165.0,104.2 258.5,158.2 165.0,212.2 71.5,158.2" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="151.0,110.5 165.0,118.6 165.0,131.2 151.0,123.1" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,110.5 165.0,118.6 165.0,131.2 179.0,123.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,102.4 179.0,110.5 165.0,118.6 151.0,110.5" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,116.8 144.7,124.9 144.7,142.9 130.7,134.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,116.8 144.7,124.9 144.7,142.9 158.8,134.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,108.7 158.8,116.8 144.7,124.9 130.7,116.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="110.4,133.9 124.5,142.0 124.5,154.6 110.4,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="138.5,133.9 124.5,142.0 124.5,154.6 138.5,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,125.8 138.5,133.9 124.5,142.0 110.4,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="90.2,140.2 104.2,148.3 104.2,166.3 90.2,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="118.2,140.2 104.2,148.3 104.2,166.3 118.2,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="104.2,132.1 118.2,140.2 104.2,148.3 90.2,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,116.8 185.3,124.9 185.3,142.9 171.2,134.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,116.8 185.3,124.9 185.3,142.9 199.3,134.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,108.7 199.3,116.8 185.3,124.9 171.2,116.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,133.9 165.0,142.0 165.0,154.6 151.0,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,133.9 165.0,142.0 165.0,154.6 179.0,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,125.8 179.0,133.9 165.0,142.0 151.0,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,140.2 144.7,148.3 144.7,166.3 130.7,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,140.2 144.7,148.3 144.7,166.3 158.8,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,132.1 158.8,140.2 144.7,148.3 130.7,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="110.4,157.3 124.5,165.4 124.5,178.0 110.4,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="138.5,157.3 124.5,165.4 124.5,178.0 138.5,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="124.5,149.2 138.5,157.3 124.5,165.4 110.4,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="191.5,133.9 205.5,142.0 205.5,154.6 191.5,146.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="219.6,133.9 205.5,142.0 205.5,154.6 219.6,146.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,125.8 219.6,133.9 205.5,142.0 191.5,133.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,140.2 185.3,148.3 185.3,166.3 171.2,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,140.2 185.3,148.3 185.3,166.3 199.3,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,132.1 199.3,140.2 185.3,148.3 171.2,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,157.3 165.0,165.4 165.0,178.0 151.0,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,157.3 165.0,165.4 165.0,178.0 179.0,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,149.2 179.0,157.3 165.0,165.4 151.0,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="130.7,163.6 144.7,171.7 144.7,189.7 130.7,181.6" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="158.8,163.6 144.7,171.7 144.7,189.7 158.8,181.6" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,155.5 158.8,163.6 144.7,171.7 130.7,163.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="211.8,140.2 225.8,148.3 225.8,166.3 211.8,158.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="239.8,140.2 225.8,148.3 225.8,166.3 239.8,158.2" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="225.8,132.1 239.8,140.2 225.8,148.3 211.8,140.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="191.5,157.3 205.5,165.4 205.5,178.0 191.5,169.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="219.6,157.3 205.5,165.4 205.5,178.0 219.6,169.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="205.5,149.2 219.6,157.3 205.5,165.4 191.5,157.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="171.2,163.6 185.3,171.7 185.3,189.7 171.2,181.6" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="199.3,163.6 185.3,171.7 185.3,189.7 199.3,181.6" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="185.3,155.5 199.3,163.6 185.3,171.7 171.2,163.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="151.0,180.7 165.0,188.8 165.0,201.4 151.0,193.3" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="179.0,180.7 165.0,188.8 165.0,201.4 179.0,193.3" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="165.0,172.6 179.0,180.7 165.0,188.8 151.0,180.7" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="409.9,156.5 480.0,197.0 480.0,206.0 409.9,165.5" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="550.1,156.5 480.0,197.0 480.0,206.0 550.1,165.5" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="480.0,116.0 550.1,156.5 480.0,197.0 409.9,156.5" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="458.2,125.0 480.0,137.6 480.0,152.0 458.2,139.4" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="501.8,125.0 480.0,137.6 480.0,152.0 501.8,139.4" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="480.0,112.4 501.8,125.0 480.0,137.6 458.2,125.0" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="430.1,141.2 451.9,153.8 451.9,168.2 430.1,155.6" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="473.8,141.2 451.9,153.8 451.9,168.2 473.8,155.6" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="451.9,128.6 473.8,141.2 451.9,153.8 430.1,141.2" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="486.2,141.2 508.1,153.8 508.1,168.2 486.2,155.6" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="529.9,141.2 508.1,153.8 508.1,168.2 529.9,155.6" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="508.1,128.6 529.9,141.2 508.1,153.8 486.2,141.2" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="458.2,157.4 480.0,170.0 480.0,184.4 458.2,171.8" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="501.8,157.4 480.0,170.0 480.0,184.4 501.8,171.8" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="480.0,144.8 501.8,157.4 480.0,170.0 458.2,157.4" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <path d="M 272 175 L 395 175" stroke="#9b4019" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="395,175 387,170 387,180" fill="#9b4019"/>
+  <rect x="285" y="138" width="98" height="28" rx="5" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="334" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">28.6x fewer reads</text>
+  <text x="165" y="250" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Off-Chip Main Memory (2.0 GiB score matrix)</text>
+  <text x="480" y="242" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">On-Chip Fast Memory (0.9846 tile use)</text>
+  <rect x="24" y="18" width="240" height="44" rx="6" fill="#ece4d5" stroke="#dccfba"/>
+  <text x="36" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">H100 Ridge: 295.2 ops/byte</text>
+  <text x="36" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">M=1 hits 0.3% peak · M=1024 hits 100.0%</text>
+  <rect x="424" y="18" width="232" height="44" rx="6" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="436" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">SonicMoE: 16,384 in 16,640 slots</text>
+  <text x="436" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">45.0% activation RAM cut · 1.54% pad waste</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Labs 01 &amp; 10 · Roofline &amp; SonicMoE</span>
+      <span>2 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-title="Latent Caches and Sparse Specialists" data-notes="Show how MLA compresses 128K KV cache 28.4x (and 56.89x at 32K) while 30B-A3B sparse specialists still require 55.9 GiB VRAM and out-of-graph bias nudges.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 02 · Latent Key-Value &amp; Sparse Specialists</p>
+        <h2>Latent Caches Cut 128K Memory 28.4x While Sparse Specialists Still Need Full VRAM</h2>
+        <p class="dek">Why does past-word memory cap concurrency, and why do 3B-active sparse models still need 55.9 GiB?</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--teal">
+          <h3>Exact Measurements (Lab 02 &amp; Lab 11)</h3>
+          <ul>
+            <li><strong>128K Request Memory (Lab 02):</strong> <code>MHA</code> needs <code>240.0 GiB</code> (<code>0</code> fit in <code>40 GiB</code>), <code>GQA-8</code> <code>30.0 GiB</code>, <code>MLA</code> <code>8.44 GiB</code> (<strong>28.4x</strong> cut, <code>4</code> fit), and Hybrid <code>3.05 GiB</code> (<code>13</code> fit).</li>
+            <li><strong>30B-A3B Tradeoff (Lab 02):</strong> Active math drops <strong>10.0x</strong>, but <code>55.9 GiB</code> weights stay in VRAM with <code>2.31x</code> skew slowdown.</li>
+            <li><strong>DeepSeek-V3 Aux-Free (Lab 11):</strong> Out-of-graph bias nudges cut routing error from <code>0.16</code> to <code>3e-6</code> (<code>56.89x</code> KV cut at <code>32K</code>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 280" role="img" aria-label="2.5D isometric height comparison of 128K past-word memory per request across MHA, GQA-8, MLA, and Hybrid Mamba-Attention">
+  <rect x="0" y="0" width="680" height="280" fill="#fbf8f2"/>
+  <line x1="40" y1="168" x2="640" y2="168" stroke="#9b4019" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="635" y="160" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">40 GiB Concurrency Budget</text>
+  <g><polygon points="61.4,228.0 105.0,253.2 105.0,260.4 61.4,235.2" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="148.6,228.0 105.0,253.2 105.0,260.4 148.6,235.2" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="105.0,202.8 148.6,228.0 105.0,253.2 61.4,228.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="80.1,97.5 105.0,111.9 105.0,242.4 80.1,228.0" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="129.9,97.5 105.0,111.9 105.0,242.4 129.9,228.0" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="105.0,83.1 129.9,97.5 105.0,111.9 80.1,97.5" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="211.4,228.0 255.0,253.2 255.0,260.4 211.4,235.2" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="298.6,228.0 255.0,253.2 255.0,260.4 298.6,235.2" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="255.0,202.8 298.6,228.0 255.0,253.2 211.4,228.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="230.1,193.8 255.0,208.2 255.0,242.4 230.1,228.0" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="279.9,193.8 255.0,208.2 255.0,242.4 279.9,228.0" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="255.0,179.4 279.9,193.8 255.0,208.2 230.1,193.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="361.4,228.0 405.0,253.2 405.0,260.4 361.4,235.2" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="448.6,228.0 405.0,253.2 405.0,260.4 448.6,235.2" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="405.0,202.8 448.6,228.0 405.0,253.2 361.4,228.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="380.1,213.6 405.0,228.0 405.0,242.4 380.1,228.0" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="429.9,213.6 405.0,228.0 405.0,242.4 429.9,228.0" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="405.0,199.2 429.9,213.6 405.0,228.0 380.1,213.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="511.4,228.0 555.0,253.2 555.0,260.4 511.4,235.2" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="598.6,228.0 555.0,253.2 555.0,260.4 598.6,235.2" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="555.0,202.8 598.6,228.0 555.0,253.2 511.4,228.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="530.1,220.8 555.0,235.2 555.0,242.4 530.1,228.0" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="579.9,220.8 555.0,235.2 555.0,242.4 579.9,228.0" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="555.0,206.4 579.9,220.8 555.0,235.2 530.1,220.8" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <text x="105" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#211a16">240.0 GiB</text>
+  <text x="105" y="254" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">MHA (0 fit)</text>
+  <text x="255" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#211a16">30.0 GiB</text>
+  <text x="255" y="254" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">GQA-8 (1 fit)</text>
+  <text x="405" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9b4019">8.44 GiB</text>
+  <text x="405" y="254" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">MLA (28.4x · 4 fit)</text>
+  <text x="555" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9b4019">3.05 GiB</text>
+  <text x="555" y="254" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Hybrid (13 fit)</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Labs 02 &amp; 11 · Latent KV &amp; Aux-Free Routing</span>
+      <span>3 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-title="Five-Axis Cluster Splitting" data-notes="Explain why 70B static state (1,043.1 GiB) requires 64-way FSDP sharding and why TP=8 must stay inside NVLink boxes.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 03 · 5-Axis Parallelism</p>
+        <h2>Five-Axis Cluster Splitting Keeps Layer-Width Syncs Inside Fast Box Wires</h2>
+        <p class="dek">Why does a 70B model overflow 80 GB chips by 13x, and why does crossing inter-box cables stall training?</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Exact Measurements (Lab 03)</h3>
+          <ul>
+            <li><strong>Memory Sharding:</strong> <code>70B</code> static state is <code>1,043.1 GiB</code> (impossible in <code>DP</code>); <code>64</code>-way <code>FSDP</code> shrinks it to <code>16.3 GiB/chip</code>.</li>
+            <li><strong>Interconnect Cliff:</strong> <code>TP=8</code> inside-box <code>NVLink</code> takes <code>2.09 ms</code> vs <code>18.79 ms</code> on <code>InfiniBand</code> (<code>2.62x</code> compute time).</li>
+            <li><strong>Pipeline Bubbles:</strong> Raising <code>PP=8</code> microbatches <code>M=8 → M=64</code> cuts idle bubbles from <code>46.7%</code> to <code>9.9%</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 265" role="img" aria-label="2.5D isometric server boxes showing 900 GB/s inside-box NVLink vs 18.79 ms cross-box InfiniBand stall">
+  <rect x="0" y="0" width="680" height="265" fill="#fbf8f2"/>
+  <g><polygon points="82.6,157.0 176.2,211.0 176.2,220.0 82.6,166.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="238.5,175.0 176.2,211.0 176.2,220.0 238.5,184.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="145.0,121.0 238.5,175.0 176.2,211.0 82.6,157.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="129.4,128.2 143.4,136.3 143.4,148.9 129.4,140.8" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="159.0,127.3 143.4,136.3 143.4,148.9 159.0,139.9" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="145.0,119.2 159.0,127.3 143.4,136.3 129.4,128.2" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="106.0,141.7 120.1,149.8 120.1,162.4 106.0,154.3" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="135.6,140.8 120.1,149.8 120.1,162.4 135.6,153.4" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="121.6,132.7 135.6,140.8 120.1,149.8 106.0,141.7" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="149.7,139.9 163.7,148.0 163.7,160.6 149.7,152.5" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="179.3,139.0 163.7,148.0 163.7,160.6 179.3,151.6" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="165.3,130.9 179.3,139.0 163.7,148.0 149.7,139.9" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="126.3,153.4 140.3,161.5 140.3,174.1 126.3,166.0" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="155.9,152.5 140.3,161.5 140.3,174.1 155.9,165.1" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="141.9,144.4 155.9,152.5 140.3,161.5 126.3,153.4" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="169.9,151.6 184.0,159.7 184.0,172.3 169.9,164.2" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="199.6,150.7 184.0,159.7 184.0,172.3 199.6,163.3" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="185.5,142.6 199.6,150.7 184.0,159.7 169.9,151.6" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="146.6,165.1 160.6,173.2 160.6,185.8 146.6,177.7" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="176.2,164.2 160.6,173.2 160.6,185.8 176.2,176.8" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="162.1,156.1 176.2,164.2 160.6,173.2 146.6,165.1" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="190.2,163.3 204.2,171.4 204.2,184.0 190.2,175.9" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="219.8,162.4 204.2,171.4 204.2,184.0 219.8,175.0" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="205.8,154.3 219.8,162.4 204.2,171.4 190.2,163.3" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="166.8,176.8 180.9,184.9 180.9,197.5 166.8,189.4" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="196.4,175.9 180.9,184.9 180.9,197.5 196.4,188.5" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="182.4,167.8 196.4,175.9 180.9,184.9 166.8,176.8" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="442.6,157.0 536.2,211.0 536.2,220.0 442.6,166.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="598.5,175.0 536.2,211.0 536.2,220.0 598.5,184.0" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="505.0,121.0 598.5,175.0 536.2,211.0 442.6,157.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="489.4,128.2 503.4,136.3 503.4,148.9 489.4,140.8" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="519.0,127.3 503.4,136.3 503.4,148.9 519.0,139.9" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="505.0,119.2 519.0,127.3 503.4,136.3 489.4,128.2" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="466.0,141.7 480.1,149.8 480.1,162.4 466.0,154.3" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="495.6,140.8 480.1,149.8 480.1,162.4 495.6,153.4" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="481.6,132.7 495.6,140.8 480.1,149.8 466.0,141.7" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="509.7,139.9 523.7,148.0 523.7,160.6 509.7,152.5" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="539.3,139.0 523.7,148.0 523.7,160.6 539.3,151.6" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="525.3,130.9 539.3,139.0 523.7,148.0 509.7,139.9" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="486.3,153.4 500.3,161.5 500.3,174.1 486.3,166.0" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="515.9,152.5 500.3,161.5 500.3,174.1 515.9,165.1" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="501.9,144.4 515.9,152.5 500.3,161.5 486.3,153.4" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="529.9,151.6 544.0,159.7 544.0,172.3 529.9,164.2" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="559.6,150.7 544.0,159.7 544.0,172.3 559.6,163.3" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="545.5,142.6 559.6,150.7 544.0,159.7 529.9,151.6" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="506.6,165.1 520.6,173.2 520.6,185.8 506.6,177.7" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="536.2,164.2 520.6,173.2 520.6,185.8 536.2,176.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="522.1,156.1 536.2,164.2 520.6,173.2 506.6,165.1" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="550.2,163.3 564.2,171.4 564.2,184.0 550.2,175.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="579.8,162.4 564.2,171.4 564.2,184.0 579.8,175.0" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="565.8,154.3 579.8,162.4 564.2,171.4 550.2,163.3" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="526.8,176.8 540.9,184.9 540.9,197.5 526.8,189.4" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="556.4,175.9 540.9,184.9 540.9,197.5 556.4,188.5" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="542.4,167.8 556.4,175.9 540.9,184.9 526.8,176.8" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g>
+  <path d="M 248 168 L 410 168" stroke="#9b4019" stroke-width="3" stroke-dasharray="7 4"/>
+  <rect x="262" y="130" width="136" height="30" rx="5" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="330" y="149" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">IB: 18.79 ms (2.62x stall)</text>
+  <rect x="24" y="18" width="250" height="44" rx="6" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="36" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">Box-Bound NVLink: 900 GB/s</text>
+  <text x="36" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">TP=8 sync: 2.09 ms vs 7.17 ms compute</text>
+  <rect x="396" y="18" width="260" height="44" rx="6" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="408" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">70B Static State: 1,043.1 GiB</text>
+  <text x="408" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">FSDP-64: 16.3 GiB/chip · PP8 M=64: 9.9% bubble</text>
+  <text x="145" y="242" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Server Box 1 (Keep TP=8 inside)</text>
+  <text x="505" y="242" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Server Box 2 (FSDP / PP across boxes)</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Lab 03 · 5-Axis Parallelism</span>
+      <span>4 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-title="Lifecycle Overtraining and Matrix Updates" data-notes="Contrast training-only Chinchilla scaling (10.0B) with inference-aware lifecycle scaling (3.0B) and show why Muon/MARS-M beat scalar updates.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 04 · Lifecycle Scaling &amp; Matrix Updates</p>
+        <h2>Lifecycle Overtraining Cuts Compute 2.16x; Matrix Updates Fix Ill-Conditioned Loss</h2>
+        <p class="dek">Why does training a smaller model far past 20:1 cut total cost, and why do repeated samples and scalar optimizers stall?</p>
+      </div>
+      <span class="limit-pill">sample_support &amp; information</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--teal">
+          <h3>Exact Measurements (Labs 04, 12 &amp; 13)</h3>
+          <ul>
+            <li><strong>Lifecycle Optimum (Lab 04 &amp; Lab 12):</strong> Counting <code>20T</code> served words shifts optimum from <code>10.0B</code> (<code>69.9</code> words/wt) to <code>3.0B</code> (<code>1,560.2</code> words/wt), cutting compute <strong>2.16x</strong> (<code>8</code> epochs on <code>1T</code> unique = <code>6.59</code> effective units).</li>
+            <li><strong>Matrix Updates (Lab 04 &amp; Lab 13):</strong> Equalized matrix updates cut ill-conditioned loss from <code>0.1492</code> to <code>0.0083</code>; <code>MARS-M</code> beats noisy SGD (<code>0.5361</code> vs <code>0.5494</code>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 250" role="img" aria-label="Chart comparing Chinchilla 10.0B training optimum vs 3.0B overtrained lifecycle optimum at 20T served tokens">
+  <rect x="0" y="0" width="680" height="250" fill="#fbf8f2"/>
+  <line x1="65" y1="200" x2="635" y2="200" stroke="#211a16" stroke-width="1.5"/>
+  <line x1="65" y1="35" x2="65" y2="200" stroke="#211a16" stroke-width="1.5"/>
+  <rect x="105" y="65" width="110" height="135" rx="4" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4"/>
+  <rect x="240" y="137" width="110" height="63" rx="4" fill="#9b4019" stroke="#211a16" stroke-width="1.4"/>
+  <text x="160" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#211a16">1.00x (Baseline)</text>
+  <text x="160" y="220" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#3a2e26">10.0B Chinchilla (69.9 tok/wt)</text>
+  <text x="295" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9b4019">2.16x Cheaper</text>
+  <text x="295" y="220" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#9b4019">3.0B Overtrained (1,560.2 tok/wt)</text>
+
+  <line x1="400" y1="40" x2="400" y2="225" stroke="#dccfba" stroke-width="1.5"/>
+  <text x="530" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#3a2e26">Ill-Conditioned Matrix Loss</text>
+  <rect x="440" y="65" width="75" height="135" rx="4" fill="#b8a794" stroke="#211a16" stroke-width="1.4"/>
+  <rect x="545" y="191" width="75" height="9" rx="2" fill="#9b4019" stroke="#211a16" stroke-width="1.4"/>
+  <text x="477" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#211a16">0.1492</text>
+  <text x="477" y="220" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" fill="#3a2e26">Scalar Update</text>
+  <text x="582" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">0.0083</text>
+  <text x="582" y="220" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#9b4019">Muon / MARS-M</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Labs 04, 12 &amp; 13 · Lifecycle Scaling &amp; Optimizers</span>
+      <span>5 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-title="Heavy-Tailed Rollouts in Reasoning RL" data-notes="Explain why synchronous reasoning RL sits 80.2% idle waiting on 16,000-token stragglers, and why hard prompts waste 66.3% of GRPO groups.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 05 · Reasoning RL Rollouts</p>
+        <h2>Heavy-Tailed Rollouts Turn Reasoning RL Into an Inference Straggler Problem</h2>
+        <p class="dek">Why does reasoning reinforcement learning spend 99.2% of wall-clock time generating answers instead of updating weights?</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">feedback_or_delay</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Exact Measurements (Lab 05)</h3>
+          <ul>
+            <li><strong>Straggler Idle Time:</strong> With <code>mean = 3,172.5</code> and <code>max = 16,000</code> words, synchronous batches sit <strong>80.2% idle</strong> and spend <strong>99.2%</strong> of time on rollouts (<code>3.91x</code> speedup from <code>4K</code> cap).</li>
+            <li><strong>Zero-Advantage Waste:</strong> At <code>p = 0.05</code> pass rate, <strong>66.3%</strong> of <code>G = 8</code> groups have zero reward variance vs <code>1.0%</code> at <code>p = 0.45</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 240" role="img" aria-label="Synchronous reasoning RL batch straggler chart showing 80.2% idle wait and 99.2% rollout time">
+  <rect x="0" y="0" width="680" height="240" fill="#fbf8f2"/>
+  <text x="30" y="32" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#3a2e26">Synchronous RL Rollout Batch (16,000-Token Straggler)</text>
+  <!-- 4 rollout bars -->
+  <rect x="30" y="52" width="110" height="22" rx="4" fill="#8f7d69" stroke="#211a16"/>
+  <rect x="140" y="52" width="460" height="22" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-dasharray="4 3"/>
+  <text x="370" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#54493f">Idle Waiting (80.2% sync idle)</text>
+
+  <rect x="30" y="84" width="135" height="22" rx="4" fill="#8f7d69" stroke="#211a16"/>
+  <rect x="165" y="84" width="435" height="22" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-dasharray="4 3"/>
+
+  <rect x="30" y="116" width="95" height="22" rx="4" fill="#8f7d69" stroke="#211a16"/>
+  <rect x="125" y="116" width="475" height="22" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-dasharray="4 3"/>
+
+  <rect x="30" y="148" width="570" height="22" rx="4" fill="#9b4019" stroke="#211a16"/>
+  <text x="315" y="163" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#fbf8f2">Max Straggler: 16,000 tokens (mean 3,172.5)</text>
+
+  <rect x="605" y="52" width="45" height="118" rx="4" fill="#3a2e26"/>
+  <text x="627" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#fbf8f2" transform="rotate(-90 627 115)">0.8% Update</text>
+
+  <rect x="30" y="186" width="300" height="36" rx="6" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="42" y="208" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">4K Cap: 3.91x speedup (55.3% util)</text>
+  <rect x="348" y="186" width="302" height="36" rx="6" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="360" y="208" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">G=8 Zero-Var Waste: 66.3% (p=0.05) vs 1.0%</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Lab 05 · Reasoning RL Rollouts</span>
+      <span>6 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-title="Disaggregated Serving Over 400G RDMA" data-notes="Show why splitting prompt reading from reply writing cuts p99 inter-token latency 18.8x over 400G RDMA, while 10G Ethernet and Python GIL routers break it.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 06 · Disaggregated Serving</p>
+        <h2>Separating Prompt Reading From Reply Writing Cuts Tail Latency 18.8x Over RDMA</h2>
+        <p class="dek">Why do prompt reading and reply writing clash on one chip, and when do slow networks or Python GIL routers break disaggregation?</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Exact Measurements (Lab 06)</h3>
+          <ul>
+            <li><strong>Latency &amp; Network Breakeven:</strong> Disaggregation cuts <code>p99</code> ITL <strong>18.8x</strong> (<code>338.0 ms → 18.0 ms</code>); <code>400G RDMA</code> moves a <code>4.03 GB</code> <code>16K</code> cache in <code>80.5 ms</code> (<code>&lt; 320 ms</code> prefill), while <code>10G Ethernet</code> (<code>3,221.2 ms</code>) fails.</li>
+            <li><strong>Host Control Plane:</strong> A single-core Python GIL router starves <code>62.5%</code> of GPU capacity (<code>2.43x</code> multicore speedup).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 680 250" role="img" aria-label="2.5D isometric split prompt-reading and reply-writing chip pools linked by 400G RDMA">
+  <rect x="0" y="0" width="680" height="250" fill="#fbf8f2"/>
+  <g><polygon points="67.6,162.0 141.7,204.8 141.7,213.8 67.6,171.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="204.0,168.8 141.7,204.8 141.7,213.8 204.0,177.8" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="130.0,126.0 204.0,168.8 141.7,204.8 67.6,162.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="97.3,146.7 140.1,171.5 140.1,187.7 97.3,162.9" fill="#9b4019" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="174.4,151.7 140.1,171.5 140.1,187.7 174.4,167.8" fill="#7a3011" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="131.6,126.9 174.4,151.7 140.1,171.5 97.3,146.7" fill="#c9653a" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/></g><g><polygon points="442.6,162.0 516.7,204.8 516.7,213.8 442.6,171.0" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="579.0,168.8 516.7,204.8 516.7,213.8 579.0,177.8" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/><polygon points="505.0,126.0 579.0,168.8 516.7,204.8 442.6,162.0" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5" stroke-linejoin="round"/></g><g><polygon points="472.3,146.7 515.1,171.5 515.1,187.7 472.3,162.9" fill="#b8a794" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="549.4,151.7 515.1,171.5 515.1,187.7 549.4,167.8" fill="#8f7d69" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/><polygon points="506.6,126.9 549.4,151.7 515.1,171.5 472.3,146.7" fill="#d6c8b6" stroke="#211a16" stroke-width="1.3" stroke-linejoin="round"/></g>
+  <path d="M 225 168 L 410 168" stroke="#9b4019" stroke-width="2.5"/>
+  <polygon points="410,168 402,163 402,173" fill="#9b4019"/>
+  <rect x="240" y="128" width="155" height="32" rx="5" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="317" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">400G RDMA: 80.5 ms</text>
+  <text x="130" y="232" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Prompt-Reading Pool</text>
+  <text x="505" y="232" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Reply-Writing Pool (18.0 ms p99)</text>
+  <rect x="24" y="18" width="295" height="44" rx="6" fill="#ece4d5" stroke="#9b4019"/>
+  <text x="36" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">20-Step Harness: 12.2% → 88.0%</text>
+  <text x="36" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">7.24x reliability · 40.9x cost/success cut</text>
+  <rect x="345" y="18" width="310" height="44" rx="6" fill="#ece4d5" stroke="#8f7d69"/>
+  <text x="357" y="37" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#211a16">Layered Guardrails: 37.5% → 1.8%</text>
+  <text x="357" y="53" font-family="Inter Tight, sans-serif" font-size="11" fill="#54493f">20.6x bypass cut · TAR 64.1% at 200 steps</text>
+</svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Lab 06 · Disaggregated Serving</span>
+      <span>7 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-title="Verified Harnesses and Layered Guardrails" data-notes="Explain how step verification + compaction lift 20-step agent success from 12.2% to 88.0% (40.9x cheaper), and how layered guardrails + TAR protect hosted and open-weight models.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Pillar 07 · Verified Harnesses &amp; Guardrails</p>
+        <h2>Verified Harnesses and Layered Guardrails Close Exponential and Proxy Failure Modes</h2>
+        <p class="dek">Why do unverified 20-step agents fail 87.8% of the time, and why does base-model refusal collapse under adaptation?</p>
+      </div>
+      <span class="limit-pill">feedback_or_delay &amp; proxy_gap</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Agent Reliability &amp; Compaction (Lab 07)</h3>
+        <ul>
+          <li>Open-loop <code>20</code>-step agent at <code>90%</code> per-step reliability succeeds only <strong>12.2%</strong> of the time.</li>
+          <li>Step verification + local retries lift success to <strong>88.0%</strong> (<strong>7.24x</strong>).</li>
+          <li>Context compaction (<code>325K → 50K</code> words) cuts cost per success <strong>40.9x</strong>.</li>
+        </ul>
+      </div>
+      <div class="card card--teal">
+        <h3>Safety Boundaries &amp; Tamper Resistance (Lab 08)</h3>
+        <ul>
+          <li>Base-model refusal leaves a <code>37.5%</code> average bypass rate across <code>4</code> attack vectors.</li>
+          <li>Layered runtime guardrails + sandboxing cut bypass <strong>20.6x</strong> to <code>1.8%</code>.</li>
+          <li>Open-weight <code>TAR</code> holds <code>64.1%</code> survival at <code>200</code> adaptation steps (<code>10.6%</code> retain tax) vs <code>3.6%</code> at <code>50</code> steps for standard refusal.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Labs 07 &amp; 08 · Verified Harnesses &amp; Safety</span>
+      <span>8 / 9</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-title="Deterministic Measurements Across All 13 Labs" data-notes="Full ledger of all 13 deterministic Zero-GPU labs grounding every scaling, serving, and safety claim.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Measured Experiment Results · All 13 Labs</p>
+        <h2>Deterministic Measurements Ground Every System Tradeoff</h2>
+        <p class="dek">Every ratio, latency, and memory footprint verified by reproducible Zero-GPU simulations.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">13 / 13 Verified</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ba-table">
+        <thead>
+          <tr><th>Lab</th><th>Mechanism</th><th>Limit</th><th>Verified Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>Roofline &amp; On-Chip Tiling</td><td><code>waiting_or_movement</code></td><td><code>295.2</code> ridge; <code>28.6x</code> off-chip cut; <code>43.3%</code> pad waste</td></tr>
+          <tr><td>02</td><td>Latent KV &amp; Sparse Routing</td><td><code>boundary_constraint</code></td><td><code>128K</code> KV: <code>240 → 8.44</code> (<code>MLA</code>) → <code>3.05 GiB</code> (<code>Hybrid</code>)</td></tr>
+          <tr><td>03</td><td>5-Axis Parallelism</td><td><code>waiting_or_movement</code></td><td><code>70B</code> → <code>16.3 GiB</code> (<code>FSDP64</code>); <code>TP8</code> IB <code>2.62x</code> stall</td></tr>
+          <tr><td>04</td><td>Lifecycle Scaling &amp; Matrix Updates</td><td><code>sample_support</code></td><td><code>3.0B</code> vs <code>10.0B</code> (<code>2.16x</code> save); <code>0.0083</code> vs <code>0.1492</code> loss</td></tr>
+          <tr><td>05</td><td>Reasoning RL Rollouts</td><td><code>feedback_or_delay</code></td><td><code>80.2%</code> idle; <code>99.2%</code> rollout; <code>66.3%</code> zero-var (<code>p=0.05</code>)</td></tr>
+          <tr><td>06</td><td>Disaggregated Serving</td><td><code>waiting_or_movement</code></td><td><code>18.8x</code> ITL cut (<code>338 → 18 ms</code>); <code>62.5%</code> GIL starve</td></tr>
+          <tr><td>07</td><td>Verified Harness &amp; Compaction</td><td><code>feedback_or_delay</code></td><td><code>12.2% → 88.0%</code> success; <code>40.9x</code> cost/success cut</td></tr>
+          <tr><td>08</td><td>Guardrails &amp; Tamper Resistance</td><td><code>incentive_or_proxy_gap</code></td><td><code>20.6x</code> bypass cut; <code>TAR</code> <code>64.1%</code> at <code>200</code> steps</td></tr>
+          <tr><td>09</td><td>W4A16 &amp; Test-Time Co-Design</td><td><code>waiting_or_movement</code></td><td><code>295.2 → 73.8</code> crit batch (illustrative scenario)</td></tr>
+          <tr><td>10</td><td>SonicMoE Tile Rounding</td><td><code>waiting_or_movement</code></td><td><code>0.9846</code> tile util; <code>45.0%</code> activation RAM cut</td></tr>
+          <tr><td>11</td><td>DeepSeek-V3 MLA &amp; Aux-Free</td><td><code>incentive_or_proxy_gap</code></td><td><code>56.89x</code> KV cut; aux-free err <code>3e-6</code> vs <code>0.16</code></td></tr>
+          <tr><td>12</td><td>Beyond Chinchilla T2 Scaling</td><td><code>boundary_constraint</code></td><td><code>70B@20N</code> vs <code>8B@15T</code>: <code>1.15x</code> lifecycle ratio</td></tr>
+          <tr><td>13</td><td>MARS-M Variance Reduction</td><td><code>information</code></td><td><code>0.5361</code> vs <code>0.5494</code> final loss (<code>1.02x</code> ratio)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>End of Deck · Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>9 / 9</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="overview-overlay" id="overview-overlay" aria-label="Slide grid">
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+  <header>
+    <span id="notes-title">Speaker Notes</span>
+    <button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button>
+  </header>
+  <p id="notes-body"></p>
+</aside>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const counterEl = document.getElementById('slide-counter');
+  const fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay');
+  const overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const notesTitle = document.getElementById('notes-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid');
+  const btnNotes = document.getElementById('btn-notes');
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Slide ${idx + 1}`;
+      const title = s.dataset.title || `Slide ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>Slide ${String(idx + 1).padStart(2, '0')} · ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '…' : ''}</p>`;
+      card.addEventListener('click', () => {
+        goTo(idx);
+        toggleGrid(false);
+      });
+      overviewGrid.appendChild(card);
+    });
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · Slide ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open');
+    overviewOverlay.classList.toggle('open', open);
+    btnGrid.classList.toggle('active', open);
+    if (open) buildOverview();
+  }
+
+  function toggleNotes(force) {
+    const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+    notesDrawer.classList.toggle('open', open);
+    btnNotes.classList.toggle('active', open);
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      goTo(current + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(current - 1);
+    } else if (e.key === 'Home') {
+      goTo(0);
+    } else if (e.key === 'End') {
+      goTo(total - 1);
+    } else if (e.key === 'g' || e.key === 'G') {
+      toggleGrid();
+    } else if (e.key === 'n' || e.key === 'N') {
+      toggleNotes();
+    } else if (e.key === 'Escape') {
+      toggleGrid(false);
+      toggleNotes(false);
+    }
+  });
+
+  const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+  if (hashMatch) {
+    const idx = parseInt(hashMatch[1], 10) - 1;
+    if (!Number.isNaN(idx)) goTo(idx);
+  } else {
+    goTo(0);
+  }
+})();
+</script>
+</body>
+</html>
