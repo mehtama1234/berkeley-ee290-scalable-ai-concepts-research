@@ -1,4 +1,4 @@
-# Overlapped Memory Transfers and Tile-Aware Rounding Stop Sparse MoE Stalls in SonicMoE
+# Why Specialist Models Still Stall — And How Overlapped Memory Reads and Clean Workblock Counts Fix It
 
 - **Pinned Source:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
 - **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`
@@ -7,78 +7,78 @@
 
 ---
 
-## Un-Overlapped Memory Reads and Zero-Padded Tiles Erase Sparse Expert Math Savings
+## Unhidden Memory Waits and Blank Filler Rows Wipe Out Specialist Math Savings
 
-Why do sparse Mixture-of-Experts (MoE) layers often run slowly on fast GPUs even though they skip most of the network's weights?
+Why do specialist AI models often run slowly on fast chips even though they skip most of their stored numbers?
 
-In a sparse expert layer, each piece of text (token) only uses a small subset of specialized sub-networks (experts). On paper, activating fewer weights should cut runtime sharply.
+In a specialist model (Mixture-of-Experts), each short word piece wakes up only a few small specialist parts instead of the whole network. On paper, doing far less math should finish much sooner.
 
-In practice, two hardware problems eat away those savings. First, saving intermediate results for the backward training pass fills main GPU memory (HBM), and un-overlapped memory reads stall the math circuits. Second, each expert receives an uneven number of tokens, so the GPU pads partial hardware blocks with zeros and multiplies those zeros anyway.
+In reality, two hardware bottlenecks erase those savings. First, saving middle results for the later learning pass fills slow main chip memory, and unhidden memory reads stall the math circuits. Second, each specialist receives an uneven count of word pieces, so the chip pads half-full workblocks with zeros and multiplies those zeros anyway.
 
 ---
 
-## Seven Everyday Kernel Terms Anchor Grouped Matrix Math and Tile Alignment
+## Everyday Words Mapped to Formal Engineering Names
 
-| Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
-| Selective sub-network layer | Mixture-of-Experts (MoE) | A layer split into many smaller neural networks where a router picks only a few per token. |
-| Off-chip main GPU memory | High-bandwidth memory (HBM) | Large memory chips mounted beside the GPU processor that store weights and activations. |
-| Saved training values | Activation caching | Storing intermediate layer outputs in HBM during forward passes so backward gradients can reuse them. |
-| Batch-of-experts multiply | Grouped GEMM | One GPU kernel that runs separate matrix multiplications for many experts in parallel. |
-| Fixed hardware math block | Hardware tile | Fixed-size rectangle of numbers processed together by GPU matrix math units (Tensor Cores). |
-| Dummy filler rows | Zero-padding waste | Extra zero rows appended to an expert's token group to fill an incomplete hardware tile. |
-| Block-aligned token counts | Tile-aware token rounding | Rounding each expert's routed token count to an exact hardware tile multiple instead of padding zeros. |
+| Specialist model layer | Mixture-of-Experts (MoE) | A layer split into many small sub-networks where a router picks only a few per word piece. |
+| Slow main chip memory | High-bandwidth memory (HBM) | Large memory stacks sitting beside the processor that store model numbers and middle results. |
+| Saved middle results | Activation caching | Keeping forward-pass outputs in main memory so the backward learning pass can reuse them. |
+| Multi-specialist grid multiply | Grouped GEMM | One chip program that runs separate number-grid multiplies for many specialists in parallel. |
+| Fixed-size workblock | Hardware tile | Fixed rectangle of numbers that chip math units (Tensor Cores) always process together. |
+| Blank filler rows | Zero-padding waste | Extra zero rows added to a specialist's word-piece group to fill an incomplete workblock. |
+| Block-aligned counts | Tile-aware token rounding | Rounding each specialist's assigned word-piece count to an exact workblock multiple. |
 
 ---
 
-## Five Whys Trace Sparse Kernel Slowdowns to Memory Movement and Partial Tiles
+## Five Whys: Why Skipping Most Model Numbers Still Leaves Fast Chips Waiting
 
-1. **Why do sparse MoE kernels fail to convert lower math counts into proportional wall-clock speedups?**
-   Two bottlenecks occur together: heavy HBM memory traffic from cached activations and wasted math cycles on zero-padded blocks.
-2. **Why does saving expert activations slow down the GPU?**
-   Writing large intermediate expert outputs to off-chip HBM consumes memory capacity, and reading them back without overlap leaves matrix math units idle.
-3. **Why do grouped matrix multiplications waste compute on zeros?**
-   GPU matrix math units execute on fixed-size hardware tiles. When an expert receives an uneven token count, the kernel pads the leftover space with zeros.
-4. **Why does padding waste grow worse as MoE models become sparser?**
-   Higher sparsity sends fewer tokens to each individual expert. A partial tile represents a larger fraction of a small group than of a large group.
-5. **Why does this problem hit a physical wall rather than a minor coding bug?**
-   It hits the fundamental limit of `waiting_or_movement`: un-overlapped HBM transfers force math circuits to wait, and zero-padded tiles move and multiply empty data.
+1. **Why do specialist layers fail to turn lower math counts into matching wall-clock speedups?**
+   Two hardware wastes strike together: heavy memory trips from saved middle results and empty math cycles spent multiplying blank filler rows.
+2. **Why does saving middle results stall the math circuits?**
+   Writing large specialist outputs fills slow main chip memory. Reading them back without overlapping those reads behind active math leaves math circuits sitting idle.
+3. **Why does a multi-specialist multiply waste math cycles on blank zeros?**
+   Chip math units operate only on fixed-size workblocks. Whenever a specialist gets an uneven count of word pieces, the program pads the leftover space with zeros.
+4. **Why does blank filler waste grow worse as specialist models skip even more numbers?**
+   Higher selectivity sends fewer word pieces to each individual specialist. One half-empty workblock is a much larger share of a small group than of a large group.
+5. **Why is this a hard physical wall instead of a minor coding bug?**
+   It hits the fundamental limit of `waiting_or_movement`. Unhidden memory trips force math circuits to wait, and zero-padded workblocks haul and multiply empty numbers.
 
 ---
 
-## SonicMoE Cuts Activation Memory 45% and Raises Tile Utilization From 90.14% to 98.46%
+## Overlapped Reads Cut Saved Memory 45% and Clean Workblock Counts Lift Usage From 90.14% to 98.46%
 
-### Three Verified Kernel Techniques Lift 64-H100 Throughput to 213 Billion Tokens per Day
+### Three Verified Chip Changes Lift 64-Chip Training to 213 Billion Word Pieces per Day
 
-- **Minimal Activation Caching with Overlapped Memory Transfers (SonicMoE):** SonicMoE executes forward and backward MoE passes while caching far fewer intermediate activations. It overlaps HBM reads and writes with Tensor Core matrix math so math units do not stall waiting for data. On Hopper (H100) GPUs for a fine-grained 7B MoE, this reduces activation memory by **45%** compared to ScatterMoE's 16-bit (BF16) kernel. In `labs/lab10_sonicmoe_io_tile_roofline.py`, a 1,000 MB baseline drops to **550.0 MB**.
-- **Tile-Aware Token Rounding:** Instead of padding arbitrary per-expert token counts with zeros, SonicMoE rounds routed token counts to match hardware tile sizes. On Hopper GPUs under high sparsity, this yields an extra **1.16x kernel speedup** over vanilla top-K routing while preserving downstream quality. In `labs/lab10_sonicmoe_io_tile_roofline.py`, **16,384** useful tokens expand to **18,176** naive padded tokens (**9.86%** waste, **0.9014** tile utilization). Tile-aware rounding brings total tokens to **16,640** (**0.9846** tile utilization, **1.092x** tile compute ratio).
-- **Cluster-Scale Throughput Gains:** On H100 GPUs for a fine-grained 7B MoE, SonicMoE reaches **1.86x** compute throughput over ScatterMoE's BF16 kernel. On **64 H100s** using Fully Sharded Data Parallelism v2 (FSDP-2), SonicMoE reaches **213 billion tokens/day**, comparable to ScatterMoE's **225 billion tokens/day on 96 H100s**. On Blackwell GPUs for OLMoE-sized 7B MoE models, SonicMoE achieves **25% forward** and **15% backward** speedups over DeepGEMM.
+- **Hidden Memory Trips (SonicMoE):** This program runs forward and learning passes while storing far fewer middle results in slow main chip memory. It overlaps memory reads and writes with active math so math units stay fed. On H100 chips for a fine-grained 7-billion-number specialist model, this cuts saved middle memory by **45%** versus ScatterMoE's 16-bit program. In `labs/lab10_sonicmoe_io_tile_roofline.py`, a 1,000 MB baseline drops to **550.0 MB**.
+- **Clean Workblock Counts:** The router rounds each specialist's word-piece count to an exact hardware workblock size instead of padding uneven groups with blank zeros. On Hopper chips under high selectivity, this adds an extra **1.16x** program speedup over standard routing while preserving answer quality. In `labs/lab10_sonicmoe_io_tile_roofline.py`, **16,384** useful word pieces expand to **18,176** naive padded pieces (**9.86%** waste, **90.14%** block usage). Rounding brings the total down to **16,640** (**98.46%** block usage, **1.092x** block math ratio).
+- **Cluster-Scale Speed Gains:** On H100 chips for a 7-billion-number specialist model, SonicMoE reaches **1.86x** math speed over ScatterMoE's 16-bit program. On **64 H100 chips** with sharded data splitting (FSDP-2), it trains **213 billion** word pieces per day. That matches ScatterMoE's **225 billion** word pieces per day on **96 H100 chips**. On Blackwell chips for 7-billion-number OLMoE-sized models, it delivers **25%** forward and **15%** backward speedups over DeepGEMM.
 
-### Verified Kernel Gains Trade Against Custom Pipeline Complexity and Routing Quality Checks
+### What Each Speedup Costs in Custom Code and Routing Checks
 
-| Mechanism | Verified Measurement | Concrete Cost or Scope Limit |
+| Change Made | Verified Measurement | Concrete Cost or Scope Limit |
 | :--- | :--- | :--- |
-| Minimal caching + IO overlap | 45% less activation memory; 1.86x H100 throughput vs ScatterMoE BF16 | Requires specialized fused forward/backward MoE kernels tightly tuned to GPU memory pipelines. |
-| Tile-aware token rounding | Extra 1.16x Hopper kernel speedup; lab tile utilization rises from 0.9014 to 0.9846 | Modifies exact per-expert token counts; must be verified not to hurt downstream model quality. |
-| 64-H100 FSDP-2 deployment | 213B tokens/day on 64 H100s (matching 225B on 96 H100s) | Source does not measure cross-node AllToAll topologies across arbitrary expert counts or sequence lengths. |
+| Fewer saved middle results + hidden reads | 45% less saved memory; 1.86x H100 speed vs ScatterMoE | Requires specialized fused forward and learning programs tuned closely to chip memory pipes. |
+| Block-aligned count rounding | Extra 1.16x Hopper speedup; lab usage rises from 90.14% to 98.46% | Slightly shifts each specialist's exact word-piece count; must be tested for answer quality. |
+| 64-chip sharded training run | 213 billion word pieces/day on 64 H100s (matching 225B on 96 H100s) | Source omits cross-box exchange tests across every specialist count and text length. |
 
 ---
 
-## Exact Tile Multiples and Excess Bandwidth Can Falsify Padding and Memory Claims
+## How to Prove This Explanation Wrong
 
-Run an MoE benchmark under two controlled conditions:
+Run a specialist-model benchmark under two controlled setups:
 
-1. Route exact hardware tile multiples to every expert with large batches. This removes partial tiles completely.
-2. Disable activation recomputation when total memory fits in HBM and memory bandwidth exceeds math demand.
+1. Send exact workblock multiples of word pieces to every specialist using large groups. This eliminates partial workblocks completely.
+2. Turn off middle-result recomputation when all data fits in main memory and memory wire speed exceeds math demand.
 
-If tile rounding still beats Grouped GEMM in test 1, the padding explanation fails. If lower activation memory still speeds up test 2, the memory explanation fails.
+If count rounding still beats standard grouped math in test 1, the filler-row explanation fails. If cutting saved memory still speeds up test 2, the memory-wait explanation fails.
 
 ---
 
-## Pinned Source Hashes and Selected-Section Scope Gate Every Kernel Claim
+## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
 - **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`
 - **Deterministic Lab Anchor:** `labs/lab10_sonicmoe_io_tile_roofline.py`
-- **Evidence Boundary:** The pinned survey summarizes selected sections of arXiv:2512.14080 and Lecture 6. It omits full layer-by-layer microbenchmarks across every sequence length, expert count, and network topology.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out verification are complete.
+- **Evidence Boundary:** The pinned survey covers selected sections of arXiv:2512.14080 and Lecture 6. It omits full layer-by-layer tests across every text length, specialist count, and server network layout.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain closed until human Meaning Review and external held-out verification complete.

@@ -1,8 +1,8 @@
 # From Slow Memory to Checked Agents: First-Principles Scalable AI
 
-> **Conference Deck & Speaker Script** — Berkeley EE290 Scalable AI Research Atlas (`berkeley-ee290-scalable-ai-concepts-research`)
-> **Interactive Deck:** [`slides/index.html`](./index.html) (16:9 widescreen, keyboard navigation, speaker notes drawer, overview grid, light/dark theme, offline print-to-PDF)
-> **Governance & Evidence Boundary:** Every number in this deck comes from fixed-input Zero-GPU calculations (`labs/lab01`–`lab13`) and local surveys (`research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md`). All 12 concept packets remain `draft_awaiting_meaning_review` with `claims_allowed: false`. All five external release gates—`data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized`—remain strictly `false`.
+> **Conference Deck & Speaker Script.** Berkeley EE290 Scalable AI Research Atlas (`berkeley-ee290-scalable-ai-concepts-research`).
+> **Interactive Deck:** [`slides/index.html`](./index.html). Includes 16:9 widescreen layout, keyboard navigation, speaker notes drawer, overview grid, light/dark theme, and print-to-PDF.
+> **Governance & Evidence Boundary:** Every number comes from fixed-input Zero-GPU calculations (`labs/lab01`–`lab13`) and local surveys (`research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md`). All 12 concept packets remain `draft_awaiting_meaning_review` with `claims_allowed: false`. All five external release gates—`data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized`—remain strictly `false`.
 
 ---
 
@@ -15,7 +15,7 @@
 ### How Any AI Text System Works (Four Plain Steps)
 1. **Split text into word pieces:** Breaks your message into short word pieces (`tokens`).
 2. **Multiply by learned numbers:** Multiplies each piece against billions of stored learned numbers (`weights`).
-3. **Save working notes:** Stores per-word notes so it never re-reads earlier text (`KV cache`).
+3. **Save working notes:** Stores per-word saved chat notes so it never re-reads earlier text (`KV cache`).
 4. **Write one piece at a time:** Picks and prints the next word piece, then repeats.
 
 - **Deck Scope:** Five Engineering Planes · Illustrated Course Units · Deep Surveys · Fixed-Input Zero-GPU Labs
@@ -23,7 +23,7 @@
 - **Honest Status:** `claims_allowed: false` · `production_authorized: false` · Fixed-Input Zero-GPU Lab Evidence Only
 
 ### Speaker Notes
-Welcome, everyone. You do not need an AI hardware background for this talk. Every AI text system does four simple things. First, it splits your text into short word pieces. Second, it multiplies those pieces against billions of stored learned numbers. Third, it saves working notes on earlier word pieces so it does not re-read the whole chat. Fourth, it writes one reply word piece at a time. Every slowdown, memory cliff, and safety failure in modern AI comes directly from those four steps. Today we trace all five linked layers of an AI system—from chip memory wires up to multi-step software agents and audit logs. First, an honest boundary: every number in this deck comes from repeatable Zero-GPU calculations in `labs/lab01` through `lab13`, not live cluster measurements. All 12 concept packets keep `claims_allowed: false`, and all five external release gates keep `production_authorized: false`.
+Welcome, everyone. You do not need an AI hardware background for this talk. Every AI text system does four simple things. First, it splits your text into short word pieces. Second, it multiplies those pieces against billions of stored learned numbers. Third, it saves chat notes on earlier word pieces so it does not re-read the whole chat. Fourth, it writes one reply word piece at a time. Every slowdown, memory cliff, and safety failure in modern AI comes directly from those four steps. Today we trace all five linked layers of an AI system—from chip memory wires up to multi-step software agents and audit logs. First, an honest boundary: every number in this deck comes from repeatable Zero-GPU calculations in `labs/lab01` through `lab13`, not live cluster measurements. All 12 concept packets keep `claims_allowed: false`, and all five external release gates keep `production_authorized: false`.
 
 ---
 
@@ -32,8 +32,8 @@ Welcome, everyone. You do not need an AI hardware background for this talk. Ever
 Every slowdown or failure across chips, training, reasoning, serving, and agents comes down to **six physical limits**:
 
 1. **Waiting or Movement (`waiting_or_movement`)** — Moving stored numbers from main chip memory or over cables takes far longer than doing math. One user keeps H100 math active only `0.3%` (`lab01`), and reasoning training sits `80.2%` idle (`lab05`).
-2. **Boundary Constraint (`boundary_constraint`)** — Fixed chip memory, finite working-note storage, and fixed math block widths create hard stops. Long-chat notes hit `240.0 GiB` (`lab02`), and 70B training state hits `1,043.1 GiB` (`lab03`).
-3. **Feedback or Delay (`feedback_or_delay`)** — Skipping checks between steps multiplies small errors (`0.9^20 = 12.2%`, `lab07`), and delayed updates train on old learned numbers.
+2. **Boundary Constraint (`boundary_constraint`)** — Fixed chip memory, finite saved-note storage, and fixed math block widths create hard stops. Long-chat notes hit `240.0 GiB` (`lab02`), and 70B training state hits `1,043.1 GiB` (`lab03`).
+3. **Feedback or Delay (`feedback_or_delay`)** — Skipping checks between steps multiplies small errors (`0.9^20 = 12.2%`, `lab07`). Delayed updates also train on outdated learned numbers.
 4. **Sample Support (`sample_support`)** — Repeating old training text adds less learning (`8 passes → 6.59T` effective word pieces, `lab04`). Impossible tasks give zero learning signal (`66.3%` wasted groups, `lab05`).
 5. **Information (`information`)** — Raw tool logs bury useful facts inside **325,000** word pieces (`lab07`), and flat step sizes stall on uneven error slopes (`lab04`, `lab13`).
 6. **Incentive or Proxy Gap (`incentive_or_proxy_gap`)** — Weak stand-in checks fail under pressure. Refusal wording alone fails **37.5%** of probes (`lab08`), and local file hashes cannot prove external custody.
@@ -64,22 +64,22 @@ Here is the full map of the system. Read it as a closed loop, not five isolated 
 
 **Core Question:** *Why does a fast AI chip sit waiting?* (`waiting_or_movement`)
 
-- **Math Speed vs. Memory Speed (`lab01`):** An H100 chip runs **295.2** math steps while its main chip memory (`HBM`) sends one byte.
+- **Math Speed vs. Memory Speed (`lab01`):** An H100 chip runs **295.2** math steps while slow main chip memory (`HBM`) sends one byte.
 - **Single-User Reply Stall (`lab01`):** Writing one word piece for one user (`M = 1`) loads billions of learned numbers once. That leaves **99.7%** of math circuits idle (**0.3%** active).
 - **On-Chip Blocks and Aligned Math Cut Slow Memory Reads 28.6× (`FlashAttention`, `SonicMoE`, `lab01`, `lab10`):**
-  - Standard 32,000-word attention writes a **2.0 GiB** score table to main memory; keeping small blocks in fast on-chip memory (`SRAM`) cuts main-memory traffic **28.6×**.
+  - Standard 32,000-word attention writes a **2.0 GiB** score table to slow main chip memory. Keeping small blocks in fast on-chip memory (`SRAM`) cuts main-memory traffic **28.6×**.
   - Unaligned routing leaves empty zeros in fixed math blocks (**43.3%** wasted math in `lab01`; **9.86%** padded word pieces in `lab10`).
-  - Rounding expert counts to block edges lifts block fill **90.14% → 98.46%**, cuts stored working numbers **45.0%**, and reduces grouped math work **1.77×**.
+  - Rounding specialist counts to block edges lifts block fill **90.14% → 98.46%**, cuts stored working numbers **45.0%**, and reduces grouped math work **1.77×**.
 
 ### Speaker Notes
-An H100 chip runs 295.2 math steps in the time its main chip memory (`HBM`) takes to send one byte (`lab01`). When one user asks for one reply word piece (`M = 1`), the chip loads billions of stored learned numbers just to multiply each number once. As a result, 99.7% of its math circuits sit idle, leaving only 0.3% active. Standard word-comparing attention makes this worse. At 32,000 words, it writes a 2.0 GiB score table to slow main memory and reads it right back. Small-block on-chip attention (`FlashAttention`) keeps small pieces inside fast on-chip memory (`SRAM`) and updates running totals. That cuts main-memory traffic 28.6× with the exact same math result. For specialist-team models (`MoE`), `SonicMoE` rounds each specialist's word-piece count to match hardware block widths and overlaps memory reads with math. That lifts block fill from 90.14% to 98.46%, cuts stored working numbers by 45.0%, and reduces grouped math work 1.77×.
+An H100 chip runs 295.2 math steps in the time slow main chip memory (`HBM`) takes to send one byte (`lab01`). When one user asks for one reply word piece (`M = 1`), the chip loads billions of stored learned numbers just to multiply each number once. As a result, 99.7% of its math circuits sit idle, leaving only 0.3% active. Standard word-comparing attention makes this worse. At 32,000 words, it writes a 2.0 GiB score table to slow main chip memory and reads it right back. Small-block on-chip attention (`FlashAttention`) keeps small pieces inside fast on-chip memory (`SRAM`) and updates running totals. That cuts main-memory traffic 28.6× with the exact same math result. For specialist-team models (`MoE`), `SonicMoE` rounds each specialist's word-piece count to match hardware block widths and overlaps memory reads with math. That lifts block fill from 90.14% to 98.46%, cuts stored working numbers by 45.0%, and reduces grouped math work 1.77×.
 
 ---
 
 ## When Fast Math Circuits Sit Idle — And When Tiling Stops Helping
 
-1. **Why 1 — Symptom:** Single-user replies are slow because math circuits outrun main chip memory (`HBM`). At batch `M = 1`, H100 math stays active only **0.3%** (`lab01`).
-2. **Why 2 — Score Table:** Standard 32,000-word attention writes and re-reads a **2.0 GiB** word-pair score table in slow main memory on every layer.
+1. **Why 1 — Symptom:** Single-user replies are slow because math circuits outrun slow main chip memory (`HBM`). At batch `M = 1`, H100 math stays active only **0.3%** (`lab01`).
+2. **Why 2 — Score Table:** Standard 32,000-word attention writes and re-reads a **2.0 GiB** word-pair score table in slow main chip memory on every layer.
 3. **Why 3 — Empty Slots:** Uneven specialist routing leaves half-empty hardware math blocks—wasting **43.3%** of grouped math (`lab01`) or **9.86%** padded word pieces (`lab10`).
 4. **Why 4 — Direct Fix:** Keeping small blocks in fast on-chip memory (`SRAM`) cuts main-memory traffic **28.6×**. Block-aligned rounding lifts block fill **90.14% → 98.46%** and cuts working numbers **45.0%** (`lab10`).
 5. **Why 5 — Physical Limit & Disproof Test:** Bottoms out in `waiting_or_movement`. **Disproof (`lab01`):** Once batch size reaches **`M >= 1024`** (**100%** math active) or short prompts fit in on-chip memory, extra tiling gives **zero** wall-clock speedup.
@@ -95,17 +95,17 @@ Every concept in this atlas climbs a five-step Why-Ladder down to a physical lim
 
 **Core Question:** *Why can a smaller model still fill the chip's memory?* (`boundary_constraint`, `waiting_or_movement`)
 
-- **128,000-Word Working Notes (`KV cache`, `lab02`):**
+- **128,000-Word Saved Chat Notes (`KV cache`, `lab02`):**
   - Standard separate notes (`MHA`): **240.0 GiB** per chat (**0** chats fit in a 40 GiB budget).
   - Shared compressed notes (`MLA`): **8.44 GiB** (**28.4×** smaller; **56.89×** / `2.145 GiB` at 32k words in `lab11`).
   - Mixed short-window + running-summary notes (`Hybrid`): **3.05 GiB** (**13** concurrent 128k chats fit in 40 GiB).
-- **Sparse Specialists Cut Active Math 10× While Keeping All 55.9 GiB in RAM (`MoE`, `lab02`, `lab11`):**
+- **Sparse Specialists Cut Active Math 10× While Keeping All 55.9 GiB in Chip Memory (`MoE`, `lab02`, `lab11`):**
   - Uses only 3B of 30B learned numbers per word piece (**10.0×** less active math). Still, all **55.9 GiB** of learned numbers must stay loaded in chip memory (`VRAM`).
   - Uneven routing overloads one specialist and slows the layer **2.31×** (`lab02`).
   - **Bias-only load balancing (`aux-loss-free`, `lab11`):** Balances specialists without a competing penalty, cutting training error **`0.16` → `3e-6`**.
 
 ### Speaker Notes
-Even after fixing slow memory reads, long chats hit a hard storage wall. To avoid re-reading past text, models save working notes for every earlier word piece (`KV cache`). At 128,000 words, standard attention (`MHA`) needs 240.0 GiB for one chat, so zero chats fit in a 40 GiB budget (`lab02`). Shared compressed notes (`MLA`) shrink those notes into a smaller list, cutting memory 28.4× down to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. On the math side, sparse specialist sub-models (`MoE`) run 10× less active math per word piece. Two limits remain: all 55.9 GiB of learned numbers stay in chip memory, and uneven routing slows the layer 2.31× (`lab02`). Adjusting routing bias directly without an extra penalty (`aux-loss-free`, `lab11`) balances specialists while dropping training error from 0.16 to 3e-6.
+Even after fixing slow memory reads, long chats hit a hard storage wall. To avoid re-reading past text, models save chat notes for every earlier word piece (`KV cache`). At 128,000 words, standard attention (`MHA`) needs 240.0 GiB for one chat, so zero chats fit in a 40 GiB budget (`lab02`). Shared compressed notes (`MLA`) shrink those notes into a smaller list, cutting memory 28.4× down to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. On the math side, sparse specialist sub-models (`MoE`) run 10× less active math per word piece. Two limits remain: all 55.9 GiB of learned numbers stay in chip memory, and uneven routing slows the layer 2.31× (`lab02`). Adjusting routing bias directly without an extra penalty (`aux-loss-free`, `lab11`) balances specialists while dropping training error from 0.16 to 3e-6.
 
 ---
 
@@ -113,8 +113,8 @@ Even after fixing slow memory reads, long chats hit a hard storage wall. To avoi
 
 **Core Question:** *Why can adding more machines make training slower?* (`waiting_or_movement`, `boundary_constraint`)
 
-- **Sharding Drops 70B State From 1,043.1 GiB to 16.3 GiB per Chip (`FSDP`, `lab03`):** Training a 70B model stores **1,043.1 GiB** of learned numbers, update slopes, and optimizer history; dividing across 64 chips fits inside 80 GiB chip memory.
-- **Keep Single-Layer Splits Inside Fast NVLink — Never Across InfiniBand (`TP=8`, `lab03`):**
+- **Splitting 70B Training State (`FSDP`, `lab03`):** A 70B model stores **1,043.1 GiB** of weights, slopes, and history. Splitting across 64 chips drops memory to **16.3 GiB** per chip.
+- **Keep Single-Layer Splits Inside Fast Inside-Server Links — Never Across Slower Server Cables (`TP=8`, `lab03`):**
   - Layer math time: **7.17 ms**
   - Over fast inside-server links (`NVLink`): **2.09 ms** sync wait (chips stay busy)
   - Over slower between-server cables (`InfiniBand`): **18.79 ms** sync wait (**2.62×** stall!)
@@ -123,7 +123,7 @@ Even after fixing slow memory reads, long chats hit a hard storage wall. To avoi
   - 64 small batches (`M = 64`): **9.9%** idle wait
 
 ### Speaker Notes
-Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. Training a 70-billion-number model requires 1,043.1 GiB of stored training state (`lab03`). Dividing that state across 64 chips (`FSDP`) drops memory to 16.3 GiB per chip, fitting comfortably inside 80 GiB. The costly mistake is splitting a single layer across slower cables between servers (`Tensor Parallelism`, `TP=8`). One layer needs 7.17 ms of math. Inside one server over fast links (`NVLink`), syncing 8 chips takes 2.09 ms, so math stays busy. Between servers over `InfiniBand`, syncing takes 18.79 ms—a 2.62× stall where chips wait on cables. For chained layers (`Pipeline Parallelism`, `PP=8`), feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Always match every chip split to the speed of the wire carrying it.
+Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. Training a 70-billion-number model requires 1,043.1 GiB of stored training state (`lab03`). Dividing that state across 64 chips (`FSDP`) drops memory to 16.3 GiB per chip, fitting comfortably inside 80 GiB. The costly mistake is splitting a single layer across slower cables between servers (`Tensor Parallelism`, `TP=8`). One layer needs 7.17 ms of math. Inside one server over fast links (`NVLink`), syncing 8 chips takes 2.09 ms, so math stays busy. Between servers over slower cables (`InfiniBand`), syncing takes 18.79 ms—a 2.62× stall where chips wait on cables. For chained layers (`Pipeline Parallelism`, `PP=8`), feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Always match every chip split to the speed of the wire carrying it.
 
 ---
 
@@ -149,7 +149,7 @@ Training-only sizing (`Chinchilla`) picks the model size that hits the lowest er
 
 ## Why Reasoning Training Leaves 80% of Chips Idle
 
-![Plane 3 Asynchronous RLVR Reasoning](../research/assets/illustrations/plane3_async_rlvr_25d.jpg)
+![Plane 3 Independent Reasoning Workers](../research/assets/illustrations/plane3_async_rlvr_25d.jpg)
 
 **Core Question:** *Why is teaching a model to reason mostly a waiting problem?* (`waiting_or_movement`, `feedback_or_delay`, `sample_support`)
 
@@ -159,9 +159,9 @@ Training-only sizing (`Chinchilla`) picks the model size that hits the lowest er
 - **Length Caps & Separate Workers (`async rollouts`, `lab05`):**
   - Capping answer length and separating answer writing from weight updates lifts chip use to **55.3%** and speeds up steps **3.91×**.
 - **Zero Learning Signal in Group Scoring (`GRPO`, `lab05`):**
-  - On very hard prompts (`p = 0.05`, `8` tries each), **66.3%** of groups have all 8 tries fail—leaving zero difference between tries and zero update.
+  - On very hard prompts (`p = 0.05`, `8` tries each), **66.3%** of groups have all 8 tries fail. That leaves zero difference between tries and zero update.
   - Focusing on medium-difficulty prompts (`p ≈ 0.45`) cuts wasted groups from **66.3% → 1.0%**.
-- **Stale Weights and Noisy Checkers Break Asynchronous Gains:** If answer workers lag too many weight versions behind, updates turn unstable; noisy checkers reward shortcuts (`incentive_or_proxy_gap`).
+- **Stale Weights and Noisy Checkers Break Independent Workers:** If answer workers lag too many weight versions behind, updates turn unstable. Noisy checkers also reward shortcuts (`incentive_or_proxy_gap`).
 
 ### Speaker Notes
 Teaching a model to solve tasks checked by automatic tests (`RLVR`) runs into a severe waiting limit. In lockstep training, every chip finishes its answers and waits for the single longest reply before updating learned numbers. In `lab05`, the average reply is 3,172.5 word pieces while one straggler runs to 16,000 word pieces. Chips sit 80.2% idle, and writing answers takes 99.2% of step time. Capping length and separating answer writers from weight updaters raises chip use to 55.3% and speeds up training steps 3.91×. A second waste hides inside group scoring (`GRPO`, 8 tries). When a task is so hard that all 8 tries fail (`p = 0.05`), every try gets zero, wasting 66.3% of groups. Focusing compute on medium-difficulty tasks near `p ≈ 0.45` cuts wasted groups to 1.0%.
@@ -178,14 +178,14 @@ Teaching a model to solve tasks checked by automatic tests (`RLVR`) runs into a 
   - Reading a new prompt (`prefill`) uses heavy math in one **320 ms** burst. Writing reply words (`decode`) waits on memory and needs steady timing.
   - Sharing one chip spikes active users' worst-case word gap (`p99 ITL`) from **18.0 ms → 338.0 ms**.
 - **Separate Reader & Writer Pools + Cable Limit (`lab06`):**
-  - Over **400G direct-memory links (`RDMA`):** Sending 16,000-word notes takes **80.5 ms** → cuts worst-case word gap **18.8×** back to **18.0 ms**.
+  - Over **400G fast inter-server cables (`RDMA`):** Sending 16,000-word notes takes **80.5 ms**. Worst-case word gap drops **18.8×** back to **18.0 ms**.
   - Over **10G office cables (`Ethernet`):** Sending the same notes takes **3,221.2 ms** → router falls back to shared chips (`auto-collapse`).
-- **Multi-Core Go Routing Ends 62.5% Python GIL Starvation (`services/router-go/`, `lab06`):**
+- **Multi-Core Go Routing Ends 62.5% Single-Thread Python Lock Starvation (`services/router-go/`, `lab06`):**
   - A single-thread Python router (`GIL`) starves downstream chips by **62.5%**.
   - Our multi-core Go router lifts request rate **2.43×** (`>97k–100k` local mock routes/sec) and pauses background training leases the instant chat traffic arrives.
 
 ### Speaker Notes
-Chat replies pause mid-sentence because reading a new prompt (`prefill`) and writing one reply word (`decode`) have opposite chip demands. Reading a long prompt occupies math circuits for a 320 ms burst. When active chats share that chip, their worst-case gap between reply words (`p99 ITL`) jumps from 18.0 ms to 338.0 ms (`lab06`). Separating prompt readers and word writers onto dedicated pools over fast 400G direct-memory links (`RDMA`) transfers 16,000-word notes in 80.5 ms. That cuts worst-case word delay 18.8× back to 18.0 ms. Here is the physical limit: over 10G office cables (`Ethernet`), transferring those notes takes 3,221.2 ms. That is far slower than re-reading the prompt, so our router falls back to shared chips. Also, never route high-rate traffic through a single-thread Python process (`GIL`). In `lab06`, that causes 62.5% chip starvation, whereas our multi-core Go router lifts request rate 2.43× and pauses idle-chip training jobs instantly.
+Chat replies pause mid-sentence because reading a new prompt (`prefill`) and writing one reply word (`decode`) have opposite chip demands. Reading a long prompt occupies math circuits for a 320 ms burst. When active chats share that chip, their worst-case gap between reply words (`p99 ITL`) jumps from 18.0 ms to 338.0 ms (`lab06`). Separating prompt readers and word writers onto dedicated pools over fast 400G inter-server cables (`RDMA`) transfers 16,000-word notes in 80.5 ms. That cuts worst-case word delay 18.8× back to 18.0 ms. Here is the physical limit: over 10G office cables (`Ethernet`), transferring those notes takes 3,221.2 ms. That is far slower than re-reading the prompt, so our router falls back to shared chips. Also, never route high-rate traffic through a single-thread Python process (`GIL`). In `lab06`, that causes 62.5% chip starvation, whereas our multi-core Go router lifts request rate 2.43× and pauses idle-chip training jobs instantly.
 
 ---
 
@@ -196,16 +196,16 @@ Chat replies pause mid-sentence because reading a new prompt (`prefill`) and wri
 **Core Question:** *Why do long agent jobs fail and single refusals break?* (`feedback_or_delay`, `information`, `incentive_or_proxy_gap`)
 
 - **Multiplying Errors & Raw Log Bloat (`lab07`):**
-  - At 90% per-step success, a 20-step unchecked agent finishes cleanly only **12.2%** of the time (`0.9^20`) and sends **325,000** raw log word pieces.
+  - At 90% per-step success, a 20-step unchecked agent finishes cleanly only **12.2%** of the time (`0.9^20`). It also sends **325,000** raw log word pieces.
   - Automatic test checks, retries, and short state summaries (`compaction`) lift pass rate **12.2% → 88.0%** (**7.24×**). Prompts shrink **6.5×** (**325k → 50k** word pieces), cutting cost per verified solve **40.9×**.
 - **Four Runtime Safety Checks & Tamper-Resistant Weights (`lab08`):**
   - Model refusal alone is bypassed **37.5%** of the time across jailbreak, hidden-encoding, retrieved-text injection, and tool probes.
   - Four runtime checks (`services/guardrails/`): **37.5% → 1.8%** bypass (**20.6×** cut).
   - On open weights, standard refusal training (`RLHF`) drops to **3.6%** survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds **64.1%** at 200 steps (**10.6%** normal-task accuracy cost).
-- **Count Every Retry Dollar and Anchor Logs in External WORM Storage:** Full retry + blocked-call cost with Wilson 95% confidence intervals (`app/backend/shadow_evaluator.py`) + write-once (`WORM`) and key-signed (`KMS`) custody contracts (`services/audit_retention/custody_adapters.py`).
+- **Count Every Retry Dollar & Anchor External Logs:** Shadow scoring counts retry and blocked-call cost (`app/backend/shadow_evaluator.py`). Custody requires append-only logs (`WORM`) and external signing keys (`KMS`, `services/audit_retention/custody_adapters.py`).
 
 ### Speaker Notes
-At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps. At 90% per-step reliability, a 20-step unchecked job succeeds only 12.2% of the time (`0.9^20`), while raw logs burn 325,000 prompt word pieces (`lab07`). Adding automatic test checks, retries, and short state summaries raises success 7.24× to 88.0%. It also cuts prompt size 6.5× to 50,000 word pieces and cuts cost per verified solve 40.9×. Second, safety cannot rely on model refusal alone. In `lab08`, base refusal fails 37.5% of synthetic probes. Stacking four runtime checks—input filtering, hidden-encoding checks, retrieved-text isolation, and tool allowlists—cuts bypass 20.6× to 1.8%. For open-weight models, standard refusal training (`RLHF`) drops to 3.6% survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost. Shadow evaluation counts every retry and blocked call rather than hiding failed spend.
+At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps. At 90% per-step reliability, a 20-step unchecked job succeeds only 12.2% of the time (`0.9^20`). Meanwhile, raw tool logs burn 325,000 prompt word pieces (`lab07`). Adding automatic test checks, retries, and short state summaries raises success 7.24× to 88.0%. It also cuts prompt size 6.5× to 50,000 word pieces and cuts cost per verified solve 40.9×. Second, safety cannot rely on model refusal alone. In `lab08`, base refusal fails 37.5% of synthetic probes. Stacking four runtime checks—input filtering, hidden-encoding checks, retrieved-text isolation, and tool allowlists—cuts bypass 20.6× to 1.8%. For open-weight models, standard refusal training (`RLHF`) drops to 3.6% survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost. Shadow evaluation counts every retry and blocked call rather than hiding failed spend.
 
 ---
 
@@ -214,13 +214,13 @@ At the top of the system, two concrete mechanisms cause agent failures. First, e
 | Common AI Marketing Claim | Measured First-Principles Reality | Engineering Rule to Ship By |
 | :--- | :--- | :--- |
 | **"Faster peak math = faster chat"** | H100 uses **0.3%** of math circuits for one user (`295.2` math/byte ratio, `lab01`) | Cut memory bytes per word (on-chip tiling, 4-bit weights, batching) before buying peak math speed. |
-| **"Sparse specialists fit huge models in tiny chip RAM"** | Active math drops **10×**, yet all **55.9 GiB** of weights stay in chip memory; skew slows **2.31×** (`lab02`) | Budget chip memory for *all* specialist weights and use bias-only balancing (`lab11`). |
+| **"Sparse specialists fit huge models in tiny chip memory"** | Active math drops **10×**, yet all **55.9 GiB** of weights stay in chip memory; skew slows **2.31×** (`lab02`) | Budget chip memory for *all* specialist weights and use bias-only balancing (`lab11`). |
 | **"Always size models for training only (20N)"** | Smaller **3B** trained longer saves **2.16×** total work over 20T reply words (`lab04`) | Size models for *training + full serving life* whenever serving exceeds 0.1T word pieces. |
 | **"Split prompt reading & word writing everywhere"** | Cuts worst-case word gap **18.8×** on 400G links (`80.5 ms`), stalls at **3,221.2 ms** on 10G (`lab06`) | Split pools only when note transfer time is faster than prompt reading; fall back to shared chips otherwise. |
-| **"Model refusal + local hashes = safe audit"** | Base refusal bypassed **37.5%** (`lab08`); local file hashes cannot stop rollback | Stack 4 runtime safety checks, count retry cost, and require external write-once (`WORM`) + key-signed (`KMS`) custody. |
+| **"Model refusal + local hashes = safe audit"** | Base refusal bypassed **37.5%** (`lab08`); local file hashes cannot stop rollback | Stack 4 runtime safety checks, count retry cost, and require external append-only logs (`WORM`) + external signing keys (`KMS`). |
 
 ### Speaker Notes
-Use this table whenever you review a hardware pitch or system design. Every row compares a common claim against numbers measured in `labs/lab01` through `lab13`. Peak math speed matters little when single-user replies use 0.3% of math circuits. Sparse specialists cut active math, not total memory footprint. Training-only sizing misprices models served trillions of times. Splitting prompt reading from word writing cuts tail word delay 18.8× on 400G direct-memory links and breaks on 10G cables. Model refusal and local file hashes never replace four runtime safety checks and external write-once custody. Every rule on the right can be tested before spending money on hardware.
+Use this table whenever you review a hardware pitch or system design. Every row compares a common claim against numbers measured in `labs/lab01` through `lab13`. Peak math speed matters little when single-user replies use 0.3% of math circuits. Sparse specialists cut active math, not total memory footprint. Training-only sizing misprices models served trillions of times. Splitting prompt reading from word writing cuts tail word delay 18.8× on 400G inter-server cables and breaks on 10G cables. Model refusal and local file hashes never replace four runtime safety checks and external append-only custody. Every rule on the right can be tested before spending money on hardware.
 
 ---
 
@@ -231,11 +231,11 @@ Every plane maps to inspectable, tested services inside this repository:
 - **Multi-Core Request Router (`services/router-go/`):** Parallel Go router (no single-thread Python lock) with shared-prefix cache matching, W3C request tracing, and live word timing. It mirrors shadow traffic and pauses background training leases instantly (`>97k–100k` local mock routes/sec).
 - **Idle-Chip Lease Controller (`services/orchestrator/`):** Lends idle Plane 4 serving chips to Plane 3 reasoning jobs (`flywheel_daemon.py`, `server.py`, serving metrics adapters). It returns those chips the moment chat queues grow.
 - **Four-Layer Safety Sidecar (`services/guardrails/`):** Runtime checks (`nemo_rails.py`, `sidecar.py`, `garak_probes.py`) for jailbreaks, hidden encodings, retrieved-text isolation, and tool allowlists.
-- **Audit Retention & Custody (`services/audit_retention/`):** Create-only write-once (`WORM`) checkpoints and key-signed (`KMS`) envelopes (`custody_adapters.py`, `external_sink.py`) that block false durability claims on local storage.
-- **Control Plane & Workbench (`app/backend/` + PostgreSQL 16):** FastAPI control plane (`main.py`, `shadow_evaluator.py`, `production_gates.py`, `oidc_review_bindings.py`). It enforces per-tenant database row isolation (`RLS`) and automatic circuit breakers.
+- **Audit Retention & Custody (`services/audit_retention/`):** Create-only append-only customer logs (`WORM`) and external signing keys (`KMS`, `custody_adapters.py`, `external_sink.py`). These contracts block false durability claims on local storage.
+- **Control Plane & Workbench (`app/backend/` + PostgreSQL 16):** FastAPI control plane (`main.py`, `shadow_evaluator.py`, `production_gates.py`, `oidc_review_bindings.py`). It enforces database tenant row locks (`RLS`) and automatic circuit breakers.
 
 ### Speaker Notes
-Each plane in this talk maps to real code in this repository. `services/router-go/` runs the multi-core Go router with shared-prefix cache matching, W3C trace IDs, and live word timing. It also handles shadow mirroring and instant preemption of background training leases. `services/orchestrator/` lends idle serving chips to Plane 3 reasoning jobs only when user queues are empty. `services/guardrails/` runs the four-layer runtime safety sidecar and automated probe checks. `services/audit_retention/` defines write-once (`WORM`) and key-signed (`KMS`) custody contracts. `app/backend/` connects everything with PostgreSQL 16 per-tenant row isolation, signed human review bindings, and retry-counted shadow evaluation with automatic circuit breakers.
+Each plane in this talk maps to real code in this repository. `services/router-go/` runs the multi-core Go router with shared-prefix cache matching, W3C trace IDs, and live word timing. It also handles shadow mirroring and instant preemption of background training leases. `services/orchestrator/` lends idle serving chips to Plane 3 reasoning jobs only when user queues are empty. `services/guardrails/` runs the four-layer runtime safety sidecar and automated probe checks. `services/audit_retention/` defines append-only customer logs (`WORM`) and external signing key (`KMS`) custody contracts. `app/backend/` connects everything with PostgreSQL 16 database tenant row locks, signed human review bindings, and retry-counted shadow evaluation with automatic circuit breakers.
 
 ---
 
@@ -248,27 +248,27 @@ Sound engineering separates **local math checks** from **production release**:
 - **Five External Gates Stay Locked False Until Owner Sign-Off:**
   1. `data_rights_authorized: false` — Local tests never prove legal dataset rights.
   2. `held_out_execution_authorized: false` — Local probes never replace owner-run blind trials.
-  3. `external_durability_verified: false` — Local file hashes do not prove independent write-once storage.
+  3. `external_durability_verified: false` — Local file hashes do not prove independent append-only storage.
   4. `anti_rollback_verified: false` — Self-signed logs cannot stop local rollback.
   5. `production_authorized: false` — Passing unit tests and dashboards never authorize live user traffic.
 
 ### Speaker Notes
-Honest engineering states plainly what its tests do not prove. Passing unit tests, clean dashboards, and repeatable Zero-GPU labs catch math and design errors early. They never authorize live traffic, legal data rights, or compliance audits. In `app/backend/production_gates.py`, all five external gates remain strictly `false` until real, independently run owner evidence exists. That requires enterprise sign-in identity, owner-controlled write-once storage and signing keys, and blind held-out trials. Keeping `claims_allowed: false` and `production_authorized: false` as hard defaults stops local demos from being mistaken for production readiness.
+Honest engineering states plainly what its tests do not prove. Passing unit tests, clean dashboards, and repeatable Zero-GPU labs catch math and design errors early. They never authorize live traffic, legal data rights, or compliance audits. In `app/backend/production_gates.py`, all five external gates remain strictly `false` until real, independently run owner evidence exists. That requires enterprise sign-in identity, owner-controlled append-only storage and signing keys, and blind held-out trials. Keeping `claims_allowed: false` and `production_authorized: false` as hard defaults stops local demos from being mistaken for production readiness.
 
 ---
 
-## Five Physical Checks That Catch Hidden Waste Before You Buy More GPUs
+## Five Physical Checks That Catch Hidden Waste Before You Buy More AI Chips
 
 Five plain-language checks to run before buying chips or shipping an agent:
 
 1. **Memory vs. Math Check (Plane 1):** *At our real serving batch size, are chips waiting on memory bytes or math speed? Do on-chip tiling, block rounding, or 4-bit weights cut bytes per word?*
-2. **Capacity & Lifetime Check (Plane 2):** *Do long-chat working notes fit our concurrent user target, and do layer splits stay inside fast server links? Is model size priced over full serving volume?*
+2. **Capacity & Lifetime Check (Plane 2):** *Do long-chat saved notes fit our concurrent user target, and do layer splits stay inside fast server links? Is model size priced over full serving volume?*
 3. **Waiting & Signal Check (Plane 3):** *What share of reasoning training hours sit idle waiting on long answers? What share of try groups produce zero learning signal?*
-4. **Cable & Router Check (Plane 4):** *Does our network send working notes faster than re-reading prompts, with shared-chip fallback on slow links? Is routing off single-thread Python?*
+4. **Cable & Router Check (Plane 4):** *Does our network send saved chat notes faster than re-reading prompts, with shared-chip fallback on slow links? Is routing off single-thread Python?*
 5. **Checking & Custody Check (Plane 5):** *Do multi-step agents run automatic tests with short summaries and full retry-counted cost? Do they enforce 4 safety checks and keep gates `false` until external custody exists?*
 
 ### Speaker Notes
-Before approving a cluster purchase, model change, or agent launch, run these five checks—one per plane. First, check whether your real batch size is waiting on memory speed or busy with math. Second, verify long-chat note capacity, keep single-layer splits inside fast server links, and size the model for full serving volume. Third, measure straggler idle time and zero-signal group waste in reasoning training. Fourth, confirm your network moves working notes faster than re-reading prompts, and keep routing off single-thread Python. Fifth, check agent steps with automatic tests, count every retry dollar, and stack four runtime safety checks. Keep release gates `false` until real external custody is verified.
+Before approving a cluster purchase, model change, or agent launch, run these five checks—one per plane. First, check whether your real batch size is waiting on memory speed or busy with math. Second, verify long-chat note capacity, keep single-layer splits inside fast server links, and size the model for full serving volume. Third, measure straggler idle time and zero-signal group waste in reasoning training. Fourth, confirm your network moves saved chat notes faster than re-reading prompts, and keep routing off single-thread Python. Fifth, check agent steps with automatic tests, count every retry dollar, and stack four runtime safety checks. Keep release gates `false` until real external custody is verified.
 
 ---
 
@@ -276,7 +276,7 @@ Before approving a cluster purchase, model change, or agent launch, run these fi
 
 ### Three Physical Laws Across Every Stack
 1. **Six physical limits govern every plane**—real speedups cut waiting, byte movement, memory cliffs, delayed checks, weak sample support, or proxy gaps.
-2. **Planes reinforce each other**—on-chip tiling, compressed working notes, 4-bit weights, fast **400G** split serving, and test-checked summaries add up from silicon to agents.
+2. **Planes reinforce each other**—on-chip tiling, compressed saved notes, 4-bit weights, fast **400G** split serving, and test-checked summaries add up from silicon to agents.
 3. **Honest boundaries protect teams**—repeatable Zero-GPU math speeds up design, while explicit `false` gates block premature production claims.
 
 ### Four Open Frontier Problems
@@ -293,4 +293,4 @@ Before approving a cluster purchase, model change, or agent launch, run these fi
 - **Reference Services:** `services/router-go/`, `services/orchestrator/`, `services/guardrails/`, `services/audit_retention/`, `app/backend/`
 
 ### Speaker Notes
-To close: scaling AI from first principles means measuring six physical limits and designing all five planes together. Every number in this deck reproduces in seconds with zero GPUs via `python3 labs/run_all_labs.py`. Every topic is explained in plain language across the eight course units in `site/`, twelve deep surveys in `research/deep-surveys/`, and `whitepaper/`. Four hard open problems remain. Teams must bound weight lag in independent reasoning workers, lower the normal-task accuracy cost of open-weight tamper resistance, build low-noise automatic checkers beyond code and math, and automate split-pool fallback on slower links. Thank you for listening.
+To close: scaling AI from first principles means measuring six physical limits and designing all five planes together. Every number in this deck reproduces in seconds with zero AI chips via `python3 labs/run_all_labs.py`. Every topic is explained in plain language across the eight course units in `site/`, twelve deep surveys in `research/deep-surveys/`, and `whitepaper/`. Four hard open problems remain. Teams must bound weight lag in independent reasoning workers and cut the normal-task accuracy cost of open-weight tamper resistance. They must also build low-noise automatic checkers beyond code and math, and automate split-pool fallback on slower links. Thank you for listening.

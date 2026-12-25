@@ -1,4 +1,4 @@
-# Sparse Experts, Latent KV Compression, and Hybrid Layers Break Dense Memory Walls
+# Shrinking Saved Chat Notes 96.5% and Waking Only Needed Specialists Lets Thirteen Long Chats Fit on One Chip
 
 - **Pinned Source:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 - **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
@@ -7,74 +7,74 @@
 
 ---
 
-## Dense Layers Double Per-Token Math While Uncompressed History Fills GPU Memory
+## Full-Model Math and Growing Chat Notes Quickly Fill Chip Memory
 
-Why do standard language models run out of GPU memory on long conversations? Why does storing more knowledge slow down every single word?
+Why do standard AI models run out of chip memory during long chats? Why does storing more knowledge make every single reply slower?
 
-A standard dense Transformer faces two hard walls. First, every output word piece (token) multiplies through every weight in its feed-forward layers. Doubling stored model weights doubles math per token.
+A standard full model (dense Transformer) hits two hard walls. First, every output short word piece multiplies through every stored learned number in the network. Doubling stored knowledge doubles the math needed for every word.
 
-Second, standard attention saves two lookup vectors (Keys and Values) for every past token in every layer. At 128,000 to 256,000 tokens, this saved history fills GPU main memory (HBM). That memory wall forces the server to handle fewer users at once.
+Second, standard word-matching layers save two lookup notes for every past word piece in every layer. At 128,000 to 256,000 word pieces, those saved chat notes completely fill slow main chip memory. That memory wall forces the server to handle far fewer live users at once.
 
 ---
 
-## Seven Everyday Architecture Terms Separate Active Math From Stored Memory
+## Everyday Words Mapped to Formal Engineering Names
 
-| Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
-| Full-network dense layer | Dense feed-forward network (FFN) | A layer where every token multiplies through all stored weights ($2N$ math steps per forward token). |
-| Saved conversation memory | Key-Value cache (KV cache) | Stored Key and Value vectors from earlier tokens kept in GPU memory to speed up new token generation. |
-| Standard full-head attention | Multi-Head Attention (MHA) | Attention that stores separate Key and Value vectors for every head ($2 \cdot 2 \cdot n_l \cdot n_h \cdot d_h$ bytes/token in BF16). |
-| Selective expert sub-networks | Sparse Mixture-of-Experts (MoE) | Splits a dense layer into $E$ expert networks and activates only top-$k$ experts per token ($k \ll E$). |
-| Compressed history vector | Multi-Head Latent Attention (MLA) | Compresses each token's Key and Value into one small shared vector ($c_t^{KV}$) before caching it. |
-| Fixed-size running summary | Hybrid Mamba-Transformer | Replaces most full-attention layers with constant-size recurrent state layers and keeps only a few attention layers. |
-| Penalty-free routing balance | Auxiliary-loss-free load balancing | Adjusts per-expert routing bias terms directly instead of adding a competing penalty to training loss. |
+| Full-network layer | Dense feed-forward network (FFN) | A layer where every word piece multiplies through all stored numbers ($2N$ math steps per word piece). |
+| Saved chat notes | Key-Value cache (KV cache) | Stored lookup vectors from earlier word pieces kept in chip memory so new replies avoid redoing old math. |
+| Standard full-head notes | Multi-Head Attention (MHA) | Word matching that saves separate lookup notes for every head and every past word piece. |
+| Specialist model parts | Sparse Mixture-of-Experts (MoE) | Splits one big layer into many small specialist networks and wakes up only a few per word piece. |
+| Compact shared chat notes | Multi-Head Latent Attention (MLA) | Shrinks each word piece's lookup notes into one tiny shared summary before saving to chip memory. |
+| Fixed-size running summary | Hybrid Mamba-Transformer | Replaces most full word-matching layers with fixed-size summary layers and keeps only a few full-recall layers. |
+| Penalty-free routing balance | Auxiliary-loss-free load balancing | Keeps specialist workloads even by nudging routing scores directly instead of penalizing the main training score. |
 
 ---
 
-## Five Whys Trace Concurrency Collapse to Physical VRAM and Linear State Growth
+## Five Whys: Why Long Chats Collapse How Many Users One Chip Can Serve
 
-1. **Why do dense Transformers stall or run out of memory at long contexts and large parameter counts?**
-   Both their per-token math cost and their saved history memory grow linearly with scale.
-2. **Why does dense model knowledge force higher per-token compute?**
-   Every token passes through all parameters in a dense feed-forward network. Total parameter count directly sets math per token.
-3. **Why does standard attention exhaust GPU memory at 128,000 to 256,000 tokens?**
-   Exact arbitrary recall over length $L$ requires storing $O(L)$ Key and Value vectors per user. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, one 128K-token MHA session consumes **240.0 GiB**.
-4. **Why does running out of KV-cache memory hurt serving speed even for small prompts?**
-   When saved history fills GPU memory, the server cannot batch many users together. Tiny batches drop below the GPU's memory-bandwidth balance point.
-5. **Why can no software tweak remove these ceilings on a dense MHA architecture?**
-   They enforce a fundamental `boundary_constraint`. Physical GPU memory (VRAM) and $O(L)$ exact-recall state growth set hard caps on concurrency and parameter count.
+1. **Why do standard full models stall or run out of memory on long chats and large knowledge stores?**
+   Both their per-word math cost and their saved chat notes grow steadily as the model or chat grows.
+2. **Why does storing more knowledge in a full model force extra math on every reply word?**
+   Every word piece passes through every stored learned number in a full layer. Total stored numbers directly set the math bill per word.
+3. **Why do standard word-matching layers fill chip memory at 128,000 to 256,000 word pieces?**
+   Exact recall of any earlier word forces the chip to store growing lookup notes for every user. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, one 128,000-word-piece standard chat consumes **240.0 GiB**.
+4. **Why does running low on saved-note memory slow down live replies even for short questions?**
+   When saved chat notes crowd out chip memory, the server can group only a few users together. Tiny user groups leave math circuits waiting on slow memory wires.
+5. **Why can no software tweak remove these ceilings on a standard full model?**
+   They enforce a fundamental `boundary_constraint`. Finite chip memory size and linear note growth set hard physical caps on simultaneous users and stored numbers.
 
 ---
 
-## Sparse MoE Cuts Active Math 10x While MLA and Hybrid Layers Fit Up to 13 Concurrent 128K Users
+## Specialist Parts Cut Active Math 10x While Compact Notes and Running Summaries Fit Up to 13 Long Chats
 
-### Three Structural Mechanisms Decouple Knowledge Capacity From Per-Token Cost
+### Three Structural Changes Separate Stored Knowledge From Per-Word Cost
 
-- **Sparse Mixture-of-Experts (MoE):** Replaces one dense FFN with $E$ smaller experts and activates only $k$ per token. Total stored parameters grow with $E$, while active math scales only with $k$. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, a 30B-total, 3B-active MoE cuts active math by **10.0x**. DeepSeek-V3 prevents expert collapse by adjusting per-expert bias terms instead of adding a competing training loss penalty.
-- **Multi-Head Latent Attention (MLA):** Compresses Keys and Values into one low-rank vector $c_t^{KV}$ ($d_c \ll n_h d_h$). It stores only that vector and absorbs up-projection weights during serving. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py` at 128K tokens, standard MHA needs **240.0 GiB**. Grouped-Query Attention (GQA-8) needs **30.0 GiB**. MLA drops this to **8.44 GiB**—a **28.4x** reduction over MHA. DeepSeek-V3 combines MLA, DeepSeekMoE, 8-bit floating point (FP8), and Multi-Token Prediction (MTP). It trains 14.8 trillion tokens in **2.664M H800 GPU hours** (**180K GPU-hours per trillion tokens**).
-- **Hybrid Mamba-Transformer Layers:** Replaces most full-attention layers with constant-memory recurrent (Mamba) layers and keeps a few attention layers. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, hybrid 128K KV cache drops to **3.05 GiB**. Inside a 40 GiB KV budget, concurrent 128K users rise from **0** (MHA) to **4** (MLA) to **13** (Hybrid). NVIDIA Nemotron 3 Nano (30B total, ~3B active) handles 256K-token agent workflows. It serves at up to **9x** higher throughput than dense or heavier baselines at matched interactivity.
+- **Wake Up Only Needed Specialist Parts (Mixture-of-Experts):** Replacing one giant layer with many smaller specialists lets total stored numbers grow while active math stays tiny. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, a 30-billion-total, 3-billion-active model cuts active math by **10.0x**. DeepSeek-V3 prevents specialist crowding by nudging per-specialist routing scores instead of adding a competing training penalty.
+- **Shrink Saved Chat Notes Into One Shared Summary (Multi-Head Latent Attention):** Compressing lookup notes before storing them slashes memory use while keeping detailed word matching. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py` at 128,000 word pieces, standard notes take **240.0 GiB**. Grouped-head notes (GQA-8) take **30.0 GiB**. Compact shared notes drop to **8.44 GiB**, a **28.4x** cut over standard notes. DeepSeek-V3 pairs compact notes with specialist parts, 8-bit numbers, and multi-word prediction. It trains 14.8 trillion word pieces in **2.664 million H800 chip-hours** (**180,000 chip-hours per trillion word pieces**).
+- **Replace Most Full-Recall Layers With Fixed-Size Running Summaries (Hybrid Mamba-Transformer):** Swapping most word-matching layers for fixed-size summary layers stops memory from growing with chat length. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, a 128,000-word-piece chat shrinks to **3.05 GiB** (over 96.5% smaller than standard notes). Inside a 40 GiB note budget, simultaneous 128,000-word-piece users climb from **0** (standard) to **4** (compact notes) to **13** (mixed summary layers). NVIDIA Nemotron 3 Nano (30B total, about 3B active) handles 256,000-word-piece workflows up to **9x** faster than heavier baselines at matched responsiveness.
 
-### Every Compression Gain Trades Against VRAM Footprints, Routing Skew, or Recall Precision
+### What Each Memory Cut Costs in Chip Capacity, Uneven Routing, or Exact Recall
 
-| Architecture Mechanism | Verified Gain | Concrete Cost or Production Reality |
+| Structural Change | Verified Gain | Concrete Cost or Production Reality |
 | :--- | :--- | :--- |
-| Sparse MoE (e.g., 30B-A3B) | 10.0x lower active math per token (lab02) | All 55.9 GiB of weights must still fit in VRAM; uneven routing causes 2.31x straggler slowdown (lab02). |
-| Multi-Head Latent Attention (MLA) | 28.4x smaller 128K KV cache vs MHA (8.44 GiB vs 240.0 GiB); 4 concurrent users in 40 GiB | Adds low-rank compression and matrix-absorption complexity to attention kernels. |
-| Hybrid Mamba-Transformer | 3.05 GiB 128K KV cache; 13 concurrent users in 40 GiB; up to 9x throughput at 256K | Constant-size recurrent states compress history and sacrifice exact arbitrary recall over very long spans. |
+| Specialist parts (30B total, 3B active) | 10.0x less active math per word piece (lab02) | All 55.9 GiB of stored numbers must still sit in chip memory; uneven routing causes 2.31x slowest-chip lag (lab02). |
+| Compact shared notes (MLA) | 28.4x smaller 128,000-word-piece notes (8.44 GiB vs 240.0 GiB); 4 users in 40 GiB | Adds compression and matrix-folding steps inside word-matching programs. |
+| Mixed running-summary layers (Hybrid) | 3.05 GiB notes; 13 users in 40 GiB; up to 9x speed at 256,000 word pieces | Fixed-size summaries compress old history and lose exact word-for-word recall over very long spans. |
 
 ---
 
-## Batch-1 Serving on Memory-Constrained GPUs Falsifies Unconditional MoE Speedups
+## How to Prove This Explanation Wrong
 
-Deploy a 30B-to-671B MoE model at **batch size 1** on a memory-constrained GPU. All expert weights must still fit in VRAM or spill to host RAM.
+Run a 30-billion to 671-billion specialist model for **1 single user at a time** on a memory-limited chip. Every specialist's stored numbers must still fit in chip memory or spill into slower host memory.
 
-Measure token latency against a dense model of equal total memory footprint. Without large batches to amortize weight loads, MoE should show minimal latency gain. Expert routing imbalance can even worsen tail latency.
+Measure per-word reply time against a full model of equal total memory size. Without many users grouped together to share loaded numbers, the specialist model should show minimal speed gain. Uneven specialist routing can even worsen slow outlier replies.
 
 ---
 
-## Pinned Source Hashes and Offline Memory Models Gate Every Architecture Claim
+## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 - **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
 - **Deterministic Lab Anchor:** `labs/lab02_moe_latent_kv_and_sparse_long_context.py`
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out serving verification are complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain closed until human Meaning Review and external held-out live-serving verification complete.

@@ -1,4 +1,4 @@
-# Training Smaller Models Longer Cuts Lifetime Compute When Serving Dwarfs Training
+# Why Training Smaller Models on More Text Cuts Lifetime Math When Live Replies Dwarf Training
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
 - **Pinned Source SHA-256:** `bdc0830fb886cb80a0cc6b76c307dfe91119daaf86c71be0a7048a01ea23cf41`
@@ -8,66 +8,78 @@
 
 ---
 
-## Training-Only Sizing Ignores Billions of Live Replies and Inflates Total Compute
+## Sizing Only for One-Time Training Ignores Billions of Live Replies
 
-How big should an AI model be when millions of people will use it every day?
+How large should an AI model be when millions of people will ask it questions every day?
 
-An older rule tries to minimize only the one-time bill to build the model. It picks a large model with many stored learned numbers (parameters) and feeds it a moderate amount of text.
+An older sizing rule minimizes only the one-time bill to build the model. It picks a large model with many stored learned numbers and feeds it a moderate pile of reading text.
 
-That rule breaks once the model goes live. Every user question forces the computer chips to read and multiply all of those stored numbers again. When a system serves a billion requests, or tries multiple draft answers per question, that repeated serving bill overwhelms the one-time training bill.
+That rule breaks once the model goes live. Every single user reply forces the chips to read and multiply all of those stored numbers again. When a live service handles a billion requests, or tests several draft answers per question, that recurring serving bill swamps the one-time training bill.
 
-Training a smaller model on far more text costs more up front. Yet the smaller model costs much less to run on every future user request.
+Training a smaller model on far more text costs more up front. Yet that smaller model costs far less to run on every future user question.
 
-## Seven Everyday Quantities Anchor Lifecycle Scaling Math
+---
 
-| Everyday Words | Technical Term | What It Physically or Mathematically Is |
+## Everyday Words Mapped to Formal Engineering Names
+
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
-| Stored learned numbers | Parameters ($N$) | The billions of numbers stored in memory that the model multiplies during every text step. |
-| Word pieces | Tokens ($D$) | Short chunks of text converted into integer IDs for reading during training or writing during serving. |
+| Stored learned numbers | Parameters ($N$) | The billions of learned weights stored in memory that the chip multiplies during every text step. |
+| Short word pieces | Tokens ($D$) | Short chunks of text turned into numbers for reading during training or writing during live replies. |
 | One-time training math | Training FLOPs ($C_{\text{train}}$) | Total multiply-add steps spent building the model, approximated as $6 \times N \times D$. |
-| Per-reply serving math | Inference FLOPs ($C_{\text{inf}}$) | Total multiply-add steps spent answering live user requests, approximated as $2 \times N$ per generated word piece. |
-| 20-to-1 training rule | Chinchilla scaling ($D = 20N$) | The 2022 rule (Hoffmann et al.) that trains on 20 word pieces per stored number to minimize training cost alone. |
-| Extra training on small models | Overtraining | Feeding a smaller model far more than 20 word pieces per stored number to lower future serving cost. |
-| Multiple tries at answer time | Test-time scaling (`pass@k`, T2) | Generating $k$ candidate replies for one prompt and picking the best one, optimized jointly with $N$ and $D$. |
+| Per-reply serving math | Inference FLOPs ($C_{\text{inf}}$) | Total multiply-add steps spent answering live users, approximated as $2 \times N$ per generated word piece. |
+| 20-to-1 training rule | Chinchilla scaling ($D = 20N$) | The 2022 rule (Hoffmann et al.) that reads 20 word pieces per stored number to minimize training alone. |
+| Heavy training on small models | Overtraining | Feeding a smaller model far more than 20 word pieces per stored number to shrink future serving cost. |
+| Extra draft tries per question | Test-time scaling (`pass@k`, T2) | Writing $k$ draft replies for one prompt and picking the best one, sized jointly with $N$ and $D$. |
 
-## Five Whys Trace Lifecycle Sizing to a Fixed Compute Boundary
+---
 
-1. **Why does a training-optimal model waste total compute in production?**
-   Because it picks a large parameter count $N$ that minimizes one-time training cost while ignoring how many times users will run it.
-2. **Why does serving a larger model cost so much more over its lifetime?**
-   Because generating each output word piece multiplies the active weights, costing about $2 \times N$ math steps per word piece served.
-3. **Why does test-time sampling make a large model even more expensive?**
-   Because drawing $k$ candidate answers (`pass@k`) multiplies serving math by $k$ on every single user prompt.
-4. **Why can a smaller model match quality without keeping that huge serving bill?**
-   Because training the smaller model on far more text shifts work into the one-time training phase while shrinking per-request math.
-5. **Why does this shift hit a hard ceiling at the bottom? (Fundamental Limit: `boundary_constraint`)**
-   A fixed total lifecycle compute budget bounds training, live serving, and test-time sampling together. Moving word pieces into a smaller parameter budget relaxes the recurring per-request math wall until data quality or model capacity saturates.
+## Five Whys: Why a Training-Optimal Model Wastes Lifetime Math in Real Use
 
-## Overtraining an 8B Model Drops Serving Share From 32.26% to 4.26%
+1. **Why does a model sized for the cheapest training run waste total math once deployed?**
+   Because it chooses a large count of stored learned numbers to cut one-time training cost while ignoring how many times users will run it.
+2. **Why does answering live users with a larger model cost so much more over its lifetime?**
+   Because writing every single output word piece multiplies through every active stored number, costing about twice the stored number count per word piece.
+3. **Why does trying several draft answers per question make a large model even costlier?**
+   Because writing multiple candidate drafts multiplies live serving math by the number of drafts on every single user prompt.
+4. **Why can a smaller model keep strong answer quality without carrying that huge serving bill?**
+   Because feeding the smaller model far more reading text shifts math into the one-time training phase while shrinking per-reply math.
+5. **Why does this tradeoff hit a hard wall at the bottom?**
+   It hits a fundamental `boundary_constraint`. One fixed lifetime math budget bounds training, live replies, and draft retries together until fresh text quality or model capacity tops out.
 
-Two verified studies cited in `research/deep-surveys/beyond-chinchilla-t2-scaling.md` replace training-only rules with lifecycle math:
+---
 
-- **Inference-aware overtraining (Sardana et al., arXiv:2401.00448):** At about 1 billion requests, smaller models trained past 20 word pieces per parameter cut total compute. Across **47 validation runs**, quality kept rising up to **10,000 word pieces per parameter**.
-- **Joint test-time optimization (T2 Scaling Laws, arXiv:2604.01411v1, Apr 2026):** This study optimizes parameter count $N$, training text $D$, and test-time samples $k$ together. It spans **more than 100 models** across **12 compute levels**. Under fixed budgets ($C_{\text{train}} = 2.56 \times 10^{19}$, $C_{\text{inf}} = 2 \times 10^9$ FLOPs), Chinchilla models scale non-monotonically once inference counts. Smaller overtrained models beat them across all **8 tested tasks**, and that lead held after post-training.
-- **Zero-GPU lab (`labs/lab12_beyond_chinchilla_t2_scaling.py`):** Consider 1 billion requests of 500 word pieces each, with $k = 4$ samples (2 trillion served word pieces). A 70B model at $D = 20N$ spends **32.26%** of total compute on inference. An 8B model trained on 15 trillion word pieces (1,875 per parameter) spends only **4.26%** on inference. It cuts total lifecycle compute by **1.15x** at a nearby proxy loss (**1.9485** vs. **1.9366**).
+## Heavily Training a Small Model Drops Live Serving Share From 32.26% to 4.26%
 
-| Design Choice | Training Math ($C_{\text{train}}$) | Serving Math ($C_{\text{inf}}$, 2T tokens) | Inference Share of Total | Key Tradeoff |
+### Three Verified Findings Replace One-Time Training Rules With Lifetime Math
+
+- **Live-Traffic Sizing (Sardana et al., arXiv:2401.00448):** At 1 billion live requests, smaller models trained past 20 word pieces per stored number cut total math. Across **47 validation runs**, answer quality kept climbing up to **10,000 word pieces per stored number**.
+- **Joint Multi-Try Sizing (T2, arXiv:2604.01411v1):** This study sizes model size, text volume, and draft tries across **100+ models** and **12 compute levels**. Under fixed budgets (2.56e19 training steps and 2e9 reply steps), 20-to-1 models stop scaling smoothly once live replies count. Smaller heavily-trained models beat them across all **8 tested tasks**, and that lead held after final tuning.
+- **Offline Lab (`labs/lab12_beyond_chinchilla_t2_scaling.py`):** Consider 1 billion requests of 500 word pieces each with 4 tries (2 trillion served pieces). A 70-billion-number model at 20-to-1 spends **32.26%** of its total math on live replies. An 8-billion-number model trained on 15 trillion word pieces (1,875 per stored number) spends only **4.26%** on live replies. It cuts total lifetime math by **1.15x** at a nearly matched proxy error (**1.9485** vs. **1.9366**).
+
+### What Each Sizing Choice Spends Up Front Versus Over Its Lifetime
+
+| Sizing Choice | One-Time Training Math | Live Serving Math (2T Word Pieces) | Serving Share of Total | Key Tradeoff |
 | :--- | :--- | :--- | :--- | :--- |
-| Chinchilla 70B ($D = 20N = 1.4\text{T}$) | $5.880 \times 10^{23}$ FLOPs | $2.800 \times 10^{23}$ FLOPs | **32.26%** | Lower upfront training bill, but heavy recurring serving bill (`lab12`). |
-| Overtrained 8B ($D = 15\text{T}$, $1875N$) | $7.200 \times 10^{23}$ FLOPs | $3.200 \times 10^{22}$ FLOPs | **4.26%** | Higher upfront training bill, **1.15x** lower total lifecycle compute (`lab12`). |
-| Extreme overtraining ($>10{,}000N$) | Very high upfront cost | Lowest per-request math | Very low | Naive extrapolation from small ratios overestimates gains at extreme overtraining. |
+| 20-to-1 70B model ($1.4\text{T}$ word pieces) | $5.880 \times 10^{23}$ steps | $2.800 \times 10^{23}$ steps | **32.26%** | Lower upfront training bill, but heavy recurring live serving bill (`lab12`). |
+| Heavily trained 8B model ($15\text{T}$ word pieces) | $7.200 \times 10^{23}$ steps | $3.200 \times 10^{22}$ steps | **4.26%** | Higher upfront training bill, **1.15x** lower total lifetime math (`lab12`). |
+| Extreme heavy training ($>10{,}000$ per number) | Very high upfront bill | Lowest per-reply math | Very low | Simple formulas from small ratios overestimate gains past extreme training lengths. |
 
-## Low Serving Volume or Data Saturation Falsifies Overtraining Gains
+---
 
-This lifecycle rule fails under two measurable conditions:
+## How to Prove This Explanation Wrong
 
-1. **Tiny serving traffic:** Suppose a model answers very few requests, so inference FLOPs stay far below training FLOPs. Overtraining then wastes upfront compute without paying itself back.
-2. **Data-quality saturation:** Suppose unique high-quality text runs out past 10,000 word pieces per parameter. Validation loss would then flatten, and extra training would stop closing the gap with a larger model.
+This lifetime sizing rule fails under two measurable conditions:
 
-## Pinned Source Hashes and Zero-GPU Lab Bounds Gate Every Claim
+1. **Very low live traffic:** Suppose a model answers very few real questions, so live serving math stays tiny compared to training math. Extra upfront training then wastes compute without paying itself back.
+2. **Fresh reading text runs out:** Suppose unique high-quality text runs dry past 10,000 word pieces per stored number. Test error would flatten out, and extra training would stop closing the gap with a larger model.
+
+---
+
+## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
 - **Pinned Source SHA-256:** `bdc0830fb886cb80a0cc6b76c307dfe91119daaf86c71be0a7048a01ea23cf41`
 - **Verification Lab:** `labs/lab12_beyond_chinchilla_t2_scaling.py`
-- **What the source does not prove:** The source summarizes selected sections of arXiv:2401.00448 and arXiv:2604.01411v1. It omits exact task power-law exponents and does not prove linear gains past 10,000 word pieces per parameter.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out tests complete.
+- **What the source does not prove:** The source summarizes selected sections of arXiv:2401.00448 and arXiv:2604.01411v1. It omits exact task scaling curves and does not prove steady gains past 10,000 word pieces per stored number.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human Meaning Review and external held-out tests complete.

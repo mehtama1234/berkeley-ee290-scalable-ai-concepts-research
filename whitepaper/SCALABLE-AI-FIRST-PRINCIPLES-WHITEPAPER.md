@@ -173,7 +173,7 @@ In a sparse specialist model (**Mixture-of-Experts**, MoE), each layer holds man
    *Parallel specialists wait at a shared barrier after each routing round. The single busiest specialist sets step time (**2.31×** slowdown).*
 5. **Why 5 (Fundamental Limit):** **`boundary_constraint`** (fixed chip memory) paired with **`waiting_or_movement`** (waiting behind crowded specialists and reading large notes every word).
 
-#### Shared Latent Notes Cut Storage Up to 56.89× and Bias Balancing Removes Penalty Drift
+#### Shared Compressed Notes Cut Storage Up to 56.89× and Bias Balancing Removes Penalty Drift
 
 1. **Compressed shared notes (`MLA`) and mixed layers (`Hybrid Attention`):** Compressed attention (**Multi-Head Latent Attention**, MLA) packs each word piece into one small shared vector. It rebuilds per-head values during matrix multiplication. In `lab02`, compressed notes shrink 128,000-word storage **28.4×** (`240.0 GiB → 8.44 GiB`), fitting **4** concurrent users in 40 GiB. In `lab11` (32,000-word setup), compressed notes cut storage **56.89×** (`122.0 GiB → 2.145 GiB`, `68.62 KB` per word piece). Mixing local-window and compressed layers (**Hybrid Attention**) drops 128,000-word notes to **3.05 GiB**, fitting **13** concurrent users in 40 GiB (`lab02`).
 2. **Penalty-free bias balancing:** Instead of adding a penalty to training error, the router adjusts a small per-specialist bias from recent word counts. Main language-modeling updates stay untouched. Residual objective error drops from **0.16** to **3e-6** (`lab11`) while specialist loads stay even.
@@ -186,7 +186,7 @@ In a sparse specialist model (**Mixture-of-Experts**, MoE), each layer holds man
 #### Pinned Lab Numbers (`lab02`, `lab11`)
 
 - `lab02`: 128k notes drop from **240.0 GiB** (MHA) and **30.0 GiB** (GQA-8) to **8.44 GiB** (MLA, **28.4×**) and **3.05 GiB** (Hybrid). Concurrent 128,000-word users in 40 GiB rise from **0 to 4 to 13**. A 30B-total / 3B-active specialist model cuts active math **10.0×**, keeps **55.9 GiB** weight memory, and hits a **2.31×** uneven-routing slowdown.
-- `lab11`: 32,000-word standard notes take **122.0 GiB** (`3,904.0 KB`/word piece). Compressed MLA notes drop **56.89×** to **2.145 GiB** (`68.62 KB`/word piece). Penalty-based balancing error = **0.16** vs. bias-only balancing = **3e-6**.
+- `lab11`: 32,000-word standard notes take **122.0 GiB** (`3,904.0 KB`/word piece). Compressed shared notes (`MLA`) drop **56.89×** to **2.145 GiB** (`68.62 KB`/word piece). Penalty-based balancing error = **0.16** vs. bias-only balancing = **3e-6**.
 
 ---
 
@@ -299,9 +299,9 @@ Training a smaller model on far more text lowers future serving cost. However, i
 
 ---
 
-## Synchronous Reasoning Training Leaves 80% of Chips Idle Waiting for One Slow Answer
+## Lockstep Reasoning Training Leaves 80% of Chips Idle Waiting for One Slow Answer
 
-*Plane 3 covers pass/fail test reasoning (RLVR), long-tail lengths, barrier waits vs. decoupled workers, group-compared (GRPO) zero-contrast waste, and chip leasing (`lab05`).*
+*Plane 3 covers pass/fail test reasoning (`RLVR`), long-tail lengths, barrier waits vs. decoupled workers, group-compared (`GRPO`) zero-contrast waste, and chip leasing (`lab05`).*
 
 ### Lockstep Reasoning Barriers Freeze Every Chip Until the Longest Answer Ends
 
@@ -354,7 +354,7 @@ Reasoning answers vary wildly in length. Lockstep (synchronous) training holds a
 
 ## Reading Long Prompts Inside Active Reply Pools Stalls Every User — Splitting Them Cuts Pauses 18.8×
 
-*Plane 4 covers prompt-reading vs. reply-writing clash, 400G RDMA vs. 10G Ethernet note transfer, multi-core Go routing vs. Python GIL, preemption, and shadow copies (`lab06`, `services/router-go/`).*
+*Plane 4 covers prompt-reading vs. reply-writing clash, fast direct-memory links vs. slow cables, multi-core routing vs. single-core locks, preemption, and shadow copies (`lab06`, `services/router-go/`).*
 
 ### Prompt Reading and Reply Writing Make Opposite Demands on Chip Hardware
 
@@ -365,7 +365,7 @@ Serving a language model involves two physically opposite jobs:
 
 Before any request reaches a graphics chip, a CPU **request router** parses connections, checks shared prompt prefixes, tracks streaming timing, and assigns requests.
 
-### Shared Chips Spike Word Wait to 338 ms While Single-Core Routers Starve 62.5% of GPUs
+### Shared Chips Spike Word Wait to 338 ms While Single-Core Routers Starve 62.5% of Chips
 
 1. **Sharing one chip between both jobs causes streaming freezes.** When a 320 ms prompt-reading burst shares a chip with live reply writing, active users stall. The slowest 1% wait between reply words (**p99 inter-token latency**) spikes from **18.0 ms to 338.0 ms** (`lab06`).
 2. **Splitting chips fails over slow network cables.** Moving a 16,000-word saved-note block (**4.03 GB**) across servers over **10G Ethernet** takes **3,221.2 ms**. That is over 10× slower than recomputing the 320 ms prompt locally (`lab06`).
@@ -389,7 +389,7 @@ Before any request reaches a graphics chip, a CPU **request router** parses conn
    *Python's single-core lock (GIL) serializes concurrent network parsing, prefix lookups, and scheduling onto one CPU core.*
 5. **Why 5 (Fundamental Limit):** **`waiting_or_movement`** (head-of-line queuing, network transfer, and CPU lock contention) and **`boundary_constraint`** (400G direct-memory link vs. 10G Ethernet).
 
-### 400G Split Serving Cuts Tail Wait 18.8× and Multi-Core Go Lifts Routing 2.43×
+### Fast-Link Split Serving Cuts Tail Wait 18.8× and Multi-Core Routing Lifts Rate 2.43×
 
 1. **Cable-aware split serving (Prefill-Decode disaggregation):** Over a fast direct-memory link (**400G RDMA**), sending the 4.03 GB saved-note block takes **80.5 ms**. That stays well under the 320 ms prompt read. Dedicated reply-writing chips hold the slowest 1% word wait at **18.0 ms**, an **18.8×** cut (`lab06`). When live checks detect a slow cable (`note transfer time > prompt read time`), the router automatically falls back to shared mode.
 2. **Multi-core Go request router (`services/router-go/`):** Moving routing from single-core Python to concurrent Go removes lock serialization. Throughput rises **2.43×** over single-core routing in `lab06` (>97k–100k local mock routes/sec under `go test -race`). It handles shared-prefix routing, instant lease preemption, request tracing, streaming timing, and non-blocking shadow copies.
@@ -500,7 +500,7 @@ When weights are released openly, anyone with the files can run a short fine-tun
    *Any actor with write access to the local server can overwrite or roll back both log rows and self-signed hashes.*
 5. **Why 5 (Fundamental Limit):** **`incentive_or_proxy_gap`** (surface refusals and local hashes diverge from true safety) and **`boundary_constraint`** (loss of control over open weights).
 
-#### Four External Runtime Layers Cut Bypass to 1.8% While TAR Holds 64.1% Survival at 200 Steps
+#### Four External Runtime Layers Cut Bypass to 1.8% While Hardened Weights Hold 64.1% Survival
 
 1. **Four-layer runtime safety checks (`services/guardrails/`):** Four independent layers run outside the model: input jailbreak screening, encoding normalization, document quarantine, and strict tool allowlists. Together they cut hosted bypass **20.6×**, from **37.5% down to 1.8%** (`lab08`).
 2. **Tamper-resistant open weights (`TAR`):** Training weights against unlearning holds **64.1%** safeguard survival at **200 steps** versus **3.6%** at 50 steps. This carries an explicit **10.6%** normal-task accuracy cost (`lab08`).
@@ -539,7 +539,7 @@ When weights are released openly, anyone with the files can run a short fine-tun
 ### Memory Compression, Checkable Training, and Outcome Billing Become Standard Over 3–5 Years
 
 1. **Plane 1 — Chip Math & Memory (`waiting_or_movement`):**
-   Today, an H100 chip requires **295.2 ops/byte** to stay busy, and block attention cuts main memory trips **28.6×** (`lab01`). Over the next 3–5 years, 4-bit stored weights (**FP4** / **W4A16**) become standard. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` to `73.8` word pieces). On-chip memory stacking and hardware-software block compilers shrink zero-padding waste (**43.3%** in `lab01`; **9.86%** in `lab10`).
+   Today, an H100 chip requires **295.2 math steps per byte** to stay busy, and block attention cuts main memory trips **28.6×** (`lab01`). Over the next 3–5 years, 4-bit stored weights (**FP4** / **W4A16**) become standard. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` to `73.8` word pieces). On-chip memory stacking and hardware-software block compilers shrink zero-padding waste (**43.3%** in `lab01`; **9.86%** in `lab10`).
 2. **Plane 2 — Sparse Models & Parallelism (`boundary_constraint`, `sample_support`):**
    Today, compressed saved word notes (**MLA**) cut 128,000-word chat memory **96.5%** (`240.0` to `8.44 GiB` in `lab02`). Dividing training tables across 64 chips (**FSDP**) cuts memory to **16.3 GiB/chip** (`lab03`). Serving-first sizing cuts lifetime compute **2.16×** (`lab04`). Over 2026–2031, ultra-sparse specialist routing, compressed or hybrid conversation notes, and optical server-to-server links become baseline datacenter practice.
 3. **Plane 3 — Checkable-Answer Training (`feedback_or_delay`, `waiting_or_movement`):**
@@ -555,7 +555,7 @@ When weights are released openly, anyone with the files can run a short fine-tun
 
 - **Failed retries multiplying bills (`lab07`):** Unchecked 20-step workflows fail **87.8%** of the time and replay **325,000 word pieces** of raw logs.
 - **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit reply generation leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid math circuits idle.
-- **Tail-latency timeouts (`lab06`):** Shared prompt/reply chips stall live typing at **338.0 ms**, and single-core routers starve **62.5%** of GPU capacity.
+- **Tail-latency timeouts (`lab06`):** Shared prompt/reply chips stall live typing at **338.0 ms**, and single-core routers starve **62.5%** of chip capacity.
 - **Unverified agent edits (`lab08`):** Built-in refusal fails **37.5%** of synthetic attack probes, exposing production tools to hidden document instructions.
 
 #### Four Neutral Capabilities Where Independent Platforms Beat Single-Cloud Vendors
@@ -565,15 +565,15 @@ When weights are released openly, anyone with the files can run a short fine-tun
 3. **Neutral cost-per-solved-task measurement:** Independent evaluators count every failed retry, blocked call, and replayed log against each solved task.
 4. **Hybrid multi-cloud routing:** Multi-core routers shift traffic across clouds, share note caches, and auto-collapse onto local chips over slow cables (`lab06`).
 
-#### Per-Verified-Outcome Billing Outperforms Raw Token Discounts by Over Thirty Times
+#### Per-Verified-Outcome Billing Outperforms Raw Word-Piece Discounts by Over Thirty Times
 
-Raw per-token billing rewards verbose retries. Commercial value shifts to lowering **Cost per Verified Outcome**:
+Raw per-word-piece billing rewards verbose retries. Commercial value shifts to lowering **Cost per Verified Outcome**:
 
 ```text
 Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate
 ```
 
-On the 20-step workflow in `lab07`, cutting unit token price by **20%** reduces total cost by only **1.25×**. Adding step checks (**7.24×** success gain) and log trimming (**6.5×** fewer prompt words) cuts **Cost per Verified Outcome by 40.9×** (`lab07`). Cutting retries and bloated logs outperforms raw token discounts by more than thirty times.
+On the 20-step workflow in `lab07`, cutting unit word-piece price by **20%** reduces total cost by only **1.25×**. Adding step checks (**7.24×** success gain) and log trimming (**6.5×** fewer prompt words) cuts **Cost per Verified Outcome by 40.9×** (`lab07`). Cutting retries and bloated logs outperforms raw word-piece discounts by more than thirty times.
 
 #### Five Standalone Commercial Product Wedges and One Cross-Plane Control Plane
 

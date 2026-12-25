@@ -38,26 +38,26 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ## Physical Mechanisms, Engineering Solutions, and Verified Breakpoints Across Every Plane
 
-### Fast Chips Sit 99.7% Idle Until Block-Aligned Kernels Cut Memory Trips
+### Fast Chips Sit 99.7% Idle Until Block-Aligned Math Routines Cut Memory Trips
 
-- **Plane 1 — What is physically happening:** A modern graphics chip (`GPU`) has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
-- **Why this is a problem:** Math units finish calculations hundreds of times faster than main memory delivers bytes. Serving one user loads billions of weights for a tiny bit of math. Almost all math units sit idle. Standard attention also writes a giant score table to main memory. Sparse expert layers waste math blocks on empty zero-padding.
-- **Why it is hard:** You cannot drop math steps without changing the final answer. Simple software writes every intermediate table back to slow main memory. Uneven token counts across experts also fail to match fixed hardware block sizes.
+- **Plane 1 — What is physically happening:** A modern graphics chip has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip scratch memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
+- **Why this is a problem:** Math units finish calculations hundreds of times faster than main memory delivers bytes. Serving one user loads billions of weights for a tiny bit of math. Almost all math units sit idle. Standard attention also writes a giant score table to main memory. Sparse specialist layers waste math blocks on empty zero-padding.
+- **Why it is hard:** You cannot drop math steps without changing the final answer. Simple software writes every intermediate table back to slow main memory. Uneven word-piece counts across specialist sub-models also fail to match fixed hardware block sizes.
 - **Why the solution works:**
-  1. **Block-by-block fused attention (FlashAttention):** Load small query, key, and value blocks into fast on-chip memory (`SRAM`). Track running normalization totals on chip. The full score table never touches main memory, and the math stays exact.
-  2. **Tile-aligned rounding and overlap (SonicMoE):** Round each expert's token count to match hardware block sizes. Fetch the next block of weights while computing the current block. Fewer math cycles go to zero-padding, and fewer intermediate values need storage.
+  1. **Block-by-block fused attention (FlashAttention):** Load small query, key, and value blocks into fast on-chip scratch memory. Track running normalization totals on chip. The full score table never touches main memory, and the math stays exact.
+  2. **Block-aligned rounding and overlap (SonicMoE):** Round each specialist's word-piece count to match hardware block sizes. Fetch the next block of weights while computing the current block. Fewer math cycles go to zero-padding, and fewer intermediate values need storage.
 - **Where it breaks (disproof condition):** Large batches (`M >= 1024`) already hit **100%** chip math use (`lab01`). Very short prompts already fit inside fast on-chip memory. In both cases, extra block-splitting adds code complexity with zero time saved.
 - **Verified local lab numbers (`lab01`, `lab10`):**
-  - H100 balance point (ridge point): **295.2** math operations per byte (`FLOP/byte`) (`lab01`).
+  - H100 balance point (ridge point): **295.2** math operations per byte (`lab01`).
   - Small-batch matrix multiply (`M = 1`): chip math use drops to **0.3%** (`lab01`).
   - Standard single-head attention at 32k word pieces: writes a **2.0 GiB** score table (`lab01`).
   - Block-by-block fused attention (FlashAttention): cuts main-memory byte traffic by **28.6×** (`lab01`).
-  - Sparse expert grouped matrix multiplies: waste **43.3%** of tile math (`lab01`) and **9.86%** padded word pieces (`lab10`).
-  - Tile-aligned rounding and overlap (SonicMoE): raises tile use from **90.14% to 98.46%** (`lab10`). It cuts stored intermediate values (activation memory) by **45.0%** (`lab10`) and cuts grouped math by **1.77×** (`lab01`).
+  - Sparse specialist grouped matrix multiplies: waste **43.3%** of block math (`lab01`) and **9.86%** padded word pieces (`lab10`).
+  - Block-aligned rounding and overlap (SonicMoE): raises block use from **90.14% to 98.46%** (`lab10`). It cuts stored intermediate values (activation memory) by **45.0%** (`lab10`) and cuts grouped math by **1.77×** (`lab01`).
 
 ---
 
-### Sparse Experts, Compressed History, and Cluster Links Govern Model Scale and Lifetime Cost
+### Specialist Sub-Models, Compressed Chat Notes, and Server Links Govern Model Scale and Lifetime Cost
 
 #### Compressing Saved Chat History Shrinks Memory 28.4× While Bias-Only Routing Removes Penalty Drift
 
@@ -109,18 +109,18 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Decoupled Rollouts and Mid-Difficulty Filtering Recover 80.2% Idle Reasoning Chips
+### Decoupled Practice Answers and Mid-Difficulty Filtering Recover 80.2% Idle Reasoning Chips
 
 - **Plane 3 — What is physically happening:** To improve math and code reasoning, the model writes several step-by-step answers per prompt. An automated test or math checker grades each answer as right or wrong (Reinforcement Learning with Verifiable Rewards, or `RLVR`). The update raises the odds of winning traces and lowers the odds of failing ones.
 - **Why this is a problem:** Some prompts trigger very long reasoning chains while most finish fast. In lockstep training, every chip waits for the single longest trace before updating weights. In group-comparison training (`GRPO`), if every attempt fails or succeeds together, all scores tie and yield zero learning signal.
 - **Why it is hard:** Reasoning length cannot be known before generation ends. Removing the lockstep wait lets older workers submit traces made by outdated weights, which can destabilize updates.
 - **Why the solution works:**
-  1. **Length caps and decoupled rollout workers:** Cap runaway traces and decouple answer generation from weight updates. Fast workers start the next prompt right away instead of sitting idle.
+  1. **Length caps and decoupled practice workers:** Cap runaway traces and decouple answer generation from weight updates. Fast workers start the next prompt right away instead of sitting idle.
   2. **Medium-difficulty prompt filtering and spare-chip leasing:** Route compute to prompts the model solves roughly half the time. Groups then contain both right and wrong answers. Lease idle serving chips only when live user queues are empty (`services/orchestrator/` + `services/router-go/`).
 - **Where it breaks (disproof condition):** Large version gaps in decoupled workers make traces too stale and destabilize learning. Missing or noisy checkers turn training into reward gaming (`incentive_or_proxy_gap`).
 - **Verified local lab numbers (`lab05`):**
   - Lockstep straggler wait: one **16,000**-word-piece trace against a **3,172.5**-word-piece mean leaves chips **80.2% idle** (`lab05`). Answer generation consumes **99.2%** of wall-clock step time.
-  - Capped decoupled rollouts: raises chip use to **55.3%** and speeds up each step by **3.91×** (`lab05`).
+  - Capped decoupled practice workers: raises chip use to **55.3%** and speeds up each step by **3.91×** (`lab05`).
   - Group-relative zero-signal collapse (`G = 8`): prompts with a **5%** pass rate (`p = 0.05`) produce **66.3%** all-tied groups (`lab05`).
   - Medium-difficulty selection (`p ≈ 0.45`): cuts zero-signal group waste from **66.3% to 1.0%** (`lab05`).
 
@@ -129,18 +129,18 @@ An AI text system predicts the next piece of text from the text it already read.
 ### Splitting Prompt Reading From Reply Writing Over Fast Links Cuts Tail Typing Pauses 18.8×
 
 - **Plane 4 — What is physically happening:** Live serving runs two different physical jobs. Reading a new prompt (prefill) runs heavy math across thousands of word pieces in one burst. Writing a reply (decode) outputs one word piece at a time and needs steady spacing between words (inter-token latency, or `ITL`). A router directs incoming requests to chips and streams replies back.
-- **Why this is a problem:** When prompt reading and word writing share one chip, a long prompt pauses every active user's reply. Separately, a single-threaded Python router locked by the Global Interpreter Lock (`GIL`) cannot dispatch requests fast enough. Downstream chips then sit starved of work.
+- **Why this is a problem:** When prompt reading and word writing share one chip, a long prompt pauses every active user's reply. Separately, a single-threaded Python router locked by its single-core interpreter lock (`GIL`) cannot dispatch requests fast enough. Downstream chips then sit starved of work.
 - **Why it is hard:** Splitting prompt reading and word writing across chip pools requires sending saved conversation history (`KV` cache) over the network. On slow cables, copying that history takes far longer than simply re-reading the prompt locally.
 - **Why the solution works:**
-  1. **Split pools over fast direct memory links (`400G RDMA`):** Separate prompt reading and word writing when **400G RDMA** ships saved history in tens of milliseconds. Automatically collapse back to shared mode whenever link speed drops.
-  2. **Multi-threaded Go routing (`services/router-go/`):** Replace single-threaded Python routing with Go to remove the `GIL` ceiling. Route repeated prompts to chips holding matching prefixes (radix prefix-cache affinity). Immediately reclaim leased reasoning chips when live users arrive (atomic preemption). Carry W3C `traceparent` IDs, measure real streaming timing (`SSE`, `TTFT`, `TPOT`), and mirror test traffic without blocking live replies.
+  1. **Split pools over fast direct-memory links (`400G RDMA`):** Separate prompt reading and word writing when fast 400-gigabit direct-memory links ship saved history in tens of milliseconds. Automatically collapse back to shared mode whenever link speed drops.
+  2. **Multi-threaded Go routing (`services/router-go/`):** Replace single-core Python routing with Go to remove the single-core lock ceiling. Route repeated prompts to chips holding matching prefixes (prefix-cache affinity). Immediately reclaim leased reasoning chips when live users arrive (atomic preemption). Carry standard request trace IDs, measure real streaming timing (first-word wait and per-word pace), and mirror test traffic without blocking live replies.
 - **Where it breaks (disproof condition):** Splitting pools hurts delay on tiny prompts (under **1 ms** to read). It also breaks whenever network transfer takes longer than local reading (`kv_transfer_ms > prefill_ms`), as on 10G Ethernet.
 - **Verified local lab numbers (`lab06` and `services/router-go/`):**
-  - Shared-chip stall: a **320 ms** prompt burst pushes 99th-percentile wait between words (`p99 ITL`) from **18.0 ms to 338.0 ms** (`lab06`).
-  - Split pools over **400G RDMA**: transfers 16k word pieces of saved history in **80.5 ms** (`lab06`). That cuts `p99 ITL` **18.8×** back to **18.0 ms**.
+  - Shared-chip stall: a **320 ms** prompt burst pushes slowest 1% wait between words (`p99 ITL`) from **18.0 ms to 338.0 ms** (`lab06`).
+  - Split pools over fast direct-memory links (`400G RDMA`): transfers 16k word pieces of saved history in **80.5 ms** (`lab06`). That cuts slowest 1% word wait **18.8×** back to **18.0 ms**.
   - Split pools over **10G Ethernet**: transfer takes **3,221.2 ms**, breaking the split and forcing auto-collapse (`lab06`).
-  - Single-threaded Python `GIL` router: starves downstream chips by **62.5%** (`lab06`).
-  - Multi-threaded Go router (`services/router-go/`): delivers **2.43×** higher routing rate than the `GIL` router (`lab06`). Local tests exceed **97k–100k** mock routes per second under `go test -race`.
+  - Single-core Python router (locked by `GIL`): starves downstream chips by **62.5%** (`lab06`).
+  - Multi-threaded Go router (`services/router-go/`): delivers **2.43×** higher routing rate than the single-core Python router (`lab06`). Local tests exceed **97k–100k** mock routes per second under `go test -race`.
 
 ---
 
@@ -150,10 +150,10 @@ An AI text system predicts the next piece of text from the text it already read.
 
 - **Plane 5A — What is physically happening:** An automated agent runs a chain of steps—reading files, calling tools, and editing outputs—to finish a job. Each turn passes prior context back into the model. Failed steps trigger retries or safety blocks.
 - **Why this is a problem:** Small per-step errors multiply over long chains. At 90% per-step reliability, 20 unchecked steps succeed only **12.2%** of the time ($0.9^{20}$). Pasting full raw tool logs on every turn balloons prompt length and spend. Counting only the winning attempt hides retry and blocked-attempt cost.
-- **Why it is hard:** Blindly trimming history can delete needed error messages or rules. Retrying without an objective check simply repeats guesses while burning tokens.
+- **Why it is hard:** Blindly trimming history can delete needed error messages or rules. Retrying without an objective check simply repeats guesses while burning word pieces.
 - **Why the solution works:**
   1. **Test-checked retry loops and rolling summaries:** Run a deterministic test check after each step and retry only failed steps. Compact older tool logs into short structured state summaries.
-  2. **Retry-inclusive shadow checks and rollback switches (`app/backend/shadow_evaluator.py`):** Count every retry and blocked attempt in total cost with Wilson 95% confidence intervals. Automatically recommend rollback when `TTFT`, cost multiplier, guardrail block rate, or error rate crosses its budget.
+  2. **Retry-inclusive shadow checks and rollback switches (`app/backend/shadow_evaluator.py`):** Count every retry and blocked attempt in total cost with Wilson 95% confidence intervals. Automatically recommend rollback when first-word wait, cost multiplier, safety block rate, or error rate crosses its budget.
 - **Where it breaks (disproof condition):** On single-step jobs (`T = 1`) or tasks without an objective check, retry loops add cost without reliable error detection.
 - **Verified local lab numbers (`lab07`):**
   - 20-step unchecked loop at 90% per-step reliability: **12.2%** task success and **325,000** prompt word pieces burned (`lab07`).
@@ -170,10 +170,24 @@ An AI text system predicts the next piece of text from the text it already read.
   3. **Write-once custody contracts (`services/audit_retention/custody_adapters.py`):** Enforce create-only write-once storage (`WORM` Object-Lock), key-signed envelopes (`KMS`), and tenant-scoped identity review (`OIDC`). Keep all external durability and production gates `false` until real external owner systems are connected.
 - **Where it breaks (disproof condition):** For publicly released weights, no weight-level defense gives an absolute guarantee against unlimited white-box retraining. Local self-signed logs never prove external tamper resistance.
 - **Verified local lab numbers (`lab08`):**
-  - Base refusal alone: **37.5%** average bypass rate across jailbreak, encoding, indirect `RAG` injection, and tool-misuse probes (`lab08`).
+  - Base refusal alone: **37.5%** average bypass rate across jailbreak, encoding, hidden retrieved-document instructions, and tool-misuse probes (`lab08`).
   - Four-layer runtime guardrails (`services/guardrails/`): cuts hosted bypass **20.6×**, from **37.5% to 1.8%** (`lab08`).
   - Standard open-weight refusal training (`RLHF`): drops to **3.6%** survival after **50** retraining steps (`lab08`).
   - Tamper-resistant weight training (`TAR`): preserves **64.1%** survival after **200** retraining steps, at a **10.6%** normal-task accuracy cost (`lab08`).
+
+---
+
+## 5-Whys Chain: Why Faster AI Chips Alone Never Fix End-to-End Cost or Safety
+
+1. **Why 1:** Why do organizations spend far more on AI than peak chip speed sheets predict?
+   *Because single-user reply writing uses only **0.3%** of chip math (`lab01`), while unchecked 20-step agent loops fail **87.8%** of runs (`lab07`).*
+2. **Why 2:** Why do fast math circuits sit idle while multi-step software loops burn word pieces?
+   *Chip memory wires move bytes far slower than math units multiply them, and upper software layers replay huge raw logs without checking steps.*
+3. **Why 3:** Why can engineers not simply add more servers or stronger refusal prompts?
+   *Cross-server layer splits stall chips **2.62×** (`lab03`). Single-layer refusal inside the same word predictor still fails **37.5%** of probes (`lab08`).*
+4. **Why 4:** Why do isolated single-plane fixes fail to eliminate total system waste?
+   *Speeding up raw word generation still wastes money when slow stragglers freeze training (`lab05`) or unchecked agent retries multiply errors (`lab07`).*
+5. **Why 5 (Fundamental Limits):** Every bottleneck hits six hard walls: **`waiting_or_movement`**, **`boundary_constraint`**, **`sample_support`**, **`information`**, **`feedback_or_delay`**, and **`incentive_or_proxy_gap`**.
 
 ---
 
@@ -182,9 +196,9 @@ An AI text system predicts the next piece of text from the text it already read.
 Full contradiction records live in `findings/CONTRADICTIONS-AND-GAPS.md` and `findings/BY-LIMIT.md`. Five recurring gaps appear across academic theory, research labs, and live production:
 
 1. **Peak chip math speed vs. memory-wire limit:** Spec sheets headline peak dense math speed (`TFLOPS`). Single-user word writing still sits deep in the memory-bound zone (**0.3%** chip math use at `M = 1` in `lab01`).
-2. **Active expert math vs. total chip memory:** Cutting active math **10×** with selective experts leaves all **55.9 GiB** of weights in memory. Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
+2. **Active specialist math vs. total chip memory:** Cutting active math **10×** with selective specialists leaves all **55.9 GiB** of weights in memory. Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
 3. **Training-only sizing vs. lifetime serving cost:** Training-only sizing (Chinchilla) ignores 20T serving word pieces. A smaller model trained longer cuts total lifecycle compute by **2.16×** (`lab04`).
-4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing cuts tail pauses **18.8×** over **400G RDMA**. It breaks completely over **10G Ethernet** (**3,221.2 ms** transfer in `lab06`).
+4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing cuts tail pauses **18.8×** over fast direct-memory links (`400G RDMA`). It breaks completely over **10G Ethernet** (**3,221.2 ms** transfer in `lab06`).
 5. **Model refusal and local hashes vs. system safety and external custody:** Built-in refusal fails **37.5%** of synthetic probes (`lab08`). Local self-signed hashes never replace independent write-once storage (`WORM`), real enterprise identity (`OIDC`), and owner-reviewed held-out trials.
 
 ---
@@ -194,9 +208,9 @@ Full contradiction records live in `findings/CONTRADICTIONS-AND-GAPS.md` and `fi
 Across all five planes, five hard problems remain open at the research frontier:
 
 1. **Single-user chip underuse (`Plane 1`):** Fused attention and 4-bit weights shrink traffic. Reading billions of stored numbers per word still leaves interactive serving bound by memory wires.
-2. **Total memory vs. active math in sparse models (`Plane 2`):** Selective experts cut active math per word. Yet inactive experts still fill chip memory and stay sensitive to shifting user topics.
+2. **Total memory vs. active math in sparse models (`Plane 2`):** Selective specialists cut active math per word. Yet inactive specialists still fill chip memory and stay sensitive to shifting user topics.
 3. **Policy staleness and noisy checkers (`Plane 3`):** Decoupled reasoning loops recover idle chip time. However, large version gaps destabilize updates and flawed checkers reward shortcuts.
-4. **Cable-speed thresholds for split serving (`Plane 4`):** Split serving requires fast direct memory links (`400G RDMA`). Clusters on slower links stay exposed to prompt-burst stalls.
+4. **Cable-speed thresholds for split serving (`Plane 4`):** Split serving requires fast direct-memory links (`400G RDMA`). Clusters on slower links stay exposed to prompt-burst stalls.
 5. **White-box retraining and external custody (`Plane 5`):** Tamper-resistant training slows harmful fine-tuning at a **10.6%** accuracy tax, yet no weight-only defense survives unlimited retraining. Production safety still requires independent external custody and held-out human review.
 
 ---
