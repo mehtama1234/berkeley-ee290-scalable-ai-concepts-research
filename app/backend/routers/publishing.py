@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 
 from scripts.validate_course_publishing import (
     ALL_ILLUSTRATIONS,
@@ -40,7 +40,19 @@ PLAIN_GUIDES_REL_DIR = "research/plain-guides"
 ILLUSTRATIONS_REL_DIR = "research/assets/illustrations"
 ILLUSTRATIONS_URL_PREFIX = "/publishing/assets/illustrations/"
 API_ILLUSTRATIONS_URL_PREFIX = "/api/v1/publishing/assets/illustrations/"
+FONTS_REL_DIR = "site/guide/fonts"
+FONTS_REL_PREFIX = "../site/guide/fonts/"
+FONTS_URL_PREFIX = "/publishing/assets/fonts/"
 
+EXPECTED_FONTS: tuple[str, ...] = (
+    "fraunces-latin-400-normal.woff2",
+    "fraunces-latin-400-italic.woff2",
+    "inter-tight-latin-400-normal.woff2",
+    "inter-tight-latin-500-normal.woff2",
+    "jetbrains-mono-latin-400-normal.woff2",
+    "jetbrains-mono-latin-500-normal.woff2",
+)
+ALLOWED_FONTS: frozenset[str] = frozenset(EXPECTED_FONTS)
 ALLOWED_ILLUSTRATIONS: frozenset[str] = frozenset(ALL_ILLUSTRATIONS)
 _PLAIN_GUIDE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _SLIDE_SECTION_RE = re.compile(
@@ -96,12 +108,15 @@ def _allowlisted_plain_guides() -> dict[str, Path]:
 def _render_publishing_html(
     html_path: Path,
     illustration_url_prefix: str = ILLUSTRATIONS_URL_PREFIX,
+    fonts_url_prefix: str = FONTS_URL_PREFIX,
 ) -> HTMLResponse:
-    """Read a publishing HTML file and rewrite relative illustration URLs for FastAPI serving."""
+    """Read a publishing HTML file and rewrite relative illustration and font URLs for FastAPI serving."""
     if not html_path.is_file():
         raise HTTPException(status_code=404, detail="Publishing artifact not found")
     html_text = html_path.read_text(encoding="utf-8")
-    rewritten = html_text.replace(ILLUSTRATION_REL_PREFIX, illustration_url_prefix)
+    rewritten = html_text.replace(ILLUSTRATION_REL_PREFIX, illustration_url_prefix).replace(
+        FONTS_REL_PREFIX, fonts_url_prefix
+    )
     return HTMLResponse(
         content=rewritten,
         status_code=200,
@@ -132,6 +147,21 @@ def _serve_illustration_asset(filename: str) -> FileResponse:
         path=asset_path,
         media_type="image/jpeg",
         headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+def _serve_font_asset(filename: str) -> Response:
+    """Serve an allowlisted self-hosted WOFF2 font from site/guide/fonts/."""
+    if filename not in ALLOWED_FONTS:
+        raise HTTPException(status_code=404, detail="Unknown font asset")
+    asset_path = (REPO_ROOT / FONTS_REL_DIR / filename).resolve()
+    expected_dir = (REPO_ROOT / FONTS_REL_DIR).resolve()
+    if asset_path.parent != expected_dir or not asset_path.is_file():
+        raise HTTPException(status_code=404, detail="Font asset not found")
+    return Response(
+        content=asset_path.read_bytes(),
+        media_type="font/woff2",
+        headers={"Cache-Control": "public, max-age=86400"},
     )
 
 
@@ -307,6 +337,12 @@ def api_serve_publishing_illustration(filename: str) -> FileResponse:
     return _serve_illustration_asset(filename)
 
 
+@router.get("/api/v1/publishing/assets/fonts/{filename:path}")
+def api_serve_publishing_font(filename: str) -> Response:
+    """Serve an allowlisted self-hosted WOFF2 font via the /api/v1/publishing/ prefix."""
+    return _serve_font_asset(filename)
+
+
 @router.get("/api/v1/publishing/plain-guides/{slug}")
 def api_serve_plain_guide(slug: str) -> PlainTextResponse:
     """Serve an allowlisted plain-English topic guide Markdown file by exact slug."""
@@ -362,6 +398,12 @@ def serve_publishing_startup_patent_survey() -> PlainTextResponse:
 def serve_publishing_illustration(filename: str) -> FileResponse:
     """Serve an allowlisted 2.5D JPEG illustration from research/assets/illustrations/."""
     return _serve_illustration_asset(filename)
+
+
+@router.get("/publishing/assets/fonts/{filename:path}")
+def serve_publishing_font(filename: str) -> Response:
+    """Serve an allowlisted self-hosted WOFF2 font from site/guide/fonts/."""
+    return _serve_font_asset(filename)
 
 
 @router.get("/publishing/{path:path}", include_in_schema=False)
