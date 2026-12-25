@@ -28,4 +28,4 @@ Standard dense Transformers hit two distinct architectural boundaries as model c
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If serving concurrency is locked at batch size 1 on a single memory-constrained GPU where all 30B–671B expert weights must still fit in VRAM (or spill to host RAM), MoE provides minimal latency gain over a dense model of equal memory footprint and can suffer worse tail latency from expert imbalance.
-- **Verification Lab Anchor:** `labs/lab02_moe_latent_kv_and_sparse_long_context.py` compares exact KV-cache memory growth across MHA, GQA, MLA, and Hybrid Mamba-Transformer up to 256K tokens, and models MoE active FLOPs vs. total VRAM footprint and routing-imbalance straggler slowdown.
+- **Zero-GPU Lab Anchor:** `labs/lab02_moe_latent_kv_and_sparse_long_context.py` compares exact KV-cache memory growth across MHA, GQA, MLA, and Hybrid Mamba-Transformer up to 256K tokens, and models MoE active FLOPs vs. total VRAM footprint and routing-imbalance straggler slowdown.

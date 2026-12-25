@@ -1,7 +1,7 @@
 # Why Polite Refusal Fails Under Pressure — and Why Live Safety Needs Both Outside Checks and Hardened Weights
 
 - **Pinned Source:** `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md`
-- **Pinned Source SHA-256:** `1baf4bc30abc18946ab4594c3bae188dfa990b3cc0a3f2d6aef3e73426aa1d56`
+- **Pinned Source SHA-256:** `04dd50fde53ceaaef70e11efed4aa58a73459d713cf0d7c7f43aa35ad385dd60`
 - **Verification Lab:** `labs/lab08_deployment_guardrails_and_open_weight_safety.py`
 - **Plane:** Plane 5B — Layered Safety, Hardened Weights & Records
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -63,7 +63,7 @@ Suppose built-in refusal alone blocked 100% of disguised encodings, hidden docum
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md`
-- **Pinned Source SHA-256:** `1baf4bc30abc18946ab4594c3bae188dfa990b3cc0a3f2d6aef3e73426aa1d56`
+- **Pinned Source SHA-256:** `04dd50fde53ceaaef70e11efed4aa58a73459d713cf0d7c7f43aa35ad385dd60`
 - **Verification Lab:** `labs/lab08_deployment_guardrails_and_open_weight_safety.py`
 - **What the source does not prove:** `lab08` models bypass rates and retraining decay offline. It does not run live red-team probes or cluster-scale retraining attacks.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review, live scanner audits, and external red-team checks complete.

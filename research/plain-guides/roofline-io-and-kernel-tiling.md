@@ -1,7 +1,7 @@
 # Why Fast AI Chips Spend Most of Their Time Waiting on Memory Wires, Not Doing Math
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
+- **Pinned Source SHA-256:** `a9cb358a838f9e4a335862c46d55af1be7edfb6dc19b2820f164aecae6d80928`
 - **Verification Lab:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -80,6 +80,6 @@ If splitting into small workblocks or recomputing scores still speeds up either 
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
-- **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
+- **Pinned Source SHA-256:** `a9cb358a838f9e4a335862c46d55af1be7edfb6dc19b2820f164aecae6d80928`
 - **Deterministic Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until a human completes Meaning Review and checks every claim on live hardware telemetry.
