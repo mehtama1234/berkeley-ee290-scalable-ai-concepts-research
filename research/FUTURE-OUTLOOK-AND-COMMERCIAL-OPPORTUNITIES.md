@@ -26,7 +26,7 @@ Every concept below uses everyday words first. Short technical names appear in p
 
 *All trajectories below are engineering projections derived from the six fundamental limits verified in `lab01`–`lab13`.*
 
-### 4-Bit Weights and Block-Aligned Math Routines Attack the 99.7% Single-User Memory Wall
+### Low-Precision Weights and Block-Aligned Math Routines Attack the Single-User Memory Wall
 
 **Plane 1 — Verified Baseline Today (`lab01`, `lab09`, `lab10`; limit: `waiting_or_movement`):**
 Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 math steps per byte** to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
@@ -60,7 +60,7 @@ Chip memory capacity is finite (`boundary_constraint`), and unique high-quality 
 
 ---
 
-### Asynchronous Practice Workers and Broad Domain Checkers Eliminate 80.2% Reasoning Idle Time
+### Asynchronous Practice Workers and Broad Domain Checkers Eliminate Straggler Reasoning Idle Time
 
 **Plane 3 — Verified Baseline Today (`lab05`; limits: `feedback_or_delay`, `waiting_or_movement`, `sample_support`):**
 
@@ -161,7 +161,7 @@ Large cloud providers own massive chip fleets and proprietary models. Yet indepe
 
 ---
 
-### Harness Engineering Cuts Solve Cost 40.9× and Drives the Shift to Per-Verified-Outcome Billing
+### Why Checked Multi-Step Harnesses Collapse Real Solve Cost and Shift AI to Verified-Outcome Billing
 
 Today, AI vendors charge per million word pieces (**per-token pricing**). That pricing rewards verbose retries and bloated prompts. When a model fails and loops five times, the vendor earns five times more revenue.
 

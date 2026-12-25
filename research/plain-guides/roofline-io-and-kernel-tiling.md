@@ -1,4 +1,4 @@
-# Why Fast Chips Wait on Slow Memory — And How Small On-Chip Workblocks Cut Trips 28.6x
+# Why Fast AI Chips Spend Most of Their Time Waiting on Memory Wires, Not Doing Math
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
 - **Pinned Source SHA-256:** `d4277fcdacb2621dfb2156519eac9214d63caf174b7fe3d438087fe417ad2132`
@@ -48,7 +48,7 @@ Doing fewer math steps does not speed up a job that is already waiting on memory
 
 ---
 
-## Keeping Small Workblocks Inside Fast On-Chip Memory Cuts Slow Trips 28.6x
+## Keeping Small Workblocks Inside Fast On-Chip Memory Ends Repeated Main-Memory Trips
 
 ### Three Real Changes That Keep Chip Math Circuits Fed
 

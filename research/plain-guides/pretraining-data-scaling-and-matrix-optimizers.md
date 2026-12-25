@@ -48,7 +48,7 @@ Second, high-value unique text is finite. Repeating identical web pages brings s
 
 ---
 
-## Lifetime Sizing Saves 2.16x Total Math While Balanced Grid Updates Cut Steep-Valley Error 18x
+## Lifetime Sizing Cuts Total Serving Math While Balanced Grid Updates Speed Learning in Steep Valleys
 
 ### Three Verified Levers Align Model Size, Fresh Text, and Balanced Weight Grids
 

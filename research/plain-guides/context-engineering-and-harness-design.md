@@ -1,4 +1,4 @@
-# Checking Every Step and Trimming Raw Tool Logs Cuts 20-Step Work Cost 40.9x
+# Why Cheaper Models Still Produce Higher Monthly Bills When Multi-Step Loops Retry Silently
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
 - **Pinned Source SHA-256:** `d4fa13556bc35ef927517fbec92a394b6ebf89767764566fa7fc981597bf895b`
@@ -8,7 +8,7 @@
 
 ---
 
-## Running Twenty Steps Without Checks Turns Small Mistakes Into 87.8% Failure
+## Why Small Per-Step Mistakes Compound Into Near-Total Failure Across Long Tool Chains
 
 Why does an AI helper that gets 9 out of 10 steps right still fail almost 9 out of 10 times on a 20-step job?
 
@@ -42,7 +42,7 @@ Dumping every raw error log, tool printout, and failed try into the prompt makes
 5. **Why is this a hard system limit? (Fundamental Limit: `feedback_or_delay`)**
    Waiting until the end of a 20-step chain turns small single-step error rates into steep collapse. Checking every step replaces full-job collapse with small, local retry cost.
 
-## Step Checks Lift 20-Step Success 7.24x While Trimming Logs Cuts Prompt Reading 6.5x
+## Checking Each Step Locally and Trimming Raw Tool Logs Stop Runaway Retry Bills
 
 Pinned research in `research/deep-surveys/context-engineering-and-harness-design.md` (Anthropic Mar 2026, LangChain Feb 2026, Martin Fowler Apr 2026) pairs with `labs/lab07_context_engineering_and_harness_design.py`. Together they separate two control layers:
 

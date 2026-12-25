@@ -1,4 +1,4 @@
-# Separating Long Prompt Reading From Live Reply Writing Cuts Slowest Pauses 18.8x
+# Why One Long Prompt Freezes Every Active Chat — and How Splitting Reading From Writing Ends the Stall
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
 - **Pinned Source SHA-256:** `aef21ec7cd3b83e2a3f777d03356fef833972ec289155f8e99b786e67d75d1f5`
@@ -45,7 +45,7 @@ Meanwhile, even fast AI chips can sit starved if a single-core host router falls
 5. **Why is this a physical wall? (Fundamental Limit: `waiting_or_movement`)**
    Shared reply writing waits behind reading bursts, and slow cables stall copied word notes. Fast AI chips also sit empty whenever a single-core host router jams scheduling.
 
-## Fast Links Drop Slowest Typing Wait to 18.0 ms While Multi-Core Routing Lifts Capacity 2.43x
+## Fast Links Keep Split Pools Smooth While Multi-Core Routing Stops Control-Loop Bottlenecks
 
 Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving.md` and `labs/lab06_disaggregated_inference_and_kv_serving.py` measures four serving mechanisms:
 

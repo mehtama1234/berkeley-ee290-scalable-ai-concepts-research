@@ -772,11 +772,11 @@
     .cover-stats strong {
       display: block;
       font-family: var(--font-display);
-      font-weight: 400;
-      font-size: 22px;
-      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 600;
+      font-size: 14.5px;
       color: var(--ink);
-      line-height: 1.1;
+      line-height: 1.2;
+      margin-bottom: 3px;
     }
 
     .cover-stats span {
@@ -1137,10 +1137,10 @@
               </div>
 
               <div class="cover-stats">
-                <div><strong>28.6×</strong><span>Less chip memory traffic</span></div>
-                <div><strong>96.5%</strong><span>Less saved chat memory</span></div>
-                <div><strong>18.8×</strong><span>Shorter reply pauses</span></div>
-                <div><strong>40.9×</strong><span>Lower cost per solved task</span></div>
+                <div><strong>Memory, Not Math</strong><span>Fast chips wait on slow wires</span></div>
+                <div><strong>Notes, Not Weights</strong><span>Saved chat history fills RAM first</span></div>
+                <div><strong>Split Pools, Not Bigger Chips</strong><span>Separate readers stop reply freezes</span></div>
+                <div><strong>Retries, Not Word Price</strong><span>Unchecked loops multiply real cost</span></div>
               </div>
 
               <div class="gov-banner">
@@ -1444,7 +1444,7 @@
                   </svg>
                 </div>
                 <div class="card">
-                  <h3>On-Chip Blocks and Aligned Math Cut Slow Memory Reads 28.6×</h3>
+                  <h3>Keep Score Blocks On-Chip Instead of Re-Reading Slow Main Memory</h3>
                   <p>Keep small word blocks inside fast on-chip memory (<span class="code-inline">SRAM</span>) instead of writing a 2.0 GiB score table to slow main memory (<span class="code-inline">HBM</span>). Round specialist counts to hardware block edges so chips stop multiplying zeros (<strong>1.77×</strong> math cut).</p>
                 </div>
               </div>
@@ -1502,11 +1502,11 @@
         </section>
 
         <!-- SLIDE 06: LONG-CONTEXT MEMORY WALL -->
-        <section class="slide" data-title="Why Long Chats Hit a 240 GiB Memory Wall" data-sub="Compressed notes, hybrid windows, and sparse specialists">
+        <section class="slide" data-title="Why Long Conversations Run Out of Memory Before Compute" data-sub="Compressed notes, hybrid windows, and sparse specialists">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Long-Context Memory</p>
-              <h2>Why Long Chats Hit a 240 GiB Memory Wall</h2>
+              <h2>Why Long Conversations Run Out of Memory Before Compute</h2>
             </div>
             <span class="slide-meta-pill">Chip RAM ceiling</span>
           </div>
@@ -1542,7 +1542,7 @@
                   </svg>
                 </div>
                 <div class="card card-accent">
-                  <h3>Sparse Specialists Cut Active Math 10× While Keeping All 55.9 GiB in RAM</h3>
+                  <h3>Sparse Specialists Cut Active Math While Still Holding Every Weight in RAM</h3>
                   <ul class="bullet-list">
                     <li>Runs <strong>10.0×</strong> less active math (3B of 30B numbers), yet all <strong>55.9 GiB</strong> of learned numbers stay in chip RAM.</li>
                     <li>Uneven routing slows the layer <strong>2.31×</strong>; bias-only balancing (<span class="code-inline">aux-loss-free</span>) cuts error <strong>0.16 → 3e-6</strong>.</li>
@@ -1611,7 +1611,7 @@
 
               <div style="display:flex;flex-direction:column;gap:14px;">
                 <div class="card card-accent">
-                  <h3>Sharding Drops 70B State From 1,043.1 GiB to 16.3 GiB per Chip</h3>
+                  <h3>Sharding Splits Training State Across Chips So Giant Models Fit in RAM</h3>
                   <div class="kpi-strip" style="grid-template-columns:1fr 1fr;margin-top:4px;">
                     <div class="kpi-box">
                       <div class="kpi-val" style="color:var(--danger);">1,043.1 GiB</div>
@@ -1696,15 +1696,15 @@
 
               <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="card">
-                  <h3>Training a 3B Model Longer Saves 2.16× Over a 20T-Word Lifetime</h3>
+                  <h3>Overtraining a Smaller Model Pays Back Once Serving Volume Dominates</h3>
                   <p>Training-only sizing (<span class="code-inline">Chinchilla</span>, <span class="code-inline">D/N ≈ 69.9</span> at 10B) ignores trillions of reply words. Training a smaller model longer cuts total work once serving volume dominates.</p>
                 </div>
                 <div class="card">
-                  <h3>Eight Passes Over 1T Words Yield Only 6.59T Effective Words</h3>
+                  <h3>Repeating the Same Training Text Yields Diminishing Learning per Pass</h3>
                   <p>Repeating 1T unique word pieces 8 times yields only <strong>6.59T effective pieces</strong> (<strong>0.82</strong> yield)—fresh text still governs long runs.</p>
                 </div>
                 <div class="card card-danger" style="flex:1;">
-                  <h3>Overtraining Loses Its Edge Below 0.1T Served Words</h3>
+                  <h3>When Extra Training and Checked Retries Stop Paying Back</h3>
                   <ul class="bullet-list">
                     <li><strong>Low Serving Volume:</strong> Extra training loses its edge if lifetime serving stays <span class="code-inline">&lt;= 0.1T</span> word pieces.</li>
                     <li><strong>Noisy Checkers:</strong> Checked retries (<span class="code-inline">pass@k</span>) lose their <strong>12.9×</strong> edge when retry spend outweighs checker accuracy.</li>
@@ -1723,11 +1723,11 @@
         </section>
 
         <!-- SLIDE 09: REASONING TRAINING -->
-        <section class="slide" data-title="Why Reasoning Training Leaves 80% of Chips Idle" data-sub="Length caps, separate workers, and medium-difficulty tasks">
+        <section class="slide" data-title="Why Waiting for the Slowest Answer Stalls Almost Every Other Chip" data-sub="Length caps, separate workers, and medium-difficulty tasks">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Reasoning Training</p>
-              <h2>Why Reasoning Training Leaves 80% of Chips Idle</h2>
+              <h2>Why Waiting for the Slowest Answer Stalls Almost Every Other Chip</h2>
             </div>
             <span class="slide-meta-pill">Straggler &amp; signal limits</span>
           </div>
@@ -1815,7 +1815,7 @@
               <p class="eyebrow">Live Serving</p>
               <h2>Why Reading a Long Prompt Stalls Active Chats</h2>
             </div>
-            <span class="slide-meta-pill">18.8× shorter word pauses</span>
+            <span class="slide-meta-pill">Split read &amp; write pools</span>
           </div>
           <div class="slide-body">
             <div class="cols-2">
@@ -1851,7 +1851,7 @@
                   </svg>
                 </div>
                 <div class="card card-accent">
-                  <h3>Multi-Core Go Routing Ends 62.5% Python GIL Starvation</h3>
+                  <h3>Why a Single-Thread Router Starves Idle Chips Even Under Light Load</h3>
                   <p>A single-thread Python router (<span class="code-inline">GIL</span>) starves chips by <strong>62.5%</strong>. A multi-core Go router lifts request rate <strong>2.43×</strong> and pauses background training instantly.</p>
                 </div>
               </div>
@@ -1871,11 +1871,11 @@
         </section>
 
         <!-- SLIDE 11: AGENTS & SAFETY -->
-        <section class="slide" data-title="Why Unchecked Agent Loops Cost 40.9× More" data-sub="Step checks, short summaries, and four runtime safety layers">
+        <section class="slide" data-title="Why Silent Retries Turn Cheap Models Into Expensive Monthly Bills" data-sub="Step checks, short summaries, and four runtime safety layers">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Agents &amp; Safety</p>
-              <h2>Why Unchecked Agent Loops Cost 40.9× More</h2>
+              <h2>Why Silent Retries Turn Cheap Models Into Expensive Monthly Bills</h2>
             </div>
             <span class="slide-meta-pill">Checks cut waste &amp; bypass</span>
           </div>
