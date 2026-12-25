@@ -1,7 +1,7 @@
 # Sparse Experts, Latent KV Compression, and Hybrid Layers Break Dense Memory Walls
 
 - **Pinned Source:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
-- **Pinned Source SHA-256:** `b4696491befa81d3c268eafbff297700175eb1d24f964d3a4719f1835e42d246`
+- **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
 - **Verification Lab:** `labs/lab02_moe_latent_kv_and_sparse_long_context.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -75,6 +75,6 @@ Measure token latency against a dense model of equal total memory footprint. Wit
 ## Pinned Source Hashes and Offline Memory Models Gate Every Architecture Claim
 
 - **Pinned Source Path:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
-- **Pinned Source SHA-256:** `b4696491befa81d3c268eafbff297700175eb1d24f964d3a4719f1835e42d246`
+- **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
 - **Deterministic Lab Anchor:** `labs/lab02_moe_latent_kv_and_sparse_long_context.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out serving verification are complete.
