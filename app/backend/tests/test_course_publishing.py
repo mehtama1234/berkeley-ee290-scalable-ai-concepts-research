@@ -232,8 +232,8 @@ def _make_ecosystem_illustration_img_tags() -> str:
 
 def _make_valid_ecosystem_deck_html(
     slide_count: int = 14,
-    svg_count: int = 8,
-    include_illustrations: bool = True,
+    svg_count: int = 12,
+    include_illustrations: bool = False,
 ) -> str:
     slides = "\n".join(
         f'  <section class="slide" data-slide="{i}"><h2>Ecosystem Slide {i}</h2>'
@@ -773,7 +773,7 @@ def test_ecosystem_deck_valid_synthetic_passes_and_rejects_violations(tmp_path: 
 
     bad_html = _make_valid_ecosystem_deck_html(
         slide_count=10,
-        svg_count=4,
+        svg_count=8,
         include_illustrations=False,
     )
     bad_html = bad_html.replace("claims_allowed: false", "").replace("production_authorized: false", "")
@@ -793,9 +793,7 @@ def test_ecosystem_deck_valid_synthetic_passes_and_rejects_violations(tmp_path: 
     assert any("seamless" in e for e in errors), errors
     assert any("commercial kitchen" in e for e in errors), errors
     assert any("exactly 14 slides" in e for e in errors), errors
-    assert any("at least 8 <svg> elements" in e for e in errors), errors
-    for img_name in pub_val.ECOSYSTEM_ILLUSTRATIONS:
-        assert any(img_name in e for e in errors), (img_name, errors)
+    assert any("at least 12 <svg> elements" in e for e in errors), errors
     assert any("ecosystem-landscape-deck.html" in e and "claims_allowed: false" in e for e in errors), errors
     assert any("ecosystem-landscape-deck.html" in e and "production_authorized: false" in e for e in errors), errors
     assert any("game-changer" in e for e in errors), errors

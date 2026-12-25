@@ -96,7 +96,7 @@ EXPECTED_GUIDE_DECK_SLIDES = 6
 EXPECTED_INVESTOR_DECK_SLIDES = 12
 MIN_INVESTOR_DECK_SVGS = 4
 EXPECTED_ECOSYSTEM_DECK_SLIDES = 14
-MIN_ECOSYSTEM_DECK_SVGS = 8
+MIN_ECOSYSTEM_DECK_SVGS = 12
 MAX_PROSE_SENTENCE_WORDS = 28
 
 ILLUSTRATION_REL_PREFIX = "../research/assets/illustrations/"
@@ -786,12 +786,6 @@ def validate_ecosystem_deck(repo_root: Path) -> list[str]:
             if not rel_name or ".." in Path(rel_name).parts or not candidate.is_file():
                 errors.append(
                     f"{html_label}: illustration src '{rel_src}' does not resolve to an existing file in {illustrations_dir}"
-                )
-        for expected_name in ECOSYSTEM_ILLUSTRATIONS:
-            expected_ref = f"{ILLUSTRATION_REL_PREFIX}{expected_name}"
-            if expected_ref not in html_text:
-                errors.append(
-                    f"{html_label}: missing required ecosystem illustration reference '{expected_ref}'"
                 )
         cleaned = _strip_html_style_and_script(html_text)
         if not _CLAIMS_ALLOWED_FALSE_RE.search(cleaned):
