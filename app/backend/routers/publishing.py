@@ -35,6 +35,8 @@ INVESTOR_DECK_MD_REL = f"slides/{INVESTOR_DECK_MD_NAME}"
 INVESTOR_DECK_HTML_REL = f"slides/{INVESTOR_DECK_HTML_NAME}"
 ECOSYSTEM_DECK_MD_REL = f"slides/{ECOSYSTEM_DECK_MD_NAME}"
 ECOSYSTEM_DECK_HTML_REL = f"slides/{ECOSYSTEM_DECK_HTML_NAME}"
+PLATFORM_KEYNOTE_HTML_REL = "slides/platform-keynote-deck.html"
+PLATFORM_WHITEPAPER_HTML_REL = "whitepaper/platform-architecture.html"
 SOTA_ATLAS_REL = "research/SOTA-LANDSCAPE-AND-PROBLEM-SOLUTION-ATLAS.md"
 PLAIN_GUIDES_REL_DIR = "research/plain-guides"
 ILLUSTRATIONS_REL_DIR = "research/assets/illustrations"
@@ -331,6 +333,18 @@ def api_serve_startup_patent_survey() -> PlainTextResponse:
     return _render_publishing_markdown(REPO_ROOT / STARTUP_PATENT_SURVEY_REL)
 
 
+@router.get("/api/v1/publishing/platform-keynote")
+def api_serve_platform_keynote() -> HTMLResponse:
+    """Serve the rendered platform architecture keynote deck HTML."""
+    return _render_publishing_html(REPO_ROOT / PLATFORM_KEYNOTE_HTML_REL)
+
+
+@router.get("/api/v1/publishing/platform-whitepaper")
+def api_serve_platform_whitepaper() -> HTMLResponse:
+    """Serve the rendered platform architecture and broad field trends whitepaper HTML."""
+    return _render_publishing_html(REPO_ROOT / PLATFORM_WHITEPAPER_HTML_REL)
+
+
 @router.get("/api/v1/publishing/assets/illustrations/{filename:path}")
 def api_serve_publishing_illustration(filename: str) -> FileResponse:
     """Serve an allowlisted 2.5D JPEG illustration via the /api/v1/publishing/ prefix."""
@@ -392,6 +406,18 @@ def serve_publishing_ecosystem_deck() -> HTMLResponse:
 def serve_publishing_startup_patent_survey() -> PlainTextResponse:
     """Serve the Startup Landscape and Patent White-Space Survey Markdown."""
     return _render_publishing_markdown(REPO_ROOT / STARTUP_PATENT_SURVEY_REL)
+
+
+@router.get("/publishing/platform-keynote")
+def serve_publishing_platform_keynote() -> HTMLResponse:
+    """Serve the rendered platform architecture keynote deck HTML."""
+    return _render_publishing_html(REPO_ROOT / PLATFORM_KEYNOTE_HTML_REL)
+
+
+@router.get("/publishing/platform-whitepaper")
+def serve_publishing_platform_whitepaper() -> HTMLResponse:
+    """Serve the rendered platform architecture and broad field trends whitepaper HTML."""
+    return _render_publishing_html(REPO_ROOT / PLATFORM_WHITEPAPER_HTML_REL)
 
 
 @router.get("/publishing/assets/illustrations/{filename:path}")
