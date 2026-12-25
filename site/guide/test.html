@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet 05 · Test · AetherStack North Star Course Guide</title>
+<title>Verification &amp; Disproof Tests · AetherStack North Star</title>
 <meta name="description" content="Verification checklist and measurable disproof tests for AetherStack North Star.">
-<meta name="theme-color" content="#3a2e26">
+<meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/guide-tokens.css">
 <link rel="stylesheet" href="kit/guide-platform.css">
+<style>
+  :root[data-theme="light"]{
+    --guide-page:#f6f1e7;
+    --guide-paper:#fbf8f2;
+    --guide-sand:#ede4d5;
+    --guide-line:#dfd4c2;
+    --guide-ink:#241b15;
+    --guide-muted:#4a3a2e;
+    --guide-espresso:#241b15;
+    --guide-rust:#9b4019;
+  }
+  .hd.dk,.ft.dk{background:#241b15}
+  .card h3{line-height:1.28}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,7 +37,7 @@
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav aria-label="Primary">
       <ul class="nav" id="nav">
-        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html" aria-current="page">Test</a></li>
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html" aria-current="page">Test</a></li>
         <li><a href="../studio.html">Studio ↗</a></li>
         <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
       </ul>
@@ -34,35 +48,35 @@
 
 <section class="sec" aria-labelledby="h1-test">
   <div class="wrap">
-    <p class="eyebrow">Sheet 05 · Verification &amp; Disproof Test · AetherStack North Star</p>
-    <h1 id="h1-test">Test every claim and <em>try to prove AetherStack North Star wrong</em></h1>
+    <p class="eyebrow">Verification &amp; Disproof Checklist</p>
+    <h1 id="h1-test">Try to break every claim with <em>hands-on checks and hard stop rules</em></h1>
     <p class="lead">Five hands-on checks for any reader or reviewer, paired with exact measurable stop conditions that halt rollout.</p>
 
     <div class="card focus" style="margin:20px 0">
       <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="eyebrow">Primary Disproof Test</span></div>
-      <h3>What would prove AetherStack North Star wrong</h3>
-      <p style="font-size:17px;line-height:1.6;color:var(--guide-ink)">This design fails if a permissioned held-out coding workload does not lower total cost per accepted patch, if slow 10G links negate split-pool serving gains, or if safety checks miss red-team prompt attacks.</p>
+      <h3>Exact conditions that prove AetherStack North Star wrong</h3>
+      <p style="font-size:17px;line-height:1.6;color:var(--guide-ink)">This design fails if a held-out coding workload does not lower total cost per accepted patch. It also fails if slow 10G links erase split-pool gains or if safety checks miss red-team attacks.</p>
       <p class="mono" style="font-size:12.5px;margin-top:8px">Governance gate active: review_status: draft_awaiting_meaning_review · claims_allowed: false · production_authorized: false</p>
     </div>
 
     <div class="grid g2" style="margin:22px 0" id="test-tasks">
-      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T1" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T1 · Verification Step</p><h3>Plain-Language Clarity Check</h3><p>Read the Whitepaper and 12 plain guides and confirm every idea makes sense without prior chip background or analogies.</p></div></label>
-      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T2" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T2 · Verification Step</p><h3>Before-and-After Lab Audit</h3><p>Run python3 labs/run_all_labs.py locally and match all 13 deterministic lab outputs against the Evidence sheet.</p></div></label>
-      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T3" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T3 · Verification Step</p><h3>Source Fingerprint Check</h3><p>Confirm all 12 source surveys on the Evidence sheet list a real local path and exact SHA-256 file fingerprint.</p></div></label>
-      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T4" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T4 · Verification Step</p><h3>Human Review Gate Test</h3><p>Open the Review Queue, mark one draft item (Accept, Revise, or Reject), and export the signed review record.</p></div></label>
-      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T5" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">T5 · Verification Step</p><h3>Stop-Rule &amp; Cutover Audit</h3><p>Run python3 scripts/preflight_production_cutover.py and confirm all 6 repo checks pass while external gates stay false.</p></div></label>
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T1" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">Clarity Audit</p><h3>Verify every claim reads clearly in plain words</h3><p>Read the Whitepaper and plain guides to confirm every mechanism makes sense without prior chip background or analogies.</p></div></label>
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T2" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">Reproducibility Audit</p><h3>Run offline Python tests and match every ratio</h3><p>Run python3 labs/run_all_labs.py locally and match every deterministic output against the Evidence page.</p></div></label>
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T3" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">Provenance Audit</p><h3>Confirm every source pins a real SHA-256 hash</h3><p>Check that every primary source row on the Evidence page lists a real local path and exact SHA-256 fingerprint.</p></div></label>
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T4" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">Governance Audit</p><h3>Record a human decision in the Review Queue</h3><p>Open the Review Queue, mark one draft item (Accept, Revise, or Reject), and export the signed review record.</p></div></label>
+      <label class="card" style="cursor:pointer;flex-direction:row;align-items:flex-start;gap:12px"><input type="checkbox" data-task="T5" style="width:20px;height:20px;margin-top:3px;flex-shrink:0"><div><p class="eyebrow">Cutover Audit</p><h3>Confirm preflight checks pass while external gates hold</h3><p>Run python3 scripts/preflight_production_cutover.py and confirm local checks pass while production_authorized stays false.</p></div></label>
     </div>
 
-    <p class="eyebrow" style="margin-top:32px">Measured Proof by Service</p>
-    <h2 style="margin:6px 0 14px">What each deployed service must deliver <em>to stay valid</em></h2>
+    <p class="eyebrow" style="margin-top:32px">Service-Level Proof &amp; Halt Triggers</p>
+    <h2 style="margin:6px 0 14px">Every deployed service must pass its <em>measured proof and stop rule</em></h2>
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>Service</th><th>Plain-English Role</th><th>Verified Proof &amp; Stop Condition</th></tr></thead>
         <tbody>
-          <tr><td><strong>1. Control Plane (FastAPI)</strong></td><td>Stores tenant budgets, policy comparisons, and append-only audit chains.</td><td>78 OpenAPI paths validated; blocks promotion whenever human sign-off or SHA-256 pin is missing.</td></tr>
-          <tr><td><strong>2. Serving Router (Go Proxy)</strong></td><td>Splits prompt reading from word writing and drains active chats via /readyz.</td><td>18.8x lower slowest-1% token pause over 400G links (lab06); stops if 10G links reverse the speedup.</td></tr>
-          <tr><td><strong>3. Task Orchestrator</strong></td><td>Runs automated step checks, retries failures locally, and trims raw logs.</td><td>Lifts 20-step pass rate from 12.2% to 88.0% and cuts solve cost 40.9x (lab07); stops if retries raise total cost.</td></tr>
-          <tr><td><strong>4. Safety Sidecar</strong></td><td>Screens incoming prompts and outgoing tool calls before execution.</td><td>Cuts synthetic attack bypass 20.6x from 37.5% to 1.8% (lab08); halts traffic if closed-loop red-team checks fail.</td></tr>
+          <tr><td><strong>Control Plane (FastAPI)</strong></td><td>Stores tenant budgets, policy comparisons, and append-only audit chains.</td><td>78 OpenAPI paths validated; blocks promotion whenever human sign-off or SHA-256 pin is missing.</td></tr>
+          <tr><td><strong>Serving Router (Go Proxy)</strong></td><td>Splits prompt reading from word writing and drains active chats via /readyz.</td><td>18.8x lower slowest-1% token pause over 400G links (lab06); stops if 10G links reverse the speedup.</td></tr>
+          <tr><td><strong>Task Orchestrator</strong></td><td>Runs automated step checks, retries failures locally, and trims raw logs.</td><td>Lifts 20-step pass rate from 12.2% to 88.0% and cuts solve cost 40.9x (lab07); stops if retries raise total cost.</td></tr>
+          <tr><td><strong>Safety Sidecar</strong></td><td>Screens incoming prompts and outgoing tool calls before execution.</td><td>Cuts synthetic attack bypass 20.6x from 37.5% to 1.8% (lab08); halts traffic if closed-loop red-team checks fail.</td></tr>
         </tbody>
       </table>
     </div>
@@ -73,10 +87,10 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Plain-Language Architecture Guide</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and service description is built directly from verified local files in <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human Meaning Review.</p>
+      <p class="eyebrow">AetherStack North Star · Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and service description is built directly from verified local files. Drafts remain <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human Meaning Review.</p>
     </div>
-    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>
 </footer>
 <script src="kit/guide-platform.js" defer></script>

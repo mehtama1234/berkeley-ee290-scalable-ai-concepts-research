@@ -1,4 +1,4 @@
-# Plain Guide 09: Teaching Models to Reason with Pass/Fail Tests (RLVR & GRPO)
+# Length-Capped Async Rollouts and Mid-Difficulty Filtering Recover 80.2% Idle Reasoning Chips
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
 - **Pinned Source SHA-256:** `69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d`
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. The Plain Question
+## Lockstep Reasoning Batches Leave Training Clusters Idle Waiting on One Slow Answer
 
 Why does teaching an AI model to solve hard math and coding problems leave most graphics chips sitting idle?
 
@@ -16,7 +16,7 @@ Pre-training teaches a model to predict the next word piece across web text, cod
 
 On every training step, the system writes a group of long practice answers word by word before grading them. Writing one word at a time is slow, and a few answers run far longer than the rest. Every chip in the cluster sits idle waiting for that single slowest answer.
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Training Terms Anchor Pass/Fail Reasoning Loops
 
 | Everyday Words | Technical Term | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -28,7 +28,7 @@ On every training step, the system writes a group of long practice answers word 
 | Zero-contrast group | Zero-advantage batch | A group of $G$ attempts where all pass or all fail, leaving zero score difference to learn from. |
 | Automated grader | Verifier ($r(x, y_i) \in \{0, 1\}$) | Deterministic software (code tests, math checkers, or GUI sandboxes) that grades the final answer. |
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Idle Chips and Zero-Signal Groups to Delayed End-of-Answer Grading
 
 1. **Why is reasoning post-training dominated by reply generation instead of weight-update math?**
    Because each step generates $G$ long replies (often 4,000 to 32,000 word pieces) one token at a time, which is memory-bandwidth-bound.
@@ -41,7 +41,7 @@ On every training step, the system writes a group of long practice answers word 
 5. **Why is this a fundamental constraint? (Fundamental Limit: `feedback_or_delay`)**
    Delayed end-of-trajectory grading couples slow token-by-token generation to sparse final scores. Discovering rare correct chains requires heavy sampling, echoing AlphaGo's Move 37 rated 1-in-10,000 by the base policy (`lecture14.txt`).
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Length Caps Deliver a 3.91x Step Speedup While Difficulty Filtering Cuts Group Waste to 1.0%
 
 Evidence in `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md` and `labs/lab05_posttraining_rlvr_and_reasoning_inference.py` shows where time goes and what removes the stall:
 
@@ -58,17 +58,17 @@ Evidence in `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
 | Mid-difficulty prompt filtering | Zero-advantage waste drops from **66.3%** ($p=0.05$) to **1.0%** ($p=0.45$) (`lab05`). | Requires continuous difficulty tracking as the model improves. |
 | Programmatic sandbox verifiers | Raises OSWorld score from **11.1 to 47.4** (`05-nemotron-nemo-rl-posttraining.md`). | Domains without fast, cheat-proof checkers fall back to noisy preference proxies. |
 
-## 5. What Would Disprove This (Falsification Test)
+## Uniform Short Rollouts or Missing Verifiers Falsify the Straggler-Dominated Model
 
 This diagnosis fails under two concrete conditions:
 
 1. **Zero length variance and equal speed:** Suppose every rollout has the same short length and decode matches training prefill speed. Rollout generation would then stop dominating wall-clock RL step time.
 2. **Non-verifiable tasks:** If a task lacks a fast deterministic checker, RLVR cannot run directly without reintroducing a learned reward proxy that models can game.
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Fixed-Speed Timing Models Gate Every RLVR Claim
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
 - **Pinned Source SHA-256:** `69de355e12dc3ca2a2dcce8a5ce42d666bfbbf9605bc5b6fd645371ca36fa83d`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **What the source does not prove:** `lab05` is a deterministic Zero-GPU timing model with fixed decode (60 tok/s) and update (12,000 tok/s) speeds. It is not a live cluster trace.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false` remain false until human review and external held-out benchmarks complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out benchmarks complete.

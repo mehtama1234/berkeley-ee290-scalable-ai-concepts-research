@@ -1,4 +1,4 @@
-# Plain Guide: Hardware Speed Ceilings, Memory Tiling, and Expert Alignment
+# Off-Chip Memory Bandwidth Caps Real GPU Speed Until Block Tiling Cuts Data Movement 28.6x
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
 - **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Fast AI Chips Sit 65% to 80% Idle Waiting for Bytes From Main Memory
 
 Why does a fast AI chip sit idle for 65% to 80% of the time during real model runs?
 
@@ -19,7 +19,7 @@ Cutting the total number of math steps does not speed up a program that is alrea
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Silicon Terms Anchor Roofline Math and On-Chip Tiling
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -33,7 +33,7 @@ Cutting the total number of math steps does not speed up a program that is alrea
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Low GPU Utilization to Off-Chip Memory Movement
 
 1. **Why do real AI models often use only 20% to 35% of a GPU's peak math speed?**
    Many operations perform too few math steps for every byte they read from and write to main chip memory (HBM).
@@ -48,15 +48,15 @@ Cutting the total number of math steps does not speed up a program that is alrea
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## FlashAttention Cuts Memory Traffic 28.6x While Tile-Aligned MoE Kernels Cut Padding Waste 1.77x
 
-### Verified Mechanisms
+### Three Verified Hardware-Aware Mechanisms Keep Tensor Cores Fed
 
 - **Roofline Sizing:** On an H100 GPU modeled in `labs/lab01_roofline_io_and_kernel_tiling.py`, the hardware ridge point is **295.2 math steps per byte**. A 16-bit matrix multiply (BF16 GEMM) at batch size 1 reaches only **0.3%** of peak speed. Raising batch size to 1,024 reaches **100.0%** because each weight load serves many outputs.
 - **On-Chip Block Attention (FlashAttention):** The kernel never writes the $L \times L$ attention score table to main memory. Instead, it splits inputs into small blocks inside fast on-chip memory (SRAM). It tracks running row maximums and sums (online softmax) and recomputes scores during the backward pass. Main memory traffic drops from $O(L^2)$ to $O(L^2 d / M_{\text{SRAM}})$ with exact numerical match. In `labs/lab01_roofline_io_and_kernel_tiling.py`, this cuts main memory traffic by **28.6x** at 32,768 tokens.
 - **SonicMoE IO Overlap and Tile Rounding:** Sparse Mixture-of-Experts (MoE) layers need both memory overlap and block-aligned routing. SonicMoE overlaps main memory reads with math and minimizes saved backward activations. It also rounds routed token counts to hardware block boundaries. On H100 GPUs for a 7B MoE, it cuts activation memory by **45%**. It also reaches **1.86x** compute throughput over ScatterMoE's BF16 kernel. On 64 H100s, it trains **213B tokens/day**, matching ScatterMoE's **225B tokens/day** on 96 H100s. On Blackwell GPUs, it adds **25% forward** and **15% backward** speedups over DeepGEMM. Under high sparsity, token rounding adds **1.16x** extra kernel speedup. In `labs/lab01_roofline_io_and_kernel_tiling.py`, naive padding wastes **43.3%** of compute. Tile-aware rounding cuts that compute by **1.77x**.
 
-### Engineering Tradeoff Table
+### Each Silicon Optimization Trades Extra Recomputation or Custom Kernels Against Memory Waits
 
 | Mechanism | Primary Measurable Gain | Concrete Cost or Failure Mode |
 | :--- | :--- | :--- |
@@ -66,18 +66,18 @@ Cutting the total number of math steps does not speed up a program that is alrea
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Compute-Bound Dense Multiplies or Equal-Speed Memory Falsify Tiling Speedups
 
 Measure wall-clock runtime on two controlled cases:
 
-1. Run a large dense matrix multiply with dimensions $M, N, K \ge 4096$, where math per byte already sits far above the ridge point ($I \gg I^*$).
+1. Run a large dense matrix multiply with $M, N, K \ge 4096$, where math per byte already sits far above the ridge point ($I \gg I^*$).
 2. Simulate or run hardware where off-chip main memory bandwidth matches on-chip SRAM bandwidth.
 
 If fusing operations, tiling in SRAM, or recomputing scores still cuts wall-clock runtime in either case, the movement-wall explanation is wrong. Under those conditions, tiling and recomputation should add math overhead with negligible wall-clock gain.
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Offline Roofline Models Gate Every Hardware Claim
 
 - **Pinned Source Path:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
 - **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`

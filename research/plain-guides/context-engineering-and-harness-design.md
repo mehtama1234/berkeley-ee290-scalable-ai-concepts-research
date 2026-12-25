@@ -1,4 +1,4 @@
-# Plain Guide 11: Catching Mistakes Early and Trimming Logs (Context & Harness Design)
+# Step-Level Verification and Log Trimming Cut 20-Step Agent Solve Cost by 40.9x
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
 - **Pinned Source SHA-256:** `d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92`
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. The Plain Question
+## Unchecked 20-Step Agent Runs Multiply Small Errors Into 87.8% Failure
 
 Why does an AI agent that gets 9 out of 10 steps right still fail almost 9 out of 10 times on a 20-step job?
 
@@ -16,7 +16,7 @@ When an AI agent runs 20 actions in a row without checking its work, every singl
 
 Dumping every raw error log, tool output, and failed attempt into the model's input prompt makes the problem worse. Key instructions get buried inside growing text while every turn pays to re-read hundreds of thousands of noisy word pieces.
 
-## 2. Everyday Words Before Technical Names
+## Six Everyday Control Concepts Separate Context Curation From Verification Harnesses
 
 | Everyday Words | Technical Term | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Dumping every raw error log, tool output, and failed attempt into the model's in
 | Signal buried in noise | Context coherence decay | Loss of instruction adherence when raw logs and failed attempts dilute relevant rules in a long prompt. |
 | Local error fix | Bounded step retry | Re-running only the failed step up to $r$ times after a deterministic verifier catches the error. |
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Exponential Agent Failure to Delayed Feedback
 
 1. **Why do long automated agent workflows fail even when the underlying model is strong on single turns?**
    Because without step-level checks, independent step errors multiply exponentially: $P_{\text{open-loop}}(T) = p^T$, so $0.90^{20} \approx 12.2\%$.
@@ -40,9 +40,9 @@ Dumping every raw error log, tool output, and failed attempt into the model's in
 5. **Why is this a fundamental constraint? (Fundamental Limit: `feedback_or_delay`)**
    Delaying error detection until the end of a $T$-step chain turns small single-step error rates into exponential failure. Closing the feedback loop at every step converts exponential collapse into bounded local retry cost.
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Verified Harnesses Lift 20-Step Success 7.24x While Compaction Cuts Prompt Tokens 6.5x
 
-Pinned research in `research/deep-surveys/context-engineering-and-harness-design.md` (Anthropic Mar 2026, LangChain Feb 2026, Martin Fowler Apr 2026) and `labs/lab07_context_engineering_and_harness_design.py` separates two control layers:
+Pinned research in `research/deep-surveys/context-engineering-and-harness-design.md` (Anthropic Mar 2026, LangChain Feb 2026, Martin Fowler Apr 2026) pairs with `labs/lab07_context_engineering_and_harness_design.py`. Together they separate two control layers:
 
 - **Context engineering (curated working set):** Send only active rules, grounded snippets, compacted state summaries, and narrow tool schemas. Cache stable prefixes to keep prompt-reading latency low.
 - **Harness engineering (outer deterministic loop):** Run sandboxes, type/schema/unit-test checks, state checkpoints, and traces after every step. Task-specific harnesses beat generic wrappers using the exact same weights.
@@ -55,17 +55,17 @@ Pinned research in `research/deep-surveys/context-engineering-and-harness-design
 | Verified harness + compacted state | **88.0%** (**7.24x** gain) | **50,000** tokens (**6.5x** cut) | **40.9x** lower token cost | Adds verifier latency and engineering effort per task type. |
 | Generic wrapper + 1M raw dump | Low (silent early errors) | Grows every turn | High wasted prefill | Easy to wire up, but suffers coherence decay and runaway retries. |
 
-## 5. What Would Disprove This (Falsification Test)
+## Single-Turn Jobs or Noisy Checkers Falsify Harness Payoff
 
 Two measurable cases show where a verification harness stops paying off:
 
 1. **Single-turn tasks ($T = 1$):** One-step jobs have no sequential error compounding. Extra harness checks then add latency and token cost without stopping cascades.
 2. **Noisy or broken verifiers:** Suppose the checker misses real errors or rejects valid steps. Local retries then burn tokens and time without raising task completion.
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Offline Simulation Bounds Gate Every Claim
 
 - **Pinned Source:** `research/deep-surveys/context-engineering-and-harness-design.md`
 - **Pinned Source SHA-256:** `d874ea5fff95e7cfe736346d542291f781910c56b87833aff543077033e94d92`
 - **Verification Lab:** `labs/lab07_context_engineering_and_harness_design.py`
 - **What the source does not prove:** `lab07` models fixed step reliability ($p = 0.90$) and verifier recall ($v = 0.95$) offline. It is not a live multi-hour codebase run.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false` remain false until human review and external held-out agent tests complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out agent tests complete.

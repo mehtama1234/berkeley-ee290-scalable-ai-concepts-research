@@ -1,10 +1,10 @@
-# Scalable AI Systems: Plain-Language Research & Problem-Solution Atlas
+# Every AI Bottleneck Traces to Six Physical Limits Across Five Engineering Planes
 
-> **Evidence and governance boundary:** Every topic, equation, and number below is pinned to local files in this repository. Those files are `research/deep-surveys/`, `mml/`, `labs/lab01`–`lab13`, `site/unit-1.html`–`unit-8.html`, and `data/exports/lab-verification-results.json`. All 12 plain-language concept packets (`mml/`) remain `draft_awaiting_meaning_review` with `claims_allowed: false`. All lab numbers come from fixed-input Zero-GPU math scripts, not live multi-server runs. All external identity, data-rights, custody, held-out test, and production approval gates remain `false`.
+> **Evidence and governance boundary:** Every topic, equation, and number below is pinned to local files in this repository. Those files are `research/deep-surveys/`, `mml/`, `labs/lab01`–`lab13`, `site/unit-1.html`–`unit-8.html`, and `data/exports/lab-verification-results.json`. All 12 plain-language concept packets (`mml/`) remain `draft_awaiting_meaning_review` with `claims_allowed: false`. All lab numbers come from fixed-input Zero-GPU math scripts, not live multi-server runs. All external identity, data-rights, custody, held-out test, and production approval gates remain `false` (`production_authorized: false`).
 
 ---
 
-## Start Here: How an AI Text System Works (No Background Needed)
+## Four Physical Facts Explain Why Fast AI Chips Still Stall
 
 An AI text system predicts the next piece of text from the text it already read. Four plain physical facts explain almost every problem in this field.
 
@@ -21,7 +21,7 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-## 1. Master Map: 5 Planes, 8 Course Units, 12 Surveys, 13 Verified Labs
+## Five Engineering Planes, Eight Course Units, and Thirteen Verified Labs Map the Entire Stack
 
 | Plane | Illustrated Course Unit | Core Question ("Why?") | Plain-Language Topics (Engineering Names) | Fundamental Limit | Pinned Surveys (`sha256` prefix) & Labs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -36,11 +36,11 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-## 2. Plane-by-Plane Breakdown: Mechanism, Problem, Difficulty, Solution, Breakpoint & Lab Numbers
+## Physical Mechanisms, Engineering Solutions, and Verified Breakpoints Across Every Plane
 
-### Plane 1 — Chip Memory Movement & Block-by-Block Math (Silicon-Aware Runtime & Kernel Tiling)
+### Fast Chips Sit 99.7% Idle Until Block-Aligned Kernels Cut Memory Trips
 
-- **What is physically happening:** A modern graphics chip (`GPU`) has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
+- **Plane 1 — What is physically happening:** A modern graphics chip (`GPU`) has two main memory levels. Main chip memory (High-Bandwidth Memory, or `HBM`) is large but slower to read. Tiny on-chip memory (`SRAM`) sits beside the math units and feeds them fast. Every step loads numbers from main memory, computes, and writes results back.
 - **Why this is a problem:** Math units finish calculations hundreds of times faster than main memory delivers bytes. Serving one user loads billions of weights for a tiny bit of math. Almost all math units sit idle. Standard attention also writes a giant score table to main memory. Sparse expert layers waste math blocks on empty zero-padding.
 - **Why it is hard:** You cannot drop math steps without changing the final answer. Simple software writes every intermediate table back to slow main memory. Uneven token counts across experts also fail to match fixed hardware block sizes.
 - **Why the solution works:**
@@ -57,11 +57,11 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Plane 2 — Memory-Bounded Sparse Models, Multi-Machine Training & Scaling Economics
+### Sparse Experts, Compressed History, and Cluster Links Govern Model Scale and Lifetime Cost
 
-#### Plane 2A — Shrinking Saved History & Using Selective Sub-Networks (Sparse Architecture)
+#### Compressing Saved Chat History Shrinks Memory 28.4× While Bias-Only Routing Removes Penalty Drift
 
-- **What is physically happening:** While writing a reply, the model stores a numeric summary for every earlier word piece (the `KV` cache). That avoids re-reading the whole chat on every new word. In selective-expert models (Mixture of Experts, or `MoE`), a router sends each word piece to only a few sub-networks.
+- **Plane 2A — What is physically happening:** While writing a reply, the model stores a numeric summary for every earlier word piece (the `KV` cache). That avoids re-reading the whole chat on every new word. In selective-expert models (Mixture of Experts, or `MoE`), a router sends each word piece to only a few sub-networks.
 - **Why this is a problem:** On long chats, saved history grows with length and fills chip memory faster than weights. Selective-expert models still hold every expert's weights in chip memory. If too many words route to one expert, other workers wait for that slow expert.
 - **Why it is hard:** Deleting old history loses facts from earlier in the prompt. Adding penalty terms to force even expert usage fights the main text-prediction goal and leaves leftover error.
 - **Why the solution works:**
@@ -75,9 +75,9 @@ An AI text system predicts the next piece of text from the text it already read.
   - Selective experts (`MoE`, 30B total / 3B active): cuts active math **10.0×** (`lab02`). All **55.9 GiB** of weights stay in chip memory, and skewed routing causes a **2.31×** slow-worker wait (`lab02`).
   - Bias-only load balancing (auxiliary-loss-free): cuts leftover objective error from **0.16** to **3e-6** (`lab11`).
 
-#### Plane 2B — Splitting Training Across Many Chips & Network Links (5D Parallelism)
+#### Matching Multi-Machine Splits to Physical Cable Speed Stops Cross-Server Stalls
 
-- **What is physically happening:** Training stores weights, gradients, and optimizer running states—far more bytes than one chip holds. Teams split work across five axes. They copy the model across data (`DP`), split stored state across chips (`FSDP`/`ZeRO`), slice single layers (`TP`), chain layers in stages (`PP`), and place experts on separate chips (`EP`).
+- **Plane 2B — What is physically happening:** Training stores weights, gradients, and optimizer running states—far more bytes than one chip holds. Teams split work across five axes. They copy the model across data (`DP`), split stored state (`FSDP`/`ZeRO`), and slice single layers (`TP`). They also chain layers in stages (`PP`) and place experts on separate chips (`EP`).
 - **Why this is a problem:** Splitting one layer across separate servers forces chips to send partial sums over cables on every layer. When sending takes longer than math, adding machines slows training down. Stage-by-stage pipelines also leave chips idle at batch start and end (pipeline bubbles).
 - **Why it is hard:** Direct links inside one server (`NVLink`) move bytes far faster than cables between servers (`InfiniBand`). Every split lowers memory per chip but adds waiting time or cable traffic.
 - **Why the solution works:** Match each split to physical cable speed. Keep layer-width splitting (`TP`) strictly inside one server over direct links (`NVLink`). Split fixed training state across many chips (`FSDP`) to stay under chip memory limits. Feed many small sub-batches (microbatches) into stage pipelines (`PP`) to shrink idle gaps.
@@ -88,9 +88,9 @@ An AI text system predicts the next piece of text from the text it already read.
   - 8-way layer-width split (`TP`) over server cables (`InfiniBand`): **18.79 ms** sending vs. **7.17 ms** math (**2.62×** stall ratio) (`lab03`). Direct intra-server links (`NVLink`) take **2.09 ms**.
   - 8-stage pipeline (`PP = 8`): small sub-batches (`M = 8`) waste **46.7%** of time in idle gaps (`lab03`). Raising to `M = 64` shrinks idle gaps to **9.9%**.
 
-#### Plane 2C — Choosing Model Size, Training Length, Data Freshness & Update Rules
+#### Training Smaller Models Longer and Equalizing Matrix Updates Cuts Lifetime Compute by 2.16×
 
-- **What is physically happening:** Teams pick a model size, a training word-piece count, a pass count over text (epochs), and a weight update rule. After training, the model may serve trillions of word pieces. Teams can also compress stored weights to 4 bits (`W4A16`) or run checked retries (`pass@k`).
+- **Plane 2C — What is physically happening:** Teams pick a model size, a training word-piece count, a pass count over text (epochs), and a weight update rule. After training, the model may serve trillions of word pieces. Teams can also compress stored weights to 4 bits (`W4A16`) or run checked retries (`pass@k`).
 - **Why this is a problem:** Sizing a model only to minimize training math (Chinchilla balance) creates a costly model for daily serving. Repeating the same text across many passes yields shrinking gains. Plain per-number update rules stall along flat directions in weight space.
 - **Why it is hard:** Total lifetime cost depends on future user traffic, not just training math. Fresh high-quality text is finite. Checking multiple answers only pays off when the checker reliably separates right from wrong.
 - **Why the solution works:**
@@ -109,9 +109,9 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Plane 3 — Teaching Models to Reason From Checked Answers (Asynchronous RLVR)
+### Decoupled Rollouts and Mid-Difficulty Filtering Recover 80.2% Idle Reasoning Chips
 
-- **What is physically happening:** To improve math and code reasoning, the model writes several step-by-step answers per prompt. An automated test or math checker grades each answer as right or wrong (Reinforcement Learning with Verifiable Rewards, or `RLVR`). The update raises the odds of winning traces and lowers the odds of failing ones.
+- **Plane 3 — What is physically happening:** To improve math and code reasoning, the model writes several step-by-step answers per prompt. An automated test or math checker grades each answer as right or wrong (Reinforcement Learning with Verifiable Rewards, or `RLVR`). The update raises the odds of winning traces and lowers the odds of failing ones.
 - **Why this is a problem:** Some prompts trigger very long reasoning chains while most finish fast. In lockstep training, every chip waits for the single longest trace before updating weights. In group-comparison training (`GRPO`), if every attempt fails or succeeds together, all scores tie and yield zero learning signal.
 - **Why it is hard:** Reasoning length cannot be known before generation ends. Removing the lockstep wait lets older workers submit traces made by outdated weights, which can destabilize updates.
 - **Why the solution works:**
@@ -126,13 +126,13 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Plane 4 — Separating Prompt Reading From Word Writing & Fast Request Routing (Disaggregated Serving)
+### Splitting Prompt Reading From Reply Writing Over Fast Links Cuts Tail Typing Pauses 18.8×
 
-- **What is physically happening:** Live serving runs two different physical jobs. Reading a new prompt (prefill) runs heavy math across thousands of word pieces in one burst. Writing a reply (decode) outputs one word piece at a time and needs steady spacing between words (inter-token latency, or `ITL`). A router directs incoming requests to chips and streams replies back.
+- **Plane 4 — What is physically happening:** Live serving runs two different physical jobs. Reading a new prompt (prefill) runs heavy math across thousands of word pieces in one burst. Writing a reply (decode) outputs one word piece at a time and needs steady spacing between words (inter-token latency, or `ITL`). A router directs incoming requests to chips and streams replies back.
 - **Why this is a problem:** When prompt reading and word writing share one chip, a long prompt pauses every active user's reply. Separately, a single-threaded Python router locked by the Global Interpreter Lock (`GIL`) cannot dispatch requests fast enough. Downstream chips then sit starved of work.
 - **Why it is hard:** Splitting prompt reading and word writing across chip pools requires sending saved conversation history (`KV` cache) over the network. On slow cables, copying that history takes far longer than simply re-reading the prompt locally.
 - **Why the solution works:**
-  1. **Split pools over fast direct memory links (`400G RDMA`) with automatic fallback:** Run prompt reading and word writing on separate pools when **400G RDMA** ships saved history in tens of milliseconds. Automatically collapse back to shared mode whenever link speed drops.
+  1. **Split pools over fast direct memory links (`400G RDMA`):** Separate prompt reading and word writing when **400G RDMA** ships saved history in tens of milliseconds. Automatically collapse back to shared mode whenever link speed drops.
   2. **Multi-threaded Go routing (`services/router-go/`):** Replace single-threaded Python routing with Go to remove the `GIL` ceiling. Route repeated prompts to chips holding matching prefixes (radix prefix-cache affinity). Immediately reclaim leased reasoning chips when live users arrive (atomic preemption). Carry W3C `traceparent` IDs, measure real streaming timing (`SSE`, `TTFT`, `TPOT`), and mirror test traffic without blocking live replies.
 - **Where it breaks (disproof condition):** Splitting pools hurts delay on tiny prompts (under **1 ms** to read). It also breaks whenever network transfer takes longer than local reading (`kv_transfer_ms > prefill_ms`), as on 10G Ethernet.
 - **Verified local lab numbers (`lab06` and `services/router-go/`):**
@@ -144,11 +144,11 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-### Plane 5 — Multi-Step Tool Loops, Cost Tracking, Layered Safety & Tamper Resistance
+### Checked Tool Loops, Layered Runtime Guards, and External Custody Stop Silent Agent Failures
 
-#### Plane 5A — Multi-Step Tool Loops & Full Cost Accounting (Agent Harness)
+#### Step-Level Checks and Log Trimming Cut 20-Step Agent Solve Cost by 40.9×
 
-- **What is physically happening:** An automated agent runs a chain of steps—reading files, calling tools, and editing outputs—to finish a job. Each turn passes prior context back into the model. Failed steps trigger retries or safety blocks.
+- **Plane 5A — What is physically happening:** An automated agent runs a chain of steps—reading files, calling tools, and editing outputs—to finish a job. Each turn passes prior context back into the model. Failed steps trigger retries or safety blocks.
 - **Why this is a problem:** Small per-step errors multiply over long chains. At 90% per-step reliability, 20 unchecked steps succeed only **12.2%** of the time ($0.9^{20}$). Pasting full raw tool logs on every turn balloons prompt length and spend. Counting only the winning attempt hides retry and blocked-attempt cost.
 - **Why it is hard:** Blindly trimming history can delete needed error messages or rules. Retrying without an objective check simply repeats guesses while burning tokens.
 - **Why the solution works:**
@@ -159,9 +159,9 @@ An AI text system predicts the next piece of text from the text it already read.
   - 20-step unchecked loop at 90% per-step reliability: **12.2%** task success and **325,000** prompt word pieces burned (`lab07`).
   - Test-checked retry loop with rolling compaction: lifts 20-step task success **7.24×** (**12.2% to 88.0%**) (`lab07`). It cuts prompt word pieces **6.5×** (**325k to 50k**) and lowers cost per verified success **40.9×** (`lab07`).
 
-#### Plane 5B — Layered Runtime Safety, Tamper Resistance & External Audit Custody
+#### Four Independent Runtime Guards Cut Hosted Bypass 20.6× While Local Logs Never Prove Custody
 
-- **What is physically happening:** Deployed models face deliberate attacks: trick prompts (jailbreaks), encoded text, hidden instructions inside retrieved documents (indirect `RAG` injection), and unsafe tool calls. When stored weights are released publicly (open weights), an attacker can retrain them directly. Operators also keep audit logs to prove what ran and when.
+- **Plane 5B — What is physically happening:** Deployed models face deliberate attacks. These include trick prompts (jailbreaks), encoded text, hidden instructions inside retrieved documents (indirect `RAG` injection), and unsafe tool calls. When stored weights are released publicly (open weights), an attacker can retrain them directly. Operators also keep audit logs to prove what ran and when.
 - **Why this is a problem:** Relying on built-in model refusal alone leaves wide bypass gaps. For open-weight models, a few dozen retraining steps strip away standard refusal training. For audit logs, hashes kept only in local SQLite can be altered or rolled back by anyone controlling that machine.
 - **Why it is hard:** Extra safety filters and tamper-resistant weight updates can reject harmless user requests. Software running inside one server cannot by itself prove independent external custody.
 - **Why the solution works:**
@@ -177,32 +177,32 @@ An AI text system predicts the next piece of text from the text it already read.
 
 ---
 
-## 3. Hype vs. Reality: Five Recurring Gaps Across the Stack
+## Spec-Sheet Hype Collides With Five Hard Physical Realities Across the Stack
 
 Full contradiction records live in `findings/CONTRADICTIONS-AND-GAPS.md` and `findings/BY-LIMIT.md`. Five recurring gaps appear across academic theory, research labs, and live production:
 
 1. **Peak chip math speed vs. memory-wire limit:** Spec sheets headline peak dense math speed (`TFLOPS`). Single-user word writing still sits deep in the memory-bound zone (**0.3%** chip math use at `M = 1` in `lab01`).
-2. **Active expert math vs. total chip memory and uneven load:** Cutting active math **10×** with selective experts does not cut stored weight memory (**55.9 GiB** stays loaded). Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
-3. **Training-only sizing vs. lifetime serving cost:** A model sized only for training math (Chinchilla) can cost over **2×** more across 20T serving word pieces than a smaller model trained longer (**2.16×** savings in `lab04`).
+2. **Active expert math vs. total chip memory:** Cutting active math **10×** with selective experts leaves all **55.9 GiB** of weights in memory. Skewed routing also creates slow-worker waits (**2.31×** in `lab02`).
+3. **Training-only sizing vs. lifetime serving cost:** Training-only sizing (Chinchilla) ignores 20T serving word pieces. A smaller model trained longer cuts total lifecycle compute by **2.16×** (`lab04`).
 4. **Split serving everywhere vs. network cable speed:** Splitting prompt reading from word writing cuts tail pauses **18.8×** over **400G RDMA**. It breaks completely over **10G Ethernet** (**3,221.2 ms** transfer in `lab06`).
 5. **Model refusal and local hashes vs. system safety and external custody:** Built-in refusal fails **37.5%** of synthetic probes (`lab08`). Local self-signed hashes never replace independent write-once storage (`WORM`), real enterprise identity (`OIDC`), and owner-reviewed held-out trials.
 
 ---
 
-## 4. Open Frontier Problems Still Unsolved
+## Five Unsolved Frontier Limits Still Cap Real-World AI Systems
 
 Across all five planes, five hard problems remain open at the research frontier:
 
-1. **Single-user chip underuse (`Plane 1`):** Even with fused block attention and 4-bit weights, reading billions of stored numbers per word keeps interactive serving bound by memory wires.
-2. **Total memory vs. active math in sparse models (`Plane 2`):** Selective experts cut active math per word, yet inactive experts still fill chip memory and stay sensitive to shifting user topics.
-3. **Policy staleness and noisy checkers in reasoning training (`Plane 3`):** Decoupled reasoning loops recover idle chip time, but large version gaps destabilize updates and flawed checkers reward shortcuts.
-4. **Cable-speed thresholds for split serving (`Plane 4`):** Splitting prompt reading from word writing requires fast direct memory fabrics (`400G RDMA`), leaving clusters on slower links exposed to prompt-burst stalls.
-5. **White-box retraining of open weights and real external custody (`Plane 5`):** Tamper-resistant training slows harmful fine-tuning at a **10.6%** normal-task tax, yet no weight-only defense survives unlimited white-box retraining. Real production safety still requires independent external custody and held-out human review.
+1. **Single-user chip underuse (`Plane 1`):** Fused attention and 4-bit weights shrink traffic. Reading billions of stored numbers per word still leaves interactive serving bound by memory wires.
+2. **Total memory vs. active math in sparse models (`Plane 2`):** Selective experts cut active math per word. Yet inactive experts still fill chip memory and stay sensitive to shifting user topics.
+3. **Policy staleness and noisy checkers (`Plane 3`):** Decoupled reasoning loops recover idle chip time. However, large version gaps destabilize updates and flawed checkers reward shortcuts.
+4. **Cable-speed thresholds for split serving (`Plane 4`):** Split serving requires fast direct memory links (`400G RDMA`). Clusters on slower links stay exposed to prompt-burst stalls.
+5. **White-box retraining and external custody (`Plane 5`):** Tamper-resistant training slows harmful fine-tuning at a **10.6%** accuracy tax, yet no weight-only defense survives unlimited retraining. Production safety still requires independent external custody and held-out human review.
 
 ---
 
-## 5. Verification & Governance Gate Status
+## Verified Local Artifacts Pass Checks While All Production and Custody Gates Stay Closed
 
 - **Static Course Site (`site/`):** All 8 illustrated plain-language units (`site/unit-1.html`–`unit-8.html`), `site/index.html`, and `site/sources.html` were rebuilt from `signal-desk-ui` (`cca78029`). They pass **65/65** kit quality, plain-language, visual, and accessibility (axe) tests plus **40/40** Playwright checks.
-- **Live Operator Workbench (`app/frontend/` + `app/backend/`):** Surfaces all **13** papers, **13** deterministic Zero-GPU labs (`lab01`–`lab13`), and **12** plain-language concept packets (`mml/`, `draft_awaiting_meaning_review`, `claims_allowed: false`). It also includes **36** NotebookLM files, interactive Flywheel/Tradeoff/Learning/Atlas views, and tenant-scoped review workflows.
-- **Production and External Gates:** `data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized` remain strictly `false` pending real external owner evidence.
+- **Live Operator Workbench (`app/frontend/` + `app/backend/`):** Surfaces **13** papers, **13** Zero-GPU labs (`lab01`–`lab13`), and **12** plain-language packets (`mml/`, `draft_awaiting_meaning_review`, `claims_allowed: false`). It also includes **36** NotebookLM files, interactive Flywheel/Tradeoff/Learning/Atlas views, and tenant-scoped review workflows.
+- **Production and External Gates:** `data_rights_authorized`, `held_out_execution_authorized`, `external_durability_verified`, `anti_rollback_verified`, and `production_authorized` stay strictly `false`. They remain closed pending real external owner evidence.

@@ -1,4 +1,4 @@
-# SOTA Startup Landscape & Patent White-Space Survey (Planes 1–5)
+# AI Startups Cluster Inside Single Planes, Leaving Five Cross-Plane Patent White-Space Gaps Open
 
 > **Governance, Evidence & Legal Boundary**
 > - `review_status: draft_awaiting_meaning_review`
@@ -9,7 +9,7 @@
 
 ---
 
-## Start Here: Zero-Assumed-Background Guide
+## Five Engineering Planes Govern Every Modern AI Product From Silicon to Audit Custody
 
 Modern AI products run across five distinct engineering layers, called **planes**. Each plane solves one physical or control bottleneck. A fast chip cannot fix a broken multi-step software loop. A smart software loop still fails if chip memory runs dry.
 
@@ -23,7 +23,7 @@ Here is what each plane does in plain words:
 
 Every concept below starts in everyday words. Short technical names appear in parentheses only after the plain meaning is clear.
 
-### Plain-English Glossary of Key Terms
+### Plain-English Glossary Anchors Every Technical Term to Its Physical Role
 
 | Everyday Description | Short Technical Name | Plane |
 | :--- | :--- | :--- |
@@ -43,11 +43,11 @@ Every concept below starts in everyday words. Short technical names appear in pa
 
 ---
 
-## Part 1: Startup & SOTA Systems Landscape Across All Five Planes
+## Existing Startups and Open Systems Solve Isolated Single-Plane Bottlenecks
 
-### Plane 1: AI Inference Silicon & Compilers
+### Custom Silicon and Portable Compilers Attack the Memory Wall but Miss Agent Waste
 
-**The Physical Problem:**
+**Plane 1 — The Physical Problem:**
 Standard graphics chips multiply numbers far faster than main memory (`HBM`) can feed them. When serving one user at a time, math circuits wait idle for weights to arrive. In `lab01`, single-user word generation uses only **0.3%** of chip math capacity.
 
 **Verified Startups & SOTA Systems:**
@@ -66,9 +66,9 @@ Custom silicon introduces strong hardware lock-in and fragmented compiler toolch
 
 ---
 
-### Plane 2 & Plane 4: Managed Inference, Sparse/KV Compression & Disaggregated Serving
+### Managed Serving Hosts and Open Engines Cut Tail Latency Yet Still Bill Per Raw Token
 
-**The Physical Problem:**
+**Plane 2 & Plane 4 — The Physical Problem:**
 Two bottlenecks collide when serving long chats to many users at once. First, saved conversation notes (`KV cache`) grow rapidly with chat length. In `lab02`, uncompressed notes reach **240.0 GiB** for a single 128,000-token context. Second, reading long prompts requires heavy math, while writing reply words waits on memory. Mixing both jobs on one chip freezes live typing. In `lab06`, mixed serving drives slowest 1% word waits to **338 ms**.
 
 **Verified Startups & Managed Inference Platforms:**
@@ -96,9 +96,9 @@ Almost every managed host still bills per raw input and output word piece. That 
 
 ---
 
-### Plane 3: Checkable-Answer Post-Training & Verifiers
+### Reasoning Labs Replace Human Grading With Pass/Fail Checkers Only in Code and Math
 
-**The Physical Problem:**
+**Plane 3 — The Physical Problem:**
 Early post-training relied on humans ranking model replies. Human grading is slow, costly, and inconsistent on complex technical work. Automated pass/fail checkers fix grading noise, yet introduce a severe hardware stall. In lockstep training, all chips wait for the single longest reasoning answer to finish. In `lab05`, that waiting leaves training chips **80.2%** idle.
 
 **Verified Labs & Startups:**
@@ -116,9 +116,9 @@ Reliable, low-noise automated checkers remain scarce outside software unit tests
 
 ---
 
-### Plane 5: Coding Agent Harnesses, Eval Observability & Runtime Guardrails
+### Coding Harnesses, Trace Logs, and Safety Guards Operate in Separate Silos Without External Custody
 
-**The Physical Problem:**
+**Plane 5 — The Physical Problem:**
 Multi-step AI agents compound small errors rapidly. If each step succeeds 90% of the time, an unchecked 20-step loop fails almost every run. In `lab07`, unchecked 20-step coding loops succeed only **12.2%** of the time. At the same time, built-in model refusal cannot reliably stop crafted attacks. In `lab08`, base model refusal fails **37.5%** of synthetic attack probes.
 
 **Verified Coding Agent Harnesses:**
@@ -145,7 +145,7 @@ Plane 5 tooling is deeply fragmented. Coding harnesses, observability logs, and 
 
 ---
 
-### Cross-Plane Landscape Summary
+### Cross-Plane Landscape Summary Maps Verified Players Against Structural White Space
 
 | Plane | Verified Startups & SOTA Systems | Core Bottleneck (Pinned Labs) | Unique Value Proposition | Structural White Space |
 | :--- | :--- | :--- | :--- | :--- |
@@ -156,12 +156,12 @@ Plane 5 tooling is deeply fragmented. Coding harnesses, observability logs, and 
 
 ---
 
-## Part 2: Verified Patent Landscape (Granted vs. Published Pending)
+## Verified Patent Filings Concentrate in Sparse Routing and Prompt Screening, Not Cross-Plane Control
 
 > **Strict Status Separation & Legal Notice:**
 > Granted US patents (`B1`, `B2`) carry enforceable rights subject to claim scope and validity. Published applications (`A1`, `A2`, `A`) are pending disclosures only; no patent grant is asserted or implied. Every publication below is a technical prior-art starting point and NOT legal freedom-to-operate advice.
 
-### Section 2A: Granted US Patents (4 Verified Publications)
+### Four Granted US Patents Cluster Around Sparse Expert Routing and Prompt-Boundary Defense
 
 | Publication Number | Legal Status | Plane | Plain-English Technical Scope |
 | :--- | :--- | :--- | :--- |
@@ -175,7 +175,7 @@ Verified granted patents in this set focus heavily on two narrow zones. The firs
 
 ---
 
-### Section 2B: Published Pending Applications (10 Verified Publications — Pending Only, No Grant Asserted)
+### Ten Published Pending Applications Target Single-Plane Caching, Split Handoffs, and Safety Filters
 
 | Publication Number | Legal Status | Plane | Plain-English Technical Scope |
 | :--- | :--- | :--- | :--- |
@@ -195,39 +195,39 @@ Published pending filings cluster inside single planes. Plane 5 shows dense fili
 
 ---
 
-## Part 3: Five Open Patent & Commercial White-Space Gaps
+## Five Open Patent White-Space and Commercial Gaps Sit Between Siloed Planes
 
-The five gaps below sit where existing startups are fragmented, patent filings are sparse, and physical cost savings are large.
+The five patent white-space gaps below sit where existing startups are fragmented, patent filings are sparse, and physical cost savings are large.
 
-### White-Space Gap 1: Cross-Plane Cost-Per-Verified-Task Control Planes
+### Cross-Plane Cost-Per-Verified-Task Control Planes Link Live Chip Telemetry to Agent Budgets
 
 - **The Problem:** Plane 1 chips and Plane 4 servers optimize raw words per second. Plane 5 harnesses burn those words on unchecked retry loops (`12.2%` solve rate in `lab07`). No unified control plane links live hardware telemetry to step-verified task completion.
 - **Why Filings Leave It Open:** Existing filings target either single-layer serving scheduling (`WO2026150382A2`, `CN121455846A`) or single-layer agent policy (`US20250259042A1`). Almost none couple chip utilization, `KV cache` pressure, and step-verifier pass rates into one closed budget controller.
 - **Mechanism to Build:** Route each agent step dynamically across chip pools and model sizes using live step-pass probabilities and memory-pressure telemetry. Terminate or escalate loops automatically when predicted cost per verified pass crosses a hard budget cap.
 - **Disproof Test:** Compare total GPU dollars per verified solved task against static fastest-model routing across 500 multi-step tasks. The design fails if dynamic routing does not cut verified-task cost without lowering pass rate.
 
-### White-Space Gap 2: SHA-256 Evidence-Pinned Policy Evaluation with Stale-Basis Rejection
+### SHA-256 Evidence-Pinned Policy Evaluation Blocks Stale Tool Execution Under Concurrent Edits
 
 - **The Problem:** Enterprise AI policies change while agents are mid-run. An agent can read an old policy file, keep acting, and commit an outdated decision. Standard observability logs record what happened after the fact without blocking stale execution.
 - **Why Filings Leave It Open:** Current Plane 5 patents focus on prompt-injection classification (`US12130917B1`, `US12137118B1`, `WO2025193306A1`) rather than cryptographic basis integrity across concurrent policy updates.
 - **Mechanism to Build:** Compute a `SHA-256` hash of every governing policy document, tool schema, and evidence span at decision start. Re-check those hashes right before tool execution and return a hard conflict rejection (`HTTP 409`) whenever concurrent drift occurs.
 - **Disproof Test:** Inject a concurrent policy edit mid-execution across 100 simulated tool calls. The design fails if any stale action executes instead of returning `409` with a logged hash mismatch.
 
-### White-Space Gap 3: Tenant-Isolated Split-Phase Serving with External WORM/KMS Audit Custody
+### Tenant-Isolated Split-Phase Serving Binds Encrypted KV Handoffs to External WORM/KMS Custody
 
 - **The Problem:** Split-phase serving (`prefill` and `decode` pools) moves live `KV cache` state across cluster networks. Regulated buyers worry about cross-tenant data leakage during handoffs and distrust provider-controlled audit logs.
 - **Why Filings Leave It Open:** Pending application `WO2026150382A2` covers destination-bound worker handoffs, yet does not bind tenant-isolated serving handoffs to independent, customer-owned external audit custody.
 - **Mechanism to Build:** Pair per-tenant encrypted `KV cache` handoffs with an out-of-band audit writer. Write cryptographic hashes of prompts, worker assignments, and verified outputs directly to tenant-owned write-once storage (`WORM`) signed by tenant-held keys (`KMS`).
 - **Disproof Test:** Attempt to alter or delete a historical serving record using full serving-provider admin credentials. The design fails if the provider can modify any past record without breaking the tenant's external `KMS` verification chain.
 
-### White-Space Gap 4: Low-Noise Automated Verifier Factories Beyond Software and Math
+### Low-Noise Automated Verifier Factories Extend Checkable Training Beyond Code and Math
 
 - **The Problem:** Plane 3 checkable training (`RLVR` and `GRPO`) works well on unit-tested code and formal math. Outside those two fields, teams fall back on noisy human grading or unreliable LLM judges.
 - **Why Filings Leave It Open:** Patent activity in Planes 1–5 concentrates on inference hardware, routing, and safety filters. Deterministic domain-verifier generation for enterprise workflows remains wide open.
 - **Mechanism to Build:** Build deterministic execution sandboxes that grade outputs by invariant checks rather than text similarity. Target formula-checked spreadsheets, query-result `SQL` equivalence, hardware simulation checks, and rule-engine compliance checks.
 - **Disproof Test:** Run 1,000 candidate outputs through the automated verifier and compare against expert human audits. The design fails if false-pass rate exceeds 2% or if verifier latency stalls training pools.
 
-### White-Space Gap 5: Low-Tax Open-Weight Tamper Resistance
+### Subspace-Confined Tamper Resistance Hardens Open Weights Without a 10.6% Capability Tax
 
 - **The Problem:** Open-weight models lose built-in safety refusal quickly when fine-tuned by an attacker. In `lab08`, standard refusal drops to **3.6%** survival after 50 fine-tuning steps. Current tamper-resistant training (`TAR`) keeps **64.1%** survival at 200 steps, yet imposes a steep **10.6%** normal-task accuracy cost (`lab08`).
 - **Why Filings Leave It Open:** Granted and pending Plane 5 filings (`US12118471B2`, `US20260003958A1`, `CN123198787A`) protect hosted runtime APIs. They do not protect downloadable open weights against adversarial fine-tuning after release.
@@ -236,7 +236,7 @@ The five gaps below sit where existing startups are fragmented, patent filings a
 
 ---
 
-## Part 4: Builder Verification Checklist & Governance Gate
+## Four Verification and Legal Checks Gate Every White-Space Thesis Before Building
 
 Before turning any white-space gap above into a product or patent filing, complete these four checks:
 

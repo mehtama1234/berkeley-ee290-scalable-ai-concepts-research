@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet 01 · How it works · AetherStack North Star Course Guide</title>
-<meta name="description" content="Plain-language causal architecture and four deployed services of AetherStack North Star.">
-<meta name="theme-color" content="#3a2e26">
+<title>How It Works · AetherStack North Star</title>
+<meta name="description" content="Plain-language causal architecture and four isolated services of AetherStack North Star.">
+<meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/guide-tokens.css">
 <link rel="stylesheet" href="kit/guide-platform.css">
+<style>
+  :root[data-theme="light"]{
+    --guide-page:#f6f1e7;
+    --guide-paper:#fbf8f2;
+    --guide-sand:#ede4d5;
+    --guide-line:#dfd4c2;
+    --guide-ink:#241b15;
+    --guide-muted:#4a3a2e;
+    --guide-espresso:#241b15;
+    --guide-rust:#9b4019;
+  }
+  .hd.dk,.ft.dk{background:#241b15}
+  .card h3{line-height:1.28}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,25 +48,25 @@
 
 <section class="sec" aria-labelledby="h1-how">
   <div class="wrap">
-    <p class="eyebrow">Sheet 01 · Causal Architecture</p>
-    <h1 id="h1-how">How AetherStack North Star turns <em>source files into gated services</em></h1>
+    <p class="eyebrow">Causal Architecture · From Source Files to Live Services</p>
+    <h1 id="h1-how">Trace every AI bottleneck to a physical limit <em>before writing service rules</em></h1>
     <p class="lead">Every service rule starts from a verified file and asks why five times to find the real physical limit. Each claim then runs an offline Python test before human review.</p>
 
     <div class="grid g3" style="margin-top:24px">
       <article class="card">
-        <span class="badge">Stage 01 · File Hashes</span>
-        <h3>Pin Primary Sources</h3>
-        <p>12 source surveys and 12 plain-language guides are pinned with SHA-256 file hashes (unique file fingerprints). If any source changes by one character, checks fail.</p>
+        <span class="badge">Source Provenance</span>
+        <h3>Pin every primary source with a SHA-256 fingerprint</h3>
+        <p>Every research survey and plain-language guide carries an exact SHA-256 file fingerprint. If any source file changes by one character, automated checks fail immediately.</p>
       </article>
       <article class="card">
-        <span class="badge">Stage 02 · 5-Whys</span>
-        <h3>Trace to 6 Hard Limits</h3>
-        <p>Each guide asks why five times using plain everyday words until it reaches one of 6 physical, data, or incentive limits. Vague claims and analogies are blocked.</p>
+        <span class="badge">Causal Root Cause</span>
+        <h3>Ask why five times until a physical limit appears</h3>
+        <p>Each guide explains the mechanism in everyday words until it reaches one of six physical, data, or incentive limits. Vague claims and analogies are blocked.</p>
       </article>
       <article class="card focus">
-        <span class="badge rust">Stage 03 · Labs &amp; Gate</span>
-        <h3>Verify Offline &amp; Gate</h3>
-        <p>13 offline Python labs check every speed, memory, and cost ratio without GPUs. All drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
+        <span class="badge rust">Offline Proof &amp; Gate</span>
+        <h3>Verify ratios offline and hold rollout for human review</h3>
+        <p>Deterministic Python scripts check every speed, memory, and cost ratio without GPUs. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
       </article>
     </div>
   </div>
@@ -61,36 +75,36 @@
 <section class="sec" id="limits" style="padding-top:8px" aria-labelledby="h2-limits">
   <div class="wrap">
     <div class="sheet sheet--drawing">
-      <p class="eyebrow">Fundamental Limits Register</p>
-      <h2 id="h2-limits" style="margin:6px 0 12px">Where the <em>six hard bottlenecks</em> actually sit</h2>
+      <p class="eyebrow">Physical &amp; Economic Limits</p>
+      <h2 id="h2-limits" style="margin:6px 0 12px">Every real AI slowdown traces back to <em>six hard constraints</em></h2>
       <p style="margin:0 0 14px;max-width:72ch;color:var(--guide-muted)">Every engineering fix removes one of six real limits. Those limits are information, data movement, feedback delay, training samples, memory walls, or mismatched incentives.</p>
       <svg viewBox="0 0 680 245" role="img" aria-label="Distribution of verified evidence across the six fundamental limits" style="width:100%;height:auto;display:block">
-        <text x="198" y="32" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Information</text>
-        <rect x="210" y="18" width="42" height="20" rx="3" fill="#3a2e26"/>
-        <text x="262" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">1 signal</text>
+        <text x="198" y="32" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Information</text>
+        <rect x="210" y="18" width="42" height="20" rx="3" fill="#4a3a2e"/>
+        <text x="262" y="32" font-family="JetBrains Mono,monospace" font-size="12" fill="#6b5a4d">1 verified signal</text>
 
-        <text x="198" y="68" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Waiting or movement</text>
+        <text x="198" y="68" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Waiting or movement</text>
         <rect x="210" y="54" width="340" height="20" rx="3" fill="#9b4019"/>
-        <text x="560" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">8 signals</text>
+        <text x="560" y="68" font-family="JetBrains Mono,monospace" font-size="12" fill="#9b4019" font-weight="500">8 verified signals</text>
 
-        <text x="198" y="104" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Feedback or delay</text>
-        <rect x="210" y="90" width="170" height="20" rx="3" fill="#3a2e26"/>
-        <text x="390" y="104" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">4 signals</text>
+        <text x="198" y="104" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Feedback or delay</text>
+        <rect x="210" y="90" width="170" height="20" rx="3" fill="#4a3a2e"/>
+        <text x="390" y="104" font-family="JetBrains Mono,monospace" font-size="12" fill="#6b5a4d">4 verified signals</text>
 
-        <text x="198" y="140" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Sample support</text>
-        <rect x="210" y="126" width="85" height="20" rx="3" fill="#3a2e26"/>
-        <text x="305" y="140" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">2 signals</text>
+        <text x="198" y="140" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Sample support</text>
+        <rect x="210" y="126" width="85" height="20" rx="3" fill="#4a3a2e"/>
+        <text x="305" y="140" font-family="JetBrains Mono,monospace" font-size="12" fill="#6b5a4d">2 verified signals</text>
 
-        <text x="198" y="176" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Boundary constraint</text>
-        <rect x="210" y="162" width="127" height="20" rx="3" fill="#3a2e26"/>
-        <text x="347" y="176" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text>
+        <text x="198" y="176" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Boundary constraint</text>
+        <rect x="210" y="162" width="127" height="20" rx="3" fill="#4a3a2e"/>
+        <text x="347" y="176" font-family="JetBrains Mono,monospace" font-size="12" fill="#6b5a4d">3 verified signals</text>
 
-        <text x="198" y="212" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#211a16">Incentive or proxy gap</text>
-        <rect x="210" y="198" width="127" height="20" rx="3" fill="#3a2e26"/>
-        <text x="347" y="212" font-family="JetBrains Mono,monospace" font-size="12" fill="#54493f">3 signals</text>
+        <text x="198" y="212" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#241b15">Incentive or proxy gap</text>
+        <rect x="210" y="198" width="127" height="20" rx="3" fill="#4a3a2e"/>
+        <text x="347" y="212" font-family="JetBrains Mono,monospace" font-size="12" fill="#6b5a4d">3 verified signals</text>
       </svg>
       <div class="figfoot">
-        <p class="cap">All 6 limits have verified signals from 12 pinned source surveys, 12 plain guides, and 13 offline Python labs.</p>
+        <p class="cap">Waiting and data movement dominate modern AI bottlenecks, followed by feedback delay, memory walls, and incentive gaps.</p>
       </div>
     </div>
   </div>
@@ -98,71 +112,69 @@
 
 <section class="sec" id="kernel" style="padding-top:8px" aria-labelledby="h2-kernel">
   <div class="wrap">
-    <p class="eyebrow">Shared Control Plane Architecture</p>
-    <h2 id="h2-kernel" style="margin:6px 0 16px">Five engineering planes feeding <em>four deployed services</em></h2>
+    <p class="eyebrow">End-to-End System Flow</p>
+    <h2 id="h2-kernel" style="margin:6px 0 16px">Five physical fixes feed one shared control plane and <em>four live services</em></h2>
     <div class="sheet sheet--drawing">
       <svg viewBox="0 0 960 448" role="img" aria-labelledby="kernel-svg-title" style="width:100%;height:auto;display:block">
-        <title id="kernel-svg-title">Five engineering planes feeding the shared AetherStack control plane and four deployed services.</title>
+        <title id="kernel-svg-title">Five physical fixes feeding the shared AetherStack governance bus and four isolated services.</title>
         <defs>
           <marker id="k-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,1 L9,5 L0,9 z" fill="#9b4019"/>
           </marker>
         </defs>
 
-        <rect x="6" y="6" width="948" height="436" rx="8" fill="#fbf8f2" stroke="#dccfba" stroke-width="1.5"/>
+        <rect x="6" y="6" width="948" height="436" rx="8" fill="#fbf8f2" stroke="#dfd4c2" stroke-width="1.5"/>
 
-        <!-- Row 1: Five Engineering Planes -->
         <g transform="translate(24,24)">
-          <rect width="168" height="128" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-          <rect width="168" height="26" rx="6" fill="#3a2e26"/>
-          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="500" fill="#fbf8f2">PLANE 1</text>
-          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#211a16">Chip Math &amp; Memory</text>
-          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Keep scores in fast</text>
-          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">on-chip memory.</text>
+          <rect width="168" height="128" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+          <rect width="168" height="26" rx="6" fill="#241b15"/>
+          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="500" fill="#fbf8f2">SILICON &amp; MEMORY</text>
+          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#241b15">On-Chip Tiling</text>
+          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Keep scores in fast</text>
+          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">on-chip memory.</text>
           <text x="84" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">28.6x less traffic</text>
         </g>
 
         <g transform="translate(210,24)">
-          <rect width="168" height="128" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-          <rect width="168" height="26" rx="6" fill="#3a2e26"/>
-          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="500" fill="#fbf8f2">PLANE 2</text>
-          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#211a16">Sparse &amp; Parallel</text>
-          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Compress chat history</text>
-          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">and split model state.</text>
+          <rect width="168" height="128" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+          <rect width="168" height="26" rx="6" fill="#241b15"/>
+          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="500" fill="#fbf8f2">SPARSE &amp; PARALLEL</text>
+          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#241b15">Compressed History</text>
+          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Shrink saved history</text>
+          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">and shard model state.</text>
           <text x="84" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">96.5% memory cut</text>
         </g>
 
         <g transform="translate(396,24)">
-          <rect width="168" height="128" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-          <rect width="168" height="26" rx="6" fill="#3a2e26"/>
-          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="500" fill="#fbf8f2">PLANE 3</text>
-          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#211a16">Checked Training</text>
-          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Grade with code tests</text>
-          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">and cap slow runs.</text>
+          <rect width="168" height="128" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+          <rect width="168" height="26" rx="6" fill="#241b15"/>
+          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="500" fill="#fbf8f2">CHECKED TRAINING</text>
+          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#241b15">Capped Rollouts</text>
+          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Grade with code tests</text>
+          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">and cap slow runs.</text>
           <text x="84" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">3.91x faster step</text>
         </g>
 
         <g transform="translate(582,24)">
-          <rect width="168" height="128" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-          <rect width="168" height="26" rx="6" fill="#3a2e26"/>
-          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="500" fill="#fbf8f2">PLANE 4</text>
-          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#211a16">Split Serving</text>
-          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Separate reading and</text>
-          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">writing chip pools.</text>
+          <rect width="168" height="128" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+          <rect width="168" height="26" rx="6" fill="#241b15"/>
+          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="500" fill="#fbf8f2">SPLIT SERVING</text>
+          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#241b15">Isolated Chip Pools</text>
+          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Separate reading and</text>
+          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">writing chip pools.</text>
           <text x="84" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">18.8x lower lag</text>
         </g>
 
         <g transform="translate(768,24)">
-          <rect width="168" height="128" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-          <rect width="168" height="26" rx="6" fill="#3a2e26"/>
-          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="500" fill="#fbf8f2">PLANE 5</text>
-          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#211a16">Harness &amp; Safety</text>
-          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Check each step and</text>
-          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">block unsafe replies.</text>
+          <rect width="168" height="128" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+          <rect width="168" height="26" rx="6" fill="#241b15"/>
+          <text x="84" y="17" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="500" fill="#fbf8f2">HARNESS &amp; SAFETY</text>
+          <text x="84" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" fill="#241b15">Verified Steps</text>
+          <text x="84" y="74" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Check each step and</text>
+          <text x="84" y="90" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">block unsafe replies.</text>
           <text x="84" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">40.9x lower cost</text>
         </g>
 
-        <!-- Connectors: Planes -> Bus -->
         <g stroke="#9b4019" stroke-width="2" fill="none">
           <line x1="108" y1="152" x2="108" y2="178"/>
           <line x1="294" y1="152" x2="294" y2="178"/>
@@ -172,58 +184,55 @@
           <line x1="108" y1="178" x2="852" y2="178"/>
         </g>
 
-        <!-- Row 2: Shared Control Plane Bus -->
         <g transform="translate(24,204)">
           <rect width="912" height="58" rx="6" fill="rgba(155,64,25,.10)" stroke="#9b4019" stroke-width="2"/>
           <text x="456" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="500" fill="#9b4019">SHARED GOVERNANCE BUS · SHA-256 PROVENANCE &amp; STOP RULES</text>
-          <text x="456" y="44" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="13" fill="#211a16">Pins file hashes · Tracks dollar spend per solved task · Holds promotion until human review clears</text>
+          <text x="456" y="44" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="13" fill="#241b15">Pins file hashes · Tracks dollar spend per solved task · Holds promotion until human review clears</text>
         </g>
 
-        <!-- Connectors: Bus -> 4 Services -->
-        <g stroke="#211a16" stroke-width="1.75" fill="none">
+        <g stroke="#241b15" stroke-width="1.75" fill="none">
           <line x1="130" y1="262" x2="130" y2="294" marker-end="url(#k-arr)"/>
           <line x1="364" y1="262" x2="364" y2="294" marker-end="url(#k-arr)"/>
           <line x1="596" y1="262" x2="596" y2="294" marker-end="url(#k-arr)"/>
           <line x1="830" y1="262" x2="830" y2="294" marker-end="url(#k-arr)"/>
         </g>
 
-        <!-- Row 3: Four Deployed Services -->
         <g transform="translate(24,300)">
-          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
-          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">SERVICE 01 · FASTAPI</text>
-          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#211a16">Control Plane</text>
-          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Budgets, policies, and</text>
-          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">immutable audit logs.</text>
+          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#241b15" stroke-width="1.5"/>
+          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">FASTAPI · GOVERNANCE</text>
+          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#241b15">Control Plane</text>
+          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Budgets, policies, and</text>
+          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">immutable audit logs.</text>
         </g>
 
         <g transform="translate(258,300)">
-          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
-          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">SERVICE 02 · GO PROXY</text>
-          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#211a16">Serving Router</text>
-          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Splits prompt reading from</text>
-          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">reply writing pools.</text>
+          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#241b15" stroke-width="1.5"/>
+          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">GO PROXY · ROUTING</text>
+          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#241b15">Serving Router</text>
+          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Splits prompt reading from</text>
+          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">reply writing pools.</text>
         </g>
 
         <g transform="translate(490,300)">
-          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
-          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">SERVICE 03 · JOBS</text>
-          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#211a16">Orchestrator</text>
-          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Runs jobs and measures</text>
-          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">cost per solved task.</text>
+          <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#241b15" stroke-width="1.5"/>
+          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">PYTHON · JOBS &amp; METRICS</text>
+          <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#241b15">Orchestrator</text>
+          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Runs jobs and measures</text>
+          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">cost per solved task.</text>
         </g>
 
         <g transform="translate(724,300)">
           <rect width="212" height="102" rx="6" fill="#fbf8f2" stroke="#9b4019" stroke-width="1.75"/>
-          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">SERVICE 04 · INLINE</text>
+          <text x="106" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">INLINE · GUARDRAILS</text>
           <text x="106" y="48" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="15.5" fill="#9b4019">Safety Sidecar</text>
-          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">Screens prompts and replies</text>
-          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">before users or tools see text.</text>
+          <text x="106" y="70" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">Screens prompts and replies</text>
+          <text x="106" y="86" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#4a3a2e">before users or tools see text.</text>
         </g>
 
-        <text x="24" y="426" font-family="JetBrains Mono,monospace" font-size="11" fill="#54493f">DWG 01 · FIVE-PLANE TO FOUR-SERVICE ARCHITECTURE · CLAIMS_ALLOWED: FALSE · PRODUCTION_AUTHORIZED: FALSE</text>
+        <text x="24" y="426" font-family="JetBrains Mono,monospace" font-size="11" fill="#6b5a4d">AETHERSTACK SYSTEM FLOW · CLAIMS_ALLOWED: FALSE · PRODUCTION_AUTHORIZED: FALSE</text>
       </svg>
       <div class="figfoot">
-        <p class="cap">Each engineering plane solves one measurable physical or data limit before passing verified rules into the four live AetherStack services.</p>
+        <p class="cap">Each engineering layer solves one measurable physical or data limit before passing verified rules into four live services.</p>
       </div>
     </div>
   </div>
@@ -231,30 +240,30 @@
 
 <section class="sec" id="specs" style="padding-top:8px" aria-labelledby="h2-specs">
   <div class="wrap">
-    <p class="eyebrow">AetherStack Deployed Services &amp; Stop Rules</p>
-    <h2 id="h2-specs" style="margin:6px 0 16px">Four services: <em>plain role, measured fix, and concrete stop rule</em></h2>
+    <p class="eyebrow">Service Roles &amp; Automatic Stop Rules</p>
+    <h2 id="h2-specs" style="margin:6px 0 16px">Every service carries a clear job and an <em>automatic halt trigger</em></h2>
     <div class="grid g2">
       <article class="card" id="service-control-plane">
-        <span class="badge">Service 01 · FastAPI</span>
-        <h3>Control Plane</h3>
-        <p>Stores team budgets, rollout rules, and permanent audit records in one API service. It enforces review gates before any model or routing change reaches users.</p>
+        <span class="badge">FastAPI · Governance</span>
+        <h3>Control Plane: enforce budgets and block unreviewed launches</h3>
+        <p>Stores team budgets, rollout rules, and permanent audit records in one API service. Enforces review gates before any model or routing change reaches users.</p>
         <p><strong>Stop rule:</strong> Block promotion right away if any required human sign-off is missing or if <code>claims_allowed</code> stays false.</p>
       </article>
       <article class="card" id="service-serving-router">
-        <span class="badge">Service 02 · Go Proxy</span>
-        <h3>Serving Router</h3>
+        <span class="badge">Go Proxy · Routing</span>
+        <h3>Serving Router: isolate prompt reading from reply writing</h3>
         <p>Routes long prompt reading to one chip pool and word-by-word reply writing to another. Uses a graceful readiness check so active requests finish during restarts.</p>
         <p><strong>Stop rule:</strong> Halt split serving if network transfer takes longer than local prompt recomputation, such as on 10G links.</p>
       </article>
       <article class="card" id="service-orchestrator">
-        <span class="badge">Service 03 · Jobs &amp; Metrics</span>
-        <h3>Orchestrator</h3>
+        <span class="badge">Python · Jobs &amp; Metrics</span>
+        <h3>Orchestrator: measure real dollar cost per solved task</h3>
         <p>Schedules training and evaluation runs while logging chip memory traffic, queue wait times, and retry counts. Reports total dollar spend per solved task.</p>
         <p><strong>Stop rule:</strong> Stop rollout if a held-out workload fails to lower total cost per solved task below the baseline.</p>
       </article>
       <article class="card focus" id="service-safety-sidecar">
-        <span class="badge rust">Service 04 · Inline Checks</span>
-        <h3>Safety Sidecar</h3>
+        <span class="badge rust">Inline · Guardrails</span>
+        <h3>Safety Sidecar: screen prompts and tools outside model weights</h3>
         <p>Checks every incoming prompt and outgoing reply before text reaches users or external tools. Keeps safety checks outside model weights so updates cannot erase them.</p>
         <p><strong>Stop rule:</strong> Halt live traffic if red-team tests bypass a block rule or if sidecar checks miss the latency budget.</p>
       </article>
@@ -266,8 +275,8 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Drawing Set</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review count comes directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
+      <p class="eyebrow">AetherStack North Star · Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review status comes directly from verified local files. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>

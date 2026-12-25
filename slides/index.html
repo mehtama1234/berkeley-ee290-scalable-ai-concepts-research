@@ -1405,7 +1405,7 @@
                   </svg>
                 </div>
                 <div class="card">
-                  <h3>Direct Physical Mechanism</h3>
+                  <h3>On-Chip Blocks and Aligned Math Cut Slow Memory Reads 28.6×</h3>
                   <p>Keep small word blocks inside fast on-chip memory (<span class="code-inline">SRAM</span>) instead of writing a 2.0 GiB score table to slow main memory (<span class="code-inline">HBM</span>). Round specialist counts to hardware block edges so chips stop multiplying zeros (<strong>1.77×</strong> math cut).</p>
                 </div>
               </div>
@@ -1425,7 +1425,7 @@
           <div class="slide-header">
             <div>
               <p class="eyebrow">Causal Chain</p>
-              <h2>When Fast Math Circuits Sit Idle</h2>
+              <h2>When Fast Math Circuits Sit Idle — And When Tiling Stops Helping</h2>
             </div>
             <span class="slide-meta-pill">Disproof: batch ≥ 1024</span>
           </div>
@@ -1503,7 +1503,7 @@
                   </svg>
                 </div>
                 <div class="card card-accent">
-                  <h3>Sparse Specialist Trade-Off</h3>
+                  <h3>Sparse Specialists Cut Active Math 10× While Keeping All 55.9 GiB in RAM</h3>
                   <ul class="bullet-list">
                     <li>Runs <strong>10.0×</strong> less active math (3B of 30B numbers), yet all <strong>55.9 GiB</strong> of learned numbers stay in chip RAM.</li>
                     <li>Uneven routing slows the layer <strong>2.31×</strong>; bias-only balancing (<span class="code-inline">aux-loss-free</span>) cuts error <strong>0.16 → 3e-6</strong>.</li>
@@ -1572,7 +1572,7 @@
 
               <div style="display:flex;flex-direction:column;gap:14px;">
                 <div class="card card-accent">
-                  <h3>Dividing Stored Training Memory (70B Model)</h3>
+                  <h3>Sharding Drops 70B State From 1,043.1 GiB to 16.3 GiB per Chip</h3>
                   <div class="kpi-strip" style="grid-template-columns:1fr 1fr;margin-top:4px;">
                     <div class="kpi-box">
                       <div class="kpi-val" style="color:var(--danger);">1,043.1 GiB</div>
@@ -1586,7 +1586,7 @@
                 </div>
 
                 <div class="card" style="flex:1;">
-                  <h3>Wire-Matched Splitting Rules</h3>
+                  <h3>Keep Single-Layer Splits Inside Fast NVLink — Never Across InfiniBand</h3>
                   <ul class="bullet-list">
                     <li><strong>One-layer split (<span class="code-inline">TP</span>):</strong> Keep strictly inside one server (<span class="code-inline">2.09 ms</span>). Crossing servers (<span class="code-inline">18.79 ms</span>) stalls every layer <strong>2.62×</strong>.</li>
                     <li><strong>Memory sharding (<span class="code-inline">FSDP</span>):</strong> Divide learned numbers and optimizer state across 64 chips to fit 80 GiB chip RAM.</li>
@@ -1657,15 +1657,15 @@
 
               <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="card">
-                  <h3>Why Teams Train Smaller Models Longer</h3>
+                  <h3>Training a 3B Model Longer Saves 2.16× Over a 20T-Word Lifetime</h3>
                   <p>Training-only sizing (<span class="code-inline">Chinchilla</span>, <span class="code-inline">D/N ≈ 69.9</span> at 10B) ignores trillions of reply words. Training a smaller model longer cuts total work once serving volume dominates.</p>
                 </div>
                 <div class="card">
-                  <h3>Repeated Text Decay</h3>
+                  <h3>Eight Passes Over 1T Words Yield Only 6.59T Effective Words</h3>
                   <p>Repeating 1T unique word pieces 8 times yields only <strong>6.59T effective pieces</strong> (<strong>0.82</strong> yield)—fresh text still governs long runs.</p>
                 </div>
                 <div class="card card-danger" style="flex:1;">
-                  <h3>Exact Disproof Conditions</h3>
+                  <h3>Overtraining Loses Its Edge Below 0.1T Served Words</h3>
                   <ul class="bullet-list">
                     <li><strong>Low Serving Volume:</strong> Extra training loses its edge if lifetime serving stays <span class="code-inline">&lt;= 0.1T</span> word pieces.</li>
                     <li><strong>Noisy Checkers:</strong> Checked retries (<span class="code-inline">pass@k</span>) lose their <strong>12.9×</strong> edge when retry spend outweighs checker accuracy.</li>
@@ -1754,7 +1754,7 @@
                   </svg>
                 </div>
                 <div class="card">
-                  <h3>Exact Breakpoint</h3>
+                  <h3>Stale Weights and Noisy Checkers Break Asynchronous Gains</h3>
                   <p>If separate answer workers lag too many weight versions behind, updates turn unstable; noisy checkers reward shortcuts (<span class="code-inline">incentive_or_proxy_gap</span>).</p>
                 </div>
               </div>
@@ -1812,7 +1812,7 @@
                   </svg>
                 </div>
                 <div class="card card-accent">
-                  <h3>Multi-Core Go Router &amp; Shared-Prefix Matching</h3>
+                  <h3>Multi-Core Go Routing Ends 62.5% Python GIL Starvation</h3>
                   <p>A single-thread Python router (<span class="code-inline">GIL</span>) starves chips by <strong>62.5%</strong>. A multi-core Go router lifts request rate <strong>2.43×</strong> and pauses background training instantly.</p>
                 </div>
               </div>
@@ -1895,7 +1895,7 @@
                   </svg>
                 </div>
                 <div class="card">
-                  <h3>Honest Cost &amp; Custody Accounting</h3>
+                  <h3>Count Every Retry Dollar and Anchor Logs in External WORM Storage</h3>
                   <p>Shadow tests count every retry and blocked call with Wilson 95% confidence bounds. Write-once (<span class="code-inline">WORM</span>) and key-signed (<span class="code-inline">KMS</span>) envelopes enforce create-only audit trails.</p>
                 </div>
               </div>
@@ -1911,11 +1911,11 @@
         </section>
 
         <!-- SLIDE 12: REALITY CHECK -->
-        <section class="slide" data-title="Common AI Claims vs. Measured Reality" data-sub="Five myths replaced by testable engineering rules">
+        <section class="slide" data-title="Five Popular AI Claims Refuted by Offline First-Principles Math" data-sub="Five myths replaced by testable engineering rules">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Reality Check</p>
-              <h2>Common AI Claims vs. Measured Reality</h2>
+              <h2>Five Popular AI Claims Refuted by Offline First-Principles Math</h2>
             </div>
             <span class="slide-meta-pill">Five testable rules</span>
           </div>
@@ -1967,11 +1967,11 @@
         </section>
 
         <!-- SLIDE 13: REFERENCE ARCHITECTURE -->
-        <section class="slide" data-title="How All Five Layers Map to a Working Platform" data-sub="Routing, idle-chip leasing, safety, and audit custody">
+        <section class="slide" data-title="Closing All Five Loops Turns Isolated Speedups Into One Auditable System" data-sub="Routing, idle-chip leasing, safety, and audit custody">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Reference Architecture</p>
-              <h2>How All Five Layers Map to a Working Platform</h2>
+              <h2>Closing All Five Loops Turns Isolated Speedups Into One Auditable System</h2>
             </div>
             <span class="slide-meta-pill">Go + FastAPI + Postgres 16</span>
           </div>
@@ -2091,7 +2091,7 @@
               </div>
 
               <div class="card" style="justify-content:space-between;">
-                <h3>Five External Release Gates</h3>
+                <h3>Five External Gates Stay Locked False Until Owner Sign-Off</h3>
                 <div style="display:flex;flex-direction:column;gap:10px;margin:8px 0;">
                   <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;">
                     <div><strong>1. Data Rights</strong><br/><span class="muted" style="font-size:13px;">External legal &amp; dataset licensing sign-off</span></div>
@@ -2127,11 +2127,11 @@
         </section>
 
         <!-- SLIDE 15: OPERATOR CHECKLIST -->
-        <section class="slide" data-title="Five Questions Before You Scale Any AI System" data-sub="A five-minute check before buying chips or shipping agents">
+        <section class="slide" data-title="Five Physical Checks That Catch Hidden Waste Before You Buy More GPUs" data-sub="A five-minute check before buying chips or shipping agents">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Operator Checklist</p>
-              <h2>Five Questions Before You Scale Any AI System</h2>
+              <h2>Five Physical Checks That Catch Hidden Waste Before You Buy More GPUs</h2>
             </div>
             <span class="slide-meta-pill">Before you spend</span>
           </div>
@@ -2182,11 +2182,11 @@
         </section>
 
         <!-- SLIDE 16: TAKEAWAYS & OPEN PROBLEMS -->
-        <section class="slide" data-title="Key Takeaways and Open Frontier Problems" data-sub="Where the field goes next and how to verify every number">
+        <section class="slide" data-title="Three Laws That Hold Across Every AI Stack — and Four Open Problems Ahead" data-sub="Where the field goes next and how to verify every number">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Takeaways</p>
-              <h2>Key Takeaways and Open Frontier Problems</h2>
+              <h2>Three Laws That Hold Across Every AI Stack — and Four Open Problems Ahead</h2>
             </div>
             <span class="slide-meta-pill">Open &amp; reproducible</span>
           </div>
@@ -2194,7 +2194,7 @@
             <div class="cols-2">
               <div style="display:flex;flex-direction:column;gap:14px;">
                 <div class="card card-accent">
-                  <h3>Three Core Takeaways</h3>
+                  <h3>Three Physical Laws Across Every Stack</h3>
                   <ul class="bullet-list">
                     <li><strong>Six physical limits govern every layer:</strong> Every real gain cuts waiting, byte movement, memory cliffs, delayed checks, weak sample support, or proxy gaps.</li>
                     <li><strong>Layers reinforce each other:</strong> On-chip tiling + compressed notes + 4-bit weights + 400G split serving + test-checked summaries add up from chips to agents.</li>
@@ -2203,17 +2203,18 @@
                 </div>
 
                 <div class="card" style="flex:1;">
-                  <h3>Open Frontier Research Problems</h3>
+                  <h3>Four Open Frontier Problems</h3>
                   <ul class="bullet-list">
                     <li><strong>Independent Worker Lag vs. Speed:</strong> Keeping outdated reasoning answers stable without bringing back lockstep waiting.</li>
                     <li><strong>Open-Weight Tamper Resistance:</strong> Cutting the <strong>10.6%</strong> normal-task accuracy cost while holding up under stronger fine-tuning attacks.</li>
                     <li><strong>Low-Noise Checkers Beyond Code &amp; Math:</strong> Building reliable verifiers so compact checked retries keep their <strong>12.9×</strong> cost advantage.</li>
+                    <li><strong>Adaptive Split-Pool Fallback:</strong> Shifting automatically between split read/write pools and shared chips when network links drop below 400G.</li>
                   </ul>
                 </div>
               </div>
 
               <div class="card" style="justify-content:space-between;">
-                <h3>Verify &amp; Explore Yourself</h3>
+                <h3>Reproduce Every Ratio Offline in Seconds</h3>
                 <ul class="bullet-list" style="gap:10px;margin-top:4px;">
                   <li><strong>Companion Whitepaper:</strong> Full equations, 2.5D system diagrams, and causal disproof tests in plain English.</li>
                   <li><strong>Offline Benchmark Suite:</strong> Deterministic Python simulations that reproduce every ratio on a laptop in seconds.</li>
@@ -2232,7 +2233,7 @@
             <span>16 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            To close: scaling AI from first principles means measuring six physical limits and designing all five layers together. Every number in this deck reproduces in seconds with zero GPUs via python3 labs/run_all_labs.py. Every topic is covered in plain language across our companion whitepaper, interactive browser sandbox, and source-pinned guides. Three open problems remain: bounding weight lag in independent reasoning workers, cutting the normal-task accuracy cost of open-weight tamper resistance, and building low-noise automatic checkers beyond code and math. Thank you for listening.
+            To close: scaling AI from first principles means measuring six physical limits and designing all five layers together. Every number in this deck reproduces in seconds with zero GPUs via python3 labs/run_all_labs.py. Every topic is covered in plain language across our companion whitepaper, interactive browser sandbox, and source-pinned guides. Four open problems remain: bounding weight lag in independent reasoning workers, cutting the normal-task accuracy cost of open-weight tamper resistance, building low-noise automatic checkers beyond code and math, and automating split-pool fallback on slower links. Thank you for listening.
           </div>
         </section>
 
@@ -2266,8 +2267,8 @@
     <div class="glossary-panel">
       <div class="glossary-header">
         <div>
-          <p class="eyebrow" style="margin:0;">Plain-English Word Key · Zero Background Needed</p>
-          <h2 id="glossaryTitle" style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:26px;">14 Short Terms Used Across These Slides</h2>
+          <p class="eyebrow" style="margin:0;">Zero Background Needed</p>
+          <h2 id="glossaryTitle" style="font-family:var(--font-display);font-weight:400;margin:4px 0 0;font-size:26px;">Plain-English Word Key</h2>
         </div>
         <button class="chrome-btn" id="btnCloseGlossary" type="button">Close Key <kbd>Esc</kbd></button>
       </div>

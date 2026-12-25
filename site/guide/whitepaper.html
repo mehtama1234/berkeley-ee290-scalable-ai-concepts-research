@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whitepaper · AetherStack North Star Course Guide</title>
-<meta name="description" content="Plain-language executive summary of AetherStack North Star across all five engineering planes, thirteen offline labs, and human review gates.">
-<meta name="theme-color" content="#3a2e26">
+<title>Executive Whitepaper · AetherStack North Star</title>
+<meta name="description" content="Plain-language executive whitepaper for AetherStack North Star covering physical bottlenecks, offline verification, isolated services, and human review gates.">
+<meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/guide-tokens.css">
 <link rel="stylesheet" href="kit/guide-platform.css">
+<style>
+  :root[data-theme="light"]{
+    --guide-page:#f6f1e7;
+    --guide-paper:#fbf8f2;
+    --guide-sand:#ede4d5;
+    --guide-line:#dfd4c2;
+    --guide-ink:#241b15;
+    --guide-muted:#4a3a2e;
+    --guide-espresso:#241b15;
+    --guide-rust:#9b4019;
+  }
+  .hd.dk,.ft.dk{background:#241b15}
+  .card h3{line-height:1.28}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,7 +37,7 @@
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav aria-label="Primary">
       <ul class="nav" id="nav">
-        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html" aria-current="page">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li>
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html" aria-current="page">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li>
         <li><a href="../studio.html">Studio ↗</a></li>
         <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
       </ul>
@@ -36,115 +50,115 @@
   <div class="wrap" style="max-width:980px">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:20px">
       <div>
-        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><p class="eyebrow">Executive Whitepaper · Plain-Language Edition · AetherStack North Star</p></div>
-        <h1 id="h1-wp" style="margin-top:8px">AetherStack North Star: lower real cost per verified AI task</h1>
+        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><p class="eyebrow">Executive Whitepaper · Plain-Language Edition</p></div>
+        <h1 id="h1-wp" style="margin-top:8px">Lower the true dollar cost of delivering <em>verified AI answers on time</em></h1>
       </div>
       <button class="cta ghost no-print" type="button" onclick="window.print()">Print / Save PDF</button>
     </div>
 
     <div class="card focus" style="margin-bottom:28px">
-      <p class="eyebrow" style="color:var(--guide-rust)">Short Summary · Zero Background Needed</p>
-      <p style="font-size:18px;line-height:1.65;color:var(--guide-ink)">AI bills spike when teams optimize single-word price while ignoring chip memory waits, long chat history, failed retries, and slow response spikes. AetherStack measures all five engineering planes together so teams lower the true cost of delivering a verified answer on time.</p>
-      <p class="mono" style="font-size:12.5px;margin-top:8px">Grounded in 12 SHA-256-pinned source surveys, 12 plain-language guides, and 13 zero-GPU Python labs · claims_allowed: false · production_authorized: false.</p>
+      <p class="eyebrow" style="color:var(--guide-rust)">Executive Summary · Zero Background Needed</p>
+      <p style="font-size:18px;line-height:1.65;color:var(--guide-ink)">AI bills spike when teams optimize single-word price while ignoring chip memory waits, long chat history, failed retries, and slow response spikes. AetherStack measures every physical layer together so teams lower the real cost of delivering a verified answer on time.</p>
+      <p class="mono" style="font-size:12.5px;margin-top:8px">Grounded in SHA-256-pinned primary sources and offline Python verification · claims_allowed: false · production_authorized: false.</p>
     </div>
 
     <div class="grid g2" style="margin-bottom:28px">
       <article class="card">
-        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="eyebrow">1 · Why Things Break</span></div>
-        <h3>The physical and retry bottlenecks</h3>
+        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="eyebrow">Why Systems Overspend</span></div>
+        <h3>Idle chip math and unchecked retries multiply total spend</h3>
         <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Chip math cores sit 99.7% idle at batch size 1 waiting on slower main chip memory. Unchecked 20-step coding loops fail 87.8% of the time and multiply total token spend.</p>
       </article>
       <article class="card">
-        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">2 · The First Principle</span></div>
-        <h3>Measure all five planes together</h3>
-        <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Reuse data in fast on-chip memory, compress saved chat history, split prompt reading from word writing, verify each step automatically, and require human review before rollout.</p>
+        <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">First-Principles Fix</span></div>
+        <h3>Remove physical bottlenecks across memory, serving, and checks</h3>
+        <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Reuse data in fast on-chip memory, compress saved chat history, and split prompt reading from word writing. Verify each step automatically and require human review before rollout.</p>
       </article>
     </div>
 
     <div class="sheet sheet--drawing" style="margin-bottom:28px">
-      <p class="eyebrow">How Cause Leads to Proof</p>
-      <h2 style="margin:6px 0 12px">Four concrete steps — <em>no hidden layers</em></h2>
+      <p class="eyebrow">Causal Chain · From Failure to Human Sign-Off</p>
+      <h2 style="margin:6px 0 12px">Four verifiable stages connect <em>physical bottlenecks to rollout gates</em></h2>
       <svg viewBox="0 0 820 138" role="img" aria-label="AetherStack North Star four-step causal diagram" style="width:100%;height:auto;display:block">
-        <rect x="12" y="20" width="182" height="98" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-        <text x="24" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">01 · REAL FAILURE</text>
-        <text x="24" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#211a16">Idle chips, tail pauses,</text>
-        <text x="24" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#211a16">and unchecked retries</text>
-        <line x1="194" y1="69" x2="210" y2="69" stroke="#211a16" stroke-width="1.8"/>
-        <polygon points="208,64 214,69 208,74" fill="#211a16"/>
+        <rect x="12" y="20" width="182" height="98" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+        <text x="24" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">OBSERVED FAILURE</text>
+        <text x="24" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#241b15">Idle chips, tail pauses,</text>
+        <text x="24" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#241b15">and unchecked retries</text>
+        <line x1="194" y1="69" x2="210" y2="69" stroke="#241b15" stroke-width="1.8"/>
+        <polygon points="208,64 214,69 208,74" fill="#241b15"/>
 
-        <rect x="214" y="20" width="182" height="98" rx="6" fill="#ece4d5" stroke="#211a16" stroke-width="1.5"/>
-        <text x="226" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">02 · HARD LIMIT</text>
-        <text x="226" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#211a16">Memory speed, cable</text>
-        <text x="226" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#211a16">delay, or proxy gaps</text>
-        <line x1="396" y1="69" x2="412" y2="69" stroke="#211a16" stroke-width="1.8"/>
-        <polygon points="410,64 416,69 410,74" fill="#211a16"/>
+        <rect x="214" y="20" width="182" height="98" rx="6" fill="#ede4d5" stroke="#241b15" stroke-width="1.5"/>
+        <text x="226" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">PHYSICAL LIMIT</text>
+        <text x="226" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#241b15">Memory speed, cable</text>
+        <text x="226" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#241b15">delay, or proxy gaps</text>
+        <line x1="396" y1="69" x2="412" y2="69" stroke="#241b15" stroke-width="1.8"/>
+        <polygon points="410,64 416,69 410,74" fill="#241b15"/>
 
         <rect x="416" y="20" width="182" height="98" rx="6" fill="#fbf8f2" stroke="#9b4019" stroke-width="1.5"/>
-        <text x="428" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">03 · MEASURED FIX</text>
-        <text x="428" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#9b4019">13 offline Python labs</text>
-        <text x="428" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#9b4019">verify every ratio</text>
-        <line x1="598" y1="69" x2="614" y2="69" stroke="#211a16" stroke-width="1.8"/>
-        <polygon points="612,64 618,69 612,74" fill="#211a16"/>
+        <text x="428" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#9b4019">OFFLINE PROOF</text>
+        <text x="428" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#9b4019">Deterministic Python</text>
+        <text x="428" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#9b4019">verifies every ratio</text>
+        <line x1="598" y1="69" x2="614" y2="69" stroke="#241b15" stroke-width="1.8"/>
+        <polygon points="612,64 618,69 612,74" fill="#241b15"/>
 
-        <rect x="618" y="20" width="188" height="98" rx="6" fill="#3a2e26" stroke="#211a16" stroke-width="1.5"/>
-        <text x="630" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#e3b98f">04 · HUMAN GATE</text>
-        <text x="630" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#fbf8f2">Human owners sign off</text>
+        <rect x="618" y="20" width="188" height="98" rx="6" fill="#241b15" stroke="#241b15" stroke-width="1.5"/>
+        <text x="630" y="44" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#e3b98f">HUMAN REVIEW GATE</text>
+        <text x="630" y="68" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#fbf8f2">External owners sign off</text>
         <text x="630" y="88" font-family="Inter Tight,system-ui,sans-serif" font-size="12.5" font-weight="500" fill="#fbf8f2">before live rollout</text>
       </svg>
     </div>
 
-    <p class="eyebrow" style="margin-bottom:6px">3 · Measured Evidence</p>
-    <h2 style="margin-bottom:16px">Real before-and-after numbers <em>from reproducible tests</em></h2>
+    <p class="eyebrow" style="margin-bottom:6px">Measured Offline Evidence</p>
+    <h2 style="margin-bottom:16px">Reproducible tests prove <em>3.9x to 40.9x before-and-after gains</em></h2>
     <div class="grid g3" style="margin-bottom:28px">
       <article class="card">
-        <span class="badge">Planes 1 &amp; 2</span>
-        <h3>Memory &amp; History</h3>
-        <p>On-chip tiling cuts slow main memory traffic 28.6x (lab01). Compressed chat history cuts 128K memory by 96.5% from 240.0 GiB to 8.44 GiB (lab02).</p>
+        <span class="badge">Silicon &amp; Long Context</span>
+        <h3>Cut main memory traffic 28.6x and shrink 128K history 96.5%</h3>
+        <p>On-chip tiling cuts slow main memory traffic 28.6x (lab01). Compressed chat history drops 128K memory from 240.0 GiB to 8.44 GiB (lab02).</p>
       </article>
       <article class="card">
-        <span class="badge">Planes 3 &amp; 4</span>
-        <h3>Training &amp; Serving</h3>
+        <span class="badge">Training &amp; Split Serving</span>
+        <h3>Speed training steps 3.91x and cut tail lag 18.8x</h3>
         <p>Capping slow reasoning runs speeds training steps 3.91x (lab05). Splitting prompt reading from word writing cuts slowest 1% pauses 18.8x (lab06).</p>
       </article>
-      <article class="card">
-        <span class="badge rust">Plane 5</span>
-        <h3>Verified Tasks &amp; Safety</h3>
-        <p>Automated step checks raise 20-step task success from 12.2% to 88.0% and cut solve cost 40.9x (lab07). Four runtime safety checks cut bypass 20.6x (lab08).</p>
+      <article class="card focus">
+        <span class="badge rust">Harnesses &amp; Safety</span>
+        <h3>Cut verified solve cost 40.9x and attack bypasses 20.6x</h3>
+        <p>Automated step checks lift 20-step task success from 12.2% to 88.0% and cut solve cost 40.9x (lab07). Four safety checks cut bypasses 20.6x (lab08).</p>
       </article>
     </div>
 
-    <p class="eyebrow" style="margin:32px 0 6px">4 · Practical System Design</p>
-    <h2 style="margin-bottom:16px">Four deployed services built on <em>these principles</em></h2>
+    <p class="eyebrow" style="margin:32px 0 6px">Production Service Design</p>
+    <h2 style="margin-bottom:16px">Four isolated services enforce <em>routing, budgets, jobs, and safety</em></h2>
     <div class="grid g2" style="margin-bottom:28px">
       <article class="card">
-        <span class="badge">Service 01 · FastAPI</span>
-        <h3>Control Plane</h3>
+        <span class="badge">FastAPI · Governance</span>
+        <h3>Control Plane: enforce budgets and SHA-256 audit records</h3>
         <p>Stores tenant budgets, policy comparisons, and SHA-256-pinned decision records in one service. Blocks rollout whenever human sign-offs remain missing.</p>
       </article>
       <article class="card">
-        <span class="badge">Service 02 · Go Proxy</span>
-        <h3>Serving Router</h3>
+        <span class="badge">Go Proxy · Traffic</span>
+        <h3>Serving Router: isolate prompt reading from word writing</h3>
         <p>Routes prompt reading and word writing to separate chip pools over multi-core Go workers. Uses a graceful /readyz probe so active chats finish during restarts.</p>
       </article>
       <article class="card">
-        <span class="badge">Service 03 · Python</span>
-        <h3>Task Orchestrator</h3>
+        <span class="badge">Python · Jobs &amp; Metrics</span>
+        <h3>Task Orchestrator: verify steps and measure true solve cost</h3>
         <p>Runs step-checked coding workflows, trims bloated raw logs, and collects memory, speed, and full retry cost per verified solve.</p>
       </article>
-      <article class="card">
-        <span class="badge rust">Service 04 · Inline Checks</span>
-        <h3>Safety Sidecar</h3>
+      <article class="card focus">
+        <span class="badge rust">Inline · Guardrails</span>
+        <h3>Safety Sidecar: block unsafe prompts outside model weights</h3>
         <p>Screens every incoming prompt and outgoing tool call before execution. Enforces tenant block rules and append-only audit logging without modifying model weights.</p>
       </article>
     </div>
 
     <div class="card focus">
-      <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">5 · What Would Prove Us Wrong</span></div>
-      <h3>Measurable falsification test</h3>
-      <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Stop promotion immediately if a held-out tenant coding workload fails to lower total cost per accepted patch, if slow 10G links erase split-serving gains, or if runtime safety checks fail closed-loop red-team probes. Offline labs never authorize production without external owner sign-off.</p>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--guide-rust)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="eyebrow">Falsification &amp; Stop Conditions</span></div>
+      <h3>Exact measurements that prove this architecture wrong and halt rollout</h3>
+      <p style="font-size:16px;line-height:1.65;color:var(--guide-ink)">Stop promotion immediately if a held-out coding workload fails to lower total cost per accepted patch. Halt if slow 10G links erase split-serving gains or if safety checks fail red-team probes. Offline labs never authorize production without external owner sign-off.</p>
       <div class="btn-row" style="margin-top:14px">
-        <a class="cta rust" href="deck.html">Open 6-Slide Executive Deck</a>
-        <a class="cta ghost" href="evidence.html">Inspect 12 Surveys &amp; 13 Labs</a>
+        <a class="cta rust" href="deck.html">Open Executive Briefing Deck</a>
+        <a class="cta ghost" href="evidence.html">Inspect Evidence &amp; Offline Labs</a>
         <a class="cta ghost" href="test.html">Open Verification Checklist</a>
       </div>
     </div>
@@ -155,10 +169,10 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Plain-Language Architecture Guide</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and service description is built directly from verified local files in <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human Meaning Review.</p>
+      <p class="eyebrow">AetherStack North Star · Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and service description is built directly from verified local files. Drafts remain <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human Meaning Review.</p>
     </div>
-    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>
 </footer>
 <script src="kit/guide-platform.js" defer></script>

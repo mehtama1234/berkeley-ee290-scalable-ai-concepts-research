@@ -3,14 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet 02 · Evidence · AetherStack North Star Course Guide</title>
+<title>Evidence &amp; Provenance · AetherStack North Star</title>
 <meta name="description" content="Plain-language evidence and SHA-256 provenance register for AetherStack North Star.">
-<meta name="theme-color" content="#3a2e26">
+<meta name="theme-color" content="#241b15">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/guide-tokens.css">
 <link rel="stylesheet" href="kit/guide-platform.css">
+<style>
+  :root[data-theme="light"]{
+    --guide-page:#f6f1e7;
+    --guide-paper:#fbf8f2;
+    --guide-sand:#ede4d5;
+    --guide-line:#dfd4c2;
+    --guide-ink:#241b15;
+    --guide-muted:#4a3a2e;
+    --guide-espresso:#241b15;
+    --guide-rust:#9b4019;
+  }
+  .hd.dk,.ft.dk{background:#241b15}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,19 +47,19 @@
 
 <section class="sec" aria-labelledby="h1-ev">
   <div class="wrap">
-    <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
-    <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
-    <p class="lead">Every row below links a local survey file, its SHA-256 file fingerprint, its plain-language guide, and an offline Python test. No invented numbers appear here.</p>
+    <p class="eyebrow">Evidence &amp; Provenance Register</p>
+    <h1 id="h1-ev">Every engineering claim links to a <em>file fingerprint and offline test</em></h1>
+    <p class="lead">Every row below connects a local research survey, its SHA-256 file fingerprint, its plain-language guide, and an offline Python test. No invented numbers appear here.</p>
 
     <div class="grid g4" style="margin:22px 0">
-      <div class="card"><p class="eyebrow">Pinned Source Surveys</p><div class="kpi-val guide-num">12</div><p>In research/deep-surveys/</p></div>
-      <div class="card"><p class="eyebrow">SHA-256 Plain Guides</p><div class="kpi-val guide-num">12</div><p>Exact file hashes pinned</p></div>
-      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val guide-num">13</div><p>Deterministic Python PASS</p></div>
-      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust guide-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
+      <div class="card"><p class="eyebrow">Memory Traffic Cut</p><div class="kpi-val guide-num">28.6x</div><p>On-chip attention tiling vs. main memory</p></div>
+      <div class="card"><p class="eyebrow">128K Chat History Cut</p><div class="kpi-val guide-num">96.5%</div><p>Compressed state fits 4 users in 40 GiB</p></div>
+      <div class="card"><p class="eyebrow">Verified Solve Cost Cut</p><div class="kpi-val guide-num">40.9x</div><p>Step-checked retries and note compaction</p></div>
+      <div class="card focus"><p class="eyebrow">Human Review Gate</p><div class="kpi-val rust guide-num">HELD</div><p><code>claims_allowed: false</code> · <code>production_authorized: false</code></p></div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
-      <input type="search" id="ev-search" placeholder="Filter surveys by topic, hash, limit, or service..." style="max-width:360px" aria-label="Filter surveys">
+      <input type="search" id="ev-search" placeholder="Filter evidence by topic, hash, limit, or service..." style="max-width:360px" aria-label="Filter evidence">
       <div class="btn-row" role="group" aria-label="Filter by lens">
         <button class="chip" type="button" data-lens-filter="all" aria-pressed="true">All lenses</button>
         <button class="chip" type="button" data-lens-filter="academia" aria-pressed="false">Academia</button>
@@ -57,10 +70,10 @@
 
     <div class="tbl-wrap">
       <table id="papers-tbl">
-        <thead><tr><th>Source ID</th><th>Plain-English Finding &amp; Measured Result</th><th>Lens</th><th>Fundamental Limit</th><th>Pinned Survey &amp; SHA-256</th><th>Target Service</th></tr></thead>
+        <thead><tr><th>Domain</th><th>Plain-English Finding &amp; Measured Result</th><th>Lens</th><th>Fundamental Limit</th><th>Pinned Survey &amp; SHA-256</th><th>Target Service</th></tr></thead>
         <tbody>
           <tr data-lens="academia">
-            <td class="mono" style="font-size:12px">SRC-01</td>
+            <td class="mono" style="font-size:12px">Silicon</td>
             <td><strong>Chip Memory Ceilings &amp; On-Chip Tiling</strong> — Keeping attention scores in fast on-chip memory cuts slow chip main memory traffic by 28.6x.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
@@ -68,7 +81,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">SRC-02</td>
+            <td class="mono" style="font-size:12px">Sparse MoE</td>
             <td><strong>Sparse Model Tile Rounding</strong> — Rounding expert word counts to clean hardware blocks cuts wasted padding and lowers activation memory by 45.0%.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
@@ -76,7 +89,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">SRC-03</td>
+            <td class="mono" style="font-size:12px">Long Context</td>
             <td><strong>Sparse Models &amp; Compressed Chat History</strong> — Compressing saved chat history cuts 128K-word memory from 240.0 GiB to 8.44 GiB, fitting 4 chats in 40 GiB.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">boundary_constraint</span></td>
@@ -84,7 +97,7 @@
             <td>Serving Router</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">SRC-04</td>
+            <td class="mono" style="font-size:12px">Routing</td>
             <td><strong>Compressed History &amp; Penalty-Free Routing</strong> — DeepSeek-style compressed history shrinks per-word memory 56.89x, and bias balancing keeps experts even without hurting quality.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
@@ -92,7 +105,7 @@
             <td>Serving Router</td>
           </tr>
           <tr data-lens="academia">
-            <td class="mono" style="font-size:12px">SRC-05</td>
+            <td class="mono" style="font-size:12px">Sharding</td>
             <td><strong>Multi-Chip Sharding &amp; Cable Cliffs</strong> — Splitting a 70B model across 64 chips drops state to 16.3 GiB per chip, while slow cross-server splits stall 2.62x.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
@@ -100,7 +113,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="academia">
-            <td class="mono" style="font-size:12px">SRC-06</td>
+            <td class="mono" style="font-size:12px">Data Scaling</td>
             <td><strong>Overtraining Smaller Models &amp; Data Reuse</strong> — Training a 3.0B model on extra text cuts combined training plus serving work by 2.16x at heavy serving volume.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">sample_support</span></td>
@@ -108,7 +121,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="academia">
-            <td class="mono" style="font-size:12px">SRC-07</td>
+            <td class="mono" style="font-size:12px">Lifecycle</td>
             <td><strong>Lifecycle &amp; Test-Time Scaling</strong> — Counting serving traffic shifts the optimal model from 70B to an overtrained 8B model, cutting serving share from 32.3% to 4.3%.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">boundary_constraint</span></td>
@@ -116,7 +129,7 @@
             <td>Control Plane</td>
           </tr>
           <tr data-lens="academia">
-            <td class="mono" style="font-size:12px">SRC-08</td>
+            <td class="mono" style="font-size:12px">Optimizers</td>
             <td><strong>Variance-Reduced Matrix Optimizers</strong> — Removing gradient noise and balancing step sizes across matrix rows reaches lower training loss than plain noisy updates.</td>
             <td><span class="badge">academia</span></td>
             <td><span class="badge rust">information</span></td>
@@ -124,7 +137,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industrial_lab">
-            <td class="mono" style="font-size:12px">SRC-09</td>
+            <td class="mono" style="font-size:12px">RLVR</td>
             <td><strong>Checkable-Answer Reasoning Training</strong> — Waiting for one 16K-word slow answer leaves chips 80.2% idle; capping runs at 4K words speeds each training step by 3.91x.</td>
             <td><span class="badge">industrial_lab</span></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
@@ -132,7 +145,7 @@
             <td>Orchestrator</td>
           </tr>
           <tr data-lens="industry">
-            <td class="mono" style="font-size:12px">SRC-10</td>
+            <td class="mono" style="font-size:12px">Serving</td>
             <td><strong>Split Prompt-Reading &amp; Reply-Writing Serving</strong> — Putting reading and writing on separate chip pools cuts slowest 1% reply lag 18.8x over fast 400G links.</td>
             <td><span class="badge">industry</span></td>
             <td><span class="badge rust">waiting_or_movement</span></td>
@@ -140,7 +153,7 @@
             <td>Serving Router</td>
           </tr>
           <tr data-lens="industry">
-            <td class="mono" style="font-size:12px">SRC-11</td>
+            <td class="mono" style="font-size:12px">Harnesses</td>
             <td><strong>Step-Checked Agent Harnesses &amp; Compaction</strong> — Checking each step and shrinking old notes lifts 20-step task success from 12.2% to 88.0% and cuts solve cost 40.9x.</td>
             <td><span class="badge">industry</span></td>
             <td><span class="badge rust">feedback_or_delay</span></td>
@@ -148,7 +161,7 @@
             <td>Control Plane</td>
           </tr>
           <tr data-lens="industry">
-            <td class="mono" style="font-size:12px">SRC-12</td>
+            <td class="mono" style="font-size:12px">Safety</td>
             <td><strong>Layered Runtime Safety Checks</strong> — Adding external prompt checks and tool sandboxes cuts attack bypass rates from 37.5% to 1.8% without relying on weights alone.</td>
             <td><span class="badge">industry</span></td>
             <td><span class="badge rust">incentive_or_proxy_gap</span></td>
@@ -163,12 +176,12 @@
 
 <section class="sec" id="labs" style="padding-top:8px" aria-labelledby="h2-labs">
   <div class="wrap">
-    <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
-    <h2 id="h2-labs" style="margin:6px 0 16px">All 13 Zero-GPU Python labs <em>explained in everyday English</em></h2>
+    <p class="eyebrow">Deterministic Offline Verification</p>
+    <h2 id="h2-labs" style="margin:6px 0 16px">Offline Python tests verify every speed, memory, and <em>cost ratio without GPUs</em></h2>
     <p style="margin:0 0 16px;max-width:74ch;color:var(--guide-muted)">Every row below runs offline in milliseconds via <code>python3 labs/run_all_labs.py</code>. Short technical names are defined in plain words beside each result.</p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Lab ID</th><th>Plain-English Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Plain-English Takeaway</th></tr></thead>
+        <thead><tr><th>Verification Script</th><th>Plain-English Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Plain-English Takeaway</th></tr></thead>
         <tbody>
           <tr>
             <td class="mono" style="font-size:12px">lab01_roofline_io_and_kernel_tiling</td>
@@ -271,8 +284,8 @@
 <footer class="ft dk">
   <div class="wrap">
     <div>
-      <p class="eyebrow">AetherStack North Star · Drawing Set</p>
-      <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review count comes directly from <code>berkeley-ee290-scalable-ai-concepts-research</code>. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
+      <p class="eyebrow">AetherStack North Star · Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every file hash, offline lab number, service card, and review status comes directly from verified local files. Drafts stay <code>claims_allowed: false</code> and <code>production_authorized: false</code> until human review.</p>
     </div>
     <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
   </div>

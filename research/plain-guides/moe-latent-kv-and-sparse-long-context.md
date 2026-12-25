@@ -1,4 +1,4 @@
-# Plain Guide: Breaking Dense Weight Walls and Long-Context Memory Limits
+# Sparse Experts, Latent KV Compression, and Hybrid Layers Break Dense Memory Walls
 
 - **Pinned Source:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 - **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Dense Layers Double Per-Token Math While Uncompressed History Fills GPU Memory
 
 Why do standard language models run out of GPU memory on long conversations? Why does storing more knowledge slow down every single word?
 
@@ -17,7 +17,7 @@ Second, standard attention saves two lookup vectors (Keys and Values) for every 
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Architecture Terms Separate Active Math From Stored Memory
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Second, standard attention saves two lookup vectors (Keys and Values) for every 
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Concurrency Collapse to Physical VRAM and Linear State Growth
 
 1. **Why do dense Transformers stall or run out of memory at long contexts and large parameter counts?**
    Both their per-token math cost and their saved history memory grow linearly with scale.
@@ -46,15 +46,15 @@ Second, standard attention saves two lookup vectors (Keys and Values) for every 
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Sparse MoE Cuts Active Math 10x While MLA and Hybrid Layers Fit Up to 13 Concurrent 128K Users
 
-### Verified Mechanisms
+### Three Structural Mechanisms Decouple Knowledge Capacity From Per-Token Cost
 
 - **Sparse Mixture-of-Experts (MoE):** Replaces one dense FFN with $E$ smaller experts and activates only $k$ per token. Total stored parameters grow with $E$, while active math scales only with $k$. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, a 30B-total, 3B-active MoE cuts active math by **10.0x**. DeepSeek-V3 prevents expert collapse by adjusting per-expert bias terms instead of adding a competing training loss penalty.
 - **Multi-Head Latent Attention (MLA):** Compresses Keys and Values into one low-rank vector $c_t^{KV}$ ($d_c \ll n_h d_h$). It stores only that vector and absorbs up-projection weights during serving. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py` at 128K tokens, standard MHA needs **240.0 GiB**. Grouped-Query Attention (GQA-8) needs **30.0 GiB**. MLA drops this to **8.44 GiB**—a **28.4x** reduction over MHA. DeepSeek-V3 combines MLA, DeepSeekMoE, 8-bit floating point (FP8), and Multi-Token Prediction (MTP). It trains 14.8 trillion tokens in **2.664M H800 GPU hours** (**180K GPU-hours per trillion tokens**).
 - **Hybrid Mamba-Transformer Layers:** Replaces most full-attention layers with constant-memory recurrent (Mamba) layers and keeps a few attention layers. In `labs/lab02_moe_latent_kv_and_sparse_long_context.py`, hybrid 128K KV cache drops to **3.05 GiB**. Inside a 40 GiB KV budget, concurrent 128K users rise from **0** (MHA) to **4** (MLA) to **13** (Hybrid). NVIDIA Nemotron 3 Nano (30B total, ~3B active) handles 256K-token agent workflows. It serves at up to **9x** higher throughput than dense or heavier baselines at matched interactivity.
 
-### Engineering Tradeoff Table
+### Every Compression Gain Trades Against VRAM Footprints, Routing Skew, or Recall Precision
 
 | Architecture Mechanism | Verified Gain | Concrete Cost or Production Reality |
 | :--- | :--- | :--- |
@@ -64,7 +64,7 @@ Second, standard attention saves two lookup vectors (Keys and Values) for every 
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Batch-1 Serving on Memory-Constrained GPUs Falsifies Unconditional MoE Speedups
 
 Deploy a 30B-to-671B MoE model at **batch size 1** on a memory-constrained GPU. All expert weights must still fit in VRAM or spill to host RAM.
 
@@ -72,7 +72,7 @@ Measure token latency against a dense model of equal total memory footprint. Wit
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Offline Memory Models Gate Every Architecture Claim
 
 - **Pinned Source Path:** `research/deep-surveys/moe-latent-kv-and-sparse-long-context.md`
 - **Pinned Source SHA-256:** `2feb0cfb74be0ad74915f0196c230aa7de717a45da82c1dba14fb66e583df97e`

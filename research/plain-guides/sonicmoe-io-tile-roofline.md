@@ -1,4 +1,4 @@
-# Plain Guide: Stopping Memory Stalls and Zero-Padding Waste in Sparse Expert Kernels
+# Overlapped Memory Transfers and Tile-Aware Rounding Stop Sparse MoE Stalls in SonicMoE
 
 - **Pinned Source:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
 - **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Un-Overlapped Memory Reads and Zero-Padded Tiles Erase Sparse Expert Math Savings
 
 Why do sparse Mixture-of-Experts (MoE) layers often run slowly on fast GPUs even though they skip most of the network's weights?
 
@@ -17,7 +17,7 @@ In practice, two hardware problems eat away those savings. First, saving interme
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Kernel Terms Anchor Grouped Matrix Math and Tile Alignment
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ In practice, two hardware problems eat away those savings. First, saving interme
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Sparse Kernel Slowdowns to Memory Movement and Partial Tiles
 
 1. **Why do sparse MoE kernels fail to convert lower math counts into proportional wall-clock speedups?**
    Two bottlenecks occur together: heavy HBM memory traffic from cached activations and wasted math cycles on zero-padded blocks.
@@ -46,15 +46,15 @@ In practice, two hardware problems eat away those savings. First, saving interme
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## SonicMoE Cuts Activation Memory 45% and Raises Tile Utilization From 90.14% to 98.46%
 
-### Verified Mechanisms
+### Three Verified Kernel Techniques Lift 64-H100 Throughput to 213 Billion Tokens per Day
 
 - **Minimal Activation Caching with Overlapped Memory Transfers (SonicMoE):** SonicMoE executes forward and backward MoE passes while caching far fewer intermediate activations. It overlaps HBM reads and writes with Tensor Core matrix math so math units do not stall waiting for data. On Hopper (H100) GPUs for a fine-grained 7B MoE, this reduces activation memory by **45%** compared to ScatterMoE's 16-bit (BF16) kernel. In `labs/lab10_sonicmoe_io_tile_roofline.py`, a 1,000 MB baseline drops to **550.0 MB**.
-- **Tile-Aware Token Rounding:** Instead of padding arbitrary per-expert token counts with zeros, SonicMoE rounds routed token counts to match hardware tile sizes. On Hopper GPUs under high sparsity, this yields an extra **1.16x kernel speedup** over vanilla top-K routing while preserving downstream quality. In `labs/lab10_sonicmoe_io_tile_roofline.py`, **16,384** useful routed tokens expand to **18,176** naive padded tokens (**9.86%** padding waste, **0.9014** tile utilization). Tile-aware rounding brings total tokens to **16,640** (**0.9846** tile utilization, **1.092x** tile compute ratio).
+- **Tile-Aware Token Rounding:** Instead of padding arbitrary per-expert token counts with zeros, SonicMoE rounds routed token counts to match hardware tile sizes. On Hopper GPUs under high sparsity, this yields an extra **1.16x kernel speedup** over vanilla top-K routing while preserving downstream quality. In `labs/lab10_sonicmoe_io_tile_roofline.py`, **16,384** useful tokens expand to **18,176** naive padded tokens (**9.86%** waste, **0.9014** tile utilization). Tile-aware rounding brings total tokens to **16,640** (**0.9846** tile utilization, **1.092x** tile compute ratio).
 - **Cluster-Scale Throughput Gains:** On H100 GPUs for a fine-grained 7B MoE, SonicMoE reaches **1.86x** compute throughput over ScatterMoE's BF16 kernel. On **64 H100s** using Fully Sharded Data Parallelism v2 (FSDP-2), SonicMoE reaches **213 billion tokens/day**, comparable to ScatterMoE's **225 billion tokens/day on 96 H100s**. On Blackwell GPUs for OLMoE-sized 7B MoE models, SonicMoE achieves **25% forward** and **15% backward** speedups over DeepGEMM.
 
-### Engineering Tradeoff Table
+### Verified Kernel Gains Trade Against Custom Pipeline Complexity and Routing Quality Checks
 
 | Mechanism | Verified Measurement | Concrete Cost or Scope Limit |
 | :--- | :--- | :--- |
@@ -64,7 +64,7 @@ In practice, two hardware problems eat away those savings. First, saving interme
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Exact Tile Multiples and Excess Bandwidth Can Falsify Padding and Memory Claims
 
 Run an MoE benchmark under two controlled conditions:
 
@@ -75,7 +75,7 @@ If tile rounding still beats Grouped GEMM in test 1, the padding explanation fai
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Selected-Section Scope Gate Every Kernel Claim
 
 - **Pinned Source Path:** `research/deep-surveys/sonicmoe-io-tile-roofline.md`
 - **Pinned Source SHA-256:** `41b515df63c9e3bbfbd85e71bbae3532c888fe900f2af7993ca1fd36bf6b3c98`

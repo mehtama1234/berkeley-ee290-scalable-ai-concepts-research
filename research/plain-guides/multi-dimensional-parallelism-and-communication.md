@@ -1,4 +1,4 @@
-# Plain Guide: Splitting Giant Models Across GPUs Without Stalling the Network
+# Matching Multi-GPU Splits to Physical Link Speeds Stops 2.62x Cross-Server Stalls
 
 - **Pinned Source:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
 - **Pinned Source SHA-256:** `cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Putting Blocking Layer Splits Across 10x Slower Server Cables Stalls Multi-GPU Clusters
 
 Why does adding more GPUs to train a large AI model often leave expensive chips waiting on network cables instead of doing math?
 
@@ -17,7 +17,7 @@ Splitting the model across many GPUs solves the memory limit, yet every split fo
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Cluster Terms Map Five Parallelism Axes to Two Physical Link Tiers
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Splitting the model across many GPUs solves the memory limit, yet every split fo
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Cluster Stalls to the 10x Interconnect Bandwidth Cliff
 
 1. **Why can a single 80 GB GPU not train a 70-billion-parameter model alone?**
    Static training state takes 16 bytes per parameter. That covers 2B weights, 2B gradients, 4B master weights, and 8B AdamW moments.
@@ -46,16 +46,16 @@ Splitting the model across many GPUs solves the memory limit, yet every split fo
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Sharded State, Local NVLink Splits, and Deep Microbatches Keep Multi-Node Fleets Busy
 
-### Verified Mechanisms
+### Four Topology Rules Align Parallelism Axes With Physical Bandwidth
 
 - **Shard Static State (FSDP / ZeRO-3):** Sharding weights, gradients, and optimizer state across 64 GPUs slashes per-GPU memory. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, static state drops from **1,043.1 GiB** to **16.3 GiB** per GPU. That fits easily inside an 80 GiB H100 GPU.
 - **Match Collectives to Link Speed (5D Topology):** Keep Tensor Parallelism inside one server node on ~900 GB/s NVLink. Place Pipeline Parallelism, Expert Parallelism, and FSDP across servers with compute overlap. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, one layer takes **7.17 ms** of math. Eight-way TP takes **2.09 ms** over NVLink, but **18.79 ms** over InfiniBand—a **2.62x** stall ratio.
-- **Amortize Pipeline Bubbles:** In naive 1F1B with $N_{\text{PP}}$ stages and $M$ microbatches, the bubble fraction is $(N_{\text{PP}} - 1) / (M + N_{\text{PP}} - 1)$. In `labs/lab03_multi_dimensional_parallelism_and_communication.py` for 8 stages, raising microbatches from **8** to **64** drops the bubble from **46.7%** to **9.9%**.
+- **Amortize Pipeline Bubbles:** In naive 1F1B with $N_{\text{PP}}$ stages and $M$ microbatches, the bubble is $(N_{\text{PP}} - 1) / (M + N_{\text{PP}} - 1)$. In `labs/lab03_multi_dimensional_parallelism_and_communication.py` for 8 stages, raising microbatches from **8** to **64** drops the bubble from **46.7%** to **9.9%**.
 - **Overlap Cross-Node Traffic:** DeepSeek-V3 reaches **180,000 H800 GPU-hours per trillion tokens** (3.7 days on **2,048 H800s**). It achieves this by overlapping cross-node AllToAll and pipeline transfers with 8-bit (FP8) compute. NVIDIA NeMo AutoModel unifies PyTorch DTensor and FSDP2 with custom kernels to avoid separate training forks.
 
-### Engineering Tradeoff Table
+### Each Parallelism Axis Trades Per-GPU Memory Against Communication or Bubble Cost
 
 | Parallelism Axis | Verified Gain | Concrete Cost or Failure Mode |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ Splitting the model across many GPUs solves the memory limit, yet every split fo
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Matched Cross-Node Bandwidth Without Stalls Would Falsify the Interconnect-Cliff Model
 
 Run 8-way Tensor Parallelism across separate server nodes where inter-node bandwidth equals NVLink (~900 GB/s). Keep hardware failures at zero and set $M \gg N_{\text{PP}}$ microbatches.
 
@@ -74,7 +74,7 @@ Under those conditions, cross-node Tensor Parallelism and deep Pipeline Parallel
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Offline Topology Models Gate Every Cluster Claim
 
 - **Pinned Source Path:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
 - **Pinned Source SHA-256:** `cde78e982f71e404dd5ca5846fdea1a65efb936ed3925dabe47ac9f3917f682f`

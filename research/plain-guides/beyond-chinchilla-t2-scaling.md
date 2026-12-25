@@ -1,4 +1,4 @@
-# Plain Guide 07: Training Smaller Models Longer for Lifetime Cost (Beyond Chinchilla & T2)
+# Training Smaller Models Longer Cuts Lifetime Compute When Serving Dwarfs Training
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
 - **Pinned Source SHA-256:** `bdc0830fb886cb80a0cc6b76c307dfe91119daaf86c71be0a7048a01ea23cf41`
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. The Plain Question
+## Training-Only Sizing Ignores Billions of Live Replies and Inflates Total Compute
 
 How big should an AI model be when millions of people will use it every day?
 
@@ -18,7 +18,7 @@ That rule breaks once the model goes live. Every user question forces the comput
 
 Training a smaller model on far more text costs more up front. Yet the smaller model costs much less to run on every future user request.
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Quantities Anchor Lifecycle Scaling Math
 
 | Everyday Words | Technical Term | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ Training a smaller model on far more text costs more up front. Yet the smaller m
 | Extra training on small models | Overtraining | Feeding a smaller model far more than 20 word pieces per stored number to lower future serving cost. |
 | Multiple tries at answer time | Test-time scaling (`pass@k`, T2) | Generating $k$ candidate replies for one prompt and picking the best one, optimized jointly with $N$ and $D$. |
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Lifecycle Sizing to a Fixed Compute Boundary
 
 1. **Why does a training-optimal model waste total compute in production?**
    Because it picks a large parameter count $N$ that minimizes one-time training cost while ignoring how many times users will run it.
@@ -43,13 +43,13 @@ Training a smaller model on far more text costs more up front. Yet the smaller m
 5. **Why does this shift hit a hard ceiling at the bottom? (Fundamental Limit: `boundary_constraint`)**
    A fixed total lifecycle compute budget bounds training, live serving, and test-time sampling together. Moving word pieces into a smaller parameter budget relaxes the recurring per-request math wall until data quality or model capacity saturates.
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Overtraining an 8B Model Drops Serving Share From 32.26% to 4.26%
 
 Two verified studies cited in `research/deep-surveys/beyond-chinchilla-t2-scaling.md` replace training-only rules with lifecycle math:
 
 - **Inference-aware overtraining (Sardana et al., arXiv:2401.00448):** At about 1 billion requests, smaller models trained past 20 word pieces per parameter cut total compute. Across **47 validation runs**, quality kept rising up to **10,000 word pieces per parameter**.
-- **Joint test-time optimization (T2 Scaling Laws, arXiv:2604.01411v1, Apr 2026):** This study optimizes parameter count $N$, training text $D$, and test-time samples $k$ together. It spans **more than 100 models** across **12 compute levels**. Under fixed budgets ($C_{\text{train}} = 2.56 \times 10^{19}$ and $C_{\text{inf}} = 2 \times 10^9$ FLOPs), Chinchilla-optimal models scale non-monotonically once inference counts. Smaller overtrained models beat them across all **8 tested tasks**, and that lead held after post-training.
-- **Deterministic Zero-GPU lab (`labs/lab12_beyond_chinchilla_t2_scaling.py`):** Consider 1 billion requests, 500 word pieces per request, and $k = 4$ samples (2 trillion served word pieces). A 70B model at $D = 20N$ spends **32.26%** of total compute on inference. An 8B model trained on 15 trillion word pieces (1,875 per parameter) spends only **4.26%** on inference. It cuts total lifecycle compute by **1.15x** at a nearby proxy loss (**1.9485** vs. **1.9366**).
+- **Joint test-time optimization (T2 Scaling Laws, arXiv:2604.01411v1, Apr 2026):** This study optimizes parameter count $N$, training text $D$, and test-time samples $k$ together. It spans **more than 100 models** across **12 compute levels**. Under fixed budgets ($C_{\text{train}} = 2.56 \times 10^{19}$, $C_{\text{inf}} = 2 \times 10^9$ FLOPs), Chinchilla models scale non-monotonically once inference counts. Smaller overtrained models beat them across all **8 tested tasks**, and that lead held after post-training.
+- **Zero-GPU lab (`labs/lab12_beyond_chinchilla_t2_scaling.py`):** Consider 1 billion requests of 500 word pieces each, with $k = 4$ samples (2 trillion served word pieces). A 70B model at $D = 20N$ spends **32.26%** of total compute on inference. An 8B model trained on 15 trillion word pieces (1,875 per parameter) spends only **4.26%** on inference. It cuts total lifecycle compute by **1.15x** at a nearby proxy loss (**1.9485** vs. **1.9366**).
 
 | Design Choice | Training Math ($C_{\text{train}}$) | Serving Math ($C_{\text{inf}}$, 2T tokens) | Inference Share of Total | Key Tradeoff |
 | :--- | :--- | :--- | :--- | :--- |
@@ -57,17 +57,17 @@ Two verified studies cited in `research/deep-surveys/beyond-chinchilla-t2-scalin
 | Overtrained 8B ($D = 15\text{T}$, $1875N$) | $7.200 \times 10^{23}$ FLOPs | $3.200 \times 10^{22}$ FLOPs | **4.26%** | Higher upfront training bill, **1.15x** lower total lifecycle compute (`lab12`). |
 | Extreme overtraining ($>10{,}000N$) | Very high upfront cost | Lowest per-request math | Very low | Naive extrapolation from small ratios overestimates gains at extreme overtraining. |
 
-## 5. What Would Disprove This (Falsification Test)
+## Low Serving Volume or Data Saturation Falsifies Overtraining Gains
 
 This lifecycle rule fails under two measurable conditions:
 
 1. **Tiny serving traffic:** Suppose a model answers very few requests, so inference FLOPs stay far below training FLOPs. Overtraining then wastes upfront compute without paying itself back.
 2. **Data-quality saturation:** Suppose unique high-quality text runs out past 10,000 word pieces per parameter. Validation loss would then flatten, and extra training would stop closing the gap with a larger model.
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Zero-GPU Lab Bounds Gate Every Claim
 
 - **Pinned Source:** `research/deep-surveys/beyond-chinchilla-t2-scaling.md`
 - **Pinned Source SHA-256:** `bdc0830fb886cb80a0cc6b76c307dfe91119daaf86c71be0a7048a01ea23cf41`
 - **Verification Lab:** `labs/lab12_beyond_chinchilla_t2_scaling.py`
 - **What the source does not prove:** The source summarizes selected sections of arXiv:2401.00448 and arXiv:2604.01411v1. It omits exact task power-law exponents and does not prove linear gains past 10,000 word pieces per parameter.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false` remain false until human review and external held-out tests complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out tests complete.

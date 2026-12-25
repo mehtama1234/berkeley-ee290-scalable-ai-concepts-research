@@ -12,9 +12,7 @@
 
 ---
 
-## Slide 01 — Title & Core Thesis
-
-**Title:** AetherStack: Cut the Real Cost of Verified AI Work
+## AetherStack: Cut the Real Cost of Verified AI Work
 
 **Core Message:**
 - AI buyers pay for total finished tasks, not cheap word-piece prices.
@@ -23,10 +21,10 @@
 - Teams verify every speedup locally before spending on live GPU clusters.
 
 **Verified Repository Inventory Today:**
-- **4** deployed reference services (`app/backend/`, `services/router-go/`, `services/orchestrator/`, `services/guardrails/`)
-- **33** Kubernetes resource manifests (`deploy/k8s/`)
-- **13** deterministic Zero-GPU labs (`labs/lab01`–`labs/lab13`)
-- **12** SHA-256 pinned plain-English guides (`research/plain-guides/`)
+- Reference services: `app/backend/`, `services/router-go/`, `services/orchestrator/`, `services/guardrails/`.
+- Kubernetes resource manifests: `deploy/k8s/`.
+- Deterministic Zero-GPU labs: `labs/lab01`–`labs/lab13`.
+- SHA-256 pinned plain-English guides: `research/plain-guides/`.
 
 **Visual:** `../research/assets/illustrations/hero_five_plane_flywheel_25d.jpg` (`object-fit: contain`).
 
@@ -37,28 +35,24 @@ Welcome. AetherStack solves one clear budget problem for enterprise AI teams. Ch
 
 ---
 
-## Slide 02 — The Buyer Problem
+## Cheaper Word Prices Still Produce Higher Monthly AI Bills
 
-**Title:** Cheaper Tokens Still Produce Higher Monthly AI Bills
-
-**Key Points:**
+**Four Mechanisms That Inflate Every Unchecked AI Bill:**
 - Model vendors cut per-word prices every quarter, yet enterprise monthly AI bills keep rising.
 - Multi-step software agents fail often when nobody checks work between steps.
 - At 90% per-step reliability, a 20-step task finishes cleanly only **12.2%** of the time (`lab07`).
 - Adding step checks and compact history raises 20-step completion from **12.2%** to **88.0%** (`lab07`).
-- Unchecked retry loops inflate cost per verified answer by **40.9x** (`lab07`).
+- Unchecked retry loops inflate cost per verified answer by **40.9×** (`lab07`).
 - Mixing long prompt reading with live replies freezes the slowest 1% of replies at **338 ms** instead of **18 ms** (`lab06`).
 
 **Speaker Notes:**
-Buyers often ask why their AI bill grows even as token prices fall. The answer is hidden retry spend. When an AI agent runs twenty steps without automated checks, a small error at each step multiplies fast. Our offline lab shows completion drops to 12.2 percent. Teams then re-run failed tasks from scratch and resend 325,000 raw log words. That unchecked loop costs 40.9 times more per finished answer than a checked workflow. Meanwhile, mixing long prompt reads with live replies stalls user wait times at 338 milliseconds. Lower word prices cannot fix broken system control.
+Buyers often ask why their AI bill grows even as word-piece prices fall. The answer is hidden retry spend. When an AI agent runs twenty steps without automated checks, a small error at each step multiplies fast. Our offline lab shows completion drops to 12.2 percent. Teams then re-run failed tasks from scratch and resend 325,000 raw log words. That unchecked loop costs 40.9 times more per finished answer than a checked workflow. Meanwhile, mixing long prompt reads with live replies stalls user wait times at 338 milliseconds. Lower word prices cannot fix broken system control.
 
 ---
 
-## Slide 03 — Why Now (Six Physical Limits)
+## Every AI Infrastructure Bill Hits One of Six Hard Limits
 
-**Title:** Every AI Infrastructure Bill Hits One of Six Hard Limits
-
-**Six Fundamental Limits (Inline SVG Diagnostic):**
+**Six Fundamental Limits Behind Every Surprise Bill (Inline SVG Diagnostic):**
 1. **Waiting or Movement (`waiting_or_movement`):** Chips wait on slow memory wires; single-user math runs at **0.3%** chip use (`lab01`).
 2. **Boundary Constraint (`boundary_constraint`):** Long chat history fills chip RAM; 128k words take **240.0 GiB** uncompressed (`lab02`).
 3. **Feedback or Delay (`feedback_or_delay`):** Skipping checks between steps drops 20-step task completion to **12.2%** (`lab07`).
@@ -67,7 +61,7 @@ Buyers often ask why their AI bill grows even as token prices fall. The answer i
 6. **Incentive or Proxy Gap (`incentive_or_proxy_gap`):** Cheap per-word metrics hide retry costs, and base refusal filters allow **37.5%** bypass (`lab08`).
 
 **Why Single-Layer Tuning Wastes Budget:**
-- Buying faster GPUs does not fix a **338 ms** serving queue stall or a **40.9x** agent retry loop.
+- Buying faster GPUs does not fix a **338 ms** serving queue stall or a **40.9×** agent retry loop.
 - Real cost control requires one control plane that tracks all six physical limits together.
 
 **Speaker Notes:**
@@ -75,11 +69,9 @@ Every surprise AI bill comes from one of six physical limits. First, chips spend
 
 ---
 
-## Slide 04 — The Product (Four Deployed Services)
+## One Shared Control Layer Stops Retries, Tail Pauses, and Audit Gaps Together
 
-**Title:** One Shared Control Plane Separating Routing, Policy, Jobs, and Safety
-
-**Four Reference Services in This Repository (Inline SVG Architecture):**
+**Four Isolated Services Enforcing Budgets, Routing, Checks, and Safety (Inline SVG Architecture):**
 1. **Control Plane API (`app/backend/`):** FastAPI service managing tenant policy, budgets, approvals, and SHA-256 pinned evidence.
 2. **Go Serving Router (`services/router-go/`):** Multicore Go router exposing `/readyz`, splitting prompt-read pools from reply-write pools.
 3. **Task Orchestrator (`services/orchestrator/`):** Runs multi-step jobs with automated step checks, history compaction, and bounded retries.
@@ -94,19 +86,17 @@ AetherStack is not a slide concept. The repository contains four working referen
 
 ---
 
-## Slide 05 — Verified Offline Proof
+## Measured Gains Anyone Can Verify Offline in Seconds
 
-**Title:** Thirteen Deterministic Zero-GPU Labs Anyone Can Run in Seconds
+**Six Deterministic Laptop Ratios (`python3 labs/run_all_labs.py`):**
+- **28.6×** chip memory traffic cut via tiled attention (`lab01`).
+- **96.5%** saved history memory cut via compressed history (`240.0 GiB -> 8.44 GiB`, `lab02`).
+- **3.91×** training step speed gain by removing lockstep worker waits (`lab05`).
+- **18.8×** slowest-1% reply wait cut via split read/write serving pools (`338 ms -> 18 ms`, `lab06`).
+- **40.9×** cost per verified solve cut via step checks plus history compaction (`lab07`).
+- **20.6×** hosted safety bypass cut via layered guardrails (`37.5% -> 1.8%`, `lab08`).
 
-**Verified Offline Lab Deltas (Inline SVG Bar Chart — `python3 labs/run_all_labs.py`):**
-- **28.6x** chip memory traffic cut via tiled attention (`lab01`)
-- **96.5%** saved history memory cut via compressed history (`240.0 GiB -> 8.44 GiB`, `lab02`)
-- **3.91x** training step speed gain by removing lockstep worker waits (`lab05`)
-- **18.8x** slowest-1% reply wait cut via split read/write serving pools (`338 ms -> 18 ms`, `lab06`)
-- **40.9x** cost per verified solve cut via step checks plus history compaction (`lab07`)
-- **20.6x** hosted safety bypass cut via layered guardrails (`37.5% -> 1.8%`, `lab08`)
-
-**Why Offline Reproducibility Matters:**
+**Open Formulas Beat Opaque Vendor Benchmarks:**
 - Any buyer or investor can run `python3 labs/run_all_labs.py` on a standard laptop with zero GPUs.
 - Every formula is open, deterministic, and separated from unverified live cluster claims.
 
@@ -115,53 +105,47 @@ Before asking any enterprise for GPU time, we prove the math in open, repeatable
 
 ---
 
-## Slide 06 — The Next 3–5 Years (2026–2031)
-
-**Title:** Five Structural Shifts Reshaping AI Infrastructure
+## Five Physical Shifts Reshaping AI Costs From 2026 to 2031
 
 **Five-Plane Trajectory: Today -> 3–5 Years (Inline SVG Board):**
 - **Plane 1 — Silicon & Kernels:** 16-bit memory-bound chips -> low-bit chip co-design (`W4A16` lifts interactive chip use from **21.7%** to **86.7%**, `lab09`).
-- **Plane 2 — Model & Parallelism:** Dense full-history models -> ultra-sparse specialist layers with compressed history (**56.9x** KV shrink, `lab11`).
+- **Plane 2 — Model & Parallelism:** Dense full-history models -> ultra-sparse specialist layers with compressed history (**56.9×** KV shrink, `lab11`).
 - **Plane 3 — Training & Verifiers:** Human-rated text loops -> automated verifier factories and overtrained compact models (`lab04`, `lab12`).
 - **Plane 4 — Serving Fabrics:** Mixed single-pool servers -> split prompt-read and reply-write pools linked by high-speed RDMA cables (`lab06`).
-- **Plane 5 — Agent Control Planes:** Unchecked per-token chat wrappers -> outcome-billed harnesses with runtime safety and audit custody (`lab07`, `lab08`).
+- **Plane 5 — Agent Control Planes:** Unchecked per-word chat wrappers -> outcome-billed harnesses with runtime safety and audit custody (`lab07`, `lab08`).
 
 **Speaker Notes:**
-Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, low-bit weights and chip co-design lift interactive hardware use fourfold. On Plane 2, sparse specialist models and compressed history shrink memory by more than fifty times. On Plane 3, automated test verifiers replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast RDMA cables. On Plane 5, buyers stop paying for raw token streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
+Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, low-bit weights and chip co-design lift interactive hardware use fourfold. On Plane 2, sparse specialist models and compressed history shrink memory by more than fifty times. On Plane 3, automated test verifiers replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast RDMA cables. On Plane 5, buyers stop paying for raw word streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
 
 ---
 
-## Slide 07 — Commercial Opportunities & Buyer Wedges
-
-**Title:** Where Independent Control Planes Win Alongside Cloud Providers
+## Five Buyer Wedges Where Neutral Control Beats Single-Vendor Clouds
 
 **Five Concrete Enterprise Buyer Wedges:**
-1. **Cross-Model Evaluation:** Score compact models plus retries against large models using real verified solve costs (`12.9x` gap in `lab09`).
+1. **Cross-Model Evaluation:** Score compact models plus retries against large models using real verified solve costs (`12.9×` gap in `lab09`).
 2. **Neutral Retry-Cost Accounting:** Track exact spend per finished workflow across multiple model APIs without vendor bias.
 3. **Tenant-Owned Audit Custody:** Keep append-only SHA-256 audit chains inside the buyer's own database and KMS keys.
 4. **Multi-Pool Serving Routers:** Run our Go router across mixed cloud and on-premise GPU pools to eliminate **338 ms** latency spikes.
-5. **Runtime Safety Sidecars:** Enforce one consistent guardrail policy across open-weight and hosted models (`20.6x` bypass drop in `lab08`).
+5. **Runtime Safety Sidecars:** Enforce one consistent guardrail policy across open-weight and hosted models (`20.6×` bypass drop in `lab08`).
 
-**Why Cloud Providers Leave This Open:**
-- Cloud model vendors earn revenue on raw token volume, including wasted retries.
+**Model Vendors Profit From Raw Word Volume, Including Retries:**
+- Cloud model vendors earn revenue on raw word volume, including wasted retries.
 - Regulated buyers need a neutral control plane that works across every model and cloud.
 
 **Speaker Notes:**
-Enterprise teams rarely want to replace their entire cloud stack on day one. They adopt AetherStack through five focused commercial wedges. First, cross-model evaluation shows where a compact model with automated checks beats a giant model on solve cost. Second, neutral retry-cost accounting exposes hidden waste across every vendor bill. Third, tenant-owned audit custody keeps immutable records under the customer's own encryption keys. Fourth, our Go serving router stops latency spikes across mixed GPU pools. Fifth, the runtime safety sidecar applies one uniform rule set across both hosted and open-weight models. Cloud vendors sell raw tokens; we govern verified outcomes.
+Enterprise teams rarely want to replace their entire cloud stack on day one. They adopt AetherStack through five focused commercial wedges. First, cross-model evaluation shows where a compact model with automated checks beats a giant model on solve cost. Second, neutral retry-cost accounting exposes hidden waste across every vendor bill. Third, tenant-owned audit custody keeps immutable records under the customer's own encryption keys. Fourth, our Go serving router stops latency spikes across mixed GPU pools. Fifth, the runtime safety sidecar applies one uniform rule set across both hosted and open-weight models. Cloud vendors sell raw words; we govern verified outcomes.
 
 ---
 
-## Slide 08 — Business Model & Unit Economics
-
-**Title:** Moving From Per-Token Spend to Cost per Verified Outcome
+## Compact Logs and Step Checks Cut Verified Solve Cost 40.9×
 
 **Cost Waterfall: Unchecked Loop vs. Verified Harness (Inline SVG — `lab07`):**
-- **Unchecked 20-Step Loop:** **325,000** raw prompt words × **12.2%** pass rate = heavy retry waste (**40.9x** higher cost per verified solve).
-- **Compact + Checked Harness:** **50,000** compacted words (**6.5x** smaller) × **88.0%** pass rate (**7.24x** higher) = **40.9x** lower cost per verified solve.
+- **Unchecked 20-Step Loop:** **325,000** raw prompt words × **12.2%** pass rate = heavy retry waste (**40.9×** higher cost per verified solve).
+- **Compact + Checked Harness:** **50,000** compacted words (**6.5×** smaller) × **88.0%** pass rate (**7.24×** higher) = **40.9×** lower cost per verified solve.
 
 **Open-Core Commercial Model (No Invented Pricing or Revenue):**
-- **Community Tier (Open Repo):** Free access to all 13 Zero-GPU labs, 12 plain guides, and local reference services.
-- **Enterprise Tenant License (Planned):** Paid support and governance controls for Postgres 16 RLS, OIDC identity, WORM/KMS custody, and multi-cluster routing.
+- **Community Tier: Zero-Cost Proof on Any Laptop:** Free access to all Zero-GPU labs, plain guides, and local reference services.
+- **Enterprise Tier: Tenant Locks, Identity, and Immutable Logs:** Paid support and governance controls for Postgres 16 RLS, OIDC identity, WORM/KMS custody, and multi-cluster routing.
 - **Commercial Alignment:** Pricing tracks verified workflow capacity and tenant compliance modules, never raw retry volume.
 
 **Speaker Notes:**
@@ -169,54 +153,48 @@ This chart compares two ways to finish the same twenty-step task, using exact nu
 
 ---
 
-## Slide 09 — Defensible Moat
+## Four Structural Locks Compound Value With Every Checked Workflow
 
-**Title:** Why This Platform Compounds With Every Tenant Decision
-
-**Four Structural Advantages Built Into the Architecture:**
+**Audit Custody and Routing History Stay Inside the Buyer's Layer:**
 1. **SHA-256 Source Pinning:** Every guide, rule, and evidence record pins exact file hashes so teams verify provenance without guesswork.
 2. **Append-Only Tenant Audit Chains:** Every routing, check, and safety decision writes to a tamper-evident log owned by the tenant.
 3. **Cross-Plane Physical Modeling:** Connecting hardware memory limits, serving queues, and agent retry math avoids blind guesswork.
 4. **Zero Vendor Lock-In:** Switching underlying models or GPU clouds requires changing a routing rule, not rebuilding applications or audits.
 
-**Compounding Effect:**
+**Swapping Model Vendors Takes One Routing Rule, Not a Rewrite:**
 - Each verified workflow adds real pass-rate data, verifier rules, and routing thresholds owned by the customer's control plane.
 
 **Speaker Notes:**
-Why is this control plane hard to displace once a team adopts it? Four structural properties compound over time. First, SHA-256 pinning ties every policy and research claim to exact source bytes. Second, append-only audit chains accumulate an irreplaceable compliance record of every routing and safety decision. Third, our cross-plane physical models link chip memory, serving queues, and retry economics in one system. Fourth, buyers avoid model lock-in because routing and verification live outside the model vendor. Every workflow a tenant adds makes their control plane smarter, stricter, and more central to daily operations.
+Why is this control plane hard to displace once a team adopts it? Four structural properties compound over time. First, SHA-256 pinning ties every policy and research claim to exact source bytes. Second, append-only audit chains accumulate an irreplaceable compliance record of every routing and safety decision. Third, our cross-plane physical models link chip memory, serving queues, and retry economics in one system. Fourth, buyers avoid model lock-in because routing and verification live outside the model vendor. Every workflow a tenant adds makes their control plane stricter and more central to daily operations.
 
 ---
 
-## Slide 10 — Community & Open-Core Adoption
+## Teams Verify Every Cost and Safety Ratio Before Signing a Cloud Contract
 
-**Title:** Zero-Login Sandbox, Plain-English Guides, and Reproducible Labs
-
-**Four Zero-Friction Adoption Steps:**
-1. **Read in Plain English:** Start with **12** SHA-256 pinned plain guides (`research/plain-guides/`) written with zero assumed background.
-2. **Run 13 Zero-GPU Labs:** Execute `python3 labs/run_all_labs.py` on any laptop to verify every speedup number locally.
+**Four Self-Serve Steps From Plain Guide to Local Stack:**
+1. **Read in Plain English:** Start with SHA-256 pinned plain guides (`research/plain-guides/`) written with zero assumed background.
+2. **Run Zero-GPU Labs:** Execute `python3 labs/run_all_labs.py` on any laptop to verify every speedup number locally.
 3. **Test the What-If Sandbox:** Explore interactive knobs in the static editorial site (`site/`) with zero login or cloud keys.
-4. **Deploy Local Services:** Boot the 4-service reference stack with `deploy/docker-compose.yml` and plug in a real team workload.
+4. **Deploy Local Services:** Boot the reference stack with `deploy/docker-compose.yml` and plug in a real team workload.
 
-**Why Bottom-Up Adoption Works:**
+**Running Open Code Locally Builds Faster Trust Than Sales Demos:**
 - Engineers trust code they can run offline in ten seconds far more than opaque marketing benchmarks.
 
 **Speaker Notes:**
-Enterprise software sells faster when engineers can verify it before booking a sales call. AetherStack uses a four-step zero-login adoption path. First, any reader can study our twelve plain-English guides with zero hardware background. Second, engineers run thirteen Zero-GPU labs locally in seconds to verify every claim. Third, teams test trade-offs in our static What-If Sandbox with no login required. Fourth, developers launch the four-service Docker Compose stack and attach a real internal workflow. By the time a security or platform lead reviews the Kubernetes manifests, their engineering team already trusts the math.
+Enterprise software sells faster when engineers can verify it before booking a sales call. AetherStack uses a four-step zero-login adoption path. First, any reader can study our plain-English guides with zero hardware background. Second, engineers run thirteen Zero-GPU labs locally in seconds to verify every claim. Third, teams test trade-offs in our static What-If Sandbox with no login required. Fourth, developers launch the four-service Docker Compose stack and attach a real internal workflow. By the time a security or platform lead reviews the Kubernetes manifests, their engineering team already trusts the math.
 
 ---
 
-## Slide 11 — Enterprise Trust & Production Cutover
+## No Customer Data Runs Without Row Locks, Append-Only Logs, and Owner Sign-Off
 
-**Title:** Built for Regulated Teams With Explicit External Gates
-
-**Enterprise Controls Already Wired in Code (`deploy/` & `services/`):**
+**Autoscaling, Network Isolation, and Live Alerts Ready for Audit (`deploy/` & `services/`):**
 - **OIDC Identity:** External identity provider integration configured in `deploy/k8s/oidc-and-custody-config.example.yaml`.
 - **Postgres 16 RLS:** Tenant row-level security policies enforced at the database layer (`deploy/db/`).
 - **WORM & KMS Custody:** Append-only audit retention and external key adapters (`services/audit_retention/`).
-- **Kubernetes Resilience:** 33 manifests covering HPA autoscaling, PodDisruptionBudgets, NetworkPolicies, and TLS ingress (`deploy/k8s/`).
+- **Kubernetes Resilience:** Manifests covering HPA autoscaling, PodDisruptionBudgets, NetworkPolicies, and TLS ingress (`deploy/k8s/`).
 - **Observability:** Prometheus ServiceMonitors and Grafana dashboards ready for live cluster metrics (`deploy/observability/`).
 
-**Honest Security Posture:**
+**Live Cutover Waits for Customer Keys and Owner Sign-Off:**
 - Code and manifests are ready for external review; live production cutover still requires customer credentials, keys, and sign-off.
 
 **Speaker Notes:**
@@ -224,16 +202,14 @@ Regulated teams in finance, healthcare, and software cannot deploy toy prototype
 
 ---
 
-## Slide 12 — Honest Milestones & Call to Action
+## What Works Today — and What a Live Pilot Proves Next
 
-**Title:** What Is Ready Today vs. What External Partners Bring Next
-
-| Verified in Repository Today (`false` Gates Active) | External Partner Milestones (Required to Flip Gates to `true`) |
+| Verified Locally Today (`false` Gates Active) | External Partner Milestones (Required to Flip Gates to `true`) |
 | --- | --- |
-| **4 reference services** wired with `/readyz`, orchestrator, and safety sidecar | **Live cluster deployment** on partner Kubernetes with real TLS and OIDC credentials |
-| **33 Kubernetes manifests** (HPA, PDB, NetworkPolicy, ServiceMonitor) | **External security audit** and pen-test sign-off by partner security owners |
-| **13 Zero-GPU deterministic labs** passing offline in seconds | **Live GPU workload traces** validating real traffic against offline lab models |
-| **12 SHA-256 plain guides** & **12 concept packets** (`draft_awaiting_meaning_review`) | **Human meaning review** approving packets to flip `claims_allowed: true` |
+| **Reference services** wired with `/readyz`, orchestrator, and safety sidecar | **Live cluster deployment** on partner Kubernetes with real TLS and OIDC credentials |
+| **Kubernetes manifests** (HPA, PDB, NetworkPolicy, ServiceMonitor) | **External security audit** and pen-test sign-off by partner security owners |
+| **Zero-GPU deterministic labs** passing offline in seconds | **Live GPU workload traces** validating real traffic against offline lab models |
+| **SHA-256 plain guides** & concept packets (`draft_awaiting_meaning_review`) | **Human meaning review** approving packets to flip `claims_allowed: true` |
 | **Postgres 16 RLS + WORM/KMS adapters** tested in local code | **External WORM bucket & KMS key custody** to flip `production_authorized: true` |
 
 **Explicit Governance Status:**
@@ -242,7 +218,7 @@ Regulated teams in finance, healthcare, and software cannot deploy toy prototype
 
 **Call to Action for Design Partners & Investors:**
 1. Clone the repository and run `python3 labs/run_all_labs.py`.
-2. Open `slides/investor-deck.html` and press **W** to test the plain-English experience.
+2. Open `slides/investor-deck.html` and press **W** to test the Plain-English Word Key.
 3. Bring one real multi-step AI workflow to run our side-by-side verified-outcome benchmark.
 
 **Speaker Notes:**

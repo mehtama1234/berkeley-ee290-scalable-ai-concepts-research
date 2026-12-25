@@ -1,4 +1,4 @@
-# Plain-Language Companion Guides Index (EE 290 Scalable AI)
+# Twelve Plain-Language Guides Trace Every AI Bottleneck to Physical Limits
 
 - **Repository:** `berkeley-ee290-scalable-ai-concepts-research`
 - **Scope:** 12 plain-language guides across 5 engineering planes. Each guide pins an immutable survey in `research/deep-surveys/` and a lab in `labs/`.
@@ -6,7 +6,7 @@
 
 ---
 
-## How to Use This Directory
+## Every Guide Starts in Everyday Words and Drills Through Five Whys to a Hard Physical Limit
 
 Every guide starts from zero assumed background knowledge. Each guide defines technical terms in everyday words first. It then drills through 5 Whys to a physical or mathematical limit. Every number pins a local survey and deterministic lab script.
 
@@ -20,7 +20,7 @@ The 12 guides cover **Plane 1** through **Plane 5** of scalable AI systems:
 
 ---
 
-## Directory of All 12 Plain Guides
+## Twelve Source-Pinned Guides Span All Five Planes and Thirteen Deterministic Zero-GPU Labs
 
 | # | Plane | Plain Guide | Pinned Source Survey | Verification Lab(s) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -39,7 +39,7 @@ The 12 guides cover **Plane 1** through **Plane 5** of scalable AI systems:
 
 ---
 
-## Verification & Governance Boundary
+## Immutable SHA-256 Sources and Offline Labs Keep All Twelve Guides Strictly Gated
 
 - All 12 pinned source files in `research/deep-surveys/` remain untouched and SHA-256 verified.
 - All 13 deterministic Zero-GPU lab scripts run offline via `python3 labs/run_all_labs.py`.
