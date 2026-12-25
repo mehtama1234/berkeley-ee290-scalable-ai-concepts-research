@@ -30,4 +30,4 @@ In both settings, safety failures stem from an **incentive and proxy gap**: defe
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If static RLHF refusal alone blocked 100% of adaptive encoding, indirect RAG injection, and weight-adaptation attacks with zero benign-utility loss, external runtime guardrails, continuous Garak probing, and tamper-resistance training would be unnecessary.
-- **Zero-GPU Lab Anchor:** `labs/lab08_deployment_guardrails_and_open_weight_safety.py` models layered defense survival across multi-vector attacks (prompt injection, encoding bypass, indirect RAG) comparing single-layer refusal vs. scanned + guardrailed stacks, and models open-weight safeguard decay under weight-adaptation steps vs. TAR's durability-vs-retain-utility tradeoff.
+- **Verification Lab Anchor:** `labs/lab08_deployment_guardrails_and_open_weight_safety.py` models layered defense survival across multi-vector attacks (prompt injection, encoding bypass, indirect RAG) comparing single-layer refusal vs. scanned + guardrailed stacks, and models open-weight safeguard decay under weight-adaptation steps vs. TAR's durability-vs-retain-utility tradeoff.

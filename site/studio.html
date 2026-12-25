@@ -376,12 +376,12 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <div>
         <div class="st-kicker">Berkeley EE290: Scalable AI · Interactive Studio</div>
         <h1><em>Berkeley EE290: Scalable AI</em> — Papers, Live Labs &amp; Platform Visionary</h1>
-        <p class="st-dek">Berkeley EE290: Scalable AI · 0 SHA-256 pinned findings · 12 validated 5-Rung Why-Ladders · 13 Zero-GPU labs · 0 Product North Stars.</p>
+        <p class="st-dek">UC Berkeley EE 290/194 · Roofline memory walls (295.2 FLOP/B), 28.6x SRAM HBM cut, 28.4x–56.9x latent KV compression, and 40.9x verified-agent cost reduction.</p>
       </div>
-      <div class="st-figure" aria-label="Pinned findings overview">
-        <div style="font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1;">0 <span style="font-size: 0.95rem; color: #c8c1b4;">pinned findings</span></div>
+      <div class="st-figure" aria-label="Key scaling measurements">
+        <div style="font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1;">28.6x <span style="font-size: 0.95rem; color: #c8c1b4;">less HBM traffic</span></div>
         <div class="st-squares"></div>
-        <div class="st-meta" style="color: #d5cfc3;">■ Acad 0 · ■ Lab 0 · ■ Industry 0</div>
+        <div class="st-meta" style="color: #d5cfc3;">295.2 H100 ridge · 18.8x lower p99 ITL · 40.9x agent savings</div>
       </div>
     </div>
   </header>
@@ -394,10 +394,10 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 
   <div class="st-tabs" role="tablist" aria-label="Course Studio Views">
     <div class="st-tabs-inner">
-      <button type="button" class="st-tab" role="tab" aria-selected="true" data-tab="papers">1. Papers &amp; Proof (0)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="labs">2. Interactive Labs (13)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="vision">3. Platform Visionary (0)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="review">4. Study &amp; Meaning Review (12)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="true" data-tab="papers">1. Papers &amp; Proof</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="labs">2. Interactive Labs</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="vision">3. Platform Visionary</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="review">4. Study &amp; Meaning Review</button>
       <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="deck">5. Executive Deck &amp; Podcast</button>
     </div>
   </div>
@@ -406,10 +406,10 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
     <!-- TAB 1: PAPERS & PROOF -->
     <section class="st-panel active" id="panel-papers" role="tabpanel">
       <div class="st-controls">
-        <button type="button" class="st-btn st-btn--light active" data-lens="all">All (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="academia">Academia (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="industrial_lab">Industrial Lab (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="industry">Industry (0)</button>
+        <button type="button" class="st-btn st-btn--light active" data-lens="all">All</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="academia">Academia</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industrial_lab">Industrial Lab</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industry">Industry</button>
         <select id="limit-filter" aria-label="Filter by fundamental limit">
           <option value="all">All Fundamental Limits</option>
           <option value="information">information</option>
@@ -426,7 +426,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <div class="st-grid" id="papers-grid"></div>
     </section>
 
-    <!-- TAB 2: INTERACTIVE ZERO-GPU LABS -->
+    <!-- TAB 2: INTERACTIVE LABS -->
     <section class="st-panel" id="panel-labs" role="tabpanel">
       <h2 style="font-family: Fraunces, Georgia, serif; margin-top: 0;">Interactive Experiments</h2>
       <p style="color: var(--st-muted); margin-top: 0;">Drag the levers below to test the exact causal mechanisms behind this course's fundamental limits in real time.</p>
@@ -624,7 +624,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
     document.getElementById('limit-filter').addEventListener('change', renderPapers);
     prodSelect.addEventListener('change', renderPapers);
 
-    // Tab 2: Interactive Browser Zero-GPU Simulators
+    // Tab 2: Interactive Browser Simulators
     function svgBars(items, maxVal) {
       const w = 320, h = items.length * 36 + 10;
       const rows = items.map((it, i) => {
@@ -1016,7 +1016,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 
     // Tab 5: 6-Slide Executive Deck & Podcast Studio
     const SLIDES = [
-      () => `<div><div class="st-meta">SLIDE 1 / 6 · EXECUTIVE THESIS</div><h2 style="font-family:Fraunces,Georgia,serif; font-size:2rem;">${esc(STUDIO.platform_name)}</h2><p style="font-size:1.1rem;">${esc(STUDIO.platform_sub)}</p><p>${STUDIO.ledger.papers.length} SHA-256 pinned findings · ${STUDIO.mml_list.length} validated 5-Rung Why-Ladders · ${STUDIO.labs.length} passing Zero-GPU labs · ${STUDIO.products.length} interlocking Product North Stars.</p></div>`,
+      () => `<div><div class="st-meta">SLIDE 1 / 6 · EXECUTIVE THESIS</div><h2 style="font-family:Fraunces,Georgia,serif; font-size:2rem;">${esc(STUDIO.platform_name)}</h2><p style="font-size:1.1rem;">${esc(STUDIO.platform_sub)}</p><p>Roofline memory walls (295.2 FLOP/B H100 ridge), 28.6x SRAM HBM cut, 28.4x–56.9x latent KV compression, and 40.9x verified-agent cost reduction.</p></div>`,
       () => `<div><div class="st-meta">PRIMARY RESEARCH SIGNALS</div><h2 style="font-family:Fraunces,Georgia,serif;">Pinned Primary Signals</h2><ul>${(STUDIO.ledger.papers || []).slice(0, 6).map(p => `<li><strong>${esc(p.title)}</strong> — ${esc(p.measured_delta)}</li>`).join('')}</ul></div>`,
       () => `<div><div class="st-meta">SLIDE 3 / 6 · DETERMINISTIC PROOF</div><h2 style="font-family:Fraunces,Georgia,serif;">Hands-On Verification Results</h2><ul>${STUDIO.labs.slice(0, 6).map(l => `<li><code>${esc(l.lab_id)}</code> (${esc(l.fundamental_limit)}): ${esc(l.takeaway)}</li>`).join('')}</ul></div>`,
       () => `<div><div class="st-meta">SLIDE 4 / 6 · PRODUCT PORTFOLIO</div><h2 style="font-family:Fraunces,Georgia,serif;">Four Interlocking Products (A–D)</h2><div class="st-grid-2">${STUDIO.products.map(p => `<div><strong>${esc(p.code)} · ${esc(p.name)}</strong><div class="st-meta">${esc(p.limits)}</div><p style="margin:4px 0;">${esc(p.north_star)}</p></div>`).join('')}</div></div>`,

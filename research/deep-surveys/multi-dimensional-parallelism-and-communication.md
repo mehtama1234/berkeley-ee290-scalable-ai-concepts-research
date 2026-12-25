@@ -31,4 +31,4 @@ Modern GPU clusters have a steep bandwidth cliff between **intra-node NVLink** (
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If inter-node network bandwidth matched intra-node NVLink bandwidth and microbatch count $M \gg N_{\text{PP}}$ with zero hardware failures, then TP across nodes and deep PP would show negligible communication or bubble overhead.
-- **Zero-GPU Lab Anchor:** `labs/lab03_multi_dimensional_parallelism_and_communication.py` models per-GPU training memory under DP vs. FSDP/ZeRO-3, compares intra-node NVLink vs. inter-node InfiniBand TP communication stall ratios, and quantifies 1F1B pipeline bubble overhead as microbatch count $M$ varies.
+- **Verification Lab Anchor:** `labs/lab03_multi_dimensional_parallelism_and_communication.py` models per-GPU training memory under DP vs. FSDP/ZeRO-3, compares intra-node NVLink vs. inter-node InfiniBand TP communication stall ratios, and quantifies 1F1B pipeline bubble overhead as microbatch count $M$ varies.

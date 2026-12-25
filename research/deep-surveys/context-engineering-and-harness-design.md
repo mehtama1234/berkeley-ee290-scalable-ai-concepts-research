@@ -30,4 +30,4 @@ With a step-level verifier that catches errors with recall $v$ and allows up to 
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** On single-turn tasks ($T = 1$) where no multi-step error compounding occurs, or when the verifier itself has high false-negative/false-positive noise (failing to distinguish good steps from bad ones), a verification harness adds latency and word cost without improving task success.
-- **Zero-GPU Lab Anchor:** `labs/lab07_context_engineering_and_harness_design.py` compares open-loop ($p^T$) vs. verified closed-loop multi-step reliability over $T=20$ steps, computes expected total word cost per *successful* completion, and models context-compaction word savings over a 20-turn trajectory.
+- **Verification Lab Anchor:** `labs/lab07_context_engineering_and_harness_design.py` compares open-loop ($p^T$) vs. verified closed-loop multi-step reliability over $T=20$ steps, computes expected total word cost per *successful* completion, and models context-compaction word savings over a 20-turn trajectory.

@@ -31,4 +31,4 @@ When prefill and decode are **colocated** on the same GPU pool, every incoming l
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If prompt lengths are uniformly tiny ($L_{\text{in}} \le 64$ words) so prefill finishes in sub-millisecond time—or if cross-node KV transfer runs over slow Ethernet where RDMA transfer takes longer than recomputing prefill—disaggregation adds network overhead without improving TTFT or ITL.
-- **Zero-GPU Lab Anchor:** `labs/lab06_disaggregated_inference_and_kv_serving.py` compares colocated vs. disaggregated TTFT and p99 ITL under mixed short/long prompts, models RDMA vs. slow-network KV transfer breakeven, and simulates host-CPU router saturation capping GPU throughput.
+- **Verification Lab Anchor:** `labs/lab06_disaggregated_inference_and_kv_serving.py` compares colocated vs. disaggregated TTFT and p99 ITL under mixed short/long prompts, models RDMA vs. slow-network KV transfer breakeven, and simulates host-CPU router saturation capping GPU throughput.
