@@ -1026,7 +1026,7 @@
 
                 <!-- Title & Subtitle -->
                 <text x="320" y="39" text-anchor="middle" font-family="var(--font-label)" font-size="16" font-weight="700" letter-spacing="0.03em" fill="var(--ink)">WHY SINGLE-LAYER FIXES LEAVE CROSS-PLANE WASTE</text>
-                <text x="320" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">What each isolated layer optimizes — and what it leaves blind</text>
+                <text x="320" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">What each isolated layer tunes — and what it leaves blind</text>
 
                 <!-- Top Spanning Cross-Plane Control Bridge (SINGLE RUST HIGHLIGHT) -->
                 <rect x="24" y="72" width="592" height="122" rx="14" fill="var(--accent)" opacity="0.10"/>
@@ -1077,7 +1077,7 @@
                   <line x1="94" y1="294" x2="100" y2="294" stroke="var(--espresso-mid)" stroke-width="1.6"/>
                   <!-- Mechanism Box -->
                   <rect x="35" y="318" width="90" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1"/>
-                  <text x="80" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">SRAM Tiles</text>
+                  <text x="80" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--ink)">On-Chip Blocks</text>
                   <text x="80" y="353" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--muted)">faster per word</text>
                   <!-- Crowded Count -->
                   <rect x="38" y="372" width="84" height="24" rx="5" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1"/>
@@ -1097,7 +1097,7 @@
                   <polyline points="182,296 200,305 218,296" fill="none" stroke="var(--espresso-mid)" stroke-width="1.8" stroke-linecap="round"/>
                   <!-- Mechanism Box -->
                   <rect x="155" y="318" width="90" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1"/>
-                  <text x="200" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">Latent KV</text>
+                  <text x="200" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--ink)">Compact Notes</text>
                   <text x="200" y="353" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--muted)">smaller chat RAM</text>
                   <!-- Crowded Count -->
                   <rect x="158" y="372" width="84" height="24" rx="5" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1"/>
@@ -1353,8 +1353,8 @@
 
               <div class="stack" style="justify-content:space-between;">
                 <div class="shift-pill">
-                  <div class="shift-head"><span>Plane 1 — Chips &amp; Tile-Aware Math</span><span class="shift-tag">SRAM tiles</span></div>
-                  <p>Four-bit stored weights and fused on-chip tiles keep attention scores out of slow main memory.</p>
+                  <div class="shift-head"><span>Plane 1 — Chips &amp; Block-Aware Math</span><span class="shift-tag">On-Chip Blocks</span></div>
+                  <p>Four-bit stored weights and fused on-chip blocks keep attention scores out of slow main memory.</p>
                 </div>
                 <div class="shift-pill slate">
                   <div class="shift-head"><span>Plane 2 — Compact Chat Memory &amp; Specialist Layers</span><span class="shift-tag">240 → 8.44 GiB</span></div>
@@ -2181,12 +2181,12 @@
                   <text x="348" y="119" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--on-accent)">Step checks + trim: 88.0% pass · 50k words</text>
 
                   <!-- Row 2 -->
-                  <text x="28" y="152" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Plane 1 · On-Chip Memory Tiling</text>
+                  <text x="28" y="152" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Plane 1 · On-Chip Memory Blocks</text>
                   <rect x="28" y="160" width="278" height="28" rx="4" fill="var(--sand)"/>
                   <text x="40" y="179" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink)">2.0 GiB off-chip score table</text>
                   <text x="316" y="179" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--espresso)">→</text>
                   <rect x="336" y="160" width="394" height="28" rx="4" fill="var(--espresso)"/>
-                  <text x="348" y="179" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--on-espresso)">SRAM tiles skip off-chip score-table writes</text>
+                  <text x="348" y="179" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--on-espresso)">On-chip blocks skip off-chip score writes</text>
 
                   <!-- Row 3 -->
                   <text x="28" y="212" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Plane 5 · Layered Runtime Safety</text>
@@ -2202,7 +2202,7 @@
                   <text x="40" y="299" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink)">338 ms slowest-1% queue pause</text>
                   <text x="316" y="299" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--espresso)">→</text>
                   <rect x="336" y="280" width="394" height="28" rx="4" fill="var(--espresso)"/>
-                  <text x="348" y="299" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--on-espresso)">400G RDMA split restores 18 ms replies</text>
+                  <text x="348" y="299" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--on-espresso)">Fast 400G link split restores 18 ms replies</text>
 
                   <!-- Row 5 -->
                   <text x="28" y="332" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Plane 3 · Capped Async Check Loop</text>
@@ -2583,8 +2583,8 @@
           <p class="glossary-desc">Software splits text into short word pieces and bills most model APIs by that count.</p>
         </div>
         <div class="glossary-card">
-          <div class="glossary-head"><span class="glossary-term">SOTA</span><span class="glossary-plain">current leading published method</span></div>
-          <p class="glossary-desc">Short label for the strongest published research technique on a specific technical problem.</p>
+          <div class="glossary-head"><span class="glossary-term">SRAM Tiling</span><span class="glossary-plain">on-chip memory blocks</span></div>
+          <p class="glossary-desc">Keeping small attention score blocks inside fast on-chip memory instead of writing tables off chip.</p>
         </div>
         <div class="glossary-card">
           <div class="glossary-head"><span class="glossary-term">HBM / Memory Wall</span><span class="glossary-plain">chip RAM speed limit</span></div>

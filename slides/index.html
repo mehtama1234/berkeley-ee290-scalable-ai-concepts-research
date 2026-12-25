@@ -1101,7 +1101,7 @@
                     </svg>
                     <div>
                       <div class="how-step-title">Split Text into Word Pieces</div>
-                      <div class="how-step-desc">Breaks messages into short pieces (<span class="code-inline">tokens</span>).</div>
+                      <div class="how-step-desc">Breaks messages into short countable word pieces.</div>
                     </div>
                   </div>
                   <div class="how-step">
@@ -1284,7 +1284,7 @@
                   </marker>
                 </defs>
 
-                <text x="580" y="28" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="12.5">END-TO-END LOOP: CHIP MEMORY → COMPACT MODELS → TEST-CHECKED TRAINING → STEADY CHATS → AUDITED AGENTS</text>
+                <text x="580" y="28" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="12.5">FIVE-LAYER LOOP: CHIP MEMORY → COMPACT MODELS → TEST-CHECKED TRAINING → STEADY CHATS → AUDITED AGENTS</text>
 
                 <!-- Layer 1 -->
                 <rect x="20" y="54" width="205" height="236" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
@@ -1292,7 +1292,7 @@
                 <text x="122" y="77" text-anchor="middle" fill="var(--on-espresso)" font-family="var(--font-label)" font-size="13.5" font-weight="700">CHIP MEMORY</text>
                 <text x="122" y="116" text-anchor="middle" fill="var(--ink)" font-family="var(--font-display)" font-size="16.5">Small-Block Math</text>
                 <text x="122" y="144" text-anchor="middle" fill="var(--muted)" font-family="var(--font-body)" font-size="12.5">• Fast on-chip blocks</text>
-                <text x="122" y="166" text-anchor="middle" fill="var(--muted)" font-family="var(--font-body)" font-size="12.5">• Skip 2.0 GiB HBM table</text>
+                <text x="122" y="166" text-anchor="middle" fill="var(--muted)" font-family="var(--font-body)" font-size="12.5">• Skip 2.0 GiB off-chip table</text>
                 <text x="122" y="188" text-anchor="middle" fill="var(--muted)" font-family="var(--font-body)" font-size="12.5">• Block-aligned specialists</text>
                 <text x="122" y="210" text-anchor="middle" fill="var(--muted)" font-family="var(--font-body)" font-size="12.5">• 98.46% math block fill</text>
                 <rect x="42" y="242" width="160" height="28" rx="14" fill="var(--sand)" stroke="var(--border-strong)"/>
@@ -1435,36 +1435,36 @@
                     <text x="466" y="202" fill="var(--ink)" font-family="var(--font-mono)" font-size="13" font-weight="700">90.14%</text>
 
                     <!-- Bar 4 -->
-                    <text x="16" y="238" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Block-aligned rounding &amp; overlap (SonicMoE · full tiles)</text>
+                    <text x="16" y="238" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Block-aligned rounding &amp; overlap (full hardware blocks)</text>
                     <rect x="16" y="246" width="440" height="22" rx="4" fill="var(--sand)" stroke="var(--border)"/>
                     <rect x="16" y="246" width="433" height="22" rx="4" fill="var(--accent)"/>
                     <text x="466" y="262" fill="var(--accent)" font-family="var(--font-mono)" font-size="13" font-weight="700">98.46%</text>
 
-                    <text x="16" y="300" fill="var(--muted)" font-family="var(--font-mono)" font-size="11">32k-word attention: 2.0 GiB main-memory table → fast on-chip SRAM blocks</text>
+                    <text x="16" y="300" fill="var(--muted)" font-family="var(--font-mono)" font-size="11">32k-word attention: 2.0 GiB main-memory table → fast on-chip blocks</text>
                   </svg>
                 </div>
                 <div class="card">
                   <h3>Keep Score Blocks On-Chip Instead of Re-Reading Slow Main Memory</h3>
-                  <p>Keep small word blocks inside fast on-chip memory (<span class="code-inline">SRAM</span>) instead of writing a 2.0 GiB score table to slow main memory (<span class="code-inline">HBM</span>). Round specialist counts to hardware block edges so chips stop multiplying zeros.</p>
+                  <p>Keep small word blocks inside fast on-chip memory instead of writing a 2.0 GiB score table to slow main memory. Round specialist counts to hardware block edges so chips stop multiplying zeros.</p>
                 </div>
               </div>
             </div>
           </div>
           <div class="slide-footer">
-            <span>Fast on-chip tiling skips off-chip score tables and aligns hardware math blocks</span>
+            <span>Fast on-chip blocks skip off-chip score tables and align hardware math blocks</span>
             <span>04 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            An H100 chip runs 295.2 math steps in the time its main memory takes to send one byte (lab01). For one user asking for one word piece at batch M=1, the chip loads billions of learned numbers and uses each once, leaving 99.7% of math circuits idle at 0.3% active. Standard 32,000-word attention writes a 2.0 GiB score table to slow main memory. Small-block on-chip attention (FlashAttention) keeps blocks in fast on-chip memory (SRAM), skipping that off-chip round-trip completely. For specialist layers (MoE), SonicMoE rounds counts to hardware block widths and overlaps reads with math, lifting block fill from 90.14% to 98.46% and cutting stored working numbers 45.0%.
+            An H100 chip runs 295.2 math steps in the time its main memory takes to send one byte (lab01). For one user asking for one word piece at batch M=1, the chip loads billions of learned numbers and uses each once. That leaves 99.7% of math circuits idle at 0.3% active. Standard 32,000-word attention writes a 2.0 GiB score table to slow main memory. Small-block on-chip attention keeps blocks in fast on-chip memory, skipping that off-chip round-trip completely. For specialist layers, block-aligned rounding matches hardware block widths and overlaps reads with math. That lifts block fill from 90.14% to 98.46% and cuts stored working numbers 45.0%.
           </div>
         </section>
 
         <!-- SLIDE 05: CAUSAL CHAIN & DISPROOF -->
-        <section class="slide" data-title="When Fast Math Circuits Sit Idle — And When Tiling Stops Helping" data-sub="Five-step causal chain and exact falsification test">
+        <section class="slide" data-title="When Fast Math Circuits Sit Idle — And When On-Chip Blocks Stop Helping" data-sub="Five-step causal chain and exact falsification test">
           <div class="slide-header">
             <div>
               <p class="eyebrow">Causal Chain</p>
-              <h2>When Fast Math Circuits Sit Idle — And When Tiling Stops Helping</h2>
+              <h2>When Fast Math Circuits Sit Idle — And When On-Chip Blocks Stop Helping</h2>
             </div>
             <span class="slide-meta-pill">Disproof: batch ≥ 1024</span>
           </div>
@@ -1472,7 +1472,7 @@
             <div class="ladder">
               <div class="ladder-rung">
                 <div class="rung-num">Symptom</div>
-                <div class="rung-text"><strong>Why is a single-user reply slow on a fast chip?</strong> Math circuits run far faster than main chip memory (<span class="code-inline">HBM</span>) delivers learned numbers—leaving H100 math active only <strong>0.3%</strong> at batch <span class="code-inline">M = 1</span>.</div>
+                <div class="rung-text"><strong>Why is a single-user reply slow on a fast chip?</strong> Math circuits run far faster than main chip memory delivers learned numbers—leaving H100 math active only <strong>0.3%</strong> at batch <span class="code-inline">M = 1</span>.</div>
               </div>
               <div class="ladder-rung">
                 <div class="rung-num">Score Table</div>
@@ -1484,11 +1484,11 @@
               </div>
               <div class="ladder-rung">
                 <div class="rung-num">The Fix</div>
-                <div class="rung-text"><strong>Why do small on-chip blocks and rounding remove the wait?</strong> Fast on-chip memory (<span class="code-inline">SRAM</span>) skips writing the <strong>2.0 GiB</strong> score table to main memory, while block rounding lifts fill <strong>90.14% → 98.46%</strong> and cuts saved working numbers <strong>45.0%</strong>.</div>
+                <div class="rung-text"><strong>Why do small on-chip blocks and rounding remove the wait?</strong> Fast on-chip memory skips writing the <strong>2.0 GiB</strong> score table to main memory, while block rounding lifts fill <strong>90.14% → 98.46%</strong> and cuts saved working numbers <strong>45.0%</strong>.</div>
               </div>
               <div class="ladder-rung disproof">
                 <div class="rung-num">Disproof Test</div>
-                <div class="rung-text"><strong>Physical limit: <span class="code-inline">waiting_or_movement</span>. Exact disproof test:</strong> Once batch size reaches <strong><span class="code-inline">M &gt;= 1024</span></strong> (<strong>100%</strong> math active) or short prompts fit on chip, extra tiling gives <strong>zero wall-clock speedup</strong>.</div>
+                <div class="rung-text"><strong>Physical limit: <span class="code-inline">waiting_or_movement</span>. Exact disproof test:</strong> Once batch size reaches <strong><span class="code-inline">M &gt;= 1024</span></strong> (<strong>100%</strong> math active) or short prompts fit on chip, extra on-chip blocking gives <strong>zero wall-clock speedup</strong>.</div>
               </div>
             </div>
           </div>
@@ -1497,7 +1497,7 @@
             <span>05 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Every idea in this atlas climbs a five-step Why-Ladder down to a physical limit and names the exact condition that disproves it. Here is the disproof test for chip memory: small-block tiling and memory overlap only help while memory speed is the limit. In lab01, once batch size reaches M >= 1024, math work per byte crosses the 295.2 ratio and math circuits already run at 100%. At that point, or on short prompts that already fit on chip, extra tiled code gives zero wall-clock gain. Always measure which side of the limit your workload sits on before writing custom chip code.
+            Every idea in this atlas climbs a five-step Why-Ladder down to a physical limit and names the exact condition that disproves it. Here is the disproof test for chip memory: small-block on-chip staging and memory overlap only help while memory speed is the limit. In lab01, once batch size reaches M >= 1024, math work per byte crosses the 295.2 ratio and math circuits already run at 100%. At that point, or on short prompts that already fit on chip, extra staged code gives zero wall-clock gain. Always measure which side of the limit your workload sits on before writing custom chip code.
           </div>
         </section>
 
@@ -1522,12 +1522,12 @@
                     <text x="92" y="51" fill="var(--ok)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">40 GiB budget</text>
 
                     <!-- Standard MHA -->
-                    <text x="16" y="72" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Standard separate notes (MHA · 0 chats fit)</text>
+                    <text x="16" y="72" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Standard separate notes (0 chats fit)</text>
                     <rect x="16" y="80" width="420" height="26" rx="4" fill="var(--danger)"/>
                     <text x="444" y="98" fill="var(--danger)" font-family="var(--font-mono)" font-size="13" font-weight="700">240.0 GiB</text>
 
-                    <!-- Shared Compressed MLA -->
-                    <text x="16" y="136" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Shared compressed notes (MLA · 28.4× smaller)</text>
+                    <!-- Shared Compressed -->
+                    <text x="16" y="136" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Shared compressed notes (28.4× smaller)</text>
                     <rect x="16" y="144" width="420" height="26" rx="4" fill="var(--sand)" stroke="var(--border)"/>
                     <rect x="16" y="144" width="16" height="26" rx="4" fill="var(--accent)"/>
                     <text x="444" y="162" fill="var(--accent)" font-family="var(--font-mono)" font-size="13" font-weight="700">8.44 GiB</text>
@@ -1545,7 +1545,7 @@
                   <h3>Sparse Specialists Cut Active Math While Still Holding Every Weight in RAM</h3>
                   <ul class="bullet-list">
                     <li>Runs <strong>10.0×</strong> less active math (3B of 30B numbers), yet all <strong>55.9 GiB</strong> of learned numbers stay in chip RAM.</li>
-                    <li>Uneven routing slows the layer <strong>2.31×</strong>; bias-only balancing (<span class="code-inline">aux-loss-free</span>) cuts error <strong>0.16 → 3e-6</strong>.</li>
+                    <li>Uneven routing slows the layer <strong>2.31×</strong>; bias-only balancing cuts routing error <strong>0.16 → 3e-6</strong>.</li>
                   </ul>
                 </div>
               </div>
@@ -1560,7 +1560,7 @@
             <span>06 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Even after fixing slow memory reads, long chats hit a hard storage wall. At 128,000 words, standard attention (MHA) stores 240.0 GiB of working notes for one chat, so zero chats fit in a 40 GiB budget (lab02). Shared compressed notes (MLA) shrink memory to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. Sparse specialist models (MoE) cut active math 10×, yet all 55.9 GiB of learned numbers stay in chip memory and uneven routing slows the layer 2.31×. Adjusting routing bias directly without a competing penalty (aux-loss-free, lab11) balances specialists while dropping error from 0.16 to 3e-6.
+            Even after fixing slow memory reads, long chats hit a hard storage wall. At 128,000 words, standard attention stores 240.0 GiB of working notes for one chat, so zero chats fit in a 40 GiB budget (lab02). Shared compressed notes shrink memory to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. Sparse specialist models cut active math 10×, yet all 55.9 GiB of learned numbers stay in chip memory and uneven routing slows the layer 2.31×. Adjusting routing bias directly without a competing penalty (lab11) balances specialists while dropping error from 0.16 to 3e-6.
           </div>
         </section>
 
@@ -1584,13 +1584,13 @@
                   <rect x="16" y="64" width="152" height="24" rx="4" fill="var(--espresso)"/>
                   <text x="176" y="81" fill="var(--ink)" font-family="var(--font-mono)" font-size="13" font-weight="700">7.17 ms</text>
 
-                  <!-- NVLink -->
-                  <text x="16" y="114" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Fast inside-server link sync (NVLink · stays busy)</text>
+                  <!-- Fast inside-server link -->
+                  <text x="16" y="114" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Fast inside-server link sync (stays busy)</text>
                   <rect x="16" y="122" width="44" height="24" rx="4" fill="var(--ok)"/>
                   <text x="68" y="139" fill="var(--ok)" font-family="var(--font-mono)" font-size="13" font-weight="700">2.09 ms</text>
 
-                  <!-- InfiniBand -->
-                  <text x="16" y="172" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Slower between-server cable sync (InfiniBand · exceeds math)</text>
+                  <!-- Slower between-server cable -->
+                  <text x="16" y="172" fill="var(--ink)" font-family="var(--font-body)" font-size="13">Slower between-server cable sync (exceeds math)</text>
                   <rect x="16" y="180" width="400" height="24" rx="4" fill="var(--danger)"/>
                   <text x="424" y="197" fill="var(--danger)" font-family="var(--font-mono)" font-size="13" font-weight="700">18.79 ms</text>
 
@@ -1611,7 +1611,7 @@
 
               <div style="display:flex;flex-direction:column;gap:14px;">
                 <div class="card card-accent">
-                  <h3>Sharding Splits Training State Across Chips So Giant Models Fit in RAM</h3>
+                  <h3>State Splitting Divides Training Memory Across Chips So Giant Models Fit</h3>
                   <div class="kpi-strip" style="grid-template-columns:1fr 1fr;margin-top:4px;">
                     <div class="kpi-box">
                       <div class="kpi-val" style="color:var(--danger);">1,043.1 GiB</div>
@@ -1619,29 +1619,29 @@
                     </div>
                     <div class="kpi-box">
                       <div class="kpi-val" style="color:var(--ok);">16.3 GiB/GPU</div>
-                      <div class="kpi-lbl">Split across 64 chips (FSDP)</div>
+                      <div class="kpi-lbl">Split across 64 chips</div>
                     </div>
                   </div>
                 </div>
 
                 <div class="card" style="flex:1;">
-                  <h3>Keep Single-Layer Splits Inside Fast NVLink — Never Across InfiniBand</h3>
+                  <h3>Keep Single-Layer Splits Inside One Server — Never Across Cluster Cables</h3>
                   <ul class="bullet-list">
-                    <li><strong>One-layer split (<span class="code-inline">TP</span>):</strong> Keep strictly inside one server (<span class="code-inline">2.09 ms</span>). Crossing servers (<span class="code-inline">18.79 ms</span>) makes cable wait exceed layer math.</li>
-                    <li><strong>Memory sharding (<span class="code-inline">FSDP</span>):</strong> Divide learned numbers and optimizer state across 64 chips to fit 80 GiB chip RAM.</li>
-                    <li><strong>Chained layers (<span class="code-inline">PP</span>):</strong> Feed 64 small batches instead of 8 to cut idle startup/drain wait <strong>46.7% → 9.9%</strong>.</li>
-                    <li><strong>Specialist split (<span class="code-inline">EP</span>):</strong> Balance routing first so cross-chip word sends never create slow stragglers.</li>
+                    <li><strong>One-layer split:</strong> Keep strictly inside one server (<span class="code-inline">2.09 ms</span>). Crossing servers (<span class="code-inline">18.79 ms</span>) makes cable wait exceed layer math.</li>
+                    <li><strong>Memory state split:</strong> Divide learned numbers and update state across 64 chips to fit 80 GiB chip RAM.</li>
+                    <li><strong>Chained layers:</strong> Feed 64 small batches instead of 8 to cut idle startup/drain wait <strong>46.7% → 9.9%</strong>.</li>
+                    <li><strong>Specialist split:</strong> Balance routing first so cross-chip word sends never create slow stragglers.</li>
                   </ul>
                 </div>
               </div>
             </div>
           </div>
           <div class="slide-footer">
-            <span>Keep tight sync inside fast server links; shard state across machines</span>
+            <span>Keep tight sync inside fast server links; split state across machines</span>
             <span>07 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. A 70B model holds 1,043.1 GiB of static training state (lab03). Dividing that state across 64 chips (FSDP) drops memory to 16.3 GiB per chip. The costly mistake is splitting one layer across slower between-server cables (Tensor Parallelism, TP=8). One layer takes 7.17 ms of math: over fast inside-server links (NVLink), syncing takes 2.09 ms; over between-server cables (InfiniBand), syncing takes 18.79 ms—leaving chips stalled on cables longer than they spend doing math. For chained layers (Pipeline Parallelism, PP=8), feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Match every split to the speed of its wire.
+            Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. A 70B model holds 1,043.1 GiB of static training state (lab03). Dividing that state across 64 chips drops memory to 16.3 GiB per chip. The costly mistake is splitting one layer across slower between-server cables across 8 chips. One layer takes 7.17 ms of math: over fast inside-server links, syncing takes 2.09 ms; over between-server cables, syncing takes 18.79 ms. That leaves chips stalled on cables longer than they spend doing math. For 8 chained stages, feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Match every split to the speed of its wire.
           </div>
         </section>
 
@@ -1674,12 +1674,12 @@
 
                   <!-- Section B -->
                   <line x1="16" y1="166" x2="520" y2="166" stroke="var(--border)"/>
-                  <text x="16" y="190" fill="var(--muted)" font-family="var(--font-label)" font-size="12" font-weight="700">4-BIT WEIGHTS (W4A16) + TEST-CHECKED TRIES</text>
+                  <text x="16" y="190" fill="var(--muted)" font-family="var(--font-label)" font-size="12" font-weight="700">4-BIT STORED WEIGHTS + TEST-CHECKED TRIES</text>
                   <text x="16" y="212" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Interactive chip use: 16-bit (21.7%) → 4-bit stored numbers</text>
                   <rect x="16" y="219" width="380" height="18" rx="4" fill="var(--sand)" stroke="var(--border)"/>
                   <rect x="16" y="219" width="329" height="18" rx="4" fill="var(--ok)"/>
                   <text x="404" y="233" fill="var(--ok)" font-family="var(--font-mono)" font-size="12.5" font-weight="700">86.7% active</text>
-                  <text x="16" y="258" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Checked retries (pass@k): <tspan font-weight="700" fill="var(--accent)">lower solve cost</tspan> (60.3% if checker noisy)</text>
+                  <text x="16" y="258" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Checked retries: <tspan font-weight="700" fill="var(--accent)">lower solve cost</tspan> (60.3% if checker noisy)</text>
 
                   <!-- Section C -->
                   <line x1="16" y1="276" x2="520" y2="276" stroke="var(--border)"/>
@@ -1688,7 +1688,7 @@
                   <rect x="16" y="329" width="340" height="14" rx="3" fill="var(--danger)"/>
                   <text x="364" y="341" fill="var(--danger)" font-family="var(--font-mono)" font-size="12" font-weight="700">0.1492 error</text>
 
-                  <text x="16" y="360" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Slope-balanced matrix updates (Muon / MARS-M)</text>
+                  <text x="16" y="360" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Slope-balanced matrix updates (equalized directions)</text>
                   <rect x="16" y="366" width="22" height="14" rx="3" fill="var(--ok)"/>
                   <text x="46" y="378" fill="var(--ok)" font-family="var(--font-mono)" font-size="12" font-weight="700">0.0083 error</text>
                 </svg>
@@ -1697,7 +1697,7 @@
               <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="card">
                   <h3>Overtraining a Smaller Model Pays Back Once Serving Volume Dominates</h3>
-                  <p>Training-only sizing (<span class="code-inline">Chinchilla</span>, <span class="code-inline">D/N ≈ 69.9</span> at 10B) ignores trillions of reply words. Training a smaller model longer cuts total work once serving volume dominates.</p>
+                  <p>Training-only sizing (<span class="code-inline">20:1</span> ratio, <span class="code-inline">69.9</span> words per weight at 10B) ignores trillions of reply words. Training a smaller model longer cuts total work once serving volume dominates.</p>
                 </div>
                 <div class="card">
                   <h3>Repeating the Same Training Text Yields Diminishing Learning per Pass</h3>
@@ -1707,7 +1707,7 @@
                   <h3>When Extra Training and Checked Retries Stop Paying Back</h3>
                   <ul class="bullet-list">
                     <li><strong>Low Serving Volume:</strong> Extra training loses its edge if lifetime serving stays <span class="code-inline">&lt;= 0.1T</span> word pieces.</li>
-                    <li><strong>Noisy Checkers:</strong> Checked retries (<span class="code-inline">pass@k</span>) lose their edge when retry spend outweighs checker accuracy.</li>
+                    <li><strong>Noisy Checkers:</strong> Checked multi-try runs lose their edge when retry spend outweighs checker accuracy.</li>
                   </ul>
                 </div>
               </div>
@@ -1718,7 +1718,7 @@
             <span>08 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Training-only sizing (Chinchilla) ignores that real models serve tens of trillions of reply words. Counting training and serving together, lab04 shows training a smaller 3B model longer beats a 10B training-only model on total compute, and lab12 shows 8B at 15T beats 70B at 20N over its serving life. Storing learned numbers in 4 bits (W4A16) lifts interactive chip use from 21.7% to 86.7%, and pairing a small model with test-checked retries (pass@k) lowers cost per verified solve in lab09. Watch two limits: repeating 1T word pieces 8 times yields only 6.59T effective pieces, and flat step sizes stall at 0.1492 error where matrix updates (Muon, MARS-M) reach 0.0083.
+            Training-only sizing ignores that real models serve tens of trillions of reply words. Counting training and serving together, lab04 shows training a smaller 3B model longer beats a 10B training-only model on total compute. In lab12, an 8B model trained on 15T word pieces beats a 70B training-only model over its serving life. Storing learned numbers in 4 bits lifts interactive chip use from 21.7% to 86.7%, and pairing a small model with test-checked retries lowers cost per verified solve in lab09. Watch two limits: repeating 1T word pieces 8 times yields only 6.59T effective pieces, and flat step sizes stall at 0.1492 error where slope-balanced matrix updates reach 0.0083.
           </div>
         </section>
 
@@ -1804,7 +1804,7 @@
             <span>09 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Teaching a model to solve tasks checked by automatic tests (RLVR) runs into a severe waiting limit. In lockstep training, every chip finishes its answers and waits for the single longest reply before updating learned numbers. In lab05, a 16,000-piece straggler against a 3,172.5-piece average leaves most chips idle while writing takes 99.2% of step time. Capping length and separating answer writers from weight updaters raises chip use to 55.3% and removes lockstep straggler stalls. Meanwhile, in group scoring (GRPO, 8 tries), very hard prompts at 5% pass rate leave 66.3% of groups with all 8 tries failing—zero learning signal. Focusing on medium-difficulty prompts near 45% cuts wasted groups to 1.0%.
+            Teaching a model to solve tasks checked by automatic tests runs into a severe waiting limit. In lockstep training, every chip finishes its answers and waits for the single longest reply before updating learned numbers. In lab05, a 16,000-piece straggler against a 3,172.5-piece average leaves most chips idle while writing takes 99.2% of step time. Capping length and separating answer writers from weight updaters raises chip use to 55.3% and removes lockstep straggler stalls. Meanwhile, in 8-try group scoring, very hard prompts at 5% pass rate leave 66.3% of groups with all 8 tries failing—zero learning signal. Focusing on medium-difficulty prompts near 45% cuts wasted groups to 1.0%.
           </div>
         </section>
 
@@ -1839,7 +1839,7 @@
                     <line x1="16" y1="166" x2="520" y2="166" stroke="var(--border)" stroke-width="1.5"/>
                     <text x="16" y="190" fill="var(--ink)" font-family="var(--font-label)" font-size="14" font-weight="700">TIME TO SEND 16,000-WORD NOTES BY CABLE SPEED</text>
 
-                    <text x="16" y="220" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Fast 400G link (RDMA · split wins)</text>
+                    <text x="16" y="220" fill="var(--ink)" font-family="var(--font-body)" font-size="12.5">Fast 400G links (split wins)</text>
                     <rect x="245" y="208" width="24" height="18" rx="3" fill="var(--ok)"/>
                     <text x="277" y="222" fill="var(--ok)" font-family="var(--font-mono)" font-size="12.5" font-weight="700">80.5 ms</text>
 
@@ -1852,7 +1852,7 @@
                 </div>
                 <div class="card card-accent">
                   <h3>Why a Single-Thread Router Starves Idle Chips Even Under Light Load</h3>
-                  <p>A single-thread Python router (<span class="code-inline">GIL</span>) starves downstream chips by serializing dispatch. A multi-core Go router dispatches requests in parallel and pauses background training instantly.</p>
+                  <p>A single-thread Python router starves downstream chips by serializing dispatch behind one thread lock. A multi-core Go router dispatches requests in parallel and pauses background training instantly.</p>
                 </div>
               </div>
               <div class="img-frame">
@@ -1866,7 +1866,7 @@
             <span>10 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Chat replies pause mid-sentence because reading a prompt (prefill) uses heavy math in one 320 ms burst, while writing reply words (decode) waits on memory. Sharing one chip spikes active users' worst-case word gap (p99 ITL) from 18.0 ms to 338.0 ms (lab06). Separating prompt readers and word writers onto dedicated pools over fast 400G direct-memory links (RDMA) sends 16,000-word notes in 80.5 ms and restores worst-case word delay back to 18.0 ms. Over slow 10G office cables, sending those notes takes 3,221.2 ms, so the router automatically falls back to shared chips. Moving routing off single-thread Python into Go removes single-core serialization stalls.
+            Chat replies pause mid-sentence because reading a prompt uses heavy math in one 320 ms burst, while writing reply words waits on memory. Sharing one chip spikes active users' slowest-1% word gap from 18.0 ms to 338.0 ms (lab06). Separating prompt readers and word writers onto dedicated pools over fast 400G direct-memory links sends 16,000-word notes in 80.5 ms and restores slowest-1% word delay back to 18.0 ms. Over slow 10G office cables, sending those notes takes 3,221.2 ms, so the router automatically falls back to shared chips. Moving routing off single-thread Python into Go removes single-core serialization stalls.
           </div>
         </section>
 
@@ -1934,8 +1934,8 @@
                   </svg>
                 </div>
                 <div class="card">
-                  <h3>Count Every Retry Dollar and Anchor Logs in External WORM Storage</h3>
-                  <p>Shadow tests count every retry and blocked call with Wilson 95% confidence bounds. Write-once (<span class="code-inline">WORM</span>) and key-signed (<span class="code-inline">KMS</span>) envelopes enforce create-only audit trails.</p>
+                  <h3>Count Every Retry Dollar and Anchor Logs in External Append-Only Storage</h3>
+                  <p>Shadow tests count every retry and blocked call with Wilson 95% confidence bounds. Append-only storage and customer-signed keys enforce create-only audit trails.</p>
                 </div>
               </div>
             </div>
@@ -1945,7 +1945,7 @@
             <span>11 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps: 90% per-step reliability yields only 12.2% success across 20 steps while burning 325,000 raw log word pieces (lab07). Adding automatic test checks, retries, and short state summaries lifts success to 88.0% and shrinks prompt size to 50k pieces, stopping full-log restarts. Second, model refusal alone is bypassed 37.5% of the time (lab08). Stacking four runtime checks drops bypass to 1.8%. For open weights, standard refusal training (RLHF) drops to 3.6% survival after 50 fine-tuning steps, while tamper-resistant training (TAR) holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost.
+            At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps: 90% per-step reliability yields only 12.2% success across 20 steps while burning 325,000 raw log word pieces (lab07). Adding automatic test checks, retries, and short state summaries lifts success to 88.0% and shrinks prompt size to 50k pieces, stopping full-log restarts. Second, model refusal alone is bypassed 37.5% of the time (lab08). Stacking four runtime checks drops bypass to 1.8%. For open weights, standard refusal training drops to 3.6% survival after 50 fine-tuning steps, while tamper-resistant training holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost.
           </div>
         </section>
 
@@ -1971,7 +1971,7 @@
                 <tr>
                   <td><strong>"Faster peak math = faster chat"</strong></td>
                   <td>H100 uses <strong>0.3%</strong> of math circuits for 1 user (<span class="code-inline">295.2</span> math/byte ratio).</td>
-                  <td>Cut memory bytes per word (on-chip tiling, 4-bit weights, batching) before buying peak math speed.</td>
+                  <td>Cut memory bytes per word (on-chip blocks, 4-bit weights, batching) before buying peak math speed.</td>
                 </tr>
                 <tr>
                   <td><strong>"Sparse specialists fit huge models in tiny chip RAM"</strong></td>
@@ -1991,7 +1991,7 @@
                 <tr>
                   <td><strong>"Model refusal + local hashes = safe audit"</strong></td>
                   <td>Base refusal bypassed <strong>37.5%</strong>; local database hashes cannot stop rollback.</td>
-                  <td>Stack 4 runtime safety checks, count retry cost, and require external write-once (<span class="code-inline">WORM/KMS</span>) custody.</td>
+                  <td>Stack 4 runtime safety checks, count retry cost, and require external append-only log + key custody.</td>
                 </tr>
               </tbody>
             </table>
@@ -2056,15 +2056,15 @@
                 <text x="38" y="292" fill="var(--ink)" font-family="var(--font-display)" font-size="16" font-weight="700">Control Plane API + Postgres 16 Row Lock</text>
                 <text x="38" y="318" fill="var(--ink)" font-family="var(--font-body)" font-size="13.5">• Full retry cost + Wilson 95% bounds + circuit breakers</text>
                 <text x="38" y="340" fill="var(--ink)" font-family="var(--font-body)" font-size="13.5">• Signed human review bindings and explicit release gates</text>
-                <text x="38" y="362" fill="var(--ink)" font-family="var(--font-body)" font-size="13.5">• End-to-end physical cost models across all five layers</text>
+                <text x="38" y="362" fill="var(--ink)" font-family="var(--font-body)" font-size="13.5">• Full five-layer physical cost models across every tier</text>
                 <text x="38" y="384" fill="var(--ink)" font-family="var(--font-body)" font-size="13.5">• Database row rules keep every tenant's records separated</text>
 
                 <!-- Audit Retention -->
                 <rect x="600" y="240" width="540" height="180" rx="9" fill="var(--surface)" stroke="var(--danger)" stroke-width="2"/>
                 <text x="618" y="268" fill="var(--danger)" font-family="var(--font-label)" font-size="13" font-weight="700">TAMPER-EVIDENT AUDIT CUSTODY</text>
                 <text x="618" y="292" fill="var(--ink)" font-family="var(--font-display)" font-size="16" font-weight="700">Append-Only Log &amp; Key Custody</text>
-                <text x="618" y="318" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Create-only write-once (WORM) audit checkpoints</text>
-                <text x="618" y="340" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Key-signed (KMS) envelopes under customer control</text>
+                <text x="618" y="318" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Create-only append log audit checkpoints</text>
+                <text x="618" y="340" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Customer-signed key envelopes under buyer control</text>
                 <text x="618" y="362" fill="var(--muted)" font-family="var(--font-body)" font-size="13.5">• Blocks false durability claims when only local storage exists</text>
                 <text x="618" y="384" fill="var(--danger)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">• external_durability_verified: false · anti_rollback_verified: false</text>
 
@@ -2083,7 +2083,7 @@
             <span>13 / 16</span>
           </div>
           <div class="speaker-note" hidden>
-            Every layer in this talk maps directly to real working services. services/router-go/ runs the multi-core Go router with shared-prefix cache matching, W3C trace IDs, streaming word timing, shadow mirroring, and instant training pause. services/orchestrator/ lends idle serving chips to background reasoning jobs. services/guardrails/ runs the four-layer runtime safety sidecar and automated probes. services/audit_retention/ defines write-once (WORM) and key-signed (KMS) custody contracts. And app/backend/ pairs FastAPI with PostgreSQL 16 per-tenant row isolation, signed human review bindings, and retry-counted shadow evaluation with automatic circuit breakers.
+            Every layer in this talk maps directly to real working services. services/router-go/ runs the multi-core Go router with shared-prefix cache matching, W3C trace IDs, streaming word timing, shadow mirroring, and instant training pause. services/orchestrator/ lends idle serving chips to background reasoning jobs. services/guardrails/ runs the four-layer runtime safety sidecar and automated probes. services/audit_retention/ defines append-only log and customer-key custody contracts. And app/backend/ pairs FastAPI with PostgreSQL 16 per-tenant row isolation, signed human review bindings, and retry-counted shadow evaluation with automatic circuit breakers.
           </div>
         </section>
 
@@ -2180,7 +2180,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 9h6v6H9z" fill="none" stroke="var(--peach)" stroke-width="1.5"/></svg>
               </div>
               <div><strong>Memory vs. Math</strong><br/><span class="limit-tag">waiting_or_movement</span></div>
-              <div>At our <em>real</em> serving batch size, are chips waiting on memory bytes or math speed, and do on-chip tiling, block rounding, or 4-bit weights cut bytes per word?</div>
+              <div>At our <em>real</em> serving batch size, are chips waiting on memory bytes or math speed, and do on-chip blocks, block rounding, or 4-bit weights cut bytes per word?</div>
             </div>
             <div class="check-row">
               <div class="check-icon" aria-hidden="true">
@@ -2236,7 +2236,7 @@
                   <h3>Three Physical Laws Across Every Stack</h3>
                   <ul class="bullet-list">
                     <li><strong>Six physical limits govern every layer:</strong> Every real gain cuts waiting, byte movement, memory cliffs, delayed checks, weak sample support, or proxy gaps.</li>
-                    <li><strong>Layers reinforce each other:</strong> On-chip tiling + compressed notes + 4-bit weights + 400G split serving + test-checked summaries add up from chips to agents.</li>
+                    <li><strong>Layers reinforce each other:</strong> On-chip blocks + compressed notes + 4-bit weights + 400G split serving + test-checked summaries add up from chips to agents.</li>
                     <li><strong>Honest gates protect engineering teams:</strong> Repeatable Zero-GPU math speeds up design while explicit <span class="code-inline">false</span> gates block premature production claims.</li>
                   </ul>
                 </div>

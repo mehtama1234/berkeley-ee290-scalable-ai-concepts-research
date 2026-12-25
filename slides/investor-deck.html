@@ -1301,7 +1301,7 @@
             <span>02 / 12</span>
           </div>
           <div class="speaker-note" hidden>
-            Buyers often ask why their AI bill grows even as token prices fall. The answer is hidden retry spend. When an AI agent runs twenty steps without automated checks, a small error at each step multiplies fast. Our offline lab shows completion drops to 12.2 percent. Teams then re-run failed tasks from scratch and resend 325,000 raw log words. That unchecked loop wastes most spend on failed runs instead of finished answers. Meanwhile, mixing long prompt reads with live replies stalls user wait times at 338 milliseconds. Lower word prices cannot fix broken system control.
+            Buyers often ask why their AI bill grows even as word-piece prices fall. The answer is hidden retry spend. When an AI agent runs twenty steps without automated checks, a small error at each step multiplies fast. Our offline lab shows completion drops to 12.2 percent. Teams then re-run failed tasks from scratch and resend 325,000 raw log words. That unchecked loop wastes most spend on failed runs instead of finished answers. Meanwhile, mixing long prompt reads with live replies stalls user wait times at 338 milliseconds. Lower word prices cannot fix broken system control.
           </div>
         </section>
 
@@ -1495,7 +1495,7 @@
             <span>04 / 12</span>
           </div>
           <div class="speaker-note" hidden>
-            AetherStack is not a slide concept. The repository contains four working reference services wired for enterprise isolation. The FastAPI control plane owns tenant budgets, policy rules, and SHA-256 pinned records. The Go serving router splits heavy prompt reading from steady reply writing and exposes a health-checked /readyz endpoint. The orchestrator enforces automated step checks and compacts raw tool output so prompts stay small. The safety sidecar screens inputs, tool calls, and replies outside the model itself. Underneath, Postgres 16 row-level security isolates every tenant, while WORM and KMS adapters protect append-only audit trails.
+            AetherStack is not a slide concept. The repository contains four working reference services wired for enterprise isolation. The FastAPI control plane owns tenant budgets, policy rules, and SHA-256 pinned records. The Go serving router splits heavy prompt reading from steady reply writing and exposes a health-checked /readyz endpoint. The orchestrator enforces automated step checks and compacts raw tool output so prompts stay small. The safety sidecar screens inputs, tool calls, and replies outside the model itself. Underneath, Postgres 16 row-level security isolates every tenant, while append-only storage and customer-key adapters protect audit trails.
           </div>
         </section>
 
@@ -1529,7 +1529,7 @@
                   <text x="36" y="139" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Slow Main Memory</text>
                   <text x="244" y="139" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--espresso)">→</text>
                   <rect x="262" y="114" width="394" height="40" rx="5" fill="var(--espresso)"/>
-                  <text x="276" y="139" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--on-espresso)">On-Chip SRAM Tiling (Skip 2.0 GiB Off-Chip Table)</text>
+                  <text x="276" y="139" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--on-espresso)">On-Chip Memory Blocks (Skip 2.0 GiB Off-Chip Table)</text>
 
                   <!-- Row 3 -->
                   <rect x="24" y="164" width="212" height="40" rx="5" fill="var(--sand)" stroke="var(--border)"/>
@@ -1554,7 +1554,7 @@
 
                   <!-- Row 6 -->
                   <rect x="24" y="314" width="212" height="40" rx="5" fill="var(--sand)" stroke="var(--border)"/>
-                  <text x="36" y="339" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Lockstep RL Waiting</text>
+                  <text x="36" y="339" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">Lockstep Worker Wait</text>
                   <text x="244" y="339" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--espresso)">→</text>
                   <rect x="262" y="314" width="394" height="40" rx="5" fill="var(--border-strong)"/>
                   <text x="276" y="339" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">4K Cap + Async Workers (No Straggler Wait)</text>
@@ -1575,7 +1575,7 @@
                 <div class="card" style="flex:1;">
                   <h3>Hardware Memory and Model Tradeoffs Verified Locally</h3>
                   <ul class="bullet-list">
-                    <li><strong>64-Chip Sharding:</strong> Shrinks 1,043.1 GiB training state to 16.3 GiB per chip.</li>
+                    <li><strong>64-Chip State Split:</strong> Shrinks 1,043.1 GiB training state to 16.3 GiB per chip.</li>
                     <li><strong>Compact vs. Giant:</strong> Checked compact models beat giant models on verified solve cost.</li>
                     <li><strong>Long-Chat Memory:</strong> Trimmed chat memory cuts 32k-word RAM from 122.0 GiB to 2.15 GiB.</li>
                   </ul>
@@ -1673,7 +1673,7 @@
             <span>06 / 12</span>
           </div>
           <div class="speaker-note" hidden>
-            Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, low-bit weights and chip co-design lift interactive hardware use fourfold. On Plane 2, sparse specialist models and compressed history shrink memory by more than fifty times. On Plane 3, automated test verifiers replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast RDMA cables. On Plane 5, buyers stop paying for raw token streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
+            Over the next three to five years, AI infrastructure shifts across all five engineering planes. On Plane 1, low-bit weights and chip co-design lift interactive hardware use fourfold. On Plane 2, sparse specialist models and compressed history shrink memory by more than fifty times. On Plane 3, automated test verifiers replace slow manual grading. On Plane 4, serving fleets split prompt reading from reply writing over fast 400G direct-memory links. On Plane 5, buyers stop paying for raw word-piece streams and adopt checked agent control planes. AetherStack is built specifically for this five-plane convergence.
           </div>
         </section>
 
@@ -1785,7 +1785,7 @@
             <span>07 / 12</span>
           </div>
           <div class="speaker-note" hidden>
-            Enterprise teams rarely want to replace their entire cloud stack on day one. They adopt AetherStack through five focused commercial wedges. First, cross-model evaluation shows where a compact model with automated checks beats a giant model on solve cost. Second, neutral retry-cost accounting exposes hidden waste across every vendor bill. Third, tenant-owned audit custody keeps immutable records under the customer's own encryption keys. Fourth, our Go serving router stops latency spikes across mixed GPU pools. Fifth, the runtime safety sidecar applies one uniform rule set across both hosted and open-weight models. Cloud vendors sell raw tokens; we govern verified outcomes.
+            Enterprise teams rarely want to replace their entire cloud stack on day one. They adopt AetherStack through five focused commercial wedges. First, cross-model evaluation shows where a compact model with automated checks beats a giant model on solve cost. Second, neutral retry-cost accounting exposes hidden waste across every vendor bill. Third, tenant-owned audit custody keeps immutable records under the customer's own encryption keys. Fourth, our Go serving router stops latency spikes across mixed GPU pools. Fifth, the runtime safety sidecar applies one uniform rule set across both hosted and open-weight models. Cloud vendors sell raw word pieces; we govern verified outcomes.
           </div>
         </section>
 
@@ -1854,7 +1854,7 @@
             <span>08 / 12</span>
           </div>
           <div class="speaker-note" hidden>
-            This chart compares two ways to finish the same twenty-step task, using exact inputs from Lab 07. An unchecked loop sends 325,000 raw log words and succeeds only 12.2 percent of the time. Buyers pay over and over for failed attempts. Our checked harness compacts logs to 50,000 words and verifies each step, raising completion to 88 percent. Catching errors early and trimming raw logs eliminates compounding retry bills. Our commercial model follows an open-core path. Engineers adopt the free labs, guides, and local stack first. Enterprises later license tenant isolation, OIDC identity, external WORM custody, and production routing support.
+            This chart compares two ways to finish the same twenty-step task, using exact inputs from Lab 07. An unchecked loop sends 325,000 raw log words and succeeds only 12.2 percent of the time. Buyers pay over and over for failed attempts. Our checked harness compacts logs to 50,000 words and verifies each step, raising completion to 88 percent. Catching errors early and trimming raw logs eliminates compounding retry bills. Our commercial model follows an open-core path. Engineers adopt the free labs, guides, and local stack first. Enterprises later license tenant isolation, corporate login, external append-only custody, and production routing support.
           </div>
         </section>
 
