@@ -8,7 +8,7 @@ Core Thesis · Slide 01
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-Twelve deep surveys and thirteen deterministic verification labs from UC Berkeley EE 290/194 (`berkeley-ee290-scalable-ai-concepts-research`).
+Twelve deep surveys and thirteen deterministic verification labs from UC Berkeley EE 290/194 (Berkeley EE290: Scalable AI).
 
 ### Why Fast Chips Sit Idle
 - **Memory Wires:** Single-row `M=1` matrix multiply reaches `0.3%` of H100 peak (`295.2` ridge point, Lab 01).
@@ -118,7 +118,7 @@ Pillar 07 · Verified Harnesses & Guardrails · Slide 08
 
 <!-- Slide 9 -->
 
-Verification Ledger · All 13 Labs · Slide 09
+Measured Experiment Results · All 13 Labs · Slide 09
 
 ## Thirteen Deterministic Labs Ground Every System Tradeoff
 

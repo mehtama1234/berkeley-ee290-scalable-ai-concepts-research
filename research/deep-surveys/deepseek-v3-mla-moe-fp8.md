@@ -1,6 +1,6 @@
 # Compressed Latent Memory and Penalty-Free Routing Cut Serving Memory and Training Interference
 
-- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Domain:** Berkeley EE290: Scalable AI
 - **Primary Local Source:** `raw-material/frontier-sources/02-deepseek-v3-mla-moe-fp8.md` (SHA-256: `af85c13f2d4095ec30a4b65963d5eeaab8638dab11e82573342f0bf226f2a4fa`, `inspection_scope: selected_sections_read`)
 - **Course Context Source:** `raw-material/auto-ingested/lecture4.txt` (Lecture 4: Architectures to Break Bottlenecks — Sparse Specialists, Latent KV, and Sparse (or Hybrid) Long-Context; `SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture4.pdf`)
 - **External Primary References Cited in Source:**

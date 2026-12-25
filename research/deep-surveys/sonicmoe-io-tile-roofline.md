@@ -1,6 +1,6 @@
 # Overlapping Memory IO and Rounding Routed Counts to Tile Boundaries Cuts Sparse Specialist Waste
 
-- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Domain:** Berkeley EE290: Scalable AI
 - **Primary Local Source:** `raw-material/frontier-sources/01-sonicmoe-io-tile-roofline.md` (SHA-256: `bf99222ec5c4885b7c5659db97cd5c0e75544ecb3db57be743601238ec6f85f0`, `inspection_scope: selected_sections_read`)
 - **Course Context Source:** `raw-material/auto-ingested/lecture6.txt` (Lecture 6: Attention and Specialist Routines — SRAM-Tiled Attention, Context Parallelism, and SonicMoE; `SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture6.pdf`)
 - **External Primary References Cited in Source:**

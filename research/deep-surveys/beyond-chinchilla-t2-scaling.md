@@ -1,6 +1,6 @@
 # Accounting for Serving and Repeated Test-Time Attempts Shifts Optimal Training Toward Smaller, Longer-Trained Models
 
-- **Domain:** `berkeley-ee290-scalable-ai-concepts-research`
+- **Domain:** Berkeley EE290: Scalable AI
 - **Primary Local Source:** `raw-material/frontier-sources/03-beyond-chinchilla-t2-scaling.md` (SHA-256: `146c76d0fdd8d5ba59b78404a4b694dbefce643dcd7b00e227ad09036bf334fa`, `inspection_scope: selected_sections_read`)
 - **Course Context Source:** `raw-material/auto-ingested/lecture8.txt` (Lecture 8: Introduction to Pre-Training — Objective, compute budgets, and training stability; `SOURCE_URL: https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture8.pdf`)
 - **External Primary References Cited in Source:**

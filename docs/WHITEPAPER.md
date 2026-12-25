@@ -2,7 +2,7 @@
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194 (`berkeley-ee290-scalable-ai-concepts-research`)—across 12 deep surveys and 13 deterministic verification labs.
+A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194 (Berkeley EE290: Scalable AI)—across 12 deep surveys and 13 deterministic verification labs.
 
 ## Why Raw Chip Speed Rarely Sets Real-World Training or Serving Throughput
 
@@ -49,7 +49,7 @@ In reasoning reinforcement learning (`RLVR` / `GRPO`), each step samples long ch
 - **Layered Guardrails & Open-Weight Tamper Resistance (`lab08_deployment_guardrails_and_open_weight_safety`):** Base-model refusal alone leaves a `37.5%` average bypass rate across `4` attack vectors; layering runtime guardrails and tool sandboxing cuts bypass **20.6x** to `1.8%`. For open weights, standard refusal drops to `3.6%` survival after `50` adaptation steps, while tamper-resistant training (`TAR`, `arXiv:2408.00761`) holds `64.1%` at `200` steps at a `10.6%` benign retain-accuracy cost.
 - **Horizon-3 Weight Packing & Test-Time Co-Design (`lab09_horizon3_hardware_testtime_codesign`):** Under illustrative scenario assumptions (`production_claims_allowed: false`), `W4A16` weight packing lowers the H100 critical batch `4x` (`295.2` → `73.8`), lifting `B=64` utilization from `21.7%` to `86.7%`, while `k=8` compact-model samples reach `92.8%` `pass@k` vs. `62.0%` for one large-model sample (`60.3%` under a `35%` verifier-noise proxy).
 
-## Reproducible Verification Ledger Across All 13 Labs
+## How Every Scaling Experiment Tests Compute, Memory, and Latency
 
 | Lab | Topic | Limit | Key Verified Metric |
 | --- | --- | --- | --- |
