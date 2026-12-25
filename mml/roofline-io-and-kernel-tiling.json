@@ -77,7 +77,7 @@
     "source": "research/deep-surveys/roofline-io-and-kernel-tiling.md",
     "inspection_scope": "complete_source_read",
     "what_proof_does_not_establish": "Measured speedups (SonicMoE 1.86x on H100 vs ScatterMoE, 25%/15% on Blackwell vs DeepGEMM) are specific to fine-grained MoE kernels and do not guarantee proportional end-to-end training gains if network AllReduce dominates.",
-    "source_sha256": "a9cb358a838f9e4a335862c46d55af1be7edfb6dc19b2820f164aecae6d80928"
+    "source_sha256": "03dfff02dbe86971113e845d34c46bfab0d51116d97ac9275632da01671e9a41"
   },
   "challenge": "Objection: Recomputing attention scores in the backward pass increases total FLOPs, so shouldn't it be slower? Check: Compare total time under HBM bandwidth (~3.35 TB/s) vs Tensor Core compute (~989 TFLOP/s); saving 2 GiB/head of HBM traffic outweighs the extra on-chip FLOPs.",
   "transfer": {

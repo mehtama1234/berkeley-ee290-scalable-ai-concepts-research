@@ -1,7 +1,7 @@
 # Cleaning Noisy Training Steps and Balancing Every Direction Cuts Learning Cost
 
 - **Pinned Source:** `research/deep-surveys/mars-muon-optimizers.md`
-- **Pinned Source SHA-256:** `4aa32ef38b382757618fcd9d5d54cab4edb4ca57a25b1b1503fce408d8f94fd1`
+- **Pinned Source SHA-256:** `e3da4a5931bfdfc17916d236aec03cd58fd6b20feb07fe5ebc8d169acc083ca2`
 - **Verification Lab:** `labs/lab13_mars_muon_optimizers.py`
 - **Plane:** Plane 2C — Lifetime Cost, Data Limits & Updates
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -71,7 +71,7 @@ Two measurable tests would disprove or erase these gains:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/mars-muon-optimizers.md`
-- **Pinned Source SHA-256:** `4aa32ef38b382757618fcd9d5d54cab4edb4ca57a25b1b1503fce408d8f94fd1`
+- **Pinned Source SHA-256:** `e3da4a5931bfdfc17916d236aec03cd58fd6b20feb07fe5ebc8d169acc083ca2`
 - **Verification Lab:** `labs/lab13_mars_muon_optimizers.py`
 - **What the source does not prove:** The source summarizes selected sections of public research abstracts and excerpts. It omits exact memory-overhead ratios at 100-billion-plus scale and multi-server wall-clock speedups.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external cluster runs confirm memory budgets.

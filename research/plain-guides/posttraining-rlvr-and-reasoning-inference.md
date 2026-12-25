@@ -1,7 +1,7 @@
 # Why One Endless Reasoning Answer Freezes an Entire Training Fleet — and How Capped Practice Fixes It
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `3bb0ddc9140ecd29e68bf57d1f6247791a2b7f7f36a0e42a7418365bda9c9254`
+- **Pinned Source SHA-256:** `0016495fb2009b1922a823ba24a99c8327e0a8e05a1bee2679c9d7ecc7818769`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **Plane:** Plane 3 — Training Models to Reason Without Waiting
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -70,7 +70,7 @@ This diagnosis fails under two measurable conditions:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/posttraining-rlvr-and-reasoning-inference.md`
-- **Pinned Source SHA-256:** `3bb0ddc9140ecd29e68bf57d1f6247791a2b7f7f36a0e42a7418365bda9c9254`
+- **Pinned Source SHA-256:** `0016495fb2009b1922a823ba24a99c8327e0a8e05a1bee2679c9d7ecc7818769`
 - **Verification Lab:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py`
 - **What the source does not prove:** `lab05` is a deterministic offline timing model with fixed writing (60 word pieces/s) and update (12,000 word pieces/s) speeds. It is not a live cluster trace.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external held-out benchmarks complete.

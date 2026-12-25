@@ -1,7 +1,7 @@
 # Why Splitting a Large Model Across Slow Cables Leaves Expensive Chips Sitting Idle
 
 - **Pinned Source:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
-- **Pinned Source SHA-256:** `96a6d1919bef0337225ceb3ee6859b6f96d6c87a65ae23b2641920a5b2b49336`
+- **Pinned Source SHA-256:** `070771a11d39b2428f7ed61544062bd1e05f9ea5dd0e609e0c7d7b2f499573e5`
 - **Verification Lab:** `labs/lab03_multi_dimensional_parallelism_and_communication.py`
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
 
@@ -77,6 +77,6 @@ Under those conditions, cross-box layer splitting and deep stage pipelines shoul
 ## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/multi-dimensional-parallelism-and-communication.md`
-- **Pinned Source SHA-256:** `96a6d1919bef0337225ceb3ee6859b6f96d6c87a65ae23b2641920a5b2b49336`
+- **Pinned Source SHA-256:** `070771a11d39b2428f7ed61544062bd1e05f9ea5dd0e609e0c7d7b2f499573e5`
 - **Deterministic Lab Anchor:** `labs/lab03_multi_dimensional_parallelism_and_communication.py`
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human Meaning Review and external held-out cluster telemetry confirm every operational assumption.

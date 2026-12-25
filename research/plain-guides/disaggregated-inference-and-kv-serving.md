@@ -1,7 +1,7 @@
 # Why One Long Prompt Freezes Every Active Chat — and How Splitting Reading From Writing Ends the Stall
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
-- **Pinned Source SHA-256:** `541f0b153cca5709bfcec3d927a2467fef5938959c282a80b63cf993da7230f5`
+- **Pinned Source SHA-256:** `94a45c8d79abff1e9afa247bd266669f84e3c8a0c16882c5d9923d6afb020786`
 - **Verification Lab:** `labs/lab06_disaggregated_inference_and_kv_serving.py`
 - **Plane:** Plane 4 — Split Serving & Multi-Core Routing
 - **Governance:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, `production_authorized: false`
@@ -71,7 +71,7 @@ Split-pool serving fails under two direct physical tests:
 ## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
-- **Pinned Source SHA-256:** `541f0b153cca5709bfcec3d927a2467fef5938959c282a80b63cf993da7230f5`
+- **Pinned Source SHA-256:** `94a45c8d79abff1e9afa247bd266669f84e3c8a0c16882c5d9923d6afb020786`
 - **Verification Lab:** `labs/lab06_disaggregated_inference_and_kv_serving.py`
 - **What the source does not prove:** `lab06` uses fixed link speeds and wait inputs rather than a live cluster trace. The `sglang#21061` numbers reflect one March 2026 stress test.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external service-level tests complete.
