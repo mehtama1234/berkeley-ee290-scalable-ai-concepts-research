@@ -86,9 +86,9 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
         <thead><tr><th>Service</th><th>Plain-English Role</th><th>Verified Proof &amp; Stop Condition</th></tr></thead>
         <tbody>
           <tr><td><strong>Control Plane (FastAPI)</strong></td><td>Stores tenant budgets, policy comparisons, and append-only audit chains.</td><td>78 OpenAPI paths validated; blocks promotion whenever human sign-off or SHA-256 pin is missing.</td></tr>
-          <tr><td><strong>Serving Router (Go Proxy)</strong></td><td>Splits prompt reading from word writing and drains active chats via /readyz.</td><td>18.8x lower slowest-1% token pause over 400G links (lab06); stops if 10G links reverse the speedup.</td></tr>
-          <tr><td><strong>Task Orchestrator</strong></td><td>Runs automated step checks, retries failures locally, and trims raw logs.</td><td>Lifts 20-step pass rate from 12.2% to 88.0% and cuts solve cost 40.9x (lab07); stops if retries raise total cost.</td></tr>
-          <tr><td><strong>Safety Sidecar</strong></td><td>Screens incoming prompts and outgoing tool calls before execution.</td><td>Cuts synthetic attack bypass 20.6x from 37.5% to 1.8% (lab08); halts traffic if closed-loop red-team checks fail.</td></tr>
+          <tr><td><strong>Serving Router (Go Proxy)</strong></td><td>Splits prompt reading from word writing and drains active chats via /readyz.</td><td>Stops head-of-line pauses over fast 400G links (lab06); stops if slow 10G links turn transfer into the new bottleneck.</td></tr>
+          <tr><td><strong>Task Orchestrator</strong></td><td>Runs automated step checks, retries failures locally, and trims raw logs.</td><td>Catches per-step errors early and prevents compounding retry bills (lab07); stops if retries raise total solved-task cost.</td></tr>
+          <tr><td><strong>Safety Sidecar</strong></td><td>Screens incoming prompts and outgoing tool calls before execution.</td><td>Catches prompt and tool attacks that model refusals miss alone (lab08); halts traffic if closed-loop red-team checks fail.</td></tr>
         </tbody>
       </table>
     </div>

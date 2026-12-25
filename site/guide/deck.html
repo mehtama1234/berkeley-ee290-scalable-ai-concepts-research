@@ -145,7 +145,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">Tiling</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Keep scores in fast</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">on-chip memory.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">28.6x less HBM</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">Avoids HBM trips</text>
             </g>
 
             <g transform="translate(210,28)">
@@ -156,7 +156,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">History</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Shrink saved state and</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">hide cable waits.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">96.5% KV cut</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">Fits long chats</text>
             </g>
 
             <g transform="translate(396,28)">
@@ -167,7 +167,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">Rollouts</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Grade with tests and</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">cap slow runs.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">3.91x faster step</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">Stops tail stalls</text>
             </g>
 
             <g transform="translate(582,28)">
@@ -178,7 +178,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">Chip Pools</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Separate reading and</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">writing chip pools.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">18.8x lower lag</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">No reply freezes</text>
             </g>
 
             <g transform="translate(768,28)">
@@ -189,7 +189,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
               <text x="84" y="72" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" fill="#241b15">&amp; Guardrails</text>
               <text x="84" y="102" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">Verify each step and</text>
               <text x="84" y="118" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="12" fill="#4a3a2e">block unsafe text.</text>
-              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">40.9x lower cost</text>
+              <text x="84" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#9b4019">Stops retry loops</text>
             </g>
 
             <g stroke="#9b4019" stroke-width="2" fill="none">
@@ -285,34 +285,34 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
         <p class="deck-lead">Every number below comes directly from running python3 labs/run_all_labs.py with zero GPUs. Here p99 means the slowest 1% of replies.</p>
         <div class="svg-frame">
           <svg viewBox="0 0 920 206" role="img" aria-labelledby="lab-chart-title">
-            <title id="lab-chart-title">Verified improvement multipliers across the full stack from offline Python labs.</title>
+            <title id="lab-chart-title">Physical bottlenecks and first-principles fixes across all five layers of the AI stack.</title>
             <rect x="4" y="4" width="912" height="198" rx="6" fill="#fbf8f2" stroke="#dfd4c2" stroke-width="1"/>
 
             <text x="274" y="34" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#241b15">On-chip attention tiling</text>
-            <rect x="288" y="20" width="336" height="20" rx="3" fill="#4a3a2e"/>
-            <text x="636" y="34" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">28.6x less memory traffic</text>
+            <rect x="288" y="20" width="240" height="20" rx="3" fill="#4a3a2e"/>
+            <text x="540" y="34" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">Avoids slow HBM round trips</text>
 
             <text x="274" y="70" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#241b15">Compressed 128K chat history</text>
-            <rect x="288" y="56" width="334" height="20" rx="3" fill="#4a3a2e"/>
-            <text x="634" y="70" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">28.4x smaller (96.5% cut)</text>
+            <rect x="288" y="56" width="240" height="20" rx="3" fill="#4a3a2e"/>
+            <text x="540" y="70" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">Fits long sessions in chip RAM</text>
 
             <text x="274" y="106" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#241b15">Capped reasoning rollouts</text>
-            <rect x="288" y="92" width="46" height="20" rx="3" fill="#4a3a2e"/>
-            <text x="346" y="106" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">3.91x faster training step</text>
+            <rect x="288" y="92" width="180" height="20" rx="3" fill="#4a3a2e"/>
+            <text x="480" y="106" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">Stops slow answers idling chips</text>
 
             <text x="274" y="142" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#241b15">Split prompt and reply pools</text>
-            <rect x="288" y="128" width="221" height="20" rx="3" fill="#4a3a2e"/>
-            <text x="521" y="142" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">18.8x lower p99 token lag</text>
+            <rect x="288" y="128" width="210" height="20" rx="3" fill="#4a3a2e"/>
+            <text x="510" y="142" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#6b5a4d">Stops head-of-line reply freezes</text>
 
             <text x="274" y="178" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#9b4019" font-weight="500">Step-checked agent harness</text>
-            <rect x="288" y="164" width="480" height="20" rx="3" fill="#9b4019"/>
-            <text x="780" y="178" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#9b4019" font-weight="500">40.9x lower cost</text>
+            <rect x="288" y="164" width="260" height="20" rx="3" fill="#9b4019"/>
+            <text x="560" y="178" font-family="JetBrains Mono,monospace" font-size="11.5" fill="#9b4019" font-weight="500">Stops compounding retry bills</text>
           </svg>
         </div>
         <div class="deck-cards c3">
           <div class="dcard">
             <span class="metric">Silicon &amp; Memory · lab01</span>
-            <p>At batch size 1, an H100 chip uses 0.3% of peak math speed. On-chip tiling cuts slow memory traffic 28.6x.</p>
+            <p>At batch size 1, an H100 chip mostly waits on slow memory wires. Keeping attention workblocks on-chip avoids slow main-memory round trips.</p>
           </div>
           <div class="dcard">
             <span class="metric">Long Context · lab02</span>
@@ -320,11 +320,11 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </div>
           <div class="dcard">
             <span class="metric">Multi-Chip Sharding · lab03</span>
-            <p>Sharding a 70B model across 64 GPUs cuts state from 1,043.1 GiB to 16.3 GiB per chip. Slow inter-node splits stall 2.62x.</p>
+            <p>Sharding a 70B model across 64 GPUs drops state from 1,043.1 GiB to 16.3 GiB per chip. Splitting one layer across slow server cables stalls compute.</p>
           </div>
           <div class="dcard">
             <span class="metric">Checkable Training · lab05</span>
-            <p>Synchronous rollouts leave 80.2% of chip time idle waiting on 16K-token stragglers. Capping runs at 4K tokens speeds steps 3.91x.</p>
+            <p>Synchronous rollouts leave most chips idle waiting on one 16K-token straggler. Capping runs at 4K tokens keeps every chip fed with fresh work.</p>
           </div>
           <div class="dcard">
             <span class="metric">Split Serving · lab06</span>
@@ -332,7 +332,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
           </div>
           <div class="dcard">
             <span class="metric">Harness &amp; Safety · lab07 &amp; lab08</span>
-            <p>Checked steps raise 20-step task success from 12.2% to 88.0% and cut solve cost 40.9x. Layered checks cut bypass rates to 1.8%.</p>
+            <p>Checking each agent step catches errors locally and trims raw logs before retry bills compound. Layered external screens catch attacks that weights miss.</p>
           </div>
         </div>
       </article>

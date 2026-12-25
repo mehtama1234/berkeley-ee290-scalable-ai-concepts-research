@@ -51,7 +51,7 @@ Splitting the model across many chips solves the memory cap, yet every split for
 ### Four Wiring Rules Match Each Model Split to Physical Cable Speed
 
 - **Split Stored Training Records Across Chips (FSDP / ZeRO-3):** Dividing working numbers, learning signals, and optimizer records across 64 chips slashes per-chip memory. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, permanent records drop from **1,043.1 GiB** to **16.3 GiB** per chip. That fits comfortably inside one 80 GiB H100 chip.
-- **Keep Stopping Splits Inside One Box:** Keep inside-layer splitting (Tensor Parallelism) inside one server box on 900 GB/s same-box cables. Place stage splits, specialist splits, and record splits across boxes with hidden overlap. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, one layer takes **7.17 ms** of math. An 8-way split takes **2.09 ms** over fast same-box cables, but **18.79 ms** over slower box-to-box cables, a **2.62x** stall ratio.
+- **Keep Stopping Splits Inside One Box:** Keep inside-layer splitting (Tensor Parallelism) inside one server box on 900 GB/s same-box cables. Place stage splits, specialist splits, and record splits across boxes with hidden overlap. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, one layer takes **7.17 ms** of math. An 8-way split takes **2.09 ms** over fast same-box cables, yet jumps to **18.79 ms** over slower box-to-box cables. Cable wait then exceeds math time.
 - **Shrink Stage Gaps:** In stage-by-stage splitting, feeding far more small work chunks (microbatches) than stages shrinks idle startup and drain gaps. In `labs/lab03_multi_dimensional_parallelism_and_communication.py`, raising 8-stage work chunks from **8** to **64** drops idle gap time from **46.7%** to **9.9%**.
 - **Hide Box-to-Box Messages:** DeepSeek-V3 hits **180,000 H800 chip-hours per trillion word pieces** (3.7 days on **2,048 H800** chips). It reaches that speed by overlapping box-to-box transfers with 8-bit math. NVIDIA NeMo AutoModel unifies PyTorch DTensor and FSDP2 with custom chip programs to avoid maintaining separate training codebases.
 
@@ -60,7 +60,7 @@ Splitting the model across many chips solves the memory cap, yet every split for
 | Splitting Choice | Verified Gain | Concrete Cost or Failure Mode |
 | :--- | :--- | :--- |
 | Split stored records across 64 chips (FSDP / ZeRO-3) | Cuts 70B permanent records from 1,043.1 GiB to 16.3 GiB/chip (lab03) | Adds gather and scatter traffic that must stay hidden behind active math. |
-| Split math inside each layer (8-way TP) | Divides layer math; only 2.09 ms cable time on same-box links (lab03) | Jumps to 18.79 ms (2.62x stall ratio) if placed across slower box-to-box cables. |
+| Split math inside each layer (8-way TP) | Divides layer math; only 2.09 ms cable time on same-box links (lab03) | Jumps to 18.79 ms over slower box-to-box cables, stalling chips past layer math time. |
 | Split layers into 8 stages (PP) | Tiny boundary messages; 9.9% idle gap at 64 work chunks | Wastes 46.7% of chip time at 8 work chunks; demands large total text batches. |
 | 1,000+ chip fleet runs | Supports giant runs (such as 2,048 H800 chips) | Slow chips, heat throttling, silent bit errors, and restarts pause lockstep syncs. |
 

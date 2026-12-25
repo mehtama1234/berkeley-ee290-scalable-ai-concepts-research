@@ -46,14 +46,14 @@ Once a team publishes the model's stored numbers (open weights), the threat shif
 Pinned evidence in `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md` and `labs/lab08_deployment_guardrails_and_open_weight_safety.py` separates hosted runtime checks from public-weight hardening:
 
 - **Ongoing live-service scanning (NVIDIA Garak v0.17.1):** Runs 50+ attack probe modules automatically against the full deployed app. It tests system rules, document fetching, and outside filters together to catch real exploits.
-- **Four-stage outside checks (NeMo Guardrails + tool sandboxing):** External filters enforce input, output, and tool permissions outside the weights so teams patch exploits without retraining. In `lab08`, across 4 attack types, built-in refusal alone leaves a **37.5%** average bypass rate. Layering outside filters and tool sandboxing cuts remaining bypass **20.6x** down to **1.8%**.
+- **Four-stage outside checks (NeMo Guardrails + tool sandboxing):** External filters enforce input, output, and tool permissions outside the weights so teams patch exploits without retraining. In `lab08`, across 4 attack types, built-in refusal alone leaves a **37.5%** average bypass rate. Layering four independent checks in series forces an attack to defeat every boundary, dropping remaining bypass to **1.8%**.
 - **Retraining-resistant public weights (TAR, ICLR 2025 / arXiv:2408.00761):** Hardened weights survive **26 retraining attackers** over hundreds of steps across bio, chemical, and cyber danger tests. Post-attack dangerous-task scores stay near random guessing, at a cost of **10.6% lower everyday task accuracy**.
 - **Public-weight decay math (`lab08`):** Standard refusal drops to **3.6%** survival after 50 hostile retraining steps (15-step half-life). Hardened weights hold **64.1%** survival at 200 steps (450-step half-life) while paying the **10.6%** everyday-accuracy tax.
 
 | Defense Layer | Target Setting | Measured Effect (Source / `lab08`) | Concrete Tradeoff or Limit |
 | :--- | :--- | :--- | :--- |
 | Built-in refusal alone | Hosted or Public | **37.5%** hosted bypass; **3.6%** public survival at 50 steps (`lab08`). | Zero extra runtime wait, but fails against encodings, document hijacks, and retraining. |
-| Scanner + outside filters + tool sandbox | Hosted Service | Cuts average bypass **20.6x** to **1.8%** (`lab08`); 50+ scanner probes. | Adds filter wait time; requires continuous scanning and patching. |
+| Scanner + outside filters + tool sandbox | Hosted Service | Independent checks in series drop average bypass to **1.8%** (`lab08`); 50+ scanner probes. | Adds filter wait time; requires continuous scanning and patching. |
 | Retraining-resistant weights (TAR) | Public Weights | Survives **26** retraining attackers; **64.1%** survival at 200 steps (`lab08`). | Costs **10.6%** everyday task accuracy; adaptive attacks remain an open race. |
 
 ## When Built-In Refusal Alone Blocking Every Adaptive Attack Would Disprove Layered Safety

@@ -49,12 +49,12 @@ Pinned research in `research/deep-surveys/context-engineering-and-harness-design
 - **Choosing what the model sees (context engineering):** Send only active rules, grounded facts, short state summaries, and narrow tool lists. Reuse stable prompt beginnings to keep prompt-reading wait low.
 - **Step-checked control loops (harness engineering):** Run sandboxes, type/schema/unit-test checks, state checkpoints, and traces after every step. Task-specific rails beat generic wrappers using the exact same model weights.
 - **Step-check survival math (`lab07`):** Over **20 steps** at **90%** single-step reliability, an unchecked run succeeds only **12.2%** of the time. A step checker (catching **95%** of errors) with up to 3 local tries raises success to **88.0%**, a **7.24x** gain.
-- **Log-trimming cost math (`lab07`):** Adding 1,500 raw word pieces per turn to a 2,000-piece start burns **325,000** prompt word pieces over 20 steps. Trimming state to 2,500 word pieces per turn burns **50,000** word pieces (**6.5x** fewer). Counting retries (~1.15x) and higher completion, prompt reading per *completed* job drops by **40.9x**.
+- **Log-trimming cost math (`lab07`):** Adding 1,500 raw word pieces per turn to a 2,000-piece start burns **325,000** prompt word pieces over 20 steps. Trimming state to 2,500 word pieces per turn burns **50,000** word pieces (**6.5x** fewer). Combining local step checks with compact state stops compounding failures and quadratic log replay across retries.
 
 | Agent Setup | 20-Step Success (`lab07`) | 20-Step Prompt Word Pieces (`lab07`) | Cost per Success (`lab07`) | Concrete Tradeoff |
 | :--- | :--- | :--- | :--- | :--- |
 | Unchecked run + raw log pileup | **12.2%** | **325,000** pieces | Baseline (highest waste) | Cheapest single turn, but fails 87.8% of 20-step jobs. |
-| Step-checked loop + trimmed state | **88.0%** (**7.24x** gain) | **50,000** pieces (**6.5x** cut) | **40.9x** lower reading cost | Adds checker wait time and setup work per task type. |
+| Step-checked loop + trimmed state | **88.0%** (**7.24x** gain) | **50,000** pieces (**6.5x** cut) | Eliminates failed rollouts + log replay | Adds checker wait time and setup work per task type. |
 | Generic wrapper + huge raw dump | Low (silent early errors) | Grows every turn | High wasted reading | Easy to wire up, but suffers rule dilution and runaway retries. |
 
 ## When One-Step Jobs or Unreliable Checkers Erase Control-Loop Gains

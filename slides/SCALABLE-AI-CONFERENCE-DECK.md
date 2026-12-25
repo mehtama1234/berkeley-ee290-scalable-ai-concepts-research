@@ -31,7 +31,7 @@ Welcome, everyone. You do not need an AI hardware background for this talk. Ever
 
 Every slowdown or failure across chips, training, reasoning, serving, and agents comes down to **six physical limits**:
 
-1. **Waiting or Movement (`waiting_or_movement`)** — Moving stored numbers from main chip memory or over cables takes far longer than doing math. One user keeps H100 math active only `0.3%` (`lab01`), and reasoning training sits `80.2%` idle (`lab05`).
+1. **Waiting or Movement (`waiting_or_movement`)** — Moving stored numbers from main chip memory or over cables takes far longer than doing math. One user keeps H100 math active only `0.3%` (`lab01`), and lockstep reasoning waits on the single longest reply (`lab05`).
 2. **Boundary Constraint (`boundary_constraint`)** — Fixed chip memory, finite saved-note storage, and fixed math block widths create hard stops. Long-chat notes hit `240.0 GiB` (`lab02`), and 70B training state hits `1,043.1 GiB` (`lab03`).
 3. **Feedback or Delay (`feedback_or_delay`)** — Skipping checks between steps multiplies small errors (`0.9^20 = 12.2%`, `lab07`). Delayed updates also train on outdated learned numbers.
 4. **Sample Support (`sample_support`)** — Repeating old training text adds less learning (`8 passes → 6.59T` effective word pieces, `lab04`). Impossible tasks give zero learning signal (`66.3%` wasted groups, `lab05`).
@@ -47,10 +47,10 @@ When someone claims a new AI method speeds things up without saying why, ask one
 
 How the five engineering planes connect the four basic AI steps into one closed loop:
 
-- **Plane 1 — Chip Memory & Small-Block Math:** Cut slow main-memory trips (`28.6×` less traffic) and fill fixed hardware math blocks (`98.46%` fill, `lab01`, `lab10`).
-- **Plane 2 — Compact Notes, Multi-Chip Splitting & Full-Life Sizing:** Shrink working-note memory (`28.4×`) and match chip splits to wire speed. Size models for total serving volume (`lab02`–`lab04`, `lab09`, `lab11`–`lab13`).
-- **Plane 3 — Independent Reasoning Workers:** Stop fast chips from waiting on the single longest answer (`3.91×` faster steps) and focus on medium-difficulty checked tasks (`lab05`).
-- **Plane 4 — Separate Reader & Writer Chips + Fast Routing:** Separate prompt reading from word writing over fast **400G** links (`18.8×` lower delay). Lend idle chips back to Plane 3 (`lab06`, `services/router-go/`).
+- **Plane 1 — Chip Memory & Small-Block Math:** Keep attention tiles in fast on-chip memory (`SRAM`) and align specialist groups to fixed hardware math blocks (`98.46%` fill, `lab01`, `lab10`).
+- **Plane 2 — Compact Notes, Multi-Chip Splitting & Full-Life Sizing:** Compress working-note memory (`240.0 GiB → 8.44 GiB`) and match chip splits to wire speed. Size models for total serving volume (`lab02`–`lab04`, `lab09`, `lab11`–`lab13`).
+- **Plane 3 — Independent Reasoning Workers:** Cap long straggler replies, separate rollout workers from weight updates, and focus on medium-difficulty checked tasks (`lab05`).
+- **Plane 4 — Separate Reader & Writer Chips + Fast Routing:** Separate prompt reading from word writing over fast **400G** links so replies stay near `18 ms`. Lend idle chips back to Plane 3 (`lab06`, `services/router-go/`).
 - **Plane 5 — Checked Agent Loop, Four Safety Checks & Audit Custody:** Summarize long logs, run automatic tests after each step, and stack four safety checks. Feed verified failures back to Plane 3 (`lab07`, `lab08`, `services/guardrails/`, `services/audit_retention/`).
 
 ### Speaker Notes
@@ -66,13 +66,13 @@ Here is the full map of the system. Read it as a closed loop, not five isolated 
 
 - **Math Speed vs. Memory Speed (`lab01`):** An H100 chip runs **295.2** math steps while slow main chip memory (`HBM`) sends one byte.
 - **Single-User Reply Stall (`lab01`):** Writing one word piece for one user (`M = 1`) loads billions of learned numbers once. That leaves **99.7%** of math circuits idle (**0.3%** active).
-- **On-Chip Blocks and Aligned Math Cut Slow Memory Reads 28.6× (`FlashAttention`, `SonicMoE`, `lab01`, `lab10`):**
-  - Standard 32,000-word attention writes a **2.0 GiB** score table to slow main chip memory. Keeping small blocks in fast on-chip memory (`SRAM`) cuts main-memory traffic **28.6×**.
+- **On-Chip Blocks and Aligned Math Eliminate Off-Chip Score Tables (`FlashAttention`, `SonicMoE`, `lab01`, `lab10`):**
+  - Standard 32,000-word attention writes a **2.0 GiB** score table to slow main chip memory. Keeping small blocks in fast on-chip memory (`SRAM`) avoids that off-chip round-trip completely.
   - Unaligned routing leaves empty zeros in fixed math blocks (**43.3%** wasted math in `lab01`; **9.86%** padded word pieces in `lab10`).
-  - Rounding specialist counts to block edges lifts block fill **90.14% → 98.46%**, cuts stored working numbers **45.0%**, and reduces grouped math work **1.77×**.
+  - Rounding specialist counts to block edges lifts block fill **90.14% → 98.46%**, cuts stored working numbers **45.0%**, and eliminates wasted grouped math tiles.
 
 ### Speaker Notes
-An H100 chip runs 295.2 math steps in the time slow main chip memory (`HBM`) takes to send one byte (`lab01`). When one user asks for one reply word piece (`M = 1`), the chip loads billions of stored learned numbers just to multiply each number once. As a result, 99.7% of its math circuits sit idle, leaving only 0.3% active. Standard word-comparing attention makes this worse. At 32,000 words, it writes a 2.0 GiB score table to slow main chip memory and reads it right back. Small-block on-chip attention (`FlashAttention`) keeps small pieces inside fast on-chip memory (`SRAM`) and updates running totals. That cuts main-memory traffic 28.6× with the exact same math result. For specialist-team models (`MoE`), `SonicMoE` rounds each specialist's word-piece count to match hardware block widths and overlaps memory reads with math. That lifts block fill from 90.14% to 98.46%, cuts stored working numbers by 45.0%, and reduces grouped math work 1.77×.
+An H100 chip runs 295.2 math steps in the time slow main chip memory (`HBM`) takes to send one byte (`lab01`). When one user asks for one reply word piece (`M = 1`), the chip loads billions of stored learned numbers just to multiply each number once. As a result, 99.7% of its math circuits sit idle, leaving only 0.3% active. Standard word-comparing attention makes this worse. At 32,000 words, it writes a 2.0 GiB score table to slow main chip memory and reads it right back. Small-block on-chip attention (`FlashAttention`) keeps small pieces inside fast on-chip memory (`SRAM`) and updates running totals. That eliminates the off-chip score-table round-trip with the exact same math result. For specialist-team models (`MoE`), `SonicMoE` rounds each specialist's word-piece count to match hardware block widths and overlaps memory reads with math. That lifts block fill from 90.14% to 98.46%, cuts stored working numbers by 45.0%, and removes wasted grouped math tiles.
 
 ---
 
@@ -81,7 +81,7 @@ An H100 chip runs 295.2 math steps in the time slow main chip memory (`HBM`) tak
 1. **Why 1 — Symptom:** Single-user replies are slow because math circuits outrun slow main chip memory (`HBM`). At batch `M = 1`, H100 math stays active only **0.3%** (`lab01`).
 2. **Why 2 — Score Table:** Standard 32,000-word attention writes and re-reads a **2.0 GiB** word-pair score table in slow main chip memory on every layer.
 3. **Why 3 — Empty Slots:** Uneven specialist routing leaves half-empty hardware math blocks—wasting **43.3%** of grouped math (`lab01`) or **9.86%** padded word pieces (`lab10`).
-4. **Why 4 — Direct Fix:** Keeping small blocks in fast on-chip memory (`SRAM`) cuts main-memory traffic **28.6×**. Block-aligned rounding lifts block fill **90.14% → 98.46%** and cuts working numbers **45.0%** (`lab10`).
+4. **Why 4 — Direct Fix:** Keeping small blocks in fast on-chip memory (`SRAM`) avoids writing the 2.0 GiB score table to main memory. Block-aligned rounding lifts block fill **90.14% → 98.46%** and cuts working numbers **45.0%** (`lab10`).
 5. **Why 5 — Physical Limit & Disproof Test:** Bottoms out in `waiting_or_movement`. **Disproof (`lab01`):** Once batch size reaches **`M >= 1024`** (**100%** math active) or short prompts fit in on-chip memory, extra tiling gives **zero** wall-clock speedup.
 
 ### Speaker Notes
@@ -97,7 +97,7 @@ Every concept in this atlas climbs a five-step Why-Ladder down to a physical lim
 
 - **128,000-Word Saved Chat Notes (`KV cache`, `lab02`):**
   - Standard separate notes (`MHA`): **240.0 GiB** per chat (**0** chats fit in a 40 GiB budget).
-  - Shared compressed notes (`MLA`): **8.44 GiB** (**28.4×** smaller; **56.89×** / `2.145 GiB` at 32k words in `lab11`).
+  - Shared compressed notes (`MLA`): **8.44 GiB** per 128k chat (`2.145 GiB` at 32k words in `lab11`).
   - Mixed short-window + running-summary notes (`Hybrid`): **3.05 GiB** (**13** concurrent 128k chats fit in 40 GiB).
 - **Sparse Specialists Cut Active Math 10× While Keeping All 55.9 GiB in Chip Memory (`MoE`, `lab02`, `lab11`):**
   - Uses only 3B of 30B learned numbers per word piece (**10.0×** less active math). Still, all **55.9 GiB** of learned numbers must stay loaded in chip memory (`VRAM`).
@@ -105,7 +105,7 @@ Every concept in this atlas climbs a five-step Why-Ladder down to a physical lim
   - **Bias-only load balancing (`aux-loss-free`, `lab11`):** Balances specialists without a competing penalty, cutting training error **`0.16` → `3e-6`**.
 
 ### Speaker Notes
-Even after fixing slow memory reads, long chats hit a hard storage wall. To avoid re-reading past text, models save chat notes for every earlier word piece (`KV cache`). At 128,000 words, standard attention (`MHA`) needs 240.0 GiB for one chat, so zero chats fit in a 40 GiB budget (`lab02`). Shared compressed notes (`MLA`) shrink those notes into a smaller list, cutting memory 28.4× down to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. On the math side, sparse specialist sub-models (`MoE`) run 10× less active math per word piece. Two limits remain: all 55.9 GiB of learned numbers stay in chip memory, and uneven routing slows the layer 2.31× (`lab02`). Adjusting routing bias directly without an extra penalty (`aux-loss-free`, `lab11`) balances specialists while dropping training error from 0.16 to 3e-6.
+Even after fixing slow memory reads, long chats hit a hard storage wall. To avoid re-reading past text, models save chat notes for every earlier word piece (`KV cache`). At 128,000 words, standard attention (`MHA`) needs 240.0 GiB for one chat, so zero chats fit in a 40 GiB budget (`lab02`). Shared compressed notes (`MLA`) shrink those notes into a smaller list, dropping memory to 8.44 GiB. Mixed short-window and running-summary attention drops it to 3.05 GiB, fitting 13 simultaneous 128k chats. On the math side, sparse specialist sub-models (`MoE`) run 10× less active math per word piece. Two limits remain: all 55.9 GiB of learned numbers stay in chip memory, and uneven routing slows the layer 2.31× (`lab02`). Adjusting routing bias directly without an extra penalty (`aux-loss-free`, `lab11`) balances specialists while dropping training error from 0.16 to 3e-6.
 
 ---
 
@@ -117,13 +117,13 @@ Even after fixing slow memory reads, long chats hit a hard storage wall. To avoi
 - **Keep Single-Layer Splits Inside Fast Inside-Server Links — Never Across Slower Server Cables (`TP=8`, `lab03`):**
   - Layer math time: **7.17 ms**
   - Over fast inside-server links (`NVLink`): **2.09 ms** sync wait (chips stay busy)
-  - Over slower between-server cables (`InfiniBand`): **18.79 ms** sync wait (**2.62×** stall!)
+  - Over slower between-server cables (`InfiniBand`): **18.79 ms** sync wait (cable wait far exceeds layer math)
 - **Chaining Layers Across 8 Chips (`Pipeline Parallelism`, `PP=8`, `lab03`):**
   - 8 small batches (`M = 8`): **46.7%** idle startup and finish wait (`bubble`)
   - 64 small batches (`M = 64`): **9.9%** idle wait
 
 ### Speaker Notes
-Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. Training a 70-billion-number model requires 1,043.1 GiB of stored training state (`lab03`). Dividing that state across 64 chips (`FSDP`) drops memory to 16.3 GiB per chip, fitting comfortably inside 80 GiB. The costly mistake is splitting a single layer across slower cables between servers (`Tensor Parallelism`, `TP=8`). One layer needs 7.17 ms of math. Inside one server over fast links (`NVLink`), syncing 8 chips takes 2.09 ms, so math stays busy. Between servers over slower cables (`InfiniBand`), syncing takes 18.79 ms—a 2.62× stall where chips wait on cables. For chained layers (`Pipeline Parallelism`, `PP=8`), feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Always match every chip split to the speed of the wire carrying it.
+Adding more chips slows training down whenever sending numbers over cables takes longer than doing math. Training a 70-billion-number model requires 1,043.1 GiB of stored training state (`lab03`). Dividing that state across 64 chips (`FSDP`) drops memory to 16.3 GiB per chip, fitting comfortably inside 80 GiB. The costly mistake is splitting a single layer across slower cables between servers (`Tensor Parallelism`, `TP=8`). One layer needs 7.17 ms of math. Inside one server over fast links (`NVLink`), syncing 8 chips takes 2.09 ms, so math stays busy. Between servers over slower cables (`InfiniBand`), syncing takes 18.79 ms—leaving chips stalled on cables longer than they spend doing math. For chained layers (`Pipeline Parallelism`, `PP=8`), feeding 64 small batches instead of 8 cuts idle waiting from 46.7% to 9.9%. Always match every chip split to the speed of the wire carrying it.
 
 ---
 
@@ -131,19 +131,19 @@ Adding more chips slows training down whenever sending numbers over cables takes
 
 **Core Question:** *Why do teams train smaller models for longer?* (`sample_support`, `information`, `boundary_constraint`)
 
-- **Training a 3B Model Longer Saves 2.16× Over a 20T-Word Lifetime (`lab04`, `lab12`):**
+- **Training a 3B Model Longer Cuts Total Compute Over a 20T-Word Lifetime (`lab04`, `lab12`):**
   - Training-only sizing (`Chinchilla`, `10B` at `D/N ≈ 69.9`) ignores 20T+ future reply word pieces.
-  - Training a **`3B`** model longer (`D/N = 1560.2`) saves **2.16×** total training-plus-serving work (`lab04`).
-  - Training **`8B` on `15T` word pieces** beats **`70B` at `20N`** by **1.15×** total lifecycle work (`lab12`).
+  - Training a **`3B`** model longer (`D/N = 1560.2`) uses far less combined training-plus-serving compute than a `10B` model (`lab04`).
+  - Training **`8B` on `15T` word pieces** uses less total lifecycle compute than **`70B` at `20N`** (`lab12`).
   - *Overtraining Loses Its Edge Below 0.1T Served Words (`lab04`).*
 - **Eight Passes Over 1T Words Yield Only 6.59T Effective Words (`lab04`, `lab09`):**
   - Repeating 1T unique word pieces 8 times yields only **6.59T** effective word pieces (**0.82** yield).
-  - Compact 4-bit learned numbers (`W4A16`) lift interactive chip use **21.7% → 86.7%**. Running multiple test-checked tries (`pass@k`) cuts cost per verified solve **12.9×** (`lab09`; drops to **60.3%** proxy pass rate if the checker is noisy).
+  - Compact 4-bit learned numbers (`W4A16`) lift interactive chip use **21.7% → 86.7%**. Running multiple test-checked tries (`pass@k`) lowers cost per verified solve (`lab09`; drops to **60.3%** proxy pass rate if the checker is noisy).
 - **Slope-Balanced Weight Updates (`Muon / MARS-M`, `lab04`, `lab13`):**
   - Balancing update steps across matrix directions drops uneven-slope error from **`0.1492` → `0.0083`**.
 
 ### Speaker Notes
-Training-only sizing (`Chinchilla`) picks the model size that hits the lowest error for a fixed training budget. Real teams serve that model for tens of trillions of reply word pieces. Counting training and serving work together, `lab04` shows training a smaller `3B` model longer saves 2.16× total compute over a `10B` training-only model. Likewise, `lab12` shows `8B` trained on 15T word pieces beats `70B` at `20N` by 1.15×. That advantage vanishes if total serving stays below 0.1T word pieces (`lab04`). Storing learned numbers in 4 bits (`W4A16`) cuts memory traffic fourfold and lifts interactive chip use from 21.7% to 86.7% (`lab09`). Pairing a small model with multiple test-checked tries (`pass@k`) cuts cost per verified solve 12.9×, unless checker noise grows. Watch two more limits. Repeating 1T word pieces for 8 passes yields only 6.59T effective word pieces. Flat step sizes stall at 0.1492 error where matrix-direction updates (`Muon`, `MARS-M`) reach 0.0083 (`lab04`, `lab13`).
+Training-only sizing (`Chinchilla`) picks the model size that hits the lowest error for a fixed training budget. Real teams serve that model for tens of trillions of reply word pieces. Counting training and serving work together, `lab04` shows training a smaller `3B` model longer uses far less total compute than a `10B` training-only model. Likewise, `lab12` shows `8B` trained on 15T word pieces beats `70B` at `20N` across its full serving life. That advantage vanishes if total serving stays below 0.1T word pieces (`lab04`). Storing learned numbers in 4 bits (`W4A16`) cuts memory traffic fourfold and lifts interactive chip use from 21.7% to 86.7% (`lab09`). Pairing a small model with multiple test-checked tries (`pass@k`) lowers cost per verified solve, unless checker noise grows. Watch two more limits. Repeating 1T word pieces for 8 passes yields only 6.59T effective word pieces. Flat step sizes stall at 0.1492 error where matrix-direction updates (`Muon`, `MARS-M`) reach 0.0083 (`lab04`, `lab13`).
 
 ---
 
@@ -155,16 +155,16 @@ Training-only sizing (`Chinchilla`) picks the model size that hits the lowest er
 
 - **Lockstep Waiting Wall (`synchronous RLVR`, `lab05`):**
   - Average answer length: **3,172.5 word pieces** · Single longest answer: **16,000 word pieces**.
-  - Every chip waits for the single longest answer before updating learned numbers: chips sit **80.2% idle**, and answer writing takes **99.2%** of step time.
+  - Every chip waits for the single longest answer before updating learned numbers: most chips sit idle while answer writing takes **99.2%** of step time.
 - **Length Caps & Separate Workers (`async rollouts`, `lab05`):**
-  - Capping answer length and separating answer writing from weight updates lifts chip use to **55.3%** and speeds up steps **3.91×**.
+  - Capping answer length and separating answer writing from weight updates lifts chip use to **55.3%** and eliminates lockstep straggler waits.
 - **Zero Learning Signal in Group Scoring (`GRPO`, `lab05`):**
   - On very hard prompts (`p = 0.05`, `8` tries each), **66.3%** of groups have all 8 tries fail. That leaves zero difference between tries and zero update.
   - Focusing on medium-difficulty prompts (`p ≈ 0.45`) cuts wasted groups from **66.3% → 1.0%**.
 - **Stale Weights and Noisy Checkers Break Independent Workers:** If answer workers lag too many weight versions behind, updates turn unstable. Noisy checkers also reward shortcuts (`incentive_or_proxy_gap`).
 
 ### Speaker Notes
-Teaching a model to solve tasks checked by automatic tests (`RLVR`) runs into a severe waiting limit. In lockstep training, every chip finishes its answers and waits for the single longest reply before updating learned numbers. In `lab05`, the average reply is 3,172.5 word pieces while one straggler runs to 16,000 word pieces. Chips sit 80.2% idle, and writing answers takes 99.2% of step time. Capping length and separating answer writers from weight updaters raises chip use to 55.3% and speeds up training steps 3.91×. A second waste hides inside group scoring (`GRPO`, 8 tries). When a task is so hard that all 8 tries fail (`p = 0.05`), every try gets zero, wasting 66.3% of groups. Focusing compute on medium-difficulty tasks near `p ≈ 0.45` cuts wasted groups to 1.0%.
+Teaching a model to solve tasks checked by automatic tests (`RLVR`) runs into a severe waiting limit. In lockstep training, every chip finishes its answers and waits for the single longest reply before updating learned numbers. In `lab05`, the average reply is 3,172.5 word pieces while one straggler runs to 16,000 word pieces. Most chips sit idle while writing answers takes 99.2% of step time. Capping length and separating answer writers from weight updaters raises chip use to 55.3% and removes the lockstep wait. A second waste hides inside group scoring (`GRPO`, 8 tries). When a task is so hard that all 8 tries fail (`p = 0.05`), every try gets zero, wasting 66.3% of groups. Focusing compute on medium-difficulty tasks near `p ≈ 0.45` cuts wasted groups to 1.0%.
 
 ---
 
@@ -178,14 +178,14 @@ Teaching a model to solve tasks checked by automatic tests (`RLVR`) runs into a 
   - Reading a new prompt (`prefill`) uses heavy math in one **320 ms** burst. Writing reply words (`decode`) waits on memory and needs steady timing.
   - Sharing one chip spikes active users' worst-case word gap (`p99 ITL`) from **18.0 ms → 338.0 ms**.
 - **Separate Reader & Writer Pools + Cable Limit (`lab06`):**
-  - Over **400G fast inter-server cables (`RDMA`):** Sending 16,000-word notes takes **80.5 ms**. Worst-case word gap drops **18.8×** back to **18.0 ms**.
+  - Over **400G fast inter-server cables (`RDMA`):** Sending 16,000-word notes takes **80.5 ms**. Worst-case word gap returns to **18.0 ms**.
   - Over **10G office cables (`Ethernet`):** Sending the same notes takes **3,221.2 ms** → router falls back to shared chips (`auto-collapse`).
-- **Multi-Core Go Routing Ends 62.5% Single-Thread Python Lock Starvation (`services/router-go/`, `lab06`):**
-  - A single-thread Python router (`GIL`) starves downstream chips by **62.5%**.
-  - Our multi-core Go router lifts request rate **2.43×** (`>97k–100k` local mock routes/sec) and pauses background training leases the instant chat traffic arrives.
+- **Multi-Core Go Routing Ends Single-Thread Python Lock Starvation (`services/router-go/`, `lab06`):**
+  - A single-thread Python router (`GIL`) starves downstream chips by serializing request dispatch on one CPU core.
+  - Our multi-core Go router eliminates single-core stalls (`>97k–100k` local mock routes/sec) and pauses background training leases the instant chat traffic arrives.
 
 ### Speaker Notes
-Chat replies pause mid-sentence because reading a new prompt (`prefill`) and writing one reply word (`decode`) have opposite chip demands. Reading a long prompt occupies math circuits for a 320 ms burst. When active chats share that chip, their worst-case gap between reply words (`p99 ITL`) jumps from 18.0 ms to 338.0 ms (`lab06`). Separating prompt readers and word writers onto dedicated pools over fast 400G inter-server cables (`RDMA`) transfers 16,000-word notes in 80.5 ms. That cuts worst-case word delay 18.8× back to 18.0 ms. Here is the physical limit: over 10G office cables (`Ethernet`), transferring those notes takes 3,221.2 ms. That is far slower than re-reading the prompt, so our router falls back to shared chips. Also, never route high-rate traffic through a single-thread Python process (`GIL`). In `lab06`, that causes 62.5% chip starvation, whereas our multi-core Go router lifts request rate 2.43× and pauses idle-chip training jobs instantly.
+Chat replies pause mid-sentence because reading a new prompt (`prefill`) and writing one reply word (`decode`) have opposite chip demands. Reading a long prompt occupies math circuits for a 320 ms burst. When active chats share that chip, their worst-case gap between reply words (`p99 ITL`) jumps from 18.0 ms to 338.0 ms (`lab06`). Separating prompt readers and word writers onto dedicated pools over fast 400G inter-server cables (`RDMA`) transfers 16,000-word notes in 80.5 ms. That brings worst-case word delay right back to 18.0 ms. Here is the physical limit: over 10G office cables (`Ethernet`), transferring those notes takes 3,221.2 ms. That is far slower than re-reading the prompt, so our router falls back to shared chips. Also, never route high-rate traffic through a single-thread Python process (`GIL`). In `lab06`, a single-core lock starves downstream chips, whereas our multi-core Go router dispatches requests in parallel and pauses idle-chip training jobs instantly.
 
 ---
 
@@ -197,15 +197,15 @@ Chat replies pause mid-sentence because reading a new prompt (`prefill`) and wri
 
 - **Multiplying Errors & Raw Log Bloat (`lab07`):**
   - At 90% per-step success, a 20-step unchecked agent finishes cleanly only **12.2%** of the time (`0.9^20`). It also sends **325,000** raw log word pieces.
-  - Automatic test checks, retries, and short state summaries (`compaction`) lift pass rate **12.2% → 88.0%** (**7.24×**). Prompts shrink **6.5×** (**325k → 50k** word pieces), cutting cost per verified solve **40.9×**.
+  - Automatic test checks, retries, and short state summaries (`compaction`) lift pass rate **12.2% → 88.0%** and shrink prompts from **325k → 50k** word pieces, stopping full-log restarts.
 - **Four Runtime Safety Checks & Tamper-Resistant Weights (`lab08`):**
   - Model refusal alone is bypassed **37.5%** of the time across jailbreak, hidden-encoding, retrieved-text injection, and tool probes.
-  - Four runtime checks (`services/guardrails/`): **37.5% → 1.8%** bypass (**20.6×** cut).
+  - Four runtime checks (`services/guardrails/`): drop synthetic bypass from **37.5% → 1.8%**.
   - On open weights, standard refusal training (`RLHF`) drops to **3.6%** survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds **64.1%** at 200 steps (**10.6%** normal-task accuracy cost).
 - **Count Every Retry Dollar & Anchor External Logs:** Shadow scoring counts retry and blocked-call cost (`app/backend/shadow_evaluator.py`). Custody requires append-only logs (`WORM`) and external signing keys (`KMS`, `services/audit_retention/custody_adapters.py`).
 
 ### Speaker Notes
-At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps. At 90% per-step reliability, a 20-step unchecked job succeeds only 12.2% of the time (`0.9^20`). Meanwhile, raw tool logs burn 325,000 prompt word pieces (`lab07`). Adding automatic test checks, retries, and short state summaries raises success 7.24× to 88.0%. It also cuts prompt size 6.5× to 50,000 word pieces and cuts cost per verified solve 40.9×. Second, safety cannot rely on model refusal alone. In `lab08`, base refusal fails 37.5% of synthetic probes. Stacking four runtime checks—input filtering, hidden-encoding checks, retrieved-text isolation, and tool allowlists—cuts bypass 20.6× to 1.8%. For open-weight models, standard refusal training (`RLHF`) drops to 3.6% survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost. Shadow evaluation counts every retry and blocked call rather than hiding failed spend.
+At the top of the system, two concrete mechanisms cause agent failures. First, errors multiply across unchecked steps. At 90% per-step reliability, a 20-step unchecked job succeeds only 12.2% of the time (`0.9^20`). Meanwhile, raw tool logs burn 325,000 prompt word pieces (`lab07`). Adding automatic test checks, retries, and short state summaries raises success to 88.0% and shrinks prompt size to 50,000 word pieces, stopping costly full-log restarts. Second, safety cannot rely on model refusal alone. In `lab08`, base refusal fails 37.5% of synthetic probes. Stacking four runtime checks—input filtering, hidden-encoding checks, retrieved-text isolation, and tool allowlists—drops synthetic bypass to 1.8%. For open-weight models, standard refusal training (`RLHF`) drops to 3.6% survival after 50 fine-tuning steps. Tamper-resistant training (`TAR`) holds 64.1% at 200 steps for a 10.6% normal-task accuracy cost. Shadow evaluation counts every retry and blocked call rather than hiding failed spend.
 
 ---
 
@@ -215,12 +215,12 @@ At the top of the system, two concrete mechanisms cause agent failures. First, e
 | :--- | :--- | :--- |
 | **"Faster peak math = faster chat"** | H100 uses **0.3%** of math circuits for one user (`295.2` math/byte ratio, `lab01`) | Cut memory bytes per word (on-chip tiling, 4-bit weights, batching) before buying peak math speed. |
 | **"Sparse specialists fit huge models in tiny chip memory"** | Active math drops **10×**, yet all **55.9 GiB** of weights stay in chip memory; skew slows **2.31×** (`lab02`) | Budget chip memory for *all* specialist weights and use bias-only balancing (`lab11`). |
-| **"Always size models for training only (20N)"** | Smaller **3B** trained longer saves **2.16×** total work over 20T reply words (`lab04`) | Size models for *training + full serving life* whenever serving exceeds 0.1T word pieces. |
-| **"Split prompt reading & word writing everywhere"** | Cuts worst-case word gap **18.8×** on 400G links (`80.5 ms`), stalls at **3,221.2 ms** on 10G (`lab06`) | Split pools only when note transfer time is faster than prompt reading; fall back to shared chips otherwise. |
+| **"Always size models for training only (20N)"** | Smaller **3B** trained longer beats **10B** on total compute over 20T reply words (`lab04`) | Size models for *training + full serving life* whenever serving exceeds 0.1T word pieces. |
+| **"Split prompt reading & word writing everywhere"** | Keeps worst-case word gap at **18.0 ms** on 400G links (`80.5 ms` transfer), stalls at **3,221.2 ms** on 10G (`lab06`) | Split pools only when note transfer time is faster than prompt reading; fall back to shared chips otherwise. |
 | **"Model refusal + local hashes = safe audit"** | Base refusal bypassed **37.5%** (`lab08`); local file hashes cannot stop rollback | Stack 4 runtime safety checks, count retry cost, and require external append-only logs (`WORM`) + external signing keys (`KMS`). |
 
 ### Speaker Notes
-Use this table whenever you review a hardware pitch or system design. Every row compares a common claim against numbers measured in `labs/lab01` through `lab13`. Peak math speed matters little when single-user replies use 0.3% of math circuits. Sparse specialists cut active math, not total memory footprint. Training-only sizing misprices models served trillions of times. Splitting prompt reading from word writing cuts tail word delay 18.8× on 400G inter-server cables and breaks on 10G cables. Model refusal and local file hashes never replace four runtime safety checks and external append-only custody. Every rule on the right can be tested before spending money on hardware.
+Use this table whenever you review a hardware pitch or system design. Every row compares a common claim against numbers measured in `labs/lab01` through `lab13`. Peak math speed matters little when single-user replies use 0.3% of math circuits. Sparse specialists cut active math, not total memory footprint. Training-only sizing misprices models served trillions of times. Splitting prompt reading from word writing holds tail word delay at 18 ms on 400G inter-server cables and breaks on 10G cables. Model refusal and local file hashes never replace four runtime safety checks and external append-only custody. Every rule on the right can be tested before spending money on hardware.
 
 ---
 

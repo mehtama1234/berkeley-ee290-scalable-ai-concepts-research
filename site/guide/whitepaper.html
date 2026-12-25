@@ -125,17 +125,17 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
       <article class="card">
         <span class="badge">Silicon &amp; Long Context</span>
         <h3>Why Fast Chips Wait on Memory Wires and Long Chats Fill RAM First</h3>
-        <p>On-chip tiling cuts slow main memory traffic 28.6x (lab01). Compressed chat history drops 128K memory from 240.0 GiB to 8.44 GiB (lab02).</p>
+        <p>Keeping attention workblocks on-chip avoids slow main-memory round trips (lab01). Compressing saved chat notes keeps long 128K sessions inside chip RAM (lab02).</p>
       </article>
       <article class="card">
         <span class="badge">Training &amp; Split Serving</span>
         <h3>Why One Slow Answer Freezes Every Chip and Long Prompts Stall Live Replies</h3>
-        <p>Capping slow reasoning runs speeds training steps 3.91x (lab05). Splitting prompt reading from word writing cuts slowest 1% pauses 18.8x (lab06).</p>
+        <p>Capping runaway reasoning answers stops one slow response from idling every training chip (lab05). Splitting prompt reading from reply writing stops head-of-line chat freezes (lab06).</p>
       </article>
       <article class="card focus">
         <span class="badge rust">Harnesses &amp; Safety</span>
         <h3>Why Silent Retries Multiply Real Bills and Outside Checks Catch What Weights Miss</h3>
-        <p>Automated step checks lift 20-step task success from 12.2% to 88.0% and cut solve cost 40.9x (lab07). Four safety checks cut bypasses 20.6x (lab08).</p>
+        <p>Checking each agent step and trimming raw tool logs prevents compounding retry bills (lab07). External prompt screens and tool sandboxes catch attacks that model weights miss (lab08).</p>
       </article>
     </div>
 

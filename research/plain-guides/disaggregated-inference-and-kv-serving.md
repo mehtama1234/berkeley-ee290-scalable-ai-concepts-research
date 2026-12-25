@@ -49,17 +49,17 @@ Meanwhile, even fast AI chips can sit starved if a single-core host router falls
 
 Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving.md` and `labs/lab06_disaggregated_inference_and_kv_serving.py` measures four serving mechanisms:
 
-- **Separate read and write pools (NVIDIA Dynamo 1.0, GTC 2026):** Moves prompt reading and reply writing onto separate servers over fast direct cables. In `lab06`, normal typing wait is **18.0 ms** per word piece, while reading a 16,384-piece prompt takes **320.0 ms**. Splitting the pools cuts the slowest 1% typing wait (p99) by **18.8x**, from **338.0 ms** down to **18.0 ms**.
+- **Separate read and write pools (NVIDIA Dynamo 1.0, GTC 2026):** Moves prompt reading and reply writing onto separate servers over fast direct cables. In `lab06`, normal typing wait is **18.0 ms** per word piece, while reading a 16,384-piece prompt takes **320.0 ms**. Splitting the pools removes head-of-line queueing stalls, holding slowest 1% typing wait (p99) at **18.0 ms** instead of **338.0 ms**.
 - **Network link breakeven (`lab06`):** Saved word notes for a 16,384-piece prompt (60 layers, grouped attention, 16-bit) take **4.03 GB**. Over a 400 Gbps direct link (50 GB/s), copying takes **80.5 ms**, beating the **320.0 ms** read cost. Over a slow 10 Gbps office-style link (1.25 GB/s), copying takes **3,221.2 ms**, which breaks split serving.
 - **Memory paging and shared-prefix reuse:** vLLM's PagedAttention stores saved word notes in fixed-size blocks to stop wasted memory gaps. SGLang's RadixAttention organizes those blocks in a prefix tree so shared instructions and multi-turn chats reuse earlier reading work.
-- **Multi-core host routing (`sglang#21061`, March 2026):** Under heavy traffic, vLLM finished **16,369 requests** at **363.76 req/s** (**0.414 s** average wait). It used about 2.5 host cores (**251.12%** load). SGLang finished **6,750 requests** at **150.00 req/s** (**1.013 s** average wait) after hitting a **127.09%** single-core lock ceiling. In `lab06`, that single-core ceiling starves **62.5%** of a 400 req/s chip pool, while multi-core routing delivers **2.43x** higher capacity.
+- **Multi-core host routing (`sglang#21061`, March 2026):** Under heavy traffic, vLLM finished **16,369 requests** at **363.76 req/s** (**0.414 s** average wait). It used about 2.5 host cores (**251.12%** load). SGLang finished **6,750 requests** at **150.00 req/s** (**1.013 s** average wait) after hitting a **127.09%** single-core lock ceiling. In `lab06`, that single-core ceiling starves downstream chips well below their 400 req/s capacity, while multi-core routing removes host-side blocking.
 
 | Serving Design | Measured Result (Source / `lab06`) | Concrete Tradeoff or Failure Mode |
 | :--- | :--- | :--- |
 | Shared read + write pool | **338.0 ms** slowest typing wait when a 16K prompt interrupts (`lab06`). | Zero network copying, but long prompts freeze every live reply. |
-| Split pools over fast 400 Gbps link | **18.0 ms** slowest wait (**18.8x** cut); **80.5 ms** note copy (`lab06`). | Needs fast direct network cables and balanced read/write pool sizes. |
+| Split pools over fast 400 Gbps link | **18.0 ms** slowest wait (no head-of-line stall); **80.5 ms** note copy (`lab06`). | Needs fast direct network cables and balanced read/write pool sizes. |
 | Split pools over slow 10 Gbps link | **3,221.2 ms** note copy for 4.03 GB of saved word notes (`lab06`). | Slower than re-reading the prompt locally (320 ms); fails breakeven. |
-| Single-core host router | **150.00 req/s** (`sglang#21061`); **62.5%** chip starvation (`lab06`). | Host processor blocks AI chips; multi-core routing yields **2.43x** capacity. |
+| Single-core host router | **150.00 req/s** (`sglang#21061`); starves downstream AI chips (`lab06`). | Single-core host lock blocks dispatch; multi-core routing feeds chips directly. |
 
 ## When Tiny Prompts or Slow Cables Break Split-Pool Serving Gains
 
