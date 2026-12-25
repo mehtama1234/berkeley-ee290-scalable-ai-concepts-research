@@ -1,37 +1,42 @@
-# Contradictions, Tradeoffs & Where SOTA Hype Breaks
+# Six Common Claims That Break Against Measured Limits
 
-> A visionary platform is defined as much by **what it refuses to believe** as by what it ships. Below are the 6 sharpest contradictions surfaced across our 13 pinned papers, 17 Berkeley lecture decks, and 8 Zero-GPU verification labs.
+> A sound platform depends as much on what it rejects as on what it builds. Below are the six sharpest contradictions across our 13 pinned papers, 17 Berkeley lecture decks, and 8 offline verification labs.
+> **Governance Notice:** `claims_allowed: false` | `production_authorized: false`. All draft rules await human Meaning Review before external claims or production sign-off.
 
 ---
 
-## Contradiction 1: "Smaller Active Parameters" vs. "Real Hosting Cost" (MoE Trap)
-- **The Hype:** *"Our 30B-A3B / 671B-A37B MoE only activates 3B–37B parameters, so it's as cheap to host as a tiny dense model."*
-- **The Verified Reality:** Every expert weight must still reside in GPU VRAM (`55.9 GiB` for 30B-A3B in BF16, `lab02`). At batch size 1, loading sparse weights from HBM remains bandwidth-bound, and expert routing skew adds **2.31×** straggler latency.
-- **Platform Implication:** Only deploy sparse MoE on high-concurrency serving tiers (or paired with MLA/hybrid KV compression) where batch size amortizes VRAM residency.
+## Fewer Active Weights Do Not Shrink Chip Memory Needs
 
-## Contradiction 2: Chinchilla Compute-Optimal ($D = 20N$) vs. Lifecycle & Test-Time ($T^2$) Optimal
-- **The Hype:** *"Follow Chinchilla's 20 tokens per parameter to get the most out of your training cluster."*
-- **The Verified Reality:** Chinchilla assumes **zero serving compute**. Once a model serves 20T tokens (or runs repeated test-time `pass@k` sampling), training a 3.3× smaller model for 22× more tokens/param cuts **total lifecycle compute by 2.16×** (`lab04`, Sardana et al., $T^2$ Scaling Laws Apr 2026).
-- **Platform Implication:** Training budgets must be derived *backward* from forecasted serving volume and test-time sampling depth—never from training-only FLOP curves.
+- **Common Claim:** *"A 30B-A3B or 671B-A37B sparse expert (`MoE`) model only activates 3B–37B weights, so hosting costs match a tiny dense model."*
+- **Measured Reality:** Every expert weight must still stay loaded in chip memory (`VRAM`, **55.9 GiB** for 30B-A3B in `BF16`, `lab02`). At batch size 1, loading sparse weights from main memory (`HBM`) remains bandwidth-bound, and uneven expert routing adds **2.31×** straggler delay.
+- **Platform Rule:** Deploy sparse expert models only on high-concurrency tiers or with compressed context (`MLA` or hybrid layers). High batching shares the fixed weight memory cost.
 
-## Contradiction 3: "Post-Training Is an ML Algorithm Problem" vs. "99% Inference Straggler Problem"
-- **The Hype:** *"Better RL loss functions (PPO vs. GRPO vs. DPO) are the main lever for reasoning models."*
-- **The Verified Reality:** Post-training now exceeds **10% of pre-training compute** (DeepSeek-V3.2), and in synchronous reasoning RL, **99.2%** of step wall-clock time is spent generating autoregressive rollouts while GPUs sit **80.2% idle** waiting on the longest 16K-token straggler (`lab05`, `lecture14.txt`).
-- **Platform Implication:** The RLVR trainer must be architected on top of the **disaggregated serving engine** with asynchronous rollout queues, tail capping, and mid-difficulty (`p ≈ 0.45`) curriculum filtering.
+## Training-Only Sizing Wastes Compute Over a Model's Serving Lifetime
 
-## Contradiction 4: "Fast CUDA Kernels Guarantee Fast Serving" vs. "Host-CPU GIL & Slow Network Walls"
-- **The Hype:** *"Swap in FlashAttention + RadixAttention + Disaggregation and throughput automatically scales."*
-- **The Verified Reality:** Two non-GPU walls kill real deployments:
-  1. Disaggregating prefill/decode over 10G Ethernet takes **3,221 ms** to move a 16K KV cache—**10× slower than recomputing prefill** (`lab06`). It only wins over 400G RDMA (**80.5 ms**).
-  2. In `sglang#21061`, a single-core Python GIL router capped throughput at **150 req/s** (**62.5%** GPU starvation) while vLLM's multi-core path hit **363.8 req/s**.
-- **Platform Implication:** Mandate **400G+ RDMA** for disaggregated pools and build the serving control plane / request router in a **non-GIL native runtime** (Rust/C++/Go).
+- **Common Claim:** *"Follow the classic 20 text units per parameter rule (`Chinchilla`, $D = 20N$) to get the most from your training cluster."*
+- **Measured Reality:** That rule assumes zero serving compute. When serving **20T** units or running repeated `pass@k` sampling, a 3.3× smaller model trained on 22× more data per weight wins. It cuts total lifetime compute by **2.16×** (`lab04`, Sardana et al., $T^2$ Scaling Laws Apr 2026).
+- **Platform Rule:** Work backward from forecasted serving volume and test-time sampling depth when setting training budgets. Never rely on training-only math curves.
 
-## Contradiction 5: "256K–1M Context Windows" vs. "Coherence Decay & $p^T$ Collapse"
-- **The Hype:** *"Just pass the entire codebase, full logs, and every past tool trace into the 256K context window."*
-- **The Verified Reality:** Long-running agents lose coherence as raw clutter fills the window (Anthropic Mar 2026), and over 20 unverified steps at `p=0.90`, success collapses to **12.2%** (`lab07`). State compaction + step-level verification lifts success to **88.0%** and cuts tokens per successful task by **40.9×**.
-- **Platform Implication:** Treat context windows as **scarce, actively compacted L1 cache**, never as an append-only log store.
+## Reasoning Post-Training Stalls on Slow Generation Rather Than Loss Math
 
-## Contradiction 6: "Aligned Model Weights" vs. "Real Production & Open-Weight Security"
-- **The Hype:** *"Our model passed 99% of refusal benchmarks, so it is safe to deploy and release."*
-- **The Verified Reality:** Hosted apps face indirect RAG injection, encoding bypasses, and tool escalation (**37.5%** base bypass → **1.8%** only after Garak + NeMo Guardrails + tool sandboxing, `lab08`). For open weights, standard refusal drops to **3.6%** survival after 50 fine-tuning steps; even meta-learned TAR (ICLR 2025) pays a **10.6%** benign retain-accuracy tax and still faces 2026 adaptive bypasses (`TamperBench`, `arXiv:2605.26526`).
-- **Platform Implication:** Enforce **defense-in-depth outside the weights** for every hosted app and treat open-weight release safety as an unsolvable-by-weights-alone governance boundary.
+- **Common Claim:** *"Choosing a new reinforcement learning loss (`PPO` vs. `GRPO` vs. `DPO`) is the main lever for reasoning models."*
+- **Measured Reality:** Post-training now exceeds **10%** of pre-training compute (DeepSeek-V3.2). In synchronous runs, **99.2%** of step time goes to generating replies. Accelerators sit **80.2%** idle waiting on the longest 16K-unit straggler (`lab05`, `lecture14.txt`).
+- **Platform Rule:** Build verifiable-reward training (`RLVR`) on top of a split serving engine with asynchronous queues, length caps, and mid-difficulty (`p ≈ 0.45`) prompt filtering.
+
+## Fast Chip Code Cannot Hide Slow Networks or Single-Core Routers
+
+- **Common Claim:** *"Drop in fast attention code (`FlashAttention`), prefix trees (`RadixAttention`), and split serving pools, and throughput scales automatically."*
+- **Measured Reality:** Two non-accelerator walls break live deployments. Splitting prompt reading (`prefill`) and reply generation (`decode`) over 10G Ethernet takes **3,221 ms** to copy a 16K cache (`lab06`). That is 10× slower than recomputing, so splits need 400G direct memory links (`RDMA`, **80.5 ms**). In `sglang#21061`, a single-core Python lock (`GIL`) capped speed at **150 req/s** (**62.5%** chip starvation). Meanwhile, vLLM's multi-core path hit **363.8 req/s**.
+- **Platform Rule:** Require **400G+ direct memory networking (`RDMA`)** for split serving pools. Build the serving control plane and request router in a multi-core native runtime (`Rust`, `C++`, or `Go`).
+
+## Larger Context Windows Still Fail Without Compaction and Step Checks
+
+- **Common Claim:** *"Paste the entire codebase, full logs, and every past tool trace straight into a 256K–1M context window."*
+- **Measured Reality:** Long-running agents lose coherence as raw clutter fills the window (Anthropic Mar 2026). Over 20 unchecked steps at `p=0.90` per-step accuracy, completion collapses to **12.2%** (`lab07`). State compaction plus step-level checks lifts completion to **88.0%** and cuts units per successful task by **40.9×**.
+- **Platform Rule:** Treat the context window as scarce, actively compacted working memory. Never use it as an append-only log store.
+
+## High Refusal Scores Do Not Secure Live Apps or Downloaded Weights
+
+- **Common Claim:** *"Our model passed 99% of refusal tests, so it is safe to deploy and release openly."*
+- **Measured Reality:** Hosted apps face indirect retrieval (`RAG`) injection, encoding bypasses, and tool escalation. Base refusal leaves **37.5%** average bypass, dropping to **1.8%** only after `Garak`, `NeMo Guardrails`, and tool sandboxes (`lab08`). On open weights, standard refusal drops to **3.6%** survival after 50 fine-tuning steps. Meta-learned tamper resistance (`TAR`, ICLR 2025) pays a **10.6%** benign accuracy tax and still faces 2026 adaptive bypasses (`TamperBench`, `arXiv:2605.26526`).
+- **Platform Rule:** Enforce layered runtime defenses outside the weights for every hosted app. Treat open-weight release safety as a governance boundary that weight training alone cannot close.

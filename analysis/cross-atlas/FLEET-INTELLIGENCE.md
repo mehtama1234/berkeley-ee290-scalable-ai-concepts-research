@@ -1,8 +1,14 @@
-# AetherStack Cross-Atlas Fleet Intelligence
+# Cross-Atlas Research Fleet Coverage Summary
 
-> **Generated:** `2026-12-03T19:16:07+00:00` | **Repos Scanned:** `39` | **Validated MML Packets:** `554` | **Zero-GPU Lab Scripts:** `221` | **Awaiting Human Meaning Review:** `211` (`claims_allowed: true` count: `0`)
+> **Generated:** `2026-12-03T19:16:07+00:00`. **Repos Scanned:** `39`. **Validated Plain-Language Packets (`MML`):** `554`. **Offline Verification Scripts:** `221`.  
+> **Awaiting Human Meaning Review:** `211` (`claims_allowed: true` count: `0`).  
+> **Governance Notice:** `claims_allowed: false` | `production_authorized: false`. Zero cross-atlas packets are cleared for external claims or production deployment until human Meaning Review completes.
 
-## 1. Fleet Distribution Across the 5 AetherStack Product Planes
+This summary tracks research coverage across 39 connected repositories in the wider knowledge fleet. Every entry counts validated plain-language concept packets (`MML`) and deterministic offline verification scripts.
+
+## Research Packet Distribution Across Platform Planes
+
+Each validated packet maps to either foundational theory or one of the five AetherStack system planes. Foundational theory holds the largest share (**44.0%**), followed by runtime harness and security controls (**19.9%**).
 
 | AetherStack Plane | MML Packets | Share |
 |---|---:|---:|
@@ -13,7 +19,9 @@
 | `plane-4-disaggregated-serving-plane` | 44 | 7.9% |
 | `plane-1-silicon-aware-runtime` | 41 | 7.4% |
 
-## 2. Fleet Distribution Across the 6 Fundamental Limits
+## Research Packet Distribution Across Six Physical Limits
+
+Every packet bottoms out in one of six recurring physical limits. Information loss (`25.6%`), fixed memory or boundary caps (`22.4%`), and data movement waits (`17.0%`) account for nearly two-thirds of all packets.
 
 | Fundamental Limit | MML Packets | Share |
 |---|---:|---:|
@@ -24,7 +32,9 @@
 | `sample_support` | 66 | 11.9% |
 | `incentive_or_proxy_gap` | 56 | 10.1% |
 
-## 3. Repository Coverage Matrix (Top & Active Repositories)
+## Repository Coverage Across Active Research Archives
+
+The table below lists all 39 scanned repositories, their validated packet counts, offline lab scripts, primary plane, and dominant physical limit.
 
 | Repository | MML Packets | Lab Scripts | Verified Lab Results | Primary Plane | Dominant Limit |
 |---|---:|---:|---:|---|---|
