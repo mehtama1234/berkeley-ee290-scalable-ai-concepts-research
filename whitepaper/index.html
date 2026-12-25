@@ -7,21 +7,21 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #faf8f4;
-      --surface: #ffffff;
-      --surface-warm: #f3ede2;
-      --surface-tint: #ece4d5;
-      --ink: #1c1917;
-      --ink-muted: #57534e;
-      --terracotta: #c2522d;
-      --terracotta-soft: #faeae4;
-      --teal: #1a6b6b;
-      --teal-soft: #e4f2f2;
-      --brass: #b45309;
-      --brass-soft: #fef3e2;
-      --border: #dfd6c7;
-      --border-strong: #b6a893;
-      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --paper: #f6f1e7;
+      --surface: #fbf8f2;
+      --surface-warm: #ede4d5;
+      --surface-tint: #dfd2be;
+      --ink: #241b15;
+      --ink-muted: #6b5a4d;
+      --rust: #9b4019;
+      --rust-soft: #f3e3d8;
+      --espresso: #4a3a2e;
+      --espresso-soft: #ede4d5;
+      --roast: #6b5a4d;
+      --roast-soft: #dfd2be;
+      --border: #dfd2be;
+      --border-strong: #9c8a78;
+      --shadow: 0 2px 10px rgba(36, 27, 21, 0.06);
       --font-serif: Georgia, "Times New Roman", Cambria, serif;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
@@ -30,21 +30,21 @@
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --paper: #1e1916;
-      --surface: #28211d;
-      --surface-warm: #322924;
-      --surface-tint: #3a3029;
-      --ink: #f5efe6;
-      --ink-muted: #c8bdb0;
-      --terracotta: #e67e5a;
-      --terracotta-soft: #3d251d;
-      --teal: #4db6b6;
-      --teal-soft: #1b3434;
-      --brass: #e8a44a;
-      --brass-soft: #3b2d18;
-      --border: #4a3f37;
-      --border-strong: #7c6b5d;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --paper: #17120e;
+      --surface: #221b15;
+      --surface-warm: #2c231c;
+      --surface-tint: #362b22;
+      --ink: #f5eee4;
+      --ink-muted: #c7b7a3;
+      --rust: #d47448;
+      --rust-soft: #3b2419;
+      --espresso: #d8c5ae;
+      --espresso-soft: #2c231c;
+      --roast: #b59e88;
+      --roast-soft: #362b22;
+      --border: #45372d;
+      --border-strong: #7c6a5a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; }
@@ -91,8 +91,8 @@
       letter-spacing: 0.08em;
       padding: 2px 8px;
       border-radius: 999px;
-      background: var(--terracotta-soft);
-      color: var(--terracotta);
+      background: var(--rust-soft);
+      color: var(--rust);
       border: 1px solid var(--border);
     }
     .topbar-actions {
@@ -116,7 +116,7 @@
       cursor: pointer;
       transition: background 140ms ease, border-color 140ms ease;
     }
-    .btn:hover { background: var(--surface-tint); border-color: var(--terracotta); }
+    .btn:hover { background: var(--surface-tint); border-color: var(--rust); }
 
     /* Layout Shell */
     .shell {
@@ -147,7 +147,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--terracotta);
+      color: var(--ink-muted);
       margin: 0 0 12px;
     }
     .toc ul { list-style: none; margin: 0; padding: 0; }
@@ -165,7 +165,7 @@
     .toc a:hover {
       background: var(--surface-warm);
       color: var(--ink);
-      border-left-color: var(--terracotta);
+      border-left-color: var(--rust);
     }
     .toc .toc-sub {
       padding-left: 16px;
@@ -193,7 +193,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--terracotta);
+      color: var(--rust);
       margin-bottom: 10px;
     }
     h1 {
@@ -227,7 +227,7 @@
       display: block;
       font-family: var(--font-mono);
       font-size: 1.25rem;
-      color: var(--terracotta);
+      color: var(--ink);
     }
     .meta-cell span {
       font-size: 0.78rem;
@@ -235,9 +235,9 @@
     }
 
     .gate-banner {
-      background: var(--brass-soft);
-      border: 1px solid var(--brass);
-      border-left: 4px solid var(--brass);
+      background: var(--roast-soft);
+      border: 1px solid var(--roast);
+      border-left: 4px solid var(--roast);
       border-radius: 8px;
       padding: 12px 16px;
       font-size: 0.88rem;
@@ -247,7 +247,7 @@
     .gate-banner code {
       font-family: var(--font-mono);
       font-size: 0.82rem;
-      background: rgba(180, 83, 9, 0.12);
+      background: rgba(155, 64, 25, 0.10);
       padding: 1px 5px;
       border-radius: 4px;
     }
@@ -281,7 +281,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--teal);
+      color: var(--espresso);
       margin-bottom: 6px;
     }
     h2 {
@@ -312,7 +312,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--terracotta);
+      color: var(--espresso);
       margin: 20px 0 8px;
     }
     p { margin: 0 0 12px; }
@@ -338,13 +338,13 @@
     .start-card {
       background: var(--paper);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--teal);
+      border-top: 3px solid var(--espresso);
       border-radius: 8px;
       padding: 16px 18px;
     }
     .start-card.span-2 {
       grid-column: 1 / -1;
-      border-top-color: var(--terracotta);
+      border-top-color: var(--rust);
     }
     .start-num {
       font-family: var(--font-mono);
@@ -352,10 +352,10 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--teal);
+      color: var(--espresso);
       margin-bottom: 4px;
     }
-    .start-card.span-2 .start-num { color: var(--terracotta); }
+    .start-card.span-2 .start-num { color: var(--rust); }
     .start-card h4 {
       margin: 0 0 8px;
       text-transform: none;
@@ -376,7 +376,7 @@
     .word-key-card {
       background: var(--paper);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--terracotta);
+      border-left: 3px solid var(--espresso);
       border-radius: 8px;
       padding: 13px 16px;
       min-width: 0;
@@ -392,8 +392,8 @@
       font-family: var(--font-mono);
       font-size: 0.86rem;
       font-weight: 700;
-      color: var(--terracotta);
-      background: var(--terracotta-soft);
+      color: var(--ink);
+      background: var(--surface-warm);
       border: 1px solid var(--border);
       border-radius: 5px;
       padding: 1px 7px;
@@ -427,15 +427,15 @@
       background: var(--surface-warm);
       color: var(--ink);
     }
-    .pill.teal { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
-    .pill.terracotta { background: var(--terracotta-soft); border-color: var(--terracotta); color: var(--terracotta); }
-    .pill.brass { background: var(--brass-soft); border-color: var(--brass); color: var(--brass); }
+    .pill.espresso { background: var(--espresso-soft); border-color: var(--espresso); color: var(--espresso); }
+    .pill.rust { background: var(--rust-soft); border-color: var(--rust); color: var(--rust); }
+    .pill.roast { background: var(--roast-soft); border-color: var(--roast); color: var(--roast); }
 
     /* Callout Boxes */
     .everyday-box {
       background: var(--surface-warm);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--teal);
+      border-left: 4px solid var(--espresso);
       border-radius: 8px;
       padding: 16px 20px;
       margin: 16px 0;
@@ -446,7 +446,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--teal);
+      color: var(--espresso);
       margin-bottom: 6px;
     }
 
@@ -485,14 +485,14 @@
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 700;
-      background: var(--terracotta-soft);
-      color: var(--terracotta);
-      border: 1px solid var(--terracotta);
+      background: var(--surface-warm);
+      color: var(--espresso);
+      border: 1px solid var(--border-strong);
     }
     .whys-chain li:last-child::before {
-      background: var(--teal-soft);
-      color: var(--teal);
-      border-color: var(--teal);
+      background: var(--rust-soft);
+      color: var(--rust);
+      border-color: var(--rust);
     }
 
     .two-col {
@@ -507,8 +507,8 @@
       border-radius: 8px;
       padding: 16px 18px;
     }
-    .panel.break { border-left: 4px solid var(--terracotta); }
-    .panel.mechanism { border-left: 4px solid var(--teal); }
+    .panel.break { border-left: 4px solid var(--rust); }
+    .panel.mechanism { border-left: 4px solid var(--espresso); }
     .panel h4 { margin-top: 0; }
 
     .evidence-strip {
@@ -524,7 +524,7 @@
       font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--brass);
+      color: var(--roast);
       display: block;
       margin-bottom: 6px;
     }
@@ -603,9 +603,9 @@
       border-radius: 3px;
       display: inline-block;
     }
-    .legend-dot.terracotta { background: var(--terracotta); }
-    .legend-dot.teal { background: var(--teal); }
-    .legend-dot.brass { background: var(--brass); }
+    .legend-dot.rust { background: var(--rust); }
+    .legend-dot.espresso { background: var(--espresso); }
+    .legend-dot.roast { background: var(--roast); }
     .chart-card svg {
       width: 100%;
       height: auto;
@@ -656,7 +656,7 @@
     .limit-item code {
       display: inline-block;
       margin-bottom: 6px;
-      color: var(--terracotta);
+      color: var(--espresso);
       font-weight: 700;
     }
     .limit-item p { font-size: 0.86rem; margin: 0; color: var(--ink-muted); }
@@ -697,23 +697,23 @@
       :root, :root[data-theme="dark"] {
         --paper: #ffffff;
         --surface: #ffffff;
-        --surface-warm: #f7f5f0;
-        --surface-tint: #f0ece3;
-        --ink: #111111;
-        --ink-muted: #444444;
-        --terracotta: #9a3412;
-        --terracotta-soft: #faeae4;
-        --teal: #115e59;
-        --teal-soft: #e4f2f2;
-        --brass: #92400e;
-        --brass-soft: #fef3e2;
-        --border: #d4d4d4;
-        --border-strong: #999999;
+        --surface-warm: #f6f1e7;
+        --surface-tint: #ede4d5;
+        --ink: #241b15;
+        --ink-muted: #4a3a2e;
+        --rust: #9b4019;
+        --rust-soft: #f3e3d8;
+        --espresso: #4a3a2e;
+        --espresso-soft: #ede4d5;
+        --roast: #6b5a4d;
+        --roast-soft: #dfd2be;
+        --border: #dfd2be;
+        --border-strong: #9c8a78;
       }
-      body { background: #ffffff; color: #111111; font-size: 11pt; line-height: 1.5; }
+      body { background: #ffffff; color: #241b15; font-size: 11pt; line-height: 1.5; }
       .topbar, .toc { display: none !important; }
       .shell { display: block; max-width: 100%; padding: 0; }
-      .hero, section.card { box-shadow: none; border: 1px solid #cccccc; page-break-inside: avoid; margin-bottom: 16pt; }
+      .hero, section.card { box-shadow: none; border: 1px solid #dfd2be; page-break-inside: avoid; margin-bottom: 16pt; }
       figure.editorial-fig, .chart-card, .whys-chain, .two-col, .evidence-strip, .start-grid, .word-key-grid { break-inside: avoid; page-break-inside: avoid; }
       figure.editorial-fig img { max-height: 280px; }
     }
@@ -819,8 +819,8 @@
             <h2>What Physically Happens Inside Scalable AI</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill terracotta">12 Topics</span>
-            <span class="pill teal">6 Fundamental Limits</span>
+            <span class="pill rust">12 Topics</span>
+            <span class="pill espresso">6 Fundamental Limits</span>
           </div>
         </div>
 
@@ -863,9 +863,9 @@
               <div class="chart-sub">Each plane solves a physical or mathematical bottleneck measured in deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Bottleneck / Risk</span>
-              <span class="legend-item"><span class="legend-dot teal"></span>Core Fix</span>
-              <span class="legend-item"><span class="legend-dot brass"></span>Threshold / Trade-off</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Bottleneck / Risk</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>Core Fix</span>
+              <span class="legend-item"><span class="legend-dot roast"></span>Threshold / Trade-off</span>
             </div>
           </div>
           <svg viewBox="0 0 900 300" role="img" aria-label="Five-Plane map linking each plane to its verified labs and six fundamental limits">
@@ -876,10 +876,10 @@
             </defs>
             <g font-family="system-ui, -apple-system, sans-serif">
               <!-- Plane 1 -->
-              <rect x="12" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--terracotta)" stroke-width="1.6" />
-              <rect x="12" y="16" width="160" height="30" rx="10" fill="var(--terracotta-soft)" />
-              <rect x="12" y="34" width="160" height="12" fill="var(--terracotta-soft)" />
-              <text x="24" y="36" font-size="11" font-weight="700" fill="var(--terracotta)">PLANE 1 · CHIP MATH</text>
+              <rect x="12" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--rust)" stroke-width="1.6" />
+              <rect x="12" y="16" width="160" height="30" rx="10" fill="var(--rust-soft)" />
+              <rect x="12" y="34" width="160" height="12" fill="var(--rust-soft)" />
+              <text x="24" y="36" font-size="11" font-weight="700" fill="var(--rust)">PLANE 1 · CHIP MATH</text>
               <text x="24" y="66" font-size="13" font-weight="700" fill="var(--ink)">Memory &amp; Blocks</text>
               <text x="24" y="88" font-size="11.5" fill="var(--ink-muted)">295 math steps / byte</text>
               <text x="24" y="106" font-size="11.5" fill="var(--ink-muted)">28.6× less traffic</text>
@@ -890,10 +890,10 @@
               <line x1="172" y1="101" x2="190" y2="101" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#arrow-main)" />
 
               <!-- Plane 2 -->
-              <rect x="192" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6" />
-              <rect x="192" y="16" width="160" height="30" rx="10" fill="var(--teal-soft)" />
-              <rect x="192" y="34" width="160" height="12" fill="var(--teal-soft)" />
-              <text x="204" y="36" font-size="11" font-weight="700" fill="var(--teal)">PLANE 2 · SCALE</text>
+              <rect x="192" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--espresso)" stroke-width="1.6" />
+              <rect x="192" y="16" width="160" height="30" rx="10" fill="var(--espresso-soft)" />
+              <rect x="192" y="34" width="160" height="12" fill="var(--espresso-soft)" />
+              <text x="204" y="36" font-size="11" font-weight="700" fill="var(--espresso)">PLANE 2 · SCALE</text>
               <text x="204" y="66" font-size="13" font-weight="700" fill="var(--ink)">Notes, Split &amp; Cost</text>
               <text x="204" y="88" font-size="11.5" fill="var(--ink-muted)">240 → 3.05 GiB notes</text>
               <text x="204" y="106" font-size="11.5" fill="var(--ink-muted)">16.3 GiB / chip split</text>
@@ -904,10 +904,10 @@
               <line x1="352" y1="101" x2="370" y2="101" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#arrow-main)" />
 
               <!-- Plane 3 -->
-              <rect x="372" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--brass)" stroke-width="1.6" />
-              <rect x="372" y="16" width="160" height="30" rx="10" fill="var(--brass-soft)" />
-              <rect x="372" y="34" width="160" height="12" fill="var(--brass-soft)" />
-              <text x="384" y="36" font-size="11" font-weight="700" fill="var(--brass)">PLANE 3 · REASONING</text>
+              <rect x="372" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--roast)" stroke-width="1.6" />
+              <rect x="372" y="16" width="160" height="30" rx="10" fill="var(--roast-soft)" />
+              <rect x="372" y="34" width="160" height="12" fill="var(--roast-soft)" />
+              <text x="384" y="36" font-size="11" font-weight="700" fill="var(--roast)">PLANE 3 · REASONING</text>
               <text x="384" y="66" font-size="13" font-weight="700" fill="var(--ink)">No-Wait Practice</text>
               <text x="384" y="88" font-size="11.5" fill="var(--ink-muted)">80.2% lockstep idle</text>
               <text x="384" y="106" font-size="11.5" fill="var(--ink-muted)">3.91× decoupled speed</text>
@@ -918,10 +918,10 @@
               <line x1="532" y1="101" x2="550" y2="101" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#arrow-main)" />
 
               <!-- Plane 4 -->
-              <rect x="552" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6" />
-              <rect x="552" y="16" width="160" height="30" rx="10" fill="var(--teal-soft)" />
-              <rect x="552" y="34" width="160" height="12" fill="var(--teal-soft)" />
-              <text x="564" y="36" font-size="11" font-weight="700" fill="var(--teal)">PLANE 4 · SERVING</text>
+              <rect x="552" y="16" width="160" height="170" rx="10" fill="var(--surface)" stroke="var(--espresso)" stroke-width="1.6" />
+              <rect x="552" y="16" width="160" height="30" rx="10" fill="var(--espresso-soft)" />
+              <rect x="552" y="34" width="160" height="12" fill="var(--espresso-soft)" />
+              <text x="564" y="36" font-size="11" font-weight="700" fill="var(--espresso)">PLANE 4 · SERVING</text>
               <text x="564" y="66" font-size="13" font-weight="700" fill="var(--ink)">Split &amp; Routing</text>
               <text x="564" y="88" font-size="11.5" fill="var(--ink-muted)">338 → 18 ms word wait</text>
               <text x="564" y="106" font-size="11.5" fill="var(--ink-muted)">80.5 ms fast link</text>
@@ -932,10 +932,10 @@
               <line x1="712" y1="101" x2="730" y2="101" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#arrow-main)" />
 
               <!-- Plane 5 -->
-              <rect x="732" y="16" width="156" height="170" rx="10" fill="var(--surface)" stroke="var(--terracotta)" stroke-width="1.6" />
-              <rect x="732" y="16" width="156" height="30" rx="10" fill="var(--terracotta-soft)" />
-              <rect x="732" y="34" width="156" height="12" fill="var(--terracotta-soft)" />
-              <text x="744" y="36" font-size="11" font-weight="700" fill="var(--terracotta)">PLANE 5 · LOOPS</text>
+              <rect x="732" y="16" width="156" height="170" rx="10" fill="var(--surface)" stroke="var(--rust)" stroke-width="1.6" />
+              <rect x="732" y="16" width="156" height="30" rx="10" fill="var(--rust-soft)" />
+              <rect x="732" y="34" width="156" height="12" fill="var(--rust-soft)" />
+              <text x="744" y="36" font-size="11" font-weight="700" fill="var(--rust)">PLANE 5 · LOOPS</text>
               <text x="744" y="66" font-size="13" font-weight="700" fill="var(--ink)">Checks &amp; Safety</text>
               <text x="744" y="88" font-size="11.5" fill="var(--ink-muted)">12.2% → 88.0% ok</text>
               <text x="744" y="106" font-size="11.5" fill="var(--ink-muted)">40.9× lower cost</text>
@@ -947,23 +947,23 @@
               <rect x="12" y="206" width="876" height="80" rx="10" fill="var(--surface-warm)" stroke="var(--border-strong)" stroke-width="1.2" />
               <text x="28" y="230" font-size="11.5" font-weight="700" letter-spacing="0.04em" fill="var(--ink)">SIX FUNDAMENTAL LIMITS (WHERE EVERY 5-WHYS CHAIN BOTTOMS OUT)</text>
 
-              <rect x="28" y="244" width="142" height="26" rx="13" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-width="1" />
-              <text x="99" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--terracotta)">waiting_or_movement</text>
+              <rect x="28" y="244" width="142" height="26" rx="13" fill="var(--rust-soft)" stroke="var(--rust)" stroke-width="1" />
+              <text x="99" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--rust)">waiting_or_movement</text>
 
-              <rect x="178" y="244" width="142" height="26" rx="13" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1" />
-              <text x="249" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--teal)">boundary_constraint</text>
+              <rect x="178" y="244" width="142" height="26" rx="13" fill="var(--espresso-soft)" stroke="var(--espresso)" stroke-width="1" />
+              <text x="249" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--espresso)">boundary_constraint</text>
 
-              <rect x="328" y="244" width="114" height="26" rx="13" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1" />
-              <text x="385" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">sample_support</text>
+              <rect x="328" y="244" width="114" height="26" rx="13" fill="var(--roast-soft)" stroke="var(--roast)" stroke-width="1" />
+              <text x="385" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">sample_support</text>
 
-              <rect x="450" y="244" width="96" height="26" rx="13" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1" />
-              <text x="498" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--teal)">information</text>
+              <rect x="450" y="244" width="96" height="26" rx="13" fill="var(--espresso-soft)" stroke="var(--espresso)" stroke-width="1" />
+              <text x="498" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--espresso)">information</text>
 
-              <rect x="554" y="244" width="138" height="26" rx="13" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-width="1" />
-              <text x="623" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--terracotta)">feedback_or_delay</text>
+              <rect x="554" y="244" width="138" height="26" rx="13" fill="var(--rust-soft)" stroke="var(--rust)" stroke-width="1" />
+              <text x="623" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--rust)">feedback_or_delay</text>
 
-              <rect x="700" y="244" width="172" height="26" rx="13" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1" />
-              <text x="786" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">incentive_or_proxy_gap</text>
+              <rect x="700" y="244" width="172" height="26" rx="13" fill="var(--roast-soft)" stroke="var(--roast)" stroke-width="1" />
+              <text x="786" y="261" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">incentive_or_proxy_gap</text>
             </g>
           </svg>
         </div>
@@ -977,8 +977,8 @@
             <h2>Before You Read: Plain-English Word Key (Zero Background Needed)</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill terracotta">14 Core Terms</span>
-            <span class="pill teal">One-Sentence Definitions</span>
+            <span class="pill rust">14 Core Terms</span>
+            <span class="pill espresso">One-Sentence Definitions</span>
           </div>
         </div>
 
@@ -1094,7 +1094,7 @@
             <h2>What an AI System Actually Does</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill teal">5 Physical Building Blocks</span>
+            <span class="pill espresso">5 Physical Building Blocks</span>
             <span class="pill">Plain-English First</span>
           </div>
         </div>
@@ -1137,17 +1137,17 @@
               <div class="chart-sub">Every new reply word requires moving billions of stored weights and saved notes out of slower main memory before the fast math circuits can multiply them.</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Slow Bottleneck Path</span>
-              <span class="legend-item"><span class="legend-dot teal"></span>Fast On-Chip Path</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Slow Bottleneck Path</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>Fast On-Chip Path</span>
             </div>
           </div>
           <svg viewBox="0 0 880 210" role="img" aria-label="Physical data path inside an AI chip from text word pieces through main memory and scratch memory to math circuits and the next reply word">
             <defs>
               <marker id="arr-slow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--terracotta)" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--rust)" />
               </marker>
               <marker id="arr-fast" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--espresso)" />
               </marker>
             </defs>
             <g font-family="system-ui, -apple-system, sans-serif">
@@ -1157,13 +1157,13 @@
               <text x="85" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Word Pieces</text>
               <text x="85" y="106" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Text split into</text>
               <text x="85" y="122" text-anchor="middle" font-size="11" fill="var(--ink-muted)">numbered chunks</text>
-              <text x="85" y="142" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--teal)">(tokens)</text>
+              <text x="85" y="142" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--espresso)">(tokens)</text>
 
-              <line x1="156" y1="95" x2="184" y2="95" stroke="var(--teal)" stroke-width="2" marker-end="url(#arr-fast)" />
+              <line x1="156" y1="95" x2="184" y2="95" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arr-fast)" />
 
               <!-- Box 2: Main Chip Memory -->
-              <rect x="188" y="20" width="212" height="150" rx="10" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-width="1.6" />
-              <text x="294" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--terracotta)">STEP 2 · MAIN MEMORY (SLOW)</text>
+              <rect x="188" y="20" width="212" height="150" rx="10" fill="var(--rust-soft)" stroke="var(--rust)" stroke-width="1.6" />
+              <text x="294" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--rust)">STEP 2 · MAIN MEMORY (SLOW)</text>
               <text x="294" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Large Chip Memory</text>
               <rect x="198" y="80" width="192" height="32" rx="6" fill="var(--surface)" stroke="var(--border)" />
               <text x="294" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">Stored Numbers (Weights)</text>
@@ -1171,22 +1171,22 @@
               <text x="294" y="140" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">Saved Word Notes (KV Cache)</text>
 
               <!-- Slow arrow -->
-              <line x1="400" y1="95" x2="458" y2="95" stroke="var(--terracotta)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-slow)" />
-              <text x="429" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="var(--terracotta)">Slower</text>
-              <text x="429" y="114" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--terracotta)">3.35 TB/s</text>
+              <line x1="400" y1="95" x2="458" y2="95" stroke="var(--rust)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-slow)" />
+              <text x="429" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="var(--rust)">Slower</text>
+              <text x="429" y="114" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--rust)">3.35 TB/s</text>
 
               <!-- Box 3: On-Chip Scratch + Math -->
-              <rect x="462" y="20" width="234" height="150" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.6" />
-              <text x="579" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)">STEP 3 · ON-CHIP (VERY FAST)</text>
-              <rect x="478" y="58" width="202" height="42" rx="6" fill="var(--surface)" stroke="var(--teal)" stroke-width="1" />
+              <rect x="462" y="20" width="234" height="150" rx="10" fill="var(--espresso-soft)" stroke="var(--espresso)" stroke-width="1.6" />
+              <text x="579" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="var(--espresso)">STEP 3 · ON-CHIP (VERY FAST)</text>
+              <rect x="478" y="58" width="202" height="42" rx="6" fill="var(--surface)" stroke="var(--espresso)" stroke-width="1" />
               <text x="579" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">Tiny Scratch Memory (SRAM)</text>
               <text x="579" y="92" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Holds tens of MB right beside math</text>
 
-              <rect x="478" y="110" width="202" height="44" rx="6" fill="var(--surface)" stroke="var(--teal)" stroke-width="1" />
+              <rect x="478" y="110" width="202" height="44" rx="6" fill="var(--surface)" stroke="var(--espresso)" stroke-width="1" />
               <text x="579" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">Fast Math Circuits</text>
               <text x="579" y="144" text-anchor="middle" font-size="10" fill="var(--ink-muted)">295.2 math steps per byte sent</text>
 
-              <line x1="696" y1="95" x2="724" y2="95" stroke="var(--teal)" stroke-width="2" marker-end="url(#arr-fast)" />
+              <line x1="696" y1="95" x2="724" y2="95" stroke="var(--espresso)" stroke-width="2" marker-end="url(#arr-fast)" />
 
               <!-- Box 4: Output -->
               <rect x="728" y="34" width="138" height="122" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4" />
@@ -1194,7 +1194,7 @@
               <text x="797" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">1 Reply Word</text>
               <text x="797" y="106" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Printed to user;</text>
               <text x="797" y="122" text-anchor="middle" font-size="11" fill="var(--ink-muted)">note saved back</text>
-              <text x="797" y="142" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--terracotta)">99.7% idle if 1 user</text>
+              <text x="797" y="142" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--rust)">99.7% idle if 1 user</text>
 
               <text x="440" y="196" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Because math circuits outrun main memory delivery, almost every optimization in this whitepaper shrinks or overlaps byte movement.</text>
             </g>
@@ -1287,7 +1287,7 @@
             <h2>Chip Memory Speed &amp; Block-Level Math</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill terracotta">waiting_or_movement</span>
+            <span class="pill rust">waiting_or_movement</span>
             <span class="pill">Balance Point · Block Attention · Aligned Specialists</span>
           </div>
         </div>
@@ -1345,9 +1345,9 @@
               <div class="chart-sub">Left: Active H100 math circuits climb from 0.3% (one user, one word) to 100% (1,024-word batch). Right: Block-aligned rounding cuts zero-padding and activation memory.</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Memory-Limited / Waste</span>
-              <span class="legend-item"><span class="legend-dot brass"></span>Partial Use</span>
-              <span class="legend-item"><span class="legend-dot teal"></span>Full / Aligned</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Memory-Limited / Waste</span>
+              <span class="legend-item"><span class="legend-dot roast"></span>Partial Use</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>Full / Aligned</span>
             </div>
           </div>
           <svg viewBox="0 0 880 265" role="img" aria-label="H100 math circuit active percentage by batch size and block-aligned specialist efficiency comparison">
@@ -1359,18 +1359,18 @@
 
               <text x="28" y="90" font-size="12" font-weight="600" fill="var(--ink)">One user, one word (batch 1)</text>
               <rect x="28" y="99" width="310" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="28" y="99" width="4" height="22" rx="2" fill="var(--terracotta)" />
-              <text x="348" y="114" font-size="12" font-family="monospace" font-weight="700" fill="var(--terracotta)">0.3%</text>
+              <rect x="28" y="99" width="4" height="22" rx="2" fill="var(--rust)" />
+              <text x="348" y="114" font-size="12" font-family="monospace" font-weight="700" fill="var(--rust)">0.3%</text>
 
               <text x="28" y="148" font-size="12" font-weight="600" fill="var(--ink)">64 active users, 16-bit weights (lab09)</text>
               <rect x="28" y="157" width="310" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="28" y="157" width="67" height="22" rx="5" fill="var(--brass)" />
-              <text x="348" y="172" font-size="12" font-family="monospace" font-weight="700" fill="var(--brass)">21.7%</text>
+              <rect x="28" y="157" width="67" height="22" rx="5" fill="var(--roast)" />
+              <text x="348" y="172" font-size="12" font-family="monospace" font-weight="700" fill="var(--roast)">21.7%</text>
 
               <text x="28" y="206" font-size="12" font-weight="600" fill="var(--ink)">Large 1,024-word batch (math-limited)</text>
               <rect x="28" y="215" width="310" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="28" y="215" width="310" height="22" rx="5" fill="var(--teal)" />
-              <text x="348" y="230" font-size="12" font-family="monospace" font-weight="700" fill="var(--teal)">100%</text>
+              <rect x="28" y="215" width="310" height="22" rx="5" fill="var(--espresso)" />
+              <text x="348" y="230" font-size="12" font-family="monospace" font-weight="700" fill="var(--espresso)">100%</text>
 
               <!-- Right Panel -->
               <rect x="450" y="10" width="420" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -1379,18 +1379,18 @@
 
               <text x="468" y="90" font-size="12" font-weight="600" fill="var(--ink)">Basic zero-padded specialist blocks</text>
               <rect x="468" y="99" width="300" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="468" y="99" width="270" height="22" rx="5" fill="var(--brass)" />
-              <text x="778" y="114" font-size="12" font-family="monospace" font-weight="700" fill="var(--brass)">90.14%</text>
+              <rect x="468" y="99" width="270" height="22" rx="5" fill="var(--roast)" />
+              <text x="778" y="114" font-size="12" font-family="monospace" font-weight="700" fill="var(--roast)">90.14%</text>
 
               <text x="468" y="148" font-size="12" font-weight="600" fill="var(--ink)">Block-rounded specialist math (SonicMoE)</text>
               <rect x="468" y="157" width="300" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="468" y="157" width="295" height="22" rx="5" fill="var(--teal)" />
-              <text x="778" y="172" font-size="12" font-family="monospace" font-weight="700" fill="var(--teal)">98.46%</text>
+              <rect x="468" y="157" width="295" height="22" rx="5" fill="var(--espresso)" />
+              <text x="778" y="172" font-size="12" font-family="monospace" font-weight="700" fill="var(--espresso)">98.46%</text>
 
               <text x="468" y="206" font-size="12" font-weight="600" fill="var(--ink)">Intermediate activation memory saved</text>
               <rect x="468" y="215" width="300" height="22" rx="5" fill="var(--surface-warm)" />
-              <rect x="468" y="215" width="135" height="22" rx="5" fill="var(--teal)" />
-              <text x="778" y="230" font-size="12" font-family="monospace" font-weight="700" fill="var(--teal)">-45.0%</text>
+              <rect x="468" y="215" width="135" height="22" rx="5" fill="var(--espresso)" />
+              <text x="778" y="230" font-size="12" font-family="monospace" font-weight="700" fill="var(--espresso)">-45.0%</text>
             </g>
           </svg>
         </div>
@@ -1409,9 +1409,9 @@
             <h2>Compact Notes, Multi-Chip Splitting &amp; Lifetime Cost</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill teal">boundary_constraint</span>
-            <span class="pill terracotta">waiting_or_movement</span>
-            <span class="pill brass">sample_support · information</span>
+            <span class="pill espresso">boundary_constraint</span>
+            <span class="pill rust">waiting_or_movement</span>
+            <span class="pill roast">sample_support · information</span>
           </div>
         </div>
 
@@ -1465,9 +1465,9 @@
                 <div class="chart-sub">Bars are strictly proportional to memory size. Compressing notes turns 0 concurrent users into 4 (compressed) and 13 (mixed layers).</div>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot terracotta"></span>Over Budget</span>
-                <span class="legend-item"><span class="legend-dot brass"></span>40 GiB Cap / Tight</span>
-                <span class="legend-item"><span class="legend-dot teal"></span>Fits Multi-User</span>
+                <span class="legend-item"><span class="legend-dot rust"></span>Over Budget</span>
+                <span class="legend-item"><span class="legend-dot roast"></span>40 GiB Cap / Tight</span>
+                <span class="legend-item"><span class="legend-dot espresso"></span>Fits Multi-User</span>
               </div>
             </div>
             <svg viewBox="0 0 880 240" role="img" aria-label="Proportional comparison of saved word notes for a 128,000-word chat across standard, grouped, compressed, and mixed-layer attention">
@@ -1477,29 +1477,29 @@
 
                 <!-- Proportional scale: x=224 is 0 GiB, width=420px is 240 GiB (1.75 px per GiB). 40 GiB = 70px -> x=294 -->
                 <line x1="224" y1="52" x2="224" y2="212" stroke="var(--border-strong)" stroke-width="1" />
-                <line x1="294" y1="52" x2="294" y2="212" stroke="var(--brass)" stroke-width="1.8" stroke-dasharray="5 4" />
-                <rect x="299" y="46" width="128" height="20" rx="4" fill="var(--brass-soft)" />
-                <text x="305" y="60" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">40 GiB Budget Cap</text>
+                <line x1="294" y1="52" x2="294" y2="212" stroke="var(--roast)" stroke-width="1.8" stroke-dasharray="5 4" />
+                <rect x="299" y="46" width="128" height="20" rx="4" fill="var(--roast-soft)" />
+                <text x="305" y="60" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">40 GiB Budget Cap</text>
 
                 <!-- Row 1: 240 GiB -> 420px -->
                 <text x="26" y="92" font-size="12" font-weight="600" fill="var(--ink)">Standard notes (MHA)</text>
-                <rect x="224" y="76" width="420" height="24" rx="5" fill="var(--terracotta)" />
-                <text x="654" y="92" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--terracotta)">240.0 GiB · 0 users fit</text>
+                <rect x="224" y="76" width="420" height="24" rx="5" fill="var(--rust)" />
+                <text x="654" y="92" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--rust)">240.0 GiB · 0 users fit</text>
 
                 <!-- Row 2: 30 GiB -> 52.5px -->
                 <text x="26" y="132" font-size="12" font-weight="600" fill="var(--ink)">Grouped notes (GQA-8)</text>
-                <rect x="224" y="116" width="53" height="24" rx="5" fill="var(--brass)" />
-                <text x="304" y="132" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--brass)">30.0 GiB · 1 user fits</text>
+                <rect x="224" y="116" width="53" height="24" rx="5" fill="var(--roast)" />
+                <text x="304" y="132" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--roast)">30.0 GiB · 1 user fits</text>
 
                 <!-- Row 3: 8.44 GiB -> 15px -->
                 <text x="26" y="172" font-size="12" font-weight="600" fill="var(--ink)">Compressed notes (MLA)</text>
-                <rect x="224" y="156" width="15" height="24" rx="4" fill="var(--teal)" />
-                <text x="304" y="172" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--teal)">8.44 GiB (28.4× smaller) · 4 users fit</text>
+                <rect x="224" y="156" width="15" height="24" rx="4" fill="var(--espresso)" />
+                <text x="304" y="172" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--espresso)">8.44 GiB (28.4× smaller) · 4 users fit</text>
 
                 <!-- Row 4: 3.05 GiB -> 6px -->
                 <text x="26" y="210" font-size="12" font-weight="600" fill="var(--ink)">Mixed layers (Hybrid)</text>
-                <rect x="224" y="194" width="6" height="24" rx="3" fill="var(--teal)" />
-                <text x="304" y="210" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--teal)">3.05 GiB · 13 users fit</text>
+                <rect x="224" y="194" width="6" height="24" rx="3" fill="var(--espresso)" />
+                <text x="304" y="210" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--espresso)">3.05 GiB · 13 users fit</text>
               </g>
             </svg>
           </div>
@@ -1582,8 +1582,8 @@
                 <div class="chart-sub">Left: Splitting layers across servers stalls 2.62× behind math; 64 chunks shrink stage gaps to 9.9%. Right: 4-bit weights lift 64-user math use 4× and smaller models cut lifetime compute.</div>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot terracotta"></span>Stall / High Cost</span>
-                <span class="legend-item"><span class="legend-dot teal"></span>Wire-Matched / Saved</span>
+                <span class="legend-item"><span class="legend-dot rust"></span>Stall / High Cost</span>
+                <span class="legend-item"><span class="legend-dot espresso"></span>Wire-Matched / Saved</span>
               </div>
             </div>
             <svg viewBox="0 0 880 278" role="img" aria-label="Inside-server vs cross-server communication latency, pipeline idle gaps, 4-bit math utilization, and lifetime serving share">
@@ -1595,23 +1595,23 @@
 
                 <!-- Proportional bars: max 220px = 18.79 ms (~11.7 px/ms) -->
                 <text x="24" y="84" font-size="11.5" font-weight="600" fill="var(--ink)">Layer math work</text>
-                <rect x="24" y="91" width="84" height="18" rx="4" fill="var(--teal)" />
-                <text x="116" y="104" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">7.17 ms</text>
+                <rect x="24" y="91" width="84" height="18" rx="4" fill="var(--espresso)" />
+                <text x="116" y="104" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">7.17 ms</text>
 
                 <text x="24" y="126" font-size="11.5" font-weight="600" fill="var(--ink)">Fast link inside one server (NVLink)</text>
-                <rect x="24" y="133" width="25" height="18" rx="4" fill="var(--teal)" />
-                <text x="57" y="146" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">2.09 ms (fits inside math)</text>
+                <rect x="24" y="133" width="25" height="18" rx="4" fill="var(--espresso)" />
+                <text x="57" y="146" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">2.09 ms (fits inside math)</text>
 
                 <text x="24" y="168" font-size="11.5" font-weight="600" fill="var(--ink)">Slow cable between servers (InfiniBand)</text>
-                <rect x="24" y="175" width="220" height="18" rx="4" fill="var(--terracotta)" />
-                <text x="252" y="188" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">18.79 ms (2.62× stall)</text>
+                <rect x="24" y="175" width="220" height="18" rx="4" fill="var(--rust)" />
+                <text x="252" y="188" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">18.79 ms (2.62× stall)</text>
 
                 <line x1="24" y1="205" x2="416" y2="205" stroke="var(--border)" />
                 <text x="24" y="224" font-size="11.5" font-weight="600" fill="var(--ink)">8-Stage Idle Gap (small vs. larger chunks)</text>
-                <rect x="24" y="232" width="160" height="14" rx="3" fill="var(--terracotta)" />
-                <text x="192" y="243" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--terracotta)">46.7% idle (8 chunks)</text>
-                <rect x="24" y="250" width="34" height="14" rx="3" fill="var(--teal)" />
-                <text x="66" y="261" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--teal)">9.9% idle (64 chunks)</text>
+                <rect x="24" y="232" width="160" height="14" rx="3" fill="var(--rust)" />
+                <text x="192" y="243" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--rust)">46.7% idle (8 chunks)</text>
+                <rect x="24" y="250" width="34" height="14" rx="3" fill="var(--espresso)" />
+                <text x="66" y="261" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--espresso)">9.9% idle (64 chunks)</text>
 
                 <!-- Right Panel -->
                 <rect x="448" y="10" width="424" height="258" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -1620,20 +1620,20 @@
 
                 <text x="464" y="84" font-size="11.5" font-weight="600" fill="var(--ink)">64-User Active Math: 16-Bit → 4-Bit (lab09)</text>
                 <rect x="464" y="92" width="320" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="464" y="92" width="69" height="18" rx="4" fill="var(--brass)" />
-                <text x="792" y="105" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">21.7%</text>
+                <rect x="464" y="92" width="69" height="18" rx="4" fill="var(--roast)" />
+                <text x="792" y="105" font-size="11" font-family="monospace" font-weight="700" fill="var(--roast)">21.7%</text>
 
                 <rect x="464" y="116" width="320" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="464" y="116" width="277" height="18" rx="4" fill="var(--teal)" />
-                <text x="792" y="129" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">86.7%</text>
+                <rect x="464" y="116" width="277" height="18" rx="4" fill="var(--espresso)" />
+                <text x="792" y="129" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">86.7%</text>
 
                 <line x1="464" y1="150" x2="856" y2="150" stroke="var(--border)" />
                 <text x="464" y="170" font-size="11.5" font-weight="600" fill="var(--ink)">Serving Share of Lifetime Math (lab12)</text>
-                <rect x="464" y="180" width="160" height="18" rx="4" fill="var(--terracotta)" />
-                <text x="632" y="193" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">70B standard: 32.26%</text>
+                <rect x="464" y="180" width="160" height="18" rx="4" fill="var(--rust)" />
+                <text x="632" y="193" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">70B standard: 32.26%</text>
 
-                <rect x="464" y="204" width="22" height="18" rx="4" fill="var(--teal)" />
-                <text x="494" y="217" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">8B over-trained: 4.26% (1.15× total cut)</text>
+                <rect x="464" y="204" width="22" height="18" rx="4" fill="var(--espresso)" />
+                <text x="494" y="217" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">8B over-trained: 4.26% (1.15× total cut)</text>
 
                 <rect x="464" y="234" width="392" height="24" rx="5" fill="var(--surface-warm)" />
                 <text x="660" y="250" text-anchor="middle" font-size="10.5" font-family="monospace" fill="var(--ink)">lab04: 3B cuts 2.16× · lab13: MARS-M 0.5361 vs 0.5494</text>
@@ -1656,8 +1656,8 @@
             <h2>Training Models to Reason Without Waiting</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill terracotta">waiting_or_movement</span>
-            <span class="pill brass">feedback_or_delay · sample_support</span>
+            <span class="pill rust">waiting_or_movement</span>
+            <span class="pill roast">feedback_or_delay · sample_support</span>
           </div>
         </div>
 
@@ -1707,8 +1707,8 @@
               <div class="chart-sub">Writing answers takes 99.2% of step time; removing the 16k barrier gives a 3.91× speedup and mid-difficulty questions cut wasted groups to 1.0%.</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot teal"></span>Active Work / Low Waste</span>
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Idle Wait / Wasted Groups</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>Active Work / Low Waste</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Idle Wait / Wasted Groups</span>
             </div>
           </div>
           <svg viewBox="0 0 880 250" role="img" aria-label="Lockstep reasoning straggler timeline and 8-try group zero-update waste chart">
@@ -1719,25 +1719,25 @@
               <text x="24" y="52" font-size="11" fill="var(--ink-muted)">Average answer: 3,173 words · Longest straggler: 16,000 words · 80.2% idle</text>
 
               <text x="24" y="84" font-size="11.5" font-weight="600" fill="var(--ink)">Chip 1</text>
-              <rect x="96" y="70" width="68" height="18" rx="4" fill="var(--teal)" />
-              <rect x="164" y="70" width="278" height="18" rx="4" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-dasharray="4 3" />
-              <text x="303" y="83" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--terracotta)">IDLE WAITING FOR STRAGGLER</text>
+              <rect x="96" y="70" width="68" height="18" rx="4" fill="var(--espresso)" />
+              <rect x="164" y="70" width="278" height="18" rx="4" fill="var(--rust-soft)" stroke="var(--rust)" stroke-dasharray="4 3" />
+              <text x="303" y="83" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--rust)">IDLE WAITING FOR STRAGGLER</text>
 
               <text x="24" y="112" font-size="11.5" font-weight="600" fill="var(--ink)">Chip 2</text>
-              <rect x="96" y="98" width="84" height="18" rx="4" fill="var(--teal)" />
-              <rect x="180" y="98" width="262" height="18" rx="4" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-dasharray="4 3" />
+              <rect x="96" y="98" width="84" height="18" rx="4" fill="var(--espresso)" />
+              <rect x="180" y="98" width="262" height="18" rx="4" fill="var(--rust-soft)" stroke="var(--rust)" stroke-dasharray="4 3" />
 
               <text x="24" y="140" font-size="11.5" font-weight="600" fill="var(--ink)">Chip 3</text>
-              <rect x="96" y="126" width="54" height="18" rx="4" fill="var(--teal)" />
-              <rect x="150" y="126" width="292" height="18" rx="4" fill="var(--terracotta-soft)" stroke="var(--terracotta)" stroke-dasharray="4 3" />
+              <rect x="96" y="126" width="54" height="18" rx="4" fill="var(--espresso)" />
+              <rect x="150" y="126" width="292" height="18" rx="4" fill="var(--rust-soft)" stroke="var(--rust)" stroke-dasharray="4 3" />
 
-              <text x="24" y="168" font-size="11.5" font-weight="700" fill="var(--terracotta)">Longest</text>
-              <rect x="96" y="154" width="346" height="18" rx="4" fill="var(--terracotta)" />
+              <text x="24" y="168" font-size="11.5" font-weight="700" fill="var(--rust)">Longest</text>
+              <rect x="96" y="154" width="346" height="18" rx="4" fill="var(--rust)" />
               <text x="269" y="167" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="#ffffff">16,000 word pieces (blocks every chip)</text>
 
               <line x1="442" y1="64" x2="442" y2="180" stroke="var(--ink)" stroke-width="2" />
-              <rect x="24" y="194" width="444" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1" />
-              <text x="246" y="214" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--teal)">Capped (4k) / Decoupled: 55.3% active · 3.91× faster</text>
+              <rect x="24" y="194" width="444" height="32" rx="6" fill="var(--espresso-soft)" stroke="var(--espresso)" stroke-width="1" />
+              <text x="246" y="214" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="700" fill="var(--espresso)">Capped (4k) / Decoupled: 55.3% active · 3.91× faster</text>
 
               <!-- Right Panel -->
               <rect x="502" y="8" width="370" height="234" rx="10" fill="var(--surface)" stroke="var(--border)" />
@@ -1746,13 +1746,13 @@
 
               <text x="518" y="94" font-size="12" font-weight="600" fill="var(--ink)">Very hard questions (5% pass rate)</text>
               <rect x="518" y="104" width="276" height="24" rx="5" fill="var(--surface-warm)" />
-              <rect x="518" y="104" width="183" height="24" rx="5" fill="var(--terracotta)" />
-              <text x="804" y="120" font-size="12" font-family="monospace" font-weight="700" fill="var(--terracotta)">66.3%</text>
+              <rect x="518" y="104" width="183" height="24" rx="5" fill="var(--rust)" />
+              <text x="804" y="120" font-size="12" font-family="monospace" font-weight="700" fill="var(--rust)">66.3%</text>
 
               <text x="518" y="162" font-size="12" font-weight="600" fill="var(--ink)">Mid-difficulty questions (45% pass rate)</text>
               <rect x="518" y="172" width="276" height="24" rx="5" fill="var(--surface-warm)" />
-              <rect x="518" y="172" width="4" height="24" rx="2" fill="var(--teal)" />
-              <text x="804" y="188" font-size="12" font-family="monospace" font-weight="700" fill="var(--teal)">1.0%</text>
+              <rect x="518" y="172" width="4" height="24" rx="2" fill="var(--espresso)" />
+              <text x="804" y="188" font-size="12" font-family="monospace" font-weight="700" fill="var(--espresso)">1.0%</text>
 
               <text x="518" y="222" font-size="10.5" fill="var(--ink-muted)">Target ~45% pass rate so each group has pass/fail contrast.</text>
             </g>
@@ -1773,8 +1773,8 @@
             <h2>Split Prompt-Reading &amp; Reply-Writing Serving + Multi-Core Routing</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill terracotta">waiting_or_movement</span>
-            <span class="pill teal">boundary_constraint</span>
+            <span class="pill rust">waiting_or_movement</span>
+            <span class="pill espresso">boundary_constraint</span>
           </div>
         </div>
 
@@ -1830,8 +1830,8 @@
             <h2>Checked Tool Loops, Log Trimming &amp; Layered Safety</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill brass">feedback_or_delay · information</span>
-            <span class="pill terracotta">incentive_or_proxy_gap · boundary_constraint</span>
+            <span class="pill roast">feedback_or_delay · information</span>
+            <span class="pill rust">incentive_or_proxy_gap · boundary_constraint</span>
           </div>
         </div>
 
@@ -1920,73 +1920,73 @@
                 <div class="chart-sub">Three measured system multipliers: 18.8× word-wait cut (Plane 4), 40.9× cost-per-success cut (Plane 5A), and 20.6× hosted bypass cut (Plane 5B).</div>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot terracotta"></span>Baseline Problem</span>
-                <span class="legend-item"><span class="legend-dot teal"></span>Verified Solution</span>
-                <span class="legend-item"><span class="legend-dot brass"></span>Explicit Cost</span>
+                <span class="legend-item"><span class="legend-dot rust"></span>Baseline Problem</span>
+                <span class="legend-item"><span class="legend-dot espresso"></span>Verified Solution</span>
+                <span class="legend-item"><span class="legend-dot roast"></span>Explicit Cost</span>
               </div>
             </div>
             <svg viewBox="0 0 880 265" role="img" aria-label="Split serving latency, checked tool-loop compaction, and four-layer safety metrics board">
               <g font-family="system-ui, -apple-system, sans-serif">
                 <!-- Card 1: Plane 4 -->
                 <rect x="8" y="10" width="278" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
-                <text x="24" y="36" font-size="12" font-weight="700" fill="var(--teal)">PLANE 4 · LIVE SERVING (lab06)</text>
+                <text x="24" y="36" font-size="12" font-weight="700" fill="var(--espresso)">PLANE 4 · LIVE SERVING (lab06)</text>
 
                 <text x="24" y="64" font-size="11.5" font-weight="600" fill="var(--ink)">Shared chip: slowest 1% wait</text>
-                <rect x="24" y="72" width="234" height="18" rx="4" fill="var(--terracotta)" />
+                <rect x="24" y="72" width="234" height="18" rx="4" fill="var(--rust)" />
                 <text x="32" y="85" font-size="10.5" font-family="monospace" font-weight="700" fill="#ffffff">338.0 ms (visible pauses)</text>
 
                 <text x="24" y="112" font-size="11.5" font-weight="600" fill="var(--ink)">Split pools (fast 400G link)</text>
-                <rect x="24" y="120" width="14" height="18" rx="3" fill="var(--teal)" />
-                <text x="46" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">18.0 ms (18.8× faster)</text>
+                <rect x="24" y="120" width="14" height="18" rx="3" fill="var(--espresso)" />
+                <text x="46" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">18.0 ms (18.8× faster)</text>
 
                 <line x1="24" y1="152" x2="270" y2="152" stroke="var(--border)" />
                 <text x="24" y="170" font-size="10.5" fill="var(--ink-muted)">Moving 4.03 GB saved notes:</text>
-                <text x="24" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">400G link: 80.5 ms (fits)</text>
-                <text x="24" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">10G cable: 3,221.2 ms (breaks)</text>
+                <text x="24" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">400G link: 80.5 ms (fits)</text>
+                <text x="24" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">10G cable: 3,221.2 ms (breaks)</text>
                 <rect x="24" y="220" width="246" height="24" rx="5" fill="var(--surface-warm)" />
                 <text x="147" y="236" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--ink)">Multi-core Go: 2.43× throughput</text>
 
                 <!-- Card 2: Plane 5A -->
                 <rect x="301" y="10" width="278" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
-                <text x="317" y="36" font-size="12" font-weight="700" fill="var(--brass)">PLANE 5A · TOOL LOOPS (lab07)</text>
+                <text x="317" y="36" font-size="12" font-weight="700" fill="var(--roast)">PLANE 5A · TOOL LOOPS (lab07)</text>
 
                 <text x="317" y="64" font-size="11.5" font-weight="600" fill="var(--ink)">20-step unchecked success</text>
                 <rect x="317" y="72" width="196" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="317" y="72" width="24" height="18" rx="4" fill="var(--terracotta)" />
-                <text x="521" y="85" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">12.2%</text>
+                <rect x="317" y="72" width="24" height="18" rx="4" fill="var(--rust)" />
+                <text x="521" y="85" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">12.2%</text>
 
                 <text x="317" y="112" font-size="11.5" font-weight="600" fill="var(--ink)">Test-checked local retries</text>
                 <rect x="317" y="120" width="196" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="317" y="120" width="172" height="18" rx="4" fill="var(--teal)" />
-                <text x="521" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">88.0%</text>
+                <rect x="317" y="120" width="172" height="18" rx="4" fill="var(--espresso)" />
+                <text x="521" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">88.0%</text>
 
                 <line x1="317" y1="152" x2="563" y2="152" stroke="var(--border)" />
                 <text x="317" y="170" font-size="10.5" fill="var(--ink-muted)">20-step prompt volume:</text>
-                <text x="317" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">Raw logs: 325,000 words</text>
-                <text x="317" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">Trimmed: 50,000 (6.5× less)</text>
+                <text x="317" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">Raw logs: 325,000 words</text>
+                <text x="317" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">Trimmed: 50,000 (6.5× less)</text>
                 <rect x="317" y="220" width="246" height="24" rx="5" fill="var(--surface-warm)" />
                 <text x="440" y="236" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--ink)">Cost/Success: 40.9× lower</text>
 
                 <!-- Card 3: Plane 5B -->
                 <rect x="594" y="10" width="278" height="245" rx="10" fill="var(--surface)" stroke="var(--border)" />
-                <text x="610" y="36" font-size="12" font-weight="700" fill="var(--terracotta)">PLANE 5B · SAFETY (lab08)</text>
+                <text x="610" y="36" font-size="12" font-weight="700" fill="var(--rust)">PLANE 5B · SAFETY (lab08)</text>
 
                 <text x="610" y="64" font-size="11.5" font-weight="600" fill="var(--ink)">Built-in refusal bypass rate</text>
                 <rect x="610" y="72" width="196" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="610" y="72" width="74" height="18" rx="4" fill="var(--terracotta)" />
-                <text x="814" y="85" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">37.5%</text>
+                <rect x="610" y="72" width="74" height="18" rx="4" fill="var(--rust)" />
+                <text x="814" y="85" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">37.5%</text>
 
                 <text x="610" y="112" font-size="11.5" font-weight="600" fill="var(--ink)">4-layer runtime safety checks</text>
                 <rect x="610" y="120" width="196" height="18" rx="4" fill="var(--surface-warm)" />
-                <rect x="610" y="120" width="5" height="18" rx="2" fill="var(--teal)" />
-                <text x="814" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">1.8%</text>
+                <rect x="610" y="120" width="5" height="18" rx="2" fill="var(--espresso)" />
+                <text x="814" y="133" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">1.8%</text>
 
                 <line x1="610" y1="152" x2="856" y2="152" stroke="var(--border)" />
                 <text x="610" y="170" font-size="10.5" fill="var(--ink-muted)">Open-weight survival after tuning:</text>
-                <text x="610" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--terracotta)">Standard (50 steps): 3.6%</text>
-                <text x="610" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">Hardened (200 steps): 64.1%</text>
-                <rect x="610" y="220" width="246" height="24" rx="5" fill="var(--brass-soft)" />
-                <text x="733" y="236" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">Normal-task cost: 10.6%</text>
+                <text x="610" y="190" font-size="11" font-family="monospace" font-weight="700" fill="var(--rust)">Standard (50 steps): 3.6%</text>
+                <text x="610" y="208" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">Hardened (200 steps): 64.1%</text>
+                <rect x="610" y="220" width="246" height="24" rx="5" fill="var(--roast-soft)" />
+                <text x="733" y="236" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">Normal-task cost: 10.6%</text>
               </g>
             </svg>
           </div>
@@ -2005,7 +2005,7 @@
             <div class="plane-eyebrow">Three-Lens Reality Check</div>
             <h2>Common Claims vs. First-Principles Reality</h2>
           </div>
-          <span class="pill terracotta">7 Cross-Stack Rules</span>
+          <span class="pill rust">7 Cross-Stack Rules</span>
         </div>
 
         <div class="table-wrap">
@@ -2073,7 +2073,7 @@
             <div class="plane-eyebrow">Chapter 7 · Engineering Projections (2026–2031)</div>
             <h2>Next 3–5 Years &amp; Commercial Opportunities</h2>
           </div>
-          <span class="pill teal">5 Planes · 2026–2031</span>
+          <span class="pill espresso">5 Planes · 2026–2031</span>
         </div>
 
         <p>Hardware speeds do not grow evenly. When math circuits outrun memory, cables, and step checks, engineering bottlenecks shift across all five planes. Every trajectory below is an engineering projection tied to verified physical limits (<code>lab01</code>–<code>lab13</code>), with zero invented market sizes.</p>
@@ -2100,9 +2100,9 @@
               <div class="chart-sub">Engineering projections anchored to verified Zero-GPU lab baselines (<code>lab01</code>–<code>lab13</code>) and six physical limits.</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Today's Baseline</span>
-              <span class="legend-item"><span class="legend-dot teal"></span>2026–2031 Shift</span>
-              <span class="legend-item"><span class="legend-dot brass"></span>Physical Limit</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Today's Baseline</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>2026–2031 Shift</span>
+              <span class="legend-item"><span class="legend-dot roast"></span>Physical Limit</span>
             </div>
           </div>
           <svg viewBox="0 0 920 390" role="img" aria-label="Five-plane table chart showing today baselines, 2026 to 2031 engineering shifts, and governing physical limits">
@@ -2111,68 +2111,68 @@
               <rect x="16" y="12" width="150" height="32" rx="6" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="91" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">ENGINEERING PLANE</text>
 
-              <rect x="178" y="12" width="230" height="32" rx="6" fill="var(--terracotta-soft)" stroke="var(--terracotta)" />
-              <text x="293" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--terracotta)">TODAY (VERIFIED LABS)</text>
+              <rect x="178" y="12" width="230" height="32" rx="6" fill="var(--rust-soft)" stroke="var(--rust)" />
+              <text x="293" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--rust)">TODAY (VERIFIED LABS)</text>
 
-              <rect x="420" y="12" width="288" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-              <text x="564" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)">3–5 YEAR SHIFT (2026–2031)</text>
+              <rect x="420" y="12" width="288" height="32" rx="6" fill="var(--espresso-soft)" stroke="var(--espresso)" />
+              <text x="564" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--espresso)">3–5 YEAR SHIFT (2026–2031)</text>
 
-              <rect x="720" y="12" width="184" height="32" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" />
-              <text x="812" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brass)">PHYSICAL LIMIT</text>
+              <rect x="720" y="12" width="184" height="32" rx="6" fill="var(--roast-soft)" stroke="var(--roast)" />
+              <text x="812" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--roast)">PHYSICAL LIMIT</text>
 
               <!-- Row 1: Plane 1 -->
               <rect x="16" y="56" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="81" font-size="12" font-weight="700" fill="var(--ink)">Plane 1</text>
               <text x="28" y="98" font-size="10.5" fill="var(--ink-muted)">Chip Math &amp; Memory</text>
-              <text x="188" y="81" font-size="11" font-weight="600" fill="var(--terracotta)">295.2 ops/byte wall; 0.3% active</text>
+              <text x="188" y="81" font-size="11" font-weight="600" fill="var(--rust)">295.2 ops/byte wall; 0.3% active</text>
               <text x="188" y="98" font-size="10.5" fill="var(--ink-muted)">28.6× HBM cut via tiling (lab01)</text>
-              <text x="430" y="81" font-size="11" font-weight="600" fill="var(--teal)">FP4/4-bit weights (73.8 batch wall)</text>
+              <text x="430" y="81" font-size="11" font-weight="600" fill="var(--espresso)">FP4/4-bit weights (73.8 batch wall)</text>
               <text x="430" y="98" font-size="10.5" fill="var(--ink-muted)">On-chip memory stacking + block kernels</text>
-              <text x="732" y="89" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
+              <text x="732" y="89" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
 
               <!-- Row 2: Plane 2 -->
               <rect x="16" y="122" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="147" font-size="12" font-weight="700" fill="var(--ink)">Plane 2</text>
               <text x="28" y="164" font-size="10.5" fill="var(--ink-muted)">Sparse &amp; Parallel</text>
-              <text x="188" y="147" font-size="11" font-weight="600" fill="var(--terracotta)">240 GiB KV; 2.62× cluster stall</text>
+              <text x="188" y="147" font-size="11" font-weight="600" fill="var(--rust)">240 GiB KV; 2.62× cluster stall</text>
               <text x="188" y="164" font-size="10.5" fill="var(--ink-muted)">16.3 GiB/chip FSDP; 2.16× sizing</text>
-              <text x="430" y="147" font-size="11" font-weight="600" fill="var(--teal)">Ultra-sparse MoE + MLA/hybrid notes</text>
+              <text x="430" y="147" font-size="11" font-weight="600" fill="var(--espresso)">Ultra-sparse MoE + MLA/hybrid notes</text>
               <text x="430" y="164" font-size="10.5" fill="var(--ink-muted)">96.5% KV cut + optical rack links</text>
-              <text x="732" y="148" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">boundary_constraint</text>
-              <text x="732" y="164" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">sample_support</text>
+              <text x="732" y="148" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">boundary_constraint</text>
+              <text x="732" y="164" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">sample_support</text>
 
               <!-- Row 3: Plane 3 -->
               <rect x="16" y="188" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="213" font-size="12" font-weight="700" fill="var(--ink)">Plane 3</text>
               <text x="28" y="230" font-size="10.5" fill="var(--ink-muted)">Checkable Training</text>
-              <text x="188" y="213" font-size="11" font-weight="600" fill="var(--terracotta)">80.2% idle on 16k stragglers</text>
+              <text x="188" y="213" font-size="11" font-weight="600" fill="var(--rust)">80.2% idle on 16k stragglers</text>
               <text x="188" y="230" font-size="10.5" fill="var(--ink-muted)">66.3% zero-contrast waste (lab05)</text>
-              <text x="430" y="213" font-size="11" font-weight="600" fill="var(--teal)">Async worker pools (3.91× faster)</text>
+              <text x="430" y="213" font-size="11" font-weight="600" fill="var(--espresso)">Async worker pools (3.91× faster)</text>
               <text x="430" y="230" font-size="10.5" fill="var(--ink-muted)">Checkers for SQL, sheets, EDA, proofs</text>
-              <text x="732" y="214" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">feedback_or_delay</text>
-              <text x="732" y="230" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
+              <text x="732" y="214" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">feedback_or_delay</text>
+              <text x="732" y="230" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
 
               <!-- Row 4: Plane 4 -->
               <rect x="16" y="254" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="279" font-size="12" font-weight="700" fill="var(--ink)">Plane 4</text>
               <text x="28" y="296" font-size="10.5" fill="var(--ink-muted)">Split-Phase Serving</text>
-              <text x="188" y="279" font-size="11" font-weight="600" fill="var(--terracotta)">338 ms p99 wait; 62.5% GIL starve</text>
+              <text x="188" y="279" font-size="11" font-weight="600" fill="var(--rust)">338 ms p99 wait; 62.5% GIL starve</text>
               <text x="188" y="296" font-size="10.5" fill="var(--ink-muted)">10G breaks split at 3,221 ms (lab06)</text>
-              <text x="430" y="279" font-size="11" font-weight="600" fill="var(--teal)">Standard split pools (18.8× wait cut)</text>
+              <text x="430" y="279" font-size="11" font-weight="600" fill="var(--espresso)">Standard split pools (18.8× wait cut)</text>
               <text x="430" y="296" font-size="10.5" fill="var(--ink-muted)">Shared KV caches + multi-core routing</text>
-              <text x="732" y="280" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">waiting_or_movement</text>
-              <text x="732" y="296" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">boundary_constraint</text>
+              <text x="732" y="280" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">waiting_or_movement</text>
+              <text x="732" y="296" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">boundary_constraint</text>
 
               <!-- Row 5: Plane 5 -->
               <rect x="16" y="320" width="888" height="58" rx="8" fill="var(--surface)" stroke="var(--border)" />
               <text x="28" y="345" font-size="12" font-weight="700" fill="var(--ink)">Plane 5</text>
               <text x="28" y="362" font-size="10.5" fill="var(--ink-muted)">Harness &amp; Safety</text>
-              <text x="188" y="345" font-size="11" font-weight="600" fill="var(--terracotta)">87.8% 20-step fail; 37.5% bypass</text>
+              <text x="188" y="345" font-size="11" font-weight="600" fill="var(--rust)">87.8% 20-step fail; 37.5% bypass</text>
               <text x="188" y="362" font-size="10.5" fill="var(--ink-muted)">Raw logs burn 325k words (lab07/08)</text>
-              <text x="430" y="345" font-size="11" font-weight="600" fill="var(--teal)">Verified-task billing (40.9× cost cut)</text>
+              <text x="430" y="345" font-size="11" font-weight="600" fill="var(--espresso)">Verified-task billing (40.9× cost cut)</text>
               <text x="430" y="362" font-size="10.5" fill="var(--ink-muted)">20.6× safety sidecars + WORM/KMS</text>
-              <text x="732" y="346" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">feedback_or_delay</text>
-              <text x="732" y="362" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--brass)">incentive_proxy_gap</text>
+              <text x="732" y="346" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">feedback_or_delay</text>
+              <text x="732" y="362" font-size="10.5" font-family="monospace" font-weight="700" fill="var(--roast)">incentive_proxy_gap</text>
             </g>
           </svg>
         </div>
@@ -2214,9 +2214,9 @@
               <div class="chart-sub">Why neutral software fixing retries, idle silicon, tail stalls, and audit custody beats raw per-token price discounts.</div>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot terracotta"></span>Buyer Budget Leak</span>
-              <span class="legend-item"><span class="legend-dot teal"></span>Independent Wedge</span>
-              <span class="legend-item"><span class="legend-dot brass"></span>Verified Lever</span>
+              <span class="legend-item"><span class="legend-dot rust"></span>Buyer Budget Leak</span>
+              <span class="legend-item"><span class="legend-dot espresso"></span>Independent Wedge</span>
+              <span class="legend-item"><span class="legend-dot roast"></span>Verified Lever</span>
             </div>
           </div>
           <svg viewBox="0 0 920 380" role="img" aria-label="Commercial value map comparing buyer budget leaks against independent platform wedges and verified lab levers">
@@ -2224,54 +2224,54 @@
               <!-- Top Unit-Economics Banner -->
               <rect x="16" y="12" width="888" height="58" rx="8" fill="var(--surface-warm)" stroke="var(--border)" />
               <text x="32" y="34" font-size="11.5" font-weight="700" fill="var(--ink)">UNIT ECONOMICS SHIFT (lab07 20-STEP WORKFLOW)</text>
-              <text x="32" y="54" font-size="11" font-family="monospace" fill="var(--terracotta)">20% Token Discount = 1.25× cost cut</text>
+              <text x="32" y="54" font-size="11" font-family="monospace" fill="var(--rust)">20% Token Discount = 1.25× cost cut</text>
               <text x="340" y="54" font-size="11" font-weight="700" fill="var(--ink-muted)">vs.</text>
-              <text x="380" y="54" font-size="11" font-family="monospace" font-weight="700" fill="var(--teal)">Step Checks + Log Trimming = 40.9× Cost/Outcome Cut</text>
+              <text x="380" y="54" font-size="11" font-family="monospace" font-weight="700" fill="var(--espresso)">Step Checks + Log Trimming = 40.9× Cost/Outcome Cut</text>
 
               <!-- Column Headers -->
-              <rect x="16" y="84" width="265" height="30" rx="6" fill="var(--terracotta-soft)" stroke="var(--terracotta)" />
-              <text x="148" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--terracotta)">BUDGET LEAK TODAY</text>
+              <rect x="16" y="84" width="265" height="30" rx="6" fill="var(--rust-soft)" stroke="var(--rust)" />
+              <text x="148" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rust)">BUDGET LEAK TODAY</text>
 
-              <rect x="295" y="84" width="380" height="30" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-              <text x="485" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)">INDEPENDENT PLATFORM WEDGE</text>
+              <rect x="295" y="84" width="380" height="30" rx="6" fill="var(--espresso-soft)" stroke="var(--espresso)" />
+              <text x="485" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--espresso)">INDEPENDENT PLATFORM WEDGE</text>
 
-              <rect x="689" y="84" width="215" height="30" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" />
-              <text x="796" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--brass)">VERIFIED LEVER</text>
+              <rect x="689" y="84" width="215" height="30" rx="6" fill="var(--roast-soft)" stroke="var(--roast)" />
+              <text x="796" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--roast)">VERIFIED LEVER</text>
 
               <!-- Row 1 -->
               <rect x="16" y="126" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
-              <text x="28" y="148" font-size="11.5" font-weight="700" fill="var(--terracotta)">Memory-Bound Idle Chips</text>
+              <text x="28" y="148" font-size="11.5" font-weight="700" fill="var(--rust)">Memory-Bound Idle Chips</text>
               <text x="28" y="165" font-size="10.5" fill="var(--ink-muted)">99.7% idle at batch 1 (lab01)</text>
-              <text x="307" y="148" font-size="11.5" font-weight="700" fill="var(--teal)">Block-Aligned 4-Bit Kernel &amp; KV Optimizer</text>
+              <text x="307" y="148" font-size="11.5" font-weight="700" fill="var(--espresso)">Block-Aligned 4-Bit Kernel &amp; KV Optimizer</text>
               <text x="307" y="165" font-size="10.5" fill="var(--ink-muted)">Auto-packs FP4/W4A16 + compresses saved notes</text>
-              <text x="701" y="148" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">4× batch wall cut</text>
+              <text x="701" y="148" font-size="11" font-family="monospace" font-weight="700" fill="var(--roast)">4× batch wall cut</text>
               <text x="701" y="165" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">96.5% KV cut (lab02/09)</text>
 
               <!-- Row 2 -->
               <rect x="16" y="188" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
-              <text x="28" y="210" font-size="11.5" font-weight="700" fill="var(--terracotta)">Straggler Training Stalls</text>
+              <text x="28" y="210" font-size="11.5" font-weight="700" fill="var(--rust)">Straggler Training Stalls</text>
               <text x="28" y="227" font-size="10.5" fill="var(--ink-muted)">80.2% idle; 66.3% batch waste</text>
-              <text x="307" y="210" font-size="11.5" font-weight="700" fill="var(--teal)">Domain Verifier &amp; Async RLVR Studio</text>
+              <text x="307" y="210" font-size="11.5" font-weight="700" fill="var(--espresso)">Domain Verifier &amp; Async RLVR Studio</text>
               <text x="307" y="227" font-size="10.5" fill="var(--ink-muted)">Sandboxed SQL/sheet checkers + async workers</text>
-              <text x="701" y="210" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">3.91× step speedup</text>
+              <text x="701" y="210" font-size="11" font-family="monospace" font-weight="700" fill="var(--roast)">3.91× step speedup</text>
               <text x="701" y="227" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">1.0% batch waste (lab05)</text>
 
               <!-- Row 3 -->
               <rect x="16" y="250" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
-              <text x="28" y="272" font-size="11.5" font-weight="700" fill="var(--terracotta)">Tail-Latency Timeouts</text>
+              <text x="28" y="272" font-size="11.5" font-weight="700" fill="var(--rust)">Tail-Latency Timeouts</text>
               <text x="28" y="289" font-size="10.5" fill="var(--ink-muted)">338 ms wait; 62.5% GIL starve</text>
-              <text x="307" y="272" font-size="11.5" font-weight="700" fill="var(--teal)">Link-Aware Multi-Core Serving Router</text>
+              <text x="307" y="272" font-size="11.5" font-weight="700" fill="var(--espresso)">Link-Aware Multi-Core Serving Router</text>
               <text x="307" y="289" font-size="10.5" fill="var(--ink-muted)">Splits pools on 400G; auto-collapses on 10G</text>
-              <text x="701" y="272" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">18.8× p99 wait cut</text>
+              <text x="701" y="272" font-size="11" font-family="monospace" font-weight="700" fill="var(--roast)">18.8× p99 wait cut</text>
               <text x="701" y="289" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">2.43× router gain (lab06)</text>
 
               <!-- Row 4 -->
               <rect x="16" y="312" width="888" height="52" rx="8" fill="var(--surface)" stroke="var(--border)" />
-              <text x="28" y="334" font-size="11.5" font-weight="700" fill="var(--terracotta)">Retry Bills &amp; Audit Risk</text>
+              <text x="28" y="334" font-size="11.5" font-weight="700" fill="var(--rust)">Retry Bills &amp; Audit Risk</text>
               <text x="28" y="351" font-size="10.5" fill="var(--ink-muted)">87.8% loop fail; 37.5% bypass</text>
-              <text x="307" y="334" font-size="11.5" font-weight="700" fill="var(--teal)">Verified Harness, Safety Sidecar &amp; Custody OS</text>
+              <text x="307" y="334" font-size="11.5" font-weight="700" fill="var(--espresso)">Verified Harness, Safety Sidecar &amp; Custody OS</text>
               <text x="307" y="351" font-size="10.5" fill="var(--ink-muted)">Step checks + 4-layer safety + buyer WORM/KMS</text>
-              <text x="701" y="334" font-size="11" font-family="monospace" font-weight="700" fill="var(--brass)">40.9× solve-cost cut</text>
+              <text x="701" y="334" font-size="11" font-family="monospace" font-weight="700" fill="var(--roast)">40.9× solve-cost cut</text>
               <text x="701" y="351" font-size="10.5" font-family="monospace" fill="var(--ink-muted)">20.6× bypass cut (lab07/08)</text>
             </g>
           </svg>
@@ -2337,7 +2337,7 @@
             <div class="plane-eyebrow">Trust Boundaries</div>
             <h2>Honest Trust Boundaries &amp; Governance</h2>
           </div>
-          <span class="pill brass">claims_allowed: false</span>
+          <span class="pill roast">claims_allowed: false</span>
         </div>
 
         <p>First-principles math models are useful only when they stay clearly separated from live production proof. Every file in <code>berkeley-ee290-scalable-ai-concepts-research</code> enforces strict, machine-checked boundaries:</p>

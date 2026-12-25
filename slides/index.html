@@ -7,28 +7,29 @@
   <style>
     :root {
       color-scheme: light;
-      /* Signal Desk editorial warm-paper light palette */
-      --bg: #f3ede2;
-      --surface: #fbf7f0;
-      --sand: #ece4d5;
-      --ink: #2b2622;
-      --muted: #5a5047;
-      --accent: #9a4a22;
-      --accent-dark: #6e3214;
-      --espresso: #3a2e26;
-      --on-espresso: #f3ede2;
-      --peach: #e3b98f;
-      --peach-soft: #f5e6d3;
-      --danger: #8b2e1f;
-      --danger-wash: #f4e1d8;
-      --ok: #2e6b4e;
-      --ok-wash: #e3efe8;
-      --border: #d9cdba;
-      --border-strong: #8f7d69;
-      --focus: #2b2622;
-      --hover-fill: #ece4d5;
-      --selected-fill: #f5e6d3;
-      --selected-line: #9a4a22;
+      /* Coffee Cream + Espresso + Occasional Rust palette */
+      --bg: #f6f1e7;
+      --surface: #fbf8f2;
+      --sand: #ede4d5;
+      --ink: #241b15;
+      --muted: #6b5a4d;
+      --accent: #9b4019;
+      --accent-dark: #7a3112;
+      --espresso: #241b15;
+      --espresso-mid: #4a3a2e;
+      --on-espresso: #f6f1e7;
+      --peach: #dfd2be;
+      --peach-soft: #f3e3d8;
+      --danger: #9b4019;
+      --danger-wash: #f3e3d8;
+      --ok: #4a3a2e;
+      --ok-wash: #ede4d5;
+      --border: #dfd2be;
+      --border-strong: #9c8a78;
+      --focus: #241b15;
+      --hover-fill: #ede4d5;
+      --selected-fill: #f3e3d8;
+      --selected-line: #9b4019;
 
       /* Typography stacks (local/system only, zero external CDN requests) */
       --font-display: Fraunces, Georgia, "Times New Roman", serif;
@@ -36,47 +37,48 @@
       --font-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, -apple-system, sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-      /* Six fundamental limit surfaces */
-      --limit1: #ece4d5;
-      --limit2: #f5e6d3;
-      --limit3: #e8dfd0;
-      --limit4: #f2e1d4;
-      --limit5: #e6dfd5;
-      --limit6: #efe5d5;
+      /* Six fundamental limit surfaces (warm cream / latte / sand) */
+      --limit1: #ede4d5;
+      --limit2: #f3e3d8;
+      --limit3: #eae0cf;
+      --limit4: #efe6d8;
+      --limit5: #e6dac7;
+      --limit6: #f0e7da;
 
-      --stage-shadow: 0 24px 60px rgba(43, 38, 34, 0.16), 0 2px 10px rgba(43, 38, 34, 0.08);
+      --stage-shadow: 0 24px 60px rgba(36, 27, 21, 0.14), 0 2px 10px rgba(36, 27, 21, 0.07);
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #3b2f28;
-      --surface: #46382f;
-      --sand: #30261f;
-      --ink: #f3ece1;
-      --muted: #dccfbe;
-      --accent: #e3b98f;
-      --accent-dark: #f0c9a0;
-      --espresso: #261e19;
-      --on-espresso: #f3ede2;
-      --peach: #e3b98f;
-      --peach-soft: #573f31;
-      --danger: #f2a48f;
-      --danger-wash: #4a2a22;
-      --ok: #9ad1b3;
-      --ok-wash: #293e33;
-      --border: #5a4a3e;
-      --border-strong: #b3a291;
-      --focus: #f3ece1;
-      --hover-fill: #30261f;
-      --selected-fill: #573f31;
-      --selected-line: #e3b98f;
+      --bg: #17120e;
+      --surface: #221b15;
+      --sand: #2c231c;
+      --ink: #f5eee4;
+      --muted: #c7b7a3;
+      --accent: #d47448;
+      --accent-dark: #e2916a;
+      --espresso: #120d0a;
+      --espresso-mid: #d8c5ae;
+      --on-espresso: #f5eee4;
+      --peach: #b59e88;
+      --peach-soft: #3b2419;
+      --danger: #d47448;
+      --danger-wash: #3b2419;
+      --ok: #d8c5ae;
+      --ok-wash: #2c231c;
+      --border: #45372d;
+      --border-strong: #7c6a5a;
+      --focus: #f5eee4;
+      --hover-fill: #2c231c;
+      --selected-fill: #3b2419;
+      --selected-line: #d47448;
 
-      --limit1: #30261f;
-      --limit2: #573f31;
-      --limit3: #382c24;
-      --limit4: #4d352a;
-      --limit5: #352a22;
-      --limit6: #443528;
+      --limit1: #2c231c;
+      --limit2: #3b2419;
+      --limit3: #2a211a;
+      --limit4: #35281f;
+      --limit5: #281f19;
+      --limit6: #32261e;
 
       --stage-shadow: 0 26px 64px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
     }
@@ -296,7 +298,7 @@
       height: 720px;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-top: 4px solid var(--accent);
+      border-top: 4px solid var(--espresso);
       border-radius: 10px;
       box-shadow: var(--stage-shadow);
       padding: 30px 44px 24px;
@@ -326,7 +328,7 @@
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--espresso-mid);
       margin: 0 0 3px;
     }
 
@@ -607,7 +609,7 @@
       align-items: center;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
+      border-left: 5px solid var(--espresso-mid);
       border-radius: 7px;
       padding: 10px 14px;
     }
@@ -623,7 +625,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--accent);
+      color: var(--espresso-mid);
     }
 
     .ladder-rung.disproof .rung-num {
