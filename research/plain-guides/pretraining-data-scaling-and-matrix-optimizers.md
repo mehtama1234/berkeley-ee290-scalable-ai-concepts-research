@@ -1,4 +1,4 @@
-# Serving-Aware Overtraining, Fresh Data Curation, and Matrix Optimizers Govern Pre-Training Scale
+# Sizing Models for Lifetime Use, Cleaning Text, and Balancing Weight Grids
 
 - **Pinned Source:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
 - **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`
@@ -7,75 +7,78 @@
 
 ---
 
-## Serving Traffic Breaks Training-Only Sizing While Finite Unique Text Limits Every Optimizer
+## Heavy Daily Use Breaks Training-Only Sizing While Limited Fresh Text Caps Every Update Rule
 
-Why do AI labs train smaller models on trillions of extra word pieces (tokens) instead of following the classic training-only size rule? When does a new optimizer beat data cleaning?
+Why do AI labs train smaller models on trillions of extra word pieces instead of following the classic training-only sizing rule? And when does cleaner text beat a better update rule?
 
-Classic scaling laws (Chinchilla) minimize training math alone. They recommend training on about 20 tokens per model weight ($D \approx 20N$).
+The classic sizing rule (Chinchilla scaling) minimizes training math alone. It recommends roughly 20 training word pieces for every stored model number.
 
-That rule breaks in real deployments for two reasons. First, serving billions of queries or running multiple test-time attempts makes serving math grow linearly with model size. Second, high-signal unique text is finite, so repeating identical web text yields shrinking gains that no optimizer swap can fix.
+That rule breaks in real service for two reasons. First, answering billions of user requests makes daily serving math grow directly with model size.
+
+Second, high-value unique text is finite. Repeating identical web pages brings shrinking gains that no update rule can rescue.
 
 ---
 
-## Seven Everyday Pre-Training Terms Anchor Scaling Budgets, Data Decay, and Matrix Updates
+## Everyday Words to Formal Engineering Names
 
-| Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
-| Training-only size rule | Chinchilla scaling law ($D \approx 20N$) | Minimizes pre-training compute $C_{\text{train}} \approx 6ND$ using $L(N,D) = E + A/N^\alpha + B/D^\beta$. |
-| Full-life compute budget | Inference-aware / $T^2$ scaling | Counts training plus serving and test-time compute: $C_{\text{total}} = 6ND + 2N \cdot D_{\text{inf}}$. |
-| Shrinking value of repeats | Repetition decay | Loss improvement per token drops when the same low-diversity samples are repeated across epochs. |
-| Per-weight update rule | AdamW optimizer | Adjusts each individual weight using scalar averages of its past gradients and squared gradients. |
-| Matrix-shape update rule | Muon optimizer (Newton-Schulz) | Orthogonalizes 2D weight-gradient matrices so updates make even progress across all matrix directions. |
-| Noise-reduced matrix update | MARS / MARS-M optimizer | Combines minibatch gradient variance reduction (MARS) with Muon matrix orthogonalization (MARS-M). |
-| Multi-stage data cleaning | Deduplication & annealing | Removing duplicate text, filtering quality, and finishing training on high-signal curated mixtures. |
+| Training-only size rule | Chinchilla scaling law ($D \approx 20N$) | Minimizes upfront training math $C_{\text{train}} \approx 6ND$ using $L(N,D) = E + A/N^\alpha + B/D^\beta$. |
+| Full-life math budget | Inference-aware / $T^2$ scaling | Counts training plus daily serving and test-time math: $C_{\text{total}} = 6ND + 2N \cdot D_{\text{inf}}$. |
+| Shrinking value of repeats | Repetition decay | Error drop per word piece shrinks when the same low-variety text is shown over and over. |
+| One-by-one update rule | AdamW optimizer | Adjusts each stored number individually using moving averages of past error slopes. |
+| Balanced table update | Muon optimizer (Newton-Schulz) | Reshapes two-dimensional weight-update tables so all independent directions move evenly. |
+| Noise-canceling table update | MARS / MARS-M optimizer | Combines sample-jitter cancellation (MARS) with balanced table updates (MARS-M). |
+| Multi-stage text cleaning | Deduplication & annealing | Removing duplicate text, filtering weak pages, and finishing training on curated high-signal blends. |
 
 ---
 
-## Five Whys Trace Pre-Training Ceilings to Finite Unique Data Support
+## Five Whys Tracing Learning Ceilings Back to Limited Fresh Examples
 
-1. **Why do frontier labs train 7B-to-30B models on 1 trillion to 15+ trillion tokens—far past the 20-tokens-per-parameter rule?**
-   Serving billions of queries or running multiple test-time attempts (`pass@k`) makes inference compute scale linearly with parameter count $N$.
-2. **Why does shrinking model size $N$ and training longer on more tokens $D$ lower total cost?**
-   A smaller overtrained model pays extra training math once, then saves $2N$ math steps on every single future served token.
-3. **Why can labs not simply repeat the same 1 trillion tokens indefinitely to keep improving a small model?**
-   Modern pre-training consumes **4 to 40 trillion tokens**. Repeating identical low-diversity samples provides far less new information than fresh, deduplicated samples.
-4. **Why do optimizer swaps fail to rescue weak or duplicated training datasets?**
-   An optimizer only changes how weight updates move down the loss surface. It cannot create new facts or patterns missing from the training corpus.
-5. **Why does scaling eventually stall even with better matrix optimizers and larger GPU clusters?**
-   It hits the fundamental limit of `sample_support`: finite unique high-signal data bounds how much statistical evidence exists for the model to learn.
+1. **Why do labs train medium-sized models on 1 trillion to 15 trillion word pieces, far past the classic 20-to-1 rule?**
+   Answering billions of user requests or checking multiple draft answers makes daily serving math scale directly with how many numbers the model stores.
+2. **Why does shrinking model size and training longer on more text lower full-life cost?**
+   A smaller model pays extra training math once, then saves math on every single word it writes for future users.
+3. **Why can labs not simply replay the same 1 trillion word pieces forever to keep improving a small model?**
+   Modern training consumes **4 to 40 trillion** word pieces. Replaying identical low-variety text supplies far less new evidence than fresh, deduplicated writing.
+4. **Why do stronger update rules fail to rescue weak or heavily repeated text collections?**
+   An update rule only changes how stored numbers follow error slopes down a hill. It cannot invent missing facts or patterns absent from the text.
+5. **Why does learning eventually stall even with balanced table updates and huge chip clusters? (Fundamental Limit: `sample_support`)**
+   Limited unique high-signal text caps how much real statistical evidence exists for the model to learn from.
 
 ---
 
-## Lifecycle Sizing Saves 2.16x Compute While Matrix Optimizers Cut Ill-Conditioned Loss 18x
+## Lifetime Sizing Saves 2.16x Total Math While Balanced Grid Updates Cut Steep-Valley Error 18x
 
-### Three Verified Levers Align Model Size, Data Freshness, and Matrix Geometry
+### Three Verified Levers Align Model Size, Fresh Text, and Balanced Weight Grids
 
-- **Inference-Aware & $T^2$ Scaling:** $T^2$ Scaling Laws (April 2026) tested over 100 models across 12 compute levels. When test-time compute is counted, Chinchilla checkpoints scale non-monotonically. Smaller overtrained models improve monotonically across all 8 tested tasks. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, training-only optimal size is **10.0B** parameters ($D/N = 69.9$). At 20 trillion serving tokens, lifecycle-optimal size drops to **3.0B** parameters ($D/N = 1560.2$), saving **2.16x** total compute. In `labs/lab12_beyond_chinchilla_t2_scaling.py`, inference takes **32.26%** of total compute for a 70B Chinchilla model. For an 8B model trained on 15T tokens, inference takes only **4.26%**. That yields a **1.15x** lifecycle compute advantage at nearly matched proxy loss (**1.9366** vs **1.9485**).
-- **Data Curation, Deduplication & Annealing:** Frontier pipelines mix web text, code, papers, books, and math. They remove duplicates, add synthetic math and textbooks (e.g., NeMo Curator), and finish with high-quality annealing and cooldown schedules. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, running 8 epochs over 1T unique tokens yields only **6.59T** effective tokens (**0.82** repetition efficiency).
-- **Matrix-Aware Optimizers (Muon & MARS-M):** Standard AdamW ignores 2D matrix geometry. Muon equalizes singular values of 2D gradients via Newton-Schulz iterations; MARS-M combines gradient variance reduction with Muon preconditioning. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, matrix updates reach **0.0083** loss on a tough 2D problem versus **0.1492** for scalar Adam. In `labs/lab13_mars_muon_optimizers.py`, MARS-M reaches **0.5361** loss versus **0.5494** for noisy SGD (**1.02x** ratio). Also, `arXiv:2605.06654` (May 2026) finds full fine-tuning forgets less when it uses the same optimizer family used in pre-training.
+- **Full-life sizing ($T^2$ Scaling Laws, April 2026):** Researchers tested over 100 models across 12 math budgets. When extra answering math is counted, classic training-only checkpoints wobble instead of improving smoothly. Smaller models trained on far more text improve smoothly across all 8 tested tasks.
+- **Offline lifetime-sizing checks (`lab04` and `lab12`):** In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, training-only optimal size is **10.0 billion** numbers (ratio 69.9). At 20 trillion served word pieces, lifetime-optimal size drops to **3.0 billion** numbers (ratio 1560.2), saving **2.16x** total math. In `labs/lab12_beyond_chinchilla_t2_scaling.py`, daily serving takes **32.26%** of total math for a 70-billion classic model. For an 8-billion model trained on 15 trillion word pieces, serving takes only **4.26%**. That yields a **1.15x** full-life math savings at nearly matched proxy error (**1.9366** vs **1.9485**).
+- **Text cleaning and late-stage refinement:** Leading pipelines blend web text, code, papers, books, and math. They strip duplicates, add synthetic math and textbooks (such as NeMo Curator), and finish on curated high-signal blends. In `lab04`, running 8 passes over 1 trillion unique word pieces yields only **6.59 trillion** effective word pieces (**0.82** repeat yield).
+- **Balanced table updates (`lab04` and `lab13`):** One-by-one update rules ignore two-dimensional table shape. Balanced table updates equalize steep and shallow directions, while noise-canceling table updates also strip sample jitter. In `lab04`, balanced table updates reach **0.0083** error on a steep valley problem versus **0.1492** for one-by-one updates (18x lower). In `lab13`, noise-canceling balanced updates reach **0.5361** error versus **0.5494** for plain noisy steps (**1.02x** ratio). Also, `arXiv:2605.06654` (May 2026) finds full follow-up tuning forgets less when it reuses the initial update family.
 
-### Every Pre-Training Lever Trades Upfront Compute or Pipeline Cost Against Serving and Quality Gains
+### Every Learning Lever Trades Upfront Effort Against Daily Serving Cost and Quality
 
 | Design Choice | Verified Measurement | Concrete Cost or Failure Mode |
 | :--- | :--- | :--- |
-| Overtraining smaller models ($D/N \gg 20$) | Saves 2.16x lifecycle compute at 20T serving tokens (lab04); 1.15x in lab12 | Wastes upfront training compute if the model is queried rarely ($D_{\text{inf}} \ll D_{\text{train}}$). |
-| Deduplication + multi-stage curation | Avoids repetition decay (0.82 efficiency at 8 epochs in lab04) | Requires heavy offline data pipelines and domain mixture tuning. |
-| Matrix optimizers (Muon / MARS-M) | 0.0083 vs 0.1492 loss on ill-conditioned 2D problem (lab04); 0.5361 vs 0.5494 (lab13) | Must handle FSDP/TP sharded matrices carefully; claims vanish if AdamW baselines are under-tuned. |
+| Training smaller models longer | Saves 2.16x full-life math at 20T served word pieces (`lab04`); 1.15x in `lab12` | Wastes upfront training math if the model answers very few requests. |
+| Duplicate removal + curated finish | Avoids repeat decay (0.82 repeat yield at 8 passes in `lab04`) | Needs heavy offline cleaning pipelines and careful domain-mix tuning. |
+| Balanced table updates (Muon / MARS-M) | 0.0083 vs 0.1492 error on steep 2D valley (`lab04`); 0.5361 vs 0.5494 (`lab13`) | Must handle tables split across chips carefully; gains vanish if baseline rules are under-tuned. |
 
 ---
 
-## Rare Queries or Infinite Unique Streams Falsify Overtraining and Repetition-Decay Claims
+## When Rare Use or Endless Fresh Text Breaks Overtraining and Repeat-Decay Claims
 
-Run two controlled tests:
+Run two controlled tests to check where these rules break:
 
-1. Deploy a model that is queried only a tiny number of times ($D_{\text{inf}} \ll D_{\text{train}}$, such as a one-off research ablation). Under this condition, overtraining past $D \approx 20N$ should waste total compute rather than reduce it.
-2. Train on a synthetic stream with zero duplicates and infinite unique samples. Under this condition, repetition decay should disappear completely.
+1. **Rare-use test:** Deploy a model that answers very few requests, such as a one-off internal experiment. Training past 20 word pieces per stored number then wastes total math instead of saving it.
+2. **Endless-fresh-text test:** Train on a synthetic stream with zero duplicates and unlimited unique examples. Under that condition, repeat decay disappears completely.
 
 ---
 
-## Pinned Source Hashes and Three Offline Labs Gate Every Pre-Training Claim
+## Evidence Boundaries and Review Gates
 
 - **Pinned Source Path:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
 - **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`
 - **Deterministic Lab Anchors:** `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, `labs/lab12_beyond_chinchilla_t2_scaling.py`, `labs/lab13_mars_muon_optimizers.py`
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out training runs verify all scaling and optimizer claims.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until human Meaning Review and external held-out training runs confirm all sizing and update claims.

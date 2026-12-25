@@ -1,4 +1,4 @@
-# Off-Chip Memory Bandwidth Caps Real GPU Speed Until Block Tiling Cuts Data Movement 28.6x
+# Why Fast Chips Wait on Slow Memory — And How Small On-Chip Workblocks Cut Trips 28.6x
 
 - **Pinned Source:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
 - **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`
@@ -7,79 +7,79 @@
 
 ---
 
-## Fast AI Chips Sit 65% to 80% Idle Waiting for Bytes From Main Memory
+## Fast Chips Sit Mostly Idle While Waiting for Data From Slow Main Memory
 
-Why does a fast AI chip sit idle for 65% to 80% of the time during real model runs?
+Why does a fast AI chip spend 65% to 80% of a real run doing nothing?
 
-A graphics processing unit (GPU) has two separate speed limits. One limit is how fast its math circuits can multiply numbers. The second limit is how fast its main memory can deliver those numbers to the math circuits.
+Every AI chip (GPU) has two separate speed limits. One limit is how fast its math circuits multiply numbers. The second limit is how fast its slow main chip memory can deliver those numbers.
 
-In real training and serving stacks, teams often measure only 20% to 35% of peak math speed. The math circuits are ready to work, yet they wait for bytes to arrive from main memory.
+In real training and live serving, teams often measure only 20% to 35% of peak math speed. The math circuits are ready, yet they wait for bytes to cross the memory wires.
 
-Cutting the total number of math steps does not speed up a program that is already waiting on memory. To make the chip finish sooner, the program must move fewer bytes back and forth between main memory and the chip.
+Doing fewer math steps does not speed up a job that is already waiting on memory. To finish sooner, the program must make fewer round trips to slow main chip memory.
 
 ---
 
-## Seven Everyday Silicon Terms Anchor Roofline Math and On-Chip Tiling
+## Everyday Words Mapped to Formal Engineering Names
 
-| Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
-| Math speed ceiling | Peak arithmetic throughput ($\pi$, in FLOP/s) | Maximum floating-point math steps per second on matrix math units (Tensor Cores). |
-| Memory transfer ceiling | High-bandwidth memory bandwidth (HBM $\beta$, in bytes/s) | Maximum bytes moved per second between off-chip main memory (HBM) and the compute chip. |
-| Math steps per byte moved | Arithmetic intensity ($I = F / B$) | Total floating-point math steps ($F$) divided by total bytes moved from main memory ($B$). |
-| Balance point | Hardware ridge point ($I^* = \pi / \beta$) | Minimum math steps per byte needed to keep math units busy instead of waiting on memory. |
-| Tiny fast chip memory | Static random-access memory (SRAM) | Small memory built right beside the math units with much higher speed than main memory. |
-| Block-by-block processing | Kernel tiling (FlashAttention) | Splitting large tables into small blocks that stay inside fast on-chip memory until finished. |
-| Measured chip usage | Model FLOPs Utilization (MFU) | Fraction of the chip's peak math speed that real model training or serving actually achieves. |
+| Top math speed | Peak arithmetic throughput (FLOP/s) | Maximum multiply-add steps per second on the chip's matrix math units (Tensor Cores). |
+| Memory wire speed | High-bandwidth memory bandwidth (HBM bytes/s) | Maximum bytes moved per second between slow main chip memory and the processor. |
+| Math per byte moved | Arithmetic intensity ($I = F / B$) | Total math steps divided by total bytes read from and written to main memory. |
+| Balance point | Hardware ridge point ($I^* = \pi / \beta$) | Minimum math steps per byte needed to keep math circuits busy instead of waiting. |
+| Tiny fast on-chip scratchpad | Static random-access memory (SRAM) | Small, very fast memory built directly beside the math circuits on the same chip. |
+| Small on-chip workblocks | Kernel tiling (FlashAttention) | Splitting large number tables into small blocks that finish inside the fast on-chip scratchpad. |
+| Real chip usage | Model FLOPs Utilization (MFU) | Share of peak math speed that a real training or serving run actually reaches. |
 
 ---
 
-## Five Whys Trace Low GPU Utilization to Off-Chip Memory Movement
+## Five Whys: Why Faster Math Circuits Still Wait on Slow Memory Wires
 
-1. **Why do real AI models often use only 20% to 35% of a GPU's peak math speed?**
-   Many operations perform too few math steps for every byte they read from and write to main chip memory (HBM).
-2. **Why does a low math-to-byte ratio force the math units to stall?**
-   Attainable speed is capped by $\min(\pi, \beta \cdot I)$. Whenever math per byte ($I$) falls below the hardware ridge point ($I^*$), memory delivery finishes slower than math.
-3. **Why do standard attention layers and sparse expert layers have such low math per byte?**
-   Standard attention writes a full sequence-by-sequence score table to main memory and reads it back. At 32,768 text pieces (tokens) in 16-bit format (BF16), one attention head writes 2.0 GiB of scores.
-4. **Why do sparse Mixture-of-Experts (MoE) layers stall even when they run fewer math steps?**
-   They save large intermediate outputs for the backward training pass and pad uneven expert groups with zeros to match hardware block sizes.
-5. **Why does this bottleneck persist even as new GPU generations add faster math circuits?**
-   Math circuits grow faster than off-chip memory wires, hitting the fundamental limit of `waiting_or_movement`: time spent moving bytes across the memory hierarchy dominates runtime.
+1. **Why do real AI runs use only 20% to 35% of a chip's top math speed?**
+   Many steps do too few math operations for each byte they move to and from slow main chip memory.
+2. **Why does doing too little math per byte force the math circuits to sit idle?**
+   Real speed is capped by whichever finishes slower: the math circuits or the memory wires. Below the chip's balance point, memory delivery always finishes last.
+3. **Why do standard word-matching layers move so many bytes to slow main memory?**
+   They compare every short word piece against every other word piece and write the full score table to main memory. At 32,768 word pieces in 16-bit numbers, one matching group writes 2.0 GiB of scores.
+4. **Why do specialist model layers also stall even though they skip most stored numbers?**
+   They save large middle results to main memory for the later learning pass. They also pad uneven specialist groups with zeros to fill fixed hardware blocks.
+5. **Why does this waiting problem get worse even when newer chips add faster math circuits?**
+   Math circuits grow faster than off-chip memory wires, hitting the physical limit of `waiting_or_movement`. Moving bytes across the memory gap takes longer than multiplying them.
 
 ---
 
-## FlashAttention Cuts Memory Traffic 28.6x While Tile-Aligned MoE Kernels Cut Padding Waste 1.77x
+## Keeping Small Workblocks Inside Fast On-Chip Memory Cuts Slow Trips 28.6x
 
-### Three Verified Hardware-Aware Mechanisms Keep Tensor Cores Fed
+### Three Real Changes That Keep Chip Math Circuits Fed
 
-- **Roofline Sizing:** On an H100 GPU modeled in `labs/lab01_roofline_io_and_kernel_tiling.py`, the hardware ridge point is **295.2 math steps per byte**. A 16-bit matrix multiply (BF16 GEMM) at batch size 1 reaches only **0.3%** of peak speed. Raising batch size to 1,024 reaches **100.0%** because each weight load serves many outputs.
-- **On-Chip Block Attention (FlashAttention):** The kernel never writes the $L \times L$ attention score table to main memory. Instead, it splits inputs into small blocks inside fast on-chip memory (SRAM). It tracks running row maximums and sums (online softmax) and recomputes scores during the backward pass. Main memory traffic drops from $O(L^2)$ to $O(L^2 d / M_{\text{SRAM}})$ with exact numerical match. In `labs/lab01_roofline_io_and_kernel_tiling.py`, this cuts main memory traffic by **28.6x** at 32,768 tokens.
-- **SonicMoE IO Overlap and Tile Rounding:** Sparse Mixture-of-Experts (MoE) layers need both memory overlap and block-aligned routing. SonicMoE overlaps main memory reads with math and minimizes saved backward activations. It also rounds routed token counts to hardware block boundaries. On H100 GPUs for a 7B MoE, it cuts activation memory by **45%**. It also reaches **1.86x** compute throughput over ScatterMoE's BF16 kernel. On 64 H100s, it trains **213B tokens/day**, matching ScatterMoE's **225B tokens/day** on 96 H100s. On Blackwell GPUs, it adds **25% forward** and **15% backward** speedups over DeepGEMM. Under high sparsity, token rounding adds **1.16x** extra kernel speedup. In `labs/lab01_roofline_io_and_kernel_tiling.py`, naive padding wastes **43.3%** of compute. Tile-aware rounding cuts that compute by **1.77x**.
+- **Reuse Loaded Numbers:** In `labs/lab01_roofline_io_and_kernel_tiling.py`, an H100 chip needs **295.2** math steps per byte to stay busy. Running a 16-bit number-grid multiply on 1 request reaches only **0.3%** of peak speed. Grouping 1,024 requests together reaches **100.0%** because each loaded weight serves 1,024 answers.
+- **On-Chip Word Matching (FlashAttention):** The program splits score tables into small on-chip workblocks instead of writing them to slow main memory. It updates running row highs and totals on the fly, then recomputes scores during the learning pass. The math result matches exactly. In `labs/lab01_roofline_io_and_kernel_tiling.py`, this cuts slow main memory trips by **28.6x** at 32,768 word pieces.
+- **Overlapped Reads and Clean Counts (SonicMoE):** Specialist layers (Mixture-of-Experts) overlap memory reads with math to avoid pauses and save fewer middle results. Rounding each specialist's word-piece count to a hardware block size removes zero-padding waste. On H100 chips for a 7-billion-number specialist model, this cuts saved middle results by **45%** and reaches **1.86x** speed over ScatterMoE. On 64 H100 chips, it trains **213 billion** word pieces per day, matching **225 billion** on 96 H100 chips. On Blackwell chips, it adds **25%** forward and **15%** backward speedups over DeepGEMM. Under high sparsity, count rounding adds **1.16x** extra speedup. In `labs/lab01_roofline_io_and_kernel_tiling.py`, naive zero-padding wastes **43.3%** of math, and block-aligned rounding cuts that math by **1.77x**.
 
-### Each Silicon Optimization Trades Extra Recomputation or Custom Kernels Against Memory Waits
+### What Each Speedup Costs in Extra Work or Custom Code
 
-| Mechanism | Primary Measurable Gain | Concrete Cost or Failure Mode |
+| Change Made | Measured Gain | Real Cost or Limit |
 | :--- | :--- | :--- |
-| Large batch / fused matrix multiply | Raises H100 GEMM utilization from 0.3% (batch 1) to 100.0% (batch 1,024) | Interactive single-user serving cannot easily form large batches without waiting. |
-| On-chip tiled attention (FlashAttention) | Cuts attention HBM traffic by 28.6x at 32,768 tokens; exact math match | Adds extra recomputation math during the backward pass to avoid storing scores. |
-| SonicMoE IO overlap + tile rounding | Cuts activation memory 45%; 1.86x H100 throughput; 1.16x extra rounding speedup | Requires custom tile-aligned kernels and routing adjustments for sparse expert buckets. |
+| Group many requests together | Lifts H100 usage from 0.3% (1 request) to 100.0% (1,024 requests) | Live single-user chat cannot wait to collect 1,024 requests without adding delay. |
+| Small on-chip workblocks (FlashAttention) | Cuts slow memory traffic 28.6x at 32,768 word pieces with exact math | Repeats score math during the learning pass instead of saving the big table. |
+| Overlapped reads and block rounding (SonicMoE) | Cuts saved middle data 45%; 1.86x H100 speed; 1.16x extra rounding gain | Requires custom chip programs and small routing adjustments for specialist groups. |
 
 ---
 
-## Compute-Bound Dense Multiplies or Equal-Speed Memory Falsify Tiling Speedups
+## How to Prove This Explanation Wrong
 
-Measure wall-clock runtime on two controlled cases:
+Test total runtime under two clean conditions:
 
-1. Run a large dense matrix multiply with $M, N, K \ge 4096$, where math per byte already sits far above the ridge point ($I \gg I^*$).
-2. Simulate or run hardware where off-chip main memory bandwidth matches on-chip SRAM bandwidth.
+1. Run a huge dense number-grid multiply (4,096 or more on every side) that already does far more math per byte than the balance point.
+2. Run or simulate a chip where slow main memory wires match the speed of the tiny fast on-chip scratchpad.
 
-If fusing operations, tiling in SRAM, or recomputing scores still cuts wall-clock runtime in either case, the movement-wall explanation is wrong. Under those conditions, tiling and recomputation should add math overhead with negligible wall-clock gain.
+If splitting into small workblocks or recomputing scores still speeds up either test, the memory-wire explanation is wrong. In both tests, extra workblock steps should add math work with almost zero time saved.
 
 ---
 
-## Pinned Source Hashes and Offline Roofline Models Gate Every Hardware Claim
+## Pinned Sources, Verification Scripts, and Review Limits
 
 - **Pinned Source Path:** `research/deep-surveys/roofline-io-and-kernel-tiling.md`
 - **Pinned Source SHA-256:** `af0f642261fac65dff4c4e8f79f27ffa0cd85e2525a9a0c73afd28215dabf0fe`
 - **Deterministic Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py`
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates remain false until a human completes Meaning Review and validates all claims against external held-out production telemetry.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until a human completes Meaning Review and checks every claim on live hardware telemetry.

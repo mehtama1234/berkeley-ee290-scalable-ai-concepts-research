@@ -1,4 +1,4 @@
-# Splitting Prompt Reading From Reply Writing Cuts Tail Typing Pauses 18.8x Over 400G Links
+# Separating Long Prompt Reading From Live Reply Writing Cuts Slowest Pauses 18.8x
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
 - **Pinned Source SHA-256:** `f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6`
@@ -8,66 +8,70 @@
 
 ---
 
-## Sharing One Chip Between Prompt Bursts and Live Replies Freezes Every Active Stream
+## Sharing One Chip Between Long Prompts and Live Replies Freezes Every Active User
 
-Why does one user pasting a long document freeze live replies for everyone else on the same AI server?
+Why does one person pasting a long document freeze live replies for everyone else on the same AI server?
 
-Answering a user request has two opposite hardware phases. First, the chip reads the whole prompt at once in a heavy math burst. Second, the chip writes the reply one word piece at a time. That writing phase spends most of its time loading stored weights and saved word notes from main chip memory.
+Answering a request has two opposite hardware phases. First, the chip reads the entire prompt at once in a heavy burst of math.
 
-When both jobs share the same graphics chips, every new long prompt interrupts active reply streams. Every streaming user stalls while the chip finishes reading that long prompt. Meanwhile, even fast graphics chips can sit starved if a single-core host CPU router falls behind.
+Second, the chip writes the reply one word piece at a time. That writing phase spends most of its time loading stored model numbers and saved word notes from chip memory.
 
-## Seven Everyday Serving Terms Anchor Prefill, Decode, and Network Transfers
+When both jobs share the same chips, every new long prompt interrupts active reply streams. Every typing user pauses while the chip finishes reading that long prompt.
 
-| Everyday Words | Technical Term | What It Physically or Mathematically Is |
+Meanwhile, even fast AI chips can sit starved if a single-core host router falls behind while sorting incoming requests.
+
+## Everyday Words to Formal Engineering Names
+
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
 | Reading a full prompt | Prefill | Processing all input word pieces together in parallel; limited by chip math speed (compute-bound). |
-| Writing a reply word by word | Decode | Generating one output word piece per step per active user; limited by main chip memory speed (memory-bandwidth-bound). |
+| Writing a reply word by word | Decode | Generating one output word piece per step per user; limited by chip memory speed (memory-bandwidth-bound). |
 | Saved word notes | Key-Value (KV) cache | Per-word summary numbers kept in chip memory (HBM) so the model avoids re-reading earlier text. |
-| Wait before the first word | Time-to-First-Token (TTFT) | Milliseconds from request arrival until the user receives the first output word piece. |
-| Wait between reply words | Inter-Token Latency (ITL / TPOT) | Milliseconds between consecutive output word pieces while a reply streams to the user. |
-| Separate read and write pools | Disaggregated serving | Running prompt reading on dedicated prefill chips and reply writing on dedicated decode chips, linked by fast cables. |
-| Direct chip-to-chip network | Remote Direct Memory Access (RDMA) | High-speed network transfer (such as 400 Gbps) that copies saved word notes between servers without host CPU stalls. |
+| Wait before the first word | Time-to-First-Token (TTFT) | Milliseconds from request arrival until the user sees the first reply word piece. |
+| Wait between reply words | Inter-Token Latency (ITL / TPOT) | Milliseconds between consecutive reply word pieces while an answer streams live. |
+| Separate read and write pools | Disaggregated serving | Running prompt reading on dedicated reader chips and reply writing on dedicated writer chips over fast links. |
+| Fast direct network link | Remote Direct Memory Access (RDMA) | High-speed server-to-server link (such as 400 Gbps) that copies saved word notes without host processor stalls. |
 
-## Five Whys Trace Tail Typing Spikes and GPU Starvation to Waiting and Movement
+## Five Whys Tracing Sudden Typing Pauses and Starved Chips Back to Waiting and Movement
 
-1. **Why do active streaming users see sudden pauses when a long prompt arrives?**
-   Because colocated serving runs prompt reading (prefill) and reply writing (decode) on the same graphics chips, so long prefill bursts preempt decode steps.
-2. **Why can one GPU configuration not optimize both prompt reading and reply writing at once?**
-   Because prefill is compute-bound and prefers smaller layer-splitting across chips (Tensor Parallelism, TP). Decode is memory-bandwidth-bound and benefits from larger batches and wider TP.
-3. **Why does splitting prefill and decode onto separate servers still risk slowdowns?**
-   Because the prefill pool must ship the full saved word notes (KV cache) across the network to the decode pool before reply writing starts.
-4. **Why can a fast GPU cluster still lose most of its request throughput under heavy traffic?**
-   Because the host server CPU runs request routing and scheduling. A single-core Python Global Interpreter Lock (GIL) router saturates before the graphics chips fill up.
+1. **Why do active users see sudden typing pauses whenever someone sends a long prompt?**
+   Shared-pool serving runs prompt reading and reply writing on the same chips, so long reading bursts interrupt live reply steps.
+2. **Why can one chip layout not run both prompt reading and reply writing at peak speed together?**
+   Prompt reading needs heavy math with lighter chip splitting (Tensor Parallelism). Reply writing needs fast memory loading across larger user groups and wider splitting.
+3. **Why does moving prompt reading and reply writing onto separate servers still risk delays?**
+   The reading pool must copy all saved word notes across the network to the writing pool before live replies can start.
+4. **Why can a fast cluster of AI chips still lose most of its capacity under heavy traffic?**
+   The host server processor routes and schedules every request. A single-core Python lock (Global Interpreter Lock) maxes out before the AI chips fill up.
 5. **Why is this a physical wall? (Fundamental Limit: `waiting_or_movement`)**
-   Colocated decode waits behind prefill bursts, and slow cables stall disaggregated KV transfers. Fast GPUs also sit idle whenever a single-core host CPU router bottlenecks scheduling.
+   Shared reply writing waits behind reading bursts, and slow cables stall copied word notes. Fast AI chips also sit empty whenever a single-core host router jams scheduling.
 
-## 400G RDMA Pools Drop Tail Wait to 18.0 ms While Multi-Core Routing Lifts Throughput 2.43x
+## Fast Links Drop Slowest Typing Wait to 18.0 ms While Multi-Core Routing Lifts Capacity 2.43x
 
-Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving.md` and `labs/lab06_disaggregated_inference_and_kv_serving.py` quantifies four serving mechanisms:
+Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving.md` and `labs/lab06_disaggregated_inference_and_kv_serving.py` measures four serving mechanisms:
 
-- **Disaggregated prefill and decode (NVIDIA Dynamo 1.0, GA at GTC 2026):** Separates prefill workers from decode workers and transfers KV caches over RDMA. In `lab06`, baseline decode wait is **18.0 ms** per word piece, while a 16,384-token prefill takes **320.0 ms**. Splitting the pools cuts 99th-percentile wait between words (p99 ITL) by **18.8x**, from **338.0 ms** down to **18.0 ms**.
-- **Network transfer breakeven (`lab06`):** A 16,384-token KV cache (60 layers, GQA-8, 16-bit) occupies **4.03 GB**. Over 400 Gbps RDMA (50 GB/s), transfer takes **80.5 ms**, which beats the **320.0 ms** prefill cost. Over 10 Gbps Ethernet (1.25 GB/s), transfer takes **3,221.2 ms**, which breaks disaggregation.
-- **KV memory paging and prefix trees:** vLLM's **PagedAttention** stores KV notes in fixed-size non-contiguous blocks to cut memory fragmentation. SGLang's **RadixAttention** stores KV blocks in a prefix tree so shared system prompts and multi-turn chats reuse already-read prefixes.
-- **Multi-core host routing (`sglang#21061`, March 2026):** In a high-concurrency stress test, vLLM finished **16,369 requests** at **363.76 req/s** (**0.414 s** average latency). It used ~2.5 host CPU cores (**251.12%** CPU). SGLang finished **6,750 requests** at **150.00 req/s** (**1.013 s** average latency) after hitting a **127.09%** single-core GIL cap. In `lab06`, that cap starves **62.5%** of a 400 req/s GPU pool, while multi-core routing delivers **2.43x** higher throughput.
+- **Separate read and write pools (NVIDIA Dynamo 1.0, GTC 2026):** Moves prompt reading and reply writing onto separate servers over fast direct cables. In `lab06`, normal typing wait is **18.0 ms** per word piece, while reading a 16,384-piece prompt takes **320.0 ms**. Splitting the pools cuts the slowest 1% typing wait (p99) by **18.8x**, from **338.0 ms** down to **18.0 ms**.
+- **Network link breakeven (`lab06`):** Saved word notes for a 16,384-piece prompt (60 layers, grouped attention, 16-bit) take **4.03 GB**. Over a 400 Gbps direct link (50 GB/s), copying takes **80.5 ms**, beating the **320.0 ms** read cost. Over a slow 10 Gbps office-style link (1.25 GB/s), copying takes **3,221.2 ms**, which breaks split serving.
+- **Memory paging and shared-prefix reuse:** vLLM's PagedAttention stores saved word notes in fixed-size blocks to stop wasted memory gaps. SGLang's RadixAttention organizes those blocks in a prefix tree so shared instructions and multi-turn chats reuse earlier reading work.
+- **Multi-core host routing (`sglang#21061`, March 2026):** Under heavy traffic, vLLM finished **16,369 requests** at **363.76 req/s** (**0.414 s** average wait). It used about 2.5 host cores (**251.12%** load). SGLang finished **6,750 requests** at **150.00 req/s** (**1.013 s** average wait) after hitting a **127.09%** single-core lock ceiling. In `lab06`, that single-core ceiling starves **62.5%** of a 400 req/s chip pool, while multi-core routing delivers **2.43x** higher capacity.
 
-| Serving Design | Measured Result (Source / `lab06`) | Tradeoff or Failure Mode |
+| Serving Design | Measured Result (Source / `lab06`) | Concrete Tradeoff or Failure Mode |
 | :--- | :--- | :--- |
-| Colocated prefill + decode | **338.0 ms** p99 ITL when a 16K prompt interrupts decode (`lab06`). | Zero KV network transfer, but long prompts stall every streaming user. |
-| Disaggregated over 400G RDMA | **18.0 ms** p99 ITL (**18.8x** cut); **80.5 ms** KV transfer (`lab06`). | Needs RDMA fabric and separate prefill/decode pool sizing. |
-| Disaggregated over 10G Ethernet | **3,221.2 ms** KV transfer for 4.03 GB KV cache (`lab06`). | Slower than recomputing prefill (320 ms); fails breakeven test. |
-| Single-core Python GIL router | **150.00 req/s** (`sglang#21061`); **62.5%** GPU starvation (`lab06`). | Host CPU control plane blocks GPUs; multi-core routing yields **2.43x** throughput. |
+| Shared read + write pool | **338.0 ms** slowest typing wait when a 16K prompt interrupts (`lab06`). | Zero network copying, but long prompts freeze every live reply. |
+| Split pools over fast 400 Gbps link | **18.0 ms** slowest wait (**18.8x** cut); **80.5 ms** note copy (`lab06`). | Needs fast direct network cables and balanced read/write pool sizes. |
+| Split pools over slow 10 Gbps link | **3,221.2 ms** note copy for 4.03 GB of saved word notes (`lab06`). | Slower than re-reading the prompt locally (320 ms); fails breakeven. |
+| Single-core host router | **150.00 req/s** (`sglang#21061`); **62.5%** chip starvation (`lab06`). | Host processor blocks AI chips; multi-core routing yields **2.43x** capacity. |
 
-## Tiny Prompts or Slow 10G Cables Falsify Split-Pool Serving Gains
+## When Tiny Prompts or Slow Cables Break Split-Pool Serving Gains
 
-Disaggregation fails under two direct physical tests:
+Split-pool serving fails under two direct physical tests:
 
-1. **Tiny prompts:** Suppose every prompt has 64 word pieces or fewer, so prefill finishes in under a millisecond. Splitting pools then adds network delay without cutting user wait time.
-2. **Slow cluster cables:** Suppose cross-node KV transfer runs over slow Ethernet and takes longer than recomputing prefill locally. Disaggregation then increases latency instead of cutting it.
+1. **Tiny prompts:** Suppose every prompt has 64 word pieces or fewer, so reading finishes in under one millisecond. Splitting pools then adds network delay without cutting user wait time.
+2. **Slow server cables:** Suppose copying saved word notes across servers takes longer than re-reading the prompt locally. Split serving then increases wait time instead of cutting it.
 
-## Pinned Source Hashes and Fixed-Link Models Gate Every Serving Claim
+## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
 - **Pinned Source SHA-256:** `f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6`
 - **Verification Lab:** `labs/lab06_disaggregated_inference_and_kv_serving.py`
-- **What the source does not prove:** `lab06` uses fixed bandwidth and latency inputs rather than a live cluster trace. The `sglang#21061` numbers reflect one March 2026 stress test.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external SLA tests complete.
+- **What the source does not prove:** `lab06` uses fixed link speeds and wait inputs rather than a live cluster trace. The `sglang#21061` numbers reflect one March 2026 stress test.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external service-level tests complete.

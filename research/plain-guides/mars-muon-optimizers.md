@@ -1,4 +1,4 @@
-# Variance Reduction and Matrix Orthogonalization Clean Noisy Training Updates in MARS and Muon
+# Cleaning Noisy Training Steps and Balancing Every Direction Cuts Learning Cost
 
 - **Pinned Source:** `research/deep-surveys/mars-muon-optimizers.md`
 - **Pinned Source SHA-256:** `b4372df8983ff01a51d04eebcbea28ea7df409d16b145beed4552780508c36c8`
@@ -8,66 +8,70 @@
 
 ---
 
-## Minibatch Jitter and Entry-by-Entry Scaling Slow Down Standard Model Optimizers
+## Shaky Small Samples and One-by-One Weight Adjustments Slow Down Learning
 
-Why do standard training update rules waste steps when adjusting billions of numbers in a large language model?
+Why do standard update rules waste so many steps while adjusting billions of stored numbers inside a language model?
 
-During training, the model reads one small batch of text at a time and computes which direction should lower its prediction error. Because each batch is only a tiny sample of all text, that error direction jumps around with random noise.
+During training, a model reads one small slice of text at a time. It then measures which direction to nudge its stored numbers to lower prediction error.
 
-Standard rules such as Adam and AdamW treat every single stored number on its own. They scale each entry one by one without looking at the rows and columns of the full weight grid (matrix). Random batch noise forces smaller step sizes, and ignoring grid structure slows progress across linked weights.
+Because each small slice is only a tiny sample of all text, that error direction jumps around randomly from step to step.
 
-## Seven Everyday Optimization Terms Ground Variance Reduction and Matrix Updates
+Standard update rules (Adam and AdamW) adjust every stored number one by one. They ignore how numbers arranged in a shared table (matrix) pull on one another.
 
-| Everyday Words | Technical Term | What It Physically or Mathematically Is |
+Random sample jitter forces cautious tiny steps. Meanwhile, ignoring table-wide coupling slows progress along directions where several numbers must move together.
+
+## Everyday Words to Formal Engineering Names
+
+| Everyday Words | Formal Engineering Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
 | Error direction | Gradient | The slope telling each stored number whether to move up or down to cut prediction error. |
-| Small text sample | Minibatch | A small slice of training text used to compute one approximate error direction per step. |
-| Random sample jitter | Stochastic gradient noise | Step-to-step fluctuation in the error direction caused by sampling different small batches. |
+| Small text slice | Minibatch | A small sample of training text used to compute one approximate error direction per step. |
+| Step-to-step sample jitter | Stochastic gradient noise | Random fluctuation in the error direction caused by drawing different small text slices. |
 | One-by-one update rule | Scalar adaptive optimizer (Adam / AdamW) | An update rule that tracks moving averages for each individual stored number separately. |
-| Noise-canceling momentum | Variance reduction (MARS) | A momentum update that subtracts step-to-step batch jitter to extract a cleaner error direction. |
-| Balanced grid step | Matrix orthogonalization (Muon / MARS-M) | Reshaping a weight-grid update so all independent directions in the matrix move at balanced scales. |
-| Keeping the same update family | Optimizer continuity | Using the same optimizer family in full fine-tuning as in pre-training to limit forgetting. |
+| Noise-canceling momentum | Variance reduction (MARS) | A momentum rule that subtracts step-to-step sample jitter to recover a cleaner error direction. |
+| Balanced table update | Matrix orthogonalization (Muon / MARS-M) | Reshaping a table of weight updates so every independent direction moves at a balanced scale. |
+| Keeping one update family | Optimizer continuity | Reusing the pre-training update family during full fine-tuning to limit forgetting of earlier skills. |
 
-## Five Whys Trace Slow Convergence to Noisy Minibatch Information
+## Five Whys Tracing Slow Learning Back to Noisy Sample Information
 
-1. **Why do standard optimizers need so many training steps to lower language-modeling loss?**
-   Because high batch-to-batch error jitter forces cautious step sizes, while per-entry scaling ignores how weight grids act together.
-2. **Why does error jitter stay high during large-model pre-training?**
-   Because each update sees only one minibatch of text rather than the full training set.
-3. **Why does scaling each weight coordinate alone miss important structure?**
-   Because linear layers multiply whole matrices, so directions across rows and columns have coupled scales that single-entry averages cannot separate.
-4. **Why does combining MARS with Muon speed up convergence?**
-   Because MARS cancels batch-to-batch noise in the momentum signal, and Muon orthogonalizes the resulting matrix update across spectral directions.
-5. **Why is this a hard mathematical limit? (Fundamental Limit: `information`)**
-   Each minibatch carries a noisy estimate of the true error slope across billions of coupled weights. Variance reduction extracts cleaner signal from noisy batches, while matrix orthogonalization uses spectral structure instead of noisy per-coordinate estimates.
+1. **Why do standard update rules need so many steps to shrink prediction error?**
+   High step-to-step jitter forces small, cautious moves, while one-by-one scaling misses how numbers inside a shared weight table interact.
+2. **Why does the measured error direction jump around so much between steps?**
+   Each training step inspects only one small text slice rather than the full collection of training text.
+3. **Why does adjusting each stored number alone miss important learning directions?**
+   Model layers multiply entire rows and columns at once, so coupled directions have uneven scales that single-number averages cannot separate.
+4. **Why does pairing noise-canceling momentum with balanced table updates speed up learning?**
+   Subtracting past sample jitter cleans the update direction first, and balancing table directions stops steep slopes from drowning out subtle ones.
+5. **Why is this a hard limit rather than a minor software bug? (Fundamental Limit: `information`)**
+   Each small slice carries only a noisy estimate of the true error slope across billions of coupled numbers. Noise-canceling steps extract cleaner signal from those slices, while balanced table updates use shared structure instead of noisy single-entry guesses.
 
-## MARS-M Combines Noise-Canceling Momentum With Spectral Updates While Continuity Limits Forgetting
+## Noise-Canceling Steps, Balanced Grid Updates, and Keeping One Update Family
 
-Three verified findings in `research/deep-surveys/mars-muon-optimizers.md` address minibatch noise, matrix structure, and post-training stability:
+Three verified findings in `research/deep-surveys/mars-muon-optimizers.md` address sample jitter, table-wide coupling, and later-stage forgetting:
 
-- **Variance-reduced pre-training (MARS, Yuan et al., arXiv:2411.10438v4):** Adapts variance-reduced momentum to large language model pre-training. By canceling stochastic gradient jitter across minibatches, it lowers loss faster than non-variance-reduced baselines.
-- **Variance reduction plus matrix orthogonalization (MARS-M, arXiv:2510.21800, Oct 2025):** Combines MARS variance reduction with Muon matrix preconditioning. The paper proves a faster convergence rate to first-order stationary points than standard Muon and achieves lower language-modeling loss on downstream benchmarks.
-- **Optimizer continuity (arXiv:2605.06654, May 2026):** Keep the pre-training optimizer family during full fine-tuning. Switching optimizers causes more catastrophic forgetting.
-- **Zero-GPU lab (`labs/lab13_mars_muon_optimizers.py`):** Runs 120 noisy steps (`noise_std = 4.0`) on a 2×2 matrix starting at loss **8.0**. Plain noisy stochastic gradient descent ends at loss **0.5494**. Variance-reduced momentum with matrix orthogonalization (MARS-M style) ends at **0.5361**, a **1.02x** lower final loss.
+- **Noise-canceling momentum (MARS, Yuan et al., arXiv:2411.10438v4):** Brings jitter-canceling momentum to large language model training. By subtracting step-to-step sample noise, it lowers prediction error faster than standard rules without noise cancellation.
+- **Noise cancellation plus balanced table updates (MARS-M, arXiv:2510.21800, Oct 2025):** Pairs noise-canceling momentum with balanced table reshaping (Muon). The paper proves faster convergence to flat low-error points than balanced table updates alone, with lower language error on benchmarks.
+- **Keeping one update family (arXiv:2605.06654, May 2026):** Teams should keep the same update family during full follow-up tuning as in initial training. Switching update families causes heavier forgetting of earlier skills.
+- **Offline verification (`labs/lab13_mars_muon_optimizers.py`):** Runs 120 noisy steps (`noise_std = 4.0`) on a 2x2 weight table starting at error **8.0**. Plain noisy stepping ends at **0.5494**. Noise-canceling momentum with balanced table updates ends at **0.5361**, a **1.02x** lower final error.
 
-| Optimizer Method | Handles Batch Noise? | Uses Matrix Structure? | Key Benefit | Key Tradeoff |
+| Update Method | Cancels Sample Jitter? | Uses Full Table Shape? | Measured Benefit | Concrete Tradeoff |
 | :--- | :--- | :--- | :--- | :--- |
-| Adam / AdamW | Partial (moving average) | No (entry-by-entry) | Simple, widely supported across training stacks. | Misses matrix spectral structure; stalls under noisy slopes. |
-| MARS | Yes (variance reduction) | Depends on inner rule | Cuts minibatch jitter; drops loss faster than standard baselines. | Adds extra memory to store previous gradient states. |
-| MARS-M (MARS + Muon) | Yes (variance reduction) | Yes (orthogonalized matrix) | Proven faster stationary convergence than Muon; lower LM loss. | Extra compute for orthogonalization; memory overhead at 100B+ scale unverified in source. |
-| Optimizer continuity | N/A (policy choice) | Preserves pre-train geometry | Reduces catastrophic forgetting during full fine-tuning. | Restricts teams from freely swapping optimizers after pre-training. |
+| One-by-one rule (Adam / AdamW) | Partial (moving average) | No (entry-by-entry) | Simple and supported across every training stack. | Misses table-wide structure; stalls under noisy slopes. |
+| Noise-canceling momentum (MARS) | Yes (variance reduction) | Depends on inner rule | Cuts sample jitter; lowers error faster than standard baselines. | Uses extra chip memory to hold past error states. |
+| Noise-canceling + balanced table (MARS-M) | Yes (variance reduction) | Yes (orthogonalized table) | Proven faster stationary convergence than Muon; lower language error. | Adds reshaping math; memory overhead at huge model sizes is unverified in source. |
+| Keeping one update family | Not applicable (policy) | Preserves earlier geometry | Reduces forgetting of earlier skills during full fine-tuning. | Restricts teams from swapping update rules after initial training. |
 
-## Low-Noise Batches, Memory Overhead, or Fine-Tuning Swaps Can Falsify MARS-M Gains
+## When Clean Batches, Extra Memory, or Swapping Update Rules Breaks This Advantage
 
-Two measurable tests would falsify or limit the MARS-M advantage:
+Two measurable tests would disprove or erase these gains:
 
-1. **Low-noise or memory-bound test:** Huge batches can make gradient noise tiny. Extra variance-reduction states can also shrink batch size and slow wall-clock time, erasing MARS-M gains.
-2. **Fine-tuning swap test:** Suppose swapping from Muon to AdamW during full fine-tuning matches or beats keeping the same family on held-out tasks. That result would disprove optimizer continuity.
+1. **Clean-batch or memory-pinch test:** Huge text slices can make sample jitter tiny. Extra saved states can also shrink slice size and slow total runtime, erasing the gain.
+2. **Update-swap test:** Suppose switching from balanced table updates to a one-by-one rule during full follow-up tuning matches or beats keeping the same family on held-out tests. That outcome would disprove keeping one update family.
 
-## Pinned Source Hashes and Unverified 100B+ Memory Bounds Gate Every Claim
+## Evidence Boundaries and Review Gates
 
 - **Pinned Source:** `research/deep-surveys/mars-muon-optimizers.md`
 - **Pinned Source SHA-256:** `b4372df8983ff01a51d04eebcbea28ea7df409d16b145beed4552780508c36c8`
 - **Verification Lab:** `labs/lab13_mars_muon_optimizers.py`
-- **What the source does not prove:** The source summarizes selected sections of arXiv abstracts and excerpts. It omits exact 100B+ memory-overhead ratios and distributed wall-clock speedups.
+- **What the source does not prove:** The source summarizes selected sections of public research abstracts and excerpts. It omits exact memory-overhead ratios at 100-billion-plus scale and multi-server wall-clock speedups.
 - **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external cluster runs confirm memory budgets.

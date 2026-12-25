@@ -1,4 +1,4 @@
-# Physical Bottlenecks Shift AI Value From Raw Tokens to Verified Outcomes (2026–2031)
+# Physical Bottlenecks Shift AI Value From Raw Word Pieces to Verified Outcomes (2026–2031)
 
 > **Governance & Evidence Boundary**
 > - `review_status: draft_awaiting_meaning_review`
@@ -26,22 +26,22 @@ Every concept below uses everyday words first. Short technical names appear in p
 
 *All trajectories below are engineering projections derived from the six fundamental limits verified in `lab01`–`lab13`.*
 
-### 4-Bit Weights and Block-Aligned Kernels Attack the 99.7% Single-User Memory Wall
+### 4-Bit Weights and Block-Aligned Math Routines Attack the 99.7% Single-User Memory Wall
 
 **Plane 1 — Verified Baseline Today (`lab01`, `lab09`, `lab10`; limit: `waiting_or_movement`):**
-Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 ops/byte** (`295.2` math steps per byte) to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
+Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 math steps per byte** to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
 
 **Engineering Projection (2026–2031):**
 - **Low-bit stored numbers become standard (`FP4` / 4-bit weights):** Storing each learned number in 4 bits instead of 16 bits moves four times fewer bytes. In `lab09`, 4-bit weights cut the active-use batch threshold **4×** (`295.2` down to `73.8` word pieces). At a 64-user batch, chip active use rises from **21.7%** to **86.7%** (`lab09`).
 - **On-chip memory stacking grows:** Chip makers place faster memory closer to math circuits to shorten electrical travel paths. Even with stacked memory, math speed still grows faster than off-chip wire speed.
-- **Hardware-software kernel co-design replaces generic math libraries:** Teams write custom block-aligned routines directly for each chip layout. Rounding word counts to hardware block sizes removes empty zero-padding before math starts (`lab10`).
+- **Hardware-software routine co-design replaces generic math libraries:** Teams write custom block-aligned routines directly for each chip layout. Rounding word counts to hardware block sizes removes empty zero-padding before math starts (`lab10`).
 
 **Physical Limit That Remains:**
 Moving electrical bits across memory banks always costs more time and energy than local transistor math (`waiting_or_movement`).
 
 ---
 
-### Ultra-Sparse Experts, Compressed Chat Notes, and Serving-First Sizing Redefine Model Scale
+### Ultra-Sparse Specialists, Compressed Chat Notes, and Serving-First Sizing Redefine Model Scale
 
 **Plane 2 — Verified Baseline Today (`lab02`, `lab03`, `lab04`, `lab11`, `lab12`, `lab13`; limits: `boundary_constraint`, `waiting_or_movement`, `sample_support`):**
 
@@ -60,7 +60,7 @@ Chip memory capacity is finite (`boundary_constraint`), and unique high-quality 
 
 ---
 
-### Asynchronous Rollouts and Broad Domain Checkers Eliminate 80.2% Reasoning Idle Time
+### Asynchronous Practice Workers and Broad Domain Checkers Eliminate 80.2% Reasoning Idle Time
 
 **Plane 3 — Verified Baseline Today (`lab05`; limits: `feedback_or_delay`, `waiting_or_movement`, `sample_support`):**
 
@@ -123,14 +123,28 @@ A single word predictor cannot separate trusted rules from untrusted text on its
 
 ---
 
+## 5-Whys Chain: Why AI Commercial Value Shifts From Raw Word Pieces to Verified Outcomes
+
+1. **Why 1:** Why do enterprise buyers stop chasing cheaper per-word-piece pricing over the next 3–5 years?
+   *Because an unchecked 20-step agent workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs (`lab07`).*
+2. **Why 2:** Why does a 20% discount on raw word pieces barely shrink the real bill?
+   *Cutting unit price by 20% lowers total spend by only **1.25×**, while failed retries still force buyers to pay for eight broken runs.*
+3. **Why 3:** Why do step checks and log trimming beat raw word-piece discounts by over thirty times?
+   *Step checks lift 20-step success **7.24×** (**12.2% to 88.0%**). Log trimming cuts prompt volume **6.5×**, lowering solve cost **40.9×** (`lab07`).*
+4. **Why 4:** Why do cloud model vendors struggle to capture all of this verified-outcome value alone?
+   *Per-word-piece billing rewards verbose retry loops, and regulated buyers reject vendor-owned logs when proving compliance across multiple models.*
+5. **Why 5 (Fundamental Limits):** **`feedback_or_delay`** (unchecked steps multiply failure) and **`incentive_or_proxy_gap`** (raw word counts and vendor logs diverge from verified outcomes).
+
+---
+
 ## Commercial Opportunities Accrue Wherever Software Plugs Measurable Budget and Trust Leaks
 
 ### Four Measurable Budget Leaks Drive Enterprise AI Spend Today
 
 Enterprise engineering teams rarely run out of raw model intelligence first. They run out of budget, latency headroom, and audit trust because of four measurable leaks:
 
-1. **Failed retries multiplying token bills (`lab07`):** An unchecked 20-step workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs. Buyers pay for eight failed runs to get one working result.
-2. **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit decoding leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid chip math circuits idle.
+1. **Failed retries multiplying word-piece bills (`lab07`):** An unchecked 20-step workflow fails **87.8%** of the time and replays **325,000 word pieces** of raw logs. Buyers pay for eight failed runs to get one working result.
+2. **Memory-bound idle chips (`lab01`, `lab09`):** Small-batch 16-bit reply generation leaves **99.7%** (batch 1) to **78.3%** (batch 64) of paid chip math circuits idle.
 3. **Tail-latency timeouts (`lab06`):** Mixing prompt reads with live replies spikes slowest 1% word wait to **338.0 ms** (`18.8×` worse). Single-core routers starve **62.5%** of paid chips.
 4. **Unverified agent edits and single-layer safety gaps (`lab08`):** Built-in refusal fails **37.5%** of synthetic attack probes. One bad tool call or hidden document instruction creates incident costs that wipe out software savings.
 
@@ -151,7 +165,7 @@ Large cloud providers own massive chip fleets and proprietary models. Yet indepe
 
 Today, AI vendors charge per million word pieces (**per-token pricing**). That pricing rewards verbose retries and bloated prompts. When a model fails and loops five times, the vendor earns five times more revenue.
 
-Over the next 3–5 years, commercial buyers will push toward **per-verified-outcome pricing**. The unit-economics formula explains why harness engineering beats raw token discounts by an order of magnitude:
+Over the next 3–5 years, commercial buyers will push toward **per-verified-outcome pricing**. The unit-economics formula explains why harness engineering beats raw word-piece discounts by an order of magnitude:
 
 ```text
 Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Task Success Rate
@@ -159,12 +173,12 @@ Cost per Verified Outcome = (Prompt Words + Reply Words) × Price per Word / Tas
 
 Compare two improvements on the 20-step workflow verified in `lab07`:
 
-- **Path A (20% cheaper token price, unchanged harness):**
+- **Path A (20% cheaper word-piece price, unchanged agent loop):**
   Cutting unit word price by **20%** lowers the bill by only **1.25×**. The loop still fails **87.8%** of the time and replays **325,000 word pieces** per run.
-- **Path B (Same token price, step checks + log trimming from `lab07`):**
+- **Path B (Same word-piece price, step checks + log trimming from `lab07`):**
   Step checks raise task success **7.24×** (`12.2%` to `88.0%`). Log trimming cuts prompt volume **6.5×** (`325,000` to `50,000` word pieces). Together, they cut **Cost per Verified Outcome by 40.9×** (`lab07`).
 
-**Commercial takeaway:** A **40.9×** cut in cost per solved task overwhelms a **20%** discount on raw token price. Independent platforms that cut retries and trim state capture value that raw price wars cannot match.
+**Commercial takeaway:** A **40.9×** cut in cost per solved task overwhelms a **20%** discount on raw word-piece price. Independent platforms that cut retries and trim state capture value that raw price wars cannot match.
 
 ---
 
