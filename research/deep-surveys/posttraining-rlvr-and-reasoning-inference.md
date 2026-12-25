@@ -31,4 +31,4 @@ As highlighted in `lecture14.txt` (Page 2), modern reasoning RL is dominated not
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If all rollouts in a batch had identical short lengths (zero length variance) and inference decode speed matched training prefill throughput, rollout generation would no longer dominate wall-clock RL step time; likewise, if a task lacks a verifiable checker, RLVR cannot be applied directly without introducing a learned reward proxy.
-- **Zero-GPU Lab Anchor:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py` simulates synchronous vs. async/capped RLVR rollout batches under heavy-tailed reasoning lengths, measures GPU idle fraction from stragglers, and quantifies zero-advantage batch waste when pass rates are too low or too high.
+- **Verification Lab Anchor:** `labs/lab05_posttraining_rlvr_and_reasoning_inference.py` simulates synchronous vs. async/capped RLVR rollout batches under heavy-tailed reasoning lengths, measures GPU idle fraction from stragglers, and quantifies zero-advantage batch waste when pass rates are too low or too high.

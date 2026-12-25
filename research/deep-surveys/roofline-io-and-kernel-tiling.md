@@ -33,4 +33,4 @@ In contrast, naive self-attention computes $S = QK^\top / \sqrt{d}$, $P = \text{
 
 ## 4. Disproof & Verification Criteria
 - **Falsification Test:** If a workload already sits far right of the ridge point ($I \gg I^*$, e.g., large dense GEMM with $M,N,K \ge 4096$) or if HBM bandwidth were scaled to match on-chip SRAM bandwidth, fusing/tiling intermediates would yield negligible wall-clock speedup while adding recomputation overhead.
-- **Zero-GPU Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py` simulates roofline attainable TFLOP/s across batch/tile sizes, compares naive $O(L^2)$ HBM attention data movement vs. SRAM-tiled attention, and quantifies Grouped GEMM tile-padding waste vs. tile-aware word rounding.
+- **Verification Lab Anchor:** `labs/lab01_roofline_io_and_kernel_tiling.py` simulates roofline attainable TFLOP/s across batch/tile sizes, compares naive $O(L^2)$ HBM attention data movement vs. SRAM-tiled attention, and quantifies Grouped GEMM tile-padding waste vs. tile-aware word rounding.

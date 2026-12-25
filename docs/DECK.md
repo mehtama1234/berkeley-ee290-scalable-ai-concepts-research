@@ -8,7 +8,7 @@ Core Thesis · Slide 01
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-Twelve deep surveys and thirteen deterministic verification labs from UC Berkeley EE 290/194 (Berkeley EE290: Scalable AI).
+First-principles analysis of UC Berkeley EE 290/194: from chip memory walls (`295.2` FLOP/byte H100 ridge) and `28.4x–56.9x` latent KV compression to `40.9x` verified-agent cost savings.
 
 ### Why Fast Chips Sit Idle
 - **Memory Wires:** Single-row `M=1` matrix multiply reaches `0.3%` of H100 peak (`295.2` ridge point, Lab 01).
@@ -118,9 +118,9 @@ Pillar 07 · Verified Harnesses & Guardrails · Slide 08
 
 <!-- Slide 9 -->
 
-Measured Experiment Results · All 13 Labs · Slide 09
+Measured Experiment Results · Slide 09
 
-## Thirteen Deterministic Labs Ground Every System Tradeoff
+## Deterministic Measurements Ground Every System Tradeoff
 
 | Lab | Mechanism | Limit | Verified Result |
 | --- | --- | --- | --- |

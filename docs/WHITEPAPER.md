@@ -2,7 +2,7 @@
 
 `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
 
-A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194 (Berkeley EE290: Scalable AI)—across 12 deep surveys and 13 deterministic verification labs.
+A plain-language guide to what governs large-scale AI training, serving, and safety in UC Berkeley EE 290/194—connecting HBM memory walls, latent KV compression, multi-axis parallelism, reasoning RL stragglers, and verified agent harnesses.
 
 ## Why Raw Chip Speed Rarely Sets Real-World Training or Serving Throughput
 
