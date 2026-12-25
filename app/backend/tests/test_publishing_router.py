@@ -1,6 +1,7 @@
 """Tests for Wave 9 Slice 1: Course Publishing APIRouter & static serving."""
 from __future__ import annotations
 
+from pathlib import Path
 import re
 import warnings
 
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.backend.main import app
 from app.backend.middleware import reset_middleware_metrics, reset_rate_limiter
+from app.backend.routers.publishing import EXPECTED_FONTS, _render_publishing_html
 from scripts.check_openapi_contracts import validate_openapi_schema
 from scripts.validate_course_publishing import EXPECTED_ILLUSTRATIONS
 
@@ -104,8 +106,21 @@ def test_publishing_whitepaper_and_slides_html_rewrite_illustration_paths(client
 
         body = response.text
         assert "../research/assets/illustrations/" not in body
+        assert "../site/guide/fonts/" not in body
         for filename in EXPECTED_ILLUSTRATIONS:
             assert f"/publishing/assets/illustrations/{filename}" in body
+
+
+def test_render_publishing_html_rewrites_font_paths(tmp_path: Path):
+    sample_html = tmp_path / "sample.html"
+    sample_html.write_text(
+        "<style>@font-face{src:url('../site/guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');}</style>",
+        encoding="utf-8",
+    )
+    rendered = _render_publishing_html(sample_html)
+    body = rendered.body.decode("utf-8")
+    assert "../site/guide/fonts/" not in body
+    assert "/publishing/assets/fonts/fraunces-latin-400-normal.woff2" in body
 
 
 def test_publishing_illustration_serves_valid_jpeg(client: TestClient):
@@ -135,6 +150,52 @@ def test_publishing_illustration_rejects_traversal_and_unknown_files(
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize(
+    "prefix",
+    ["/publishing/assets/fonts", "/api/v1/publishing/assets/fonts"],
+)
+def test_publishing_font_serves_valid_woff2(client: TestClient, prefix: str):
+    response = client.get(f"{prefix}/fraunces-latin-400-normal.woff2")
+    assert response.status_code == 200
+    assert response.headers["content-type"].lower() == "font/woff2"
+    if prefix.startswith("/publishing/"):
+        assert "public" in response.headers["cache-control"].lower()
+        assert "max-age=86400" in response.headers["cache-control"].lower()
+    assert response.content.startswith(b"wOF2")
+    assert len(response.content) > 10_000
+
+
+def test_publishing_all_expected_fonts_served(client: TestClient):
+    assert len(EXPECTED_FONTS) == 6
+    for filename in EXPECTED_FONTS:
+        response = client.get(f"/publishing/assets/fonts/{filename}")
+        assert response.status_code == 200
+        assert response.headers["content-type"].lower() == "font/woff2"
+        assert response.content.startswith(b"wOF2")
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    ["/publishing/assets/fonts", "/api/v1/publishing/assets/fonts"],
+)
+@pytest.mark.parametrize(
+    "bad_filename",
+    [
+        "nonexistent.woff2",
+        "OFL-Fraunces.txt",
+        "..%2Fmain.py",
+        "..%2F..%2Fmain.py",
+        "../main.py",
+        "fraunces-latin-400-normal.ttf",
+    ],
+)
+def test_publishing_font_rejects_traversal_and_unknown_files(
+    client: TestClient, prefix: str, bad_filename: str
+):
+    response = client.get(f"{prefix}/{bad_filename}")
+    assert response.status_code == 404
+
+
 def test_openapi_schema_has_zero_duplicate_operation_ids_and_passes_contracts():
     app.openapi_schema = None
     with warnings.catch_warnings(record=True) as caught:
@@ -151,6 +212,8 @@ def test_openapi_schema_has_zero_duplicate_operation_ids_and_passes_contracts():
     assert "/publishing/whitepaper" in schema["paths"]
     assert "/publishing/slides" in schema["paths"]
     assert "/publishing/assets/illustrations/{filename}" in schema["paths"]
+    assert "/publishing/assets/fonts/{filename}" in schema["paths"]
+    assert "/api/v1/publishing/assets/fonts/{filename}" in schema["paths"]
 
     report = validate_openapi_schema(schema)
     assert report["status"] == "pass", report["errors"]
