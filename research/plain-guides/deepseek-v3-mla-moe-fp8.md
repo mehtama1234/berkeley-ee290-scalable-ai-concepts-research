@@ -1,4 +1,4 @@
-# Plain Guide: Shrinking History Memory and Removing Routing Penalties in DeepSeek-V3
+# Compressed History and Penalty-Free Routing Cut DeepSeek-V3 Training to 180K GPU Hours per Trillion Tokens
 
 - **Pinned Source:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
 - **Pinned Source SHA-256:** `8517f0f9081051f16c0f30c89fadd03f3347227a2a58f8096a383a8899c333b3`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Dense Math, KV-Cache Traffic, and Balance Penalties Collide at Frontier Scale
 
 How did DeepSeek-V3 cut pre-training compute to 180,000 GPU hours per trillion tokens without letting its sparse expert router collapse or degrade text quality?
 
@@ -17,7 +17,7 @@ Sparse Mixture-of-Experts (MoE) layers cut per-token math, yet they introduce a 
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Six Everyday Building Blocks Define the DeepSeek-V3 Architecture
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ Sparse Mixture-of-Experts (MoE) layers cut per-token math, yet they introduce a 
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Routing Drift and Decode Stalls to Two Hard Limits
 
 1. **Why do traditional sparse MoE models lose language quality when engineers force balanced expert routing?**
    Traditional training adds an auxiliary balance penalty directly into the model's total loss function.
@@ -41,19 +41,19 @@ Sparse Mixture-of-Experts (MoE) layers cut per-token math, yet they introduce a 
 4. **Why does long-context serving still stall even after MoE shrinks feed-forward math?**
    Standard Multi-Head Attention (MHA) stores full Key and Value vectors for every head and token. Reading that history from HBM dominates token generation time.
 5. **Why do these two issues require structural fixes rather than tuning hyperparameters?**
-   They hit two fundamental limits: `incentive_or_proxy_gap` (the auxiliary penalty distorts the training objective) and `waiting_or_movement` (moving large KV tensors from HBM stalls decode).
+   They hit two fundamental limits. First, `incentive_or_proxy_gap` arises because the balance penalty distorts word prediction. Second, `waiting_or_movement` arises because moving large KV tensors from HBM stalls decode.
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## MLA Shrinks KV Memory 56.89x While Bias-Only Balancing Cuts Error to 3e-06
 
-### Verified Mechanisms
+### Three Verified Mechanisms Remove Both Memory Traffic and Gradient Distortion
 
 - **Multi-Head Latent Attention (MLA):** Compresses each token's Key and Value tensors into a shared low-rank latent vector before storing them in GPU memory. This reduces HBM storage and memory traffic while preserving multi-head attention expressivity. In `labs/lab11_deepseek_v3_mla_moe_fp8.py`, standard MHA needs **3,904.0 KB per token** (**122.0 GiB** at 32,768 tokens). MLA shrinks this to **68.62 KB per token** (**2.145 GiB** at 32,768 tokens)—a **56.89x** compression ratio.
 - **Auxiliary-Loss-Free Load Balancing:** Removes the competing balance penalty from the training loss and balances expert loads separately via routing adjustments. In `labs/lab11_deepseek_v3_mla_moe_fp8.py`, an auxiliary penalty leaves a **0.16** residual objective error, while auxiliary-loss-free balancing reduces residual error to **3e-06**.
-- **DeepSeekMoE + Multi-Token Prediction (MTP) Budget:** Combining sparse experts, MLA, and MTP reaches **180,000 H800 GPU hours per trillion tokens** (~3.7 days on 2,048 H800s). The official DeepSeek-V3 run used **2.664M** GPU hours for pre-training, **119K** for context extension, and **5K** for post-training. Total cost was **2.788M H800 GPU hours** (~**\$5.576M** at \$2/GPU-hour). By DeepSeek-V3.2 (December 2025), post-training compute grew past **10% of pre-training cost** (up from ~0.2% in DeepSeek-V3) due to reinforcement-learning-heavy post-training.
+- **DeepSeekMoE + MTP Budget:** Combining sparse experts, MLA, and Multi-Token Prediction hits **180,000 H800 GPU hours per trillion tokens** (~3.7 days on 2,048 H800s). The official DeepSeek-V3 run used **2.664M** GPU hours for pre-training, **119K** for context extension, and **5K** for post-training. Total cost was **2.788M H800 GPU hours** (~**\$5.576M** at \$2/GPU-hour). By DeepSeek-V3.2 (December 2025), post-training compute grew past **10% of pre-training cost** (up from ~0.2% in DeepSeek-V3) due to reinforcement-learning-heavy post-training.
 
-### Engineering Tradeoff Table
+### Verified Measurements Balance Compression Ratios Against Ablation and Cost Boundaries
 
 | Mechanism | Verified Measurement | Concrete Cost or Boundary |
 | :--- | :--- | :--- |
@@ -63,7 +63,7 @@ Sparse Mixture-of-Experts (MoE) layers cut per-token math, yet they introduce a 
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Matched Routing and 32K Latency Ablations Can Falsify Both Gains
 
 Run two controlled ablations at matched model size and token count:
 
@@ -72,7 +72,7 @@ Run two controlled ablations at matched model size and token count:
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Excluded R&D Costs Gate Every Claim
 
 - **Pinned Source Path:** `research/deep-surveys/deepseek-v3-mla-moe-fp8.md`
 - **Pinned Source SHA-256:** `8517f0f9081051f16c0f30c89fadd03f3347227a2a58f8096a383a8899c333b3`

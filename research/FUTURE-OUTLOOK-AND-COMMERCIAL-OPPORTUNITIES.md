@@ -1,4 +1,4 @@
-# Next 3–5 Years (2026–2031): Engineering Outlook & Commercial Opportunities
+# Physical Bottlenecks Shift AI Value From Raw Tokens to Verified Outcomes (2026–2031)
 
 > **Governance & Evidence Boundary**
 > - `review_status: draft_awaiting_meaning_review`
@@ -9,7 +9,7 @@
 
 ---
 
-## Start Here: How to Read This Outlook (Zero Assumed Background)
+## Physical Hardware Limits Dictate Where Engineering Effort and Budget Move Next
 
 AI systems run on physical chips, memory pools, network cables, and automated checkers. Every cost and delay comes from a physical limit. When hardware speeds change unevenly, engineering bottlenecks shift from one layer to another.
 
@@ -22,13 +22,13 @@ Every concept below uses everyday words first. Short technical names appear in p
 
 ---
 
-## Part 1: Where Each Plane Is Headed Over the Next 3–5 Years (2026–2031)
+## Five-Plane Engineering Trajectory: How Physical Limits Tighten Over the Next 3–5 Years
 
 *All trajectories below are engineering projections derived from the six fundamental limits verified in `lab01`–`lab13`.*
 
-### Plane 1: Chip Math & Memory (`waiting_or_movement`)
+### 4-Bit Weights and Block-Aligned Kernels Attack the 99.7% Single-User Memory Wall
 
-**Verified Baseline Today (`lab01`, `lab09`, `lab10`):**
+**Plane 1 — Verified Baseline Today (`lab01`, `lab09`, `lab10`; limit: `waiting_or_movement`):**
 Modern graphics chips multiply numbers far faster than main memory delivers bytes. On an H100 chip, math circuits need **295.2 ops/byte** (`295.2` math steps per byte) to stay busy (`lab01`). Writing one word for one user leaves **99.7%** of math circuits idle (`0.3%` active in `lab01`). Block-by-block scratch memory math cuts main memory trips **28.6×** (`lab01`). Uneven specialist grouping still wastes **43.3%** of grouped math on zeros (`lab01`) and pads **9.86%** of routed word pieces (`lab10`).
 
 **Engineering Projection (2026–2031):**
@@ -41,9 +41,9 @@ Moving electrical bits across memory banks always costs more time and energy tha
 
 ---
 
-### Plane 2: Sparse Models & Parallelism (`boundary_constraint`, `waiting_or_movement`, `sample_support`)
+### Ultra-Sparse Experts, Compressed Chat Notes, and Serving-First Sizing Redefine Model Scale
 
-**Verified Baseline Today (`lab02`, `lab03`, `lab04`, `lab11`, `lab12`, `lab13`):**
+**Plane 2 — Verified Baseline Today (`lab02`, `lab03`, `lab04`, `lab11`, `lab12`, `lab13`; limits: `boundary_constraint`, `waiting_or_movement`, `sample_support`):**
 
 A 30-billion-weight specialist model (**Mixture-of-Experts**, or MoE) activates 3 billion weights per word (`10.0×` less math). Yet all **55.9 GiB** of weights stay in chip memory, and uneven traffic causes **2.31×** slowdowns (`lab02`). Full saved word notes (**KV Cache**) consume **240.0 GiB** per 128,000-word chat (`lab02`). Compressed saved notes (**MLA**) cut that memory **96.5%** down to **8.44 GiB** (`28.4×` smaller in `lab02`; `56.89×` smaller in `lab11`). Hybrid layer mixes cut it further to **3.05 GiB** (`lab02`).
 
@@ -60,9 +60,9 @@ Chip memory capacity is finite (`boundary_constraint`), and unique high-quality 
 
 ---
 
-### Plane 3: Checkable-Answer Training (`feedback_or_delay`, `waiting_or_movement`, `sample_support`)
+### Asynchronous Rollouts and Broad Domain Checkers Eliminate 80.2% Reasoning Idle Time
 
-**Verified Baseline Today (`lab05`):**
+**Plane 3 — Verified Baseline Today (`lab05`; limits: `feedback_or_delay`, `waiting_or_movement`, `sample_support`):**
 
 Teaching a model to reason with pass/fail tests (**RLVR**) spends **99.2%** of step wall-clock time generating practice answers (`lab05`). In lockstep training, every chip waits for the single longest 16,000-word answer, leaving chips **80.2%** idle (`lab05`). Decoupling practice workers and capping runaway lengths delivers a **3.91×** step speedup (`lab05`). Sending overly hard questions (`5%` pass rate) wastes **66.3%** of 8-try groups with zero pass/fail contrast. Selecting mid-difficulty questions (`45%` pass rate) drops zero-contrast waste to **1.0%** (`lab05`).
 
@@ -76,9 +76,9 @@ Any task without a fast, objective pass/fail checker still suffers from late or 
 
 ---
 
-### Plane 4: Split-Phase Serving (`waiting_or_movement`, `boundary_constraint`)
+### Split Read/Write Pools and Shared Cluster Caches Become the Default Serving Layout
 
-**Verified Baseline Today (`lab06`):**
+**Plane 4 — Verified Baseline Today (`lab06`; limits: `waiting_or_movement`, `boundary_constraint`):**
 
 Reading a long prompt is heavy math; writing reply words is memory-bound. Sharing one chip freezes live typing whenever a long prompt arrives, pushing slowest 1% word wait (**p99 ITL**) to **338.0 ms** (`lab06`). Splitting prompt-reading and word-writing pools cuts that tail wait **18.8×** down to **18.0 ms** (`lab06`). Moving **4.03 GB** of saved word notes takes **80.5 ms** over fast 400G links (`RDMA`), beating prompt recomputation. Over slow 10G cables, the same transfer takes **3,221.2 ms** and breaks split serving (`lab06`). Meanwhile, single-core Python routers starve **62.5%** of chip capacity, whereas multi-core non-blocking routing lifts throughput **2.43×** (`lab06`).
 
@@ -92,9 +92,9 @@ Split serving works only when transferring saved word notes takes less time than
 
 ---
 
-### Plane 5: Task Harness, Cost & Safety (`feedback_or_delay`, `information`, `incentive_or_proxy_gap`)
+### Verified-Outcome Billing, Automated Log Trimming, and External Custody Anchor Production Agents
 
-**Verified Baseline Today (`lab07`, `lab08`):**
+**Plane 5 — Verified Baseline Today (`lab07`, `lab08`; limits: `feedback_or_delay`, `information`, `incentive_or_proxy_gap`):**
 
 A 20-step tool loop with 90% per-step reliability fails **87.8%** of the time when unchecked (`12.2%` success in `lab07`). Replaying raw tool logs across 20 turns burns **325,000 prompt word pieces** (`lab07`). Adding step-level tests raises success **7.24×** to **88.0%**, and trimming logs cuts volume **6.5×** to **50,000 word pieces** (`lab07`). Combined, step checks plus log trimming cut total prompt cost per verified success **40.9×** (`lab07`).
 
@@ -111,7 +111,7 @@ A single word predictor cannot separate trusted rules from untrusted text on its
 
 ---
 
-### 3–5 Year Summary Map Across All Five Planes
+### Cross-Plane Summary: Today's Verified Bottlenecks vs. 2026–2031 Engineering Trajectories
 
 | Plane | Today's Bottleneck (Pinned Labs) | 2026–2031 Engineering Projection | Governing Physical Limit |
 | :--- | :--- | :--- | :--- |
@@ -123,9 +123,9 @@ A single word predictor cannot separate trusted rules from untrusted text on its
 
 ---
 
-## Part 2: Commercial Opportunities & Where Value Accrues
+## Commercial Opportunities Accrue Wherever Software Plugs Measurable Budget and Trust Leaks
 
-### 1. Exact Budget Leaks Buyers Pay to Fix Today
+### Four Measurable Budget Leaks Drive Enterprise AI Spend Today
 
 Enterprise engineering teams rarely run out of raw model intelligence first. They run out of budget, latency headroom, and audit trust because of four measurable leaks:
 
@@ -136,7 +136,7 @@ Enterprise engineering teams rarely run out of raw model intelligence first. The
 
 ---
 
-### 2. Where Independent Platforms Beat Cloud Hyperscalers
+### Independent Software Platforms Beat Cloud Hyperscalers Where Vendor Incentives Conflict
 
 Large cloud providers own massive chip fleets and proprietary models. Yet independent software platforms hold structural advantages in four areas where cloud incentives conflict with buyer needs:
 
@@ -147,7 +147,7 @@ Large cloud providers own massive chip fleets and proprietary models. Yet indepe
 
 ---
 
-### 3. Business Model Shift: Per-Token Billing → Per-Verified-Outcome Billing
+### Harness Engineering Cuts Solve Cost 40.9× and Drives the Shift to Per-Verified-Outcome Billing
 
 Today, AI vendors charge per million word pieces (**per-token pricing**). That pricing rewards verbose retries and bloated prompts. When a model fails and loops five times, the vendor earns five times more revenue.
 
@@ -168,7 +168,7 @@ Compare two improvements on the 20-step workflow verified in `lab07`:
 
 ---
 
-### 4. Five Concrete Commercial Product Wedges (Plus Unified Control Plane)
+### Five Commercial Product Wedges and a Unified Control Plane Map Every Plane to a Buyer
 
 Each engineering plane creates a distinct software product wedge. Every commercial thesis below names its target buyer and the exact condition that would disprove it.
 
@@ -183,7 +183,7 @@ Each engineering plane creates a distinct software product wedge. Every commerci
 
 ---
 
-## Trust Boundaries & Governance Status
+## Strict Trust Boundaries Keep Every Projection and Commercial Thesis Gated
 
 All engineering projections and commercial theses in this document remain strictly gated:
 

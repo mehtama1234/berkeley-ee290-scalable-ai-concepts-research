@@ -1,4 +1,4 @@
-# Plain Guide: Choosing Model Size, Fresh Data Mixtures, and Matrix Optimizers
+# Serving-Aware Overtraining, Fresh Data Curation, and Matrix Optimizers Govern Pre-Training Scale
 
 - **Pinned Source:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
 - **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`
@@ -7,7 +7,7 @@
 
 ---
 
-## 1. The Plain Question
+## Serving Traffic Breaks Training-Only Sizing While Finite Unique Text Limits Every Optimizer
 
 Why do AI labs train smaller models on trillions of extra word pieces (tokens) instead of following the classic training-only size rule? When does a new optimizer beat data cleaning?
 
@@ -17,7 +17,7 @@ That rule breaks in real deployments for two reasons. First, serving billions of
 
 ---
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Pre-Training Terms Anchor Scaling Budgets, Data Decay, and Matrix Updates
 
 | Everyday Phrase | Technical Name | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ That rule breaks in real deployments for two reasons. First, serving billions of
 
 ---
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Pre-Training Ceilings to Finite Unique Data Support
 
 1. **Why do frontier labs train 7B-to-30B models on 1 trillion to 15+ trillion tokens—far past the 20-tokens-per-parameter rule?**
    Serving billions of queries or running multiple test-time attempts (`pass@k`) makes inference compute scale linearly with parameter count $N$.
@@ -46,15 +46,15 @@ That rule breaks in real deployments for two reasons. First, serving billions of
 
 ---
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Lifecycle Sizing Saves 2.16x Compute While Matrix Optimizers Cut Ill-Conditioned Loss 18x
 
-### Verified Mechanisms
+### Three Verified Levers Align Model Size, Data Freshness, and Matrix Geometry
 
 - **Inference-Aware & $T^2$ Scaling:** $T^2$ Scaling Laws (April 2026) tested over 100 models across 12 compute levels. When test-time compute is counted, Chinchilla checkpoints scale non-monotonically. Smaller overtrained models improve monotonically across all 8 tested tasks. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, training-only optimal size is **10.0B** parameters ($D/N = 69.9$). At 20 trillion serving tokens, lifecycle-optimal size drops to **3.0B** parameters ($D/N = 1560.2$), saving **2.16x** total compute. In `labs/lab12_beyond_chinchilla_t2_scaling.py`, inference takes **32.26%** of total compute for a 70B Chinchilla model. For an 8B model trained on 15T tokens, inference takes only **4.26%**. That yields a **1.15x** lifecycle compute advantage at nearly matched proxy loss (**1.9366** vs **1.9485**).
 - **Data Curation, Deduplication & Annealing:** Frontier pipelines mix web text, code, papers, books, and math. They remove duplicates, add synthetic math and textbooks (e.g., NeMo Curator), and finish with high-quality annealing and cooldown schedules. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, running 8 epochs over 1T unique tokens yields only **6.59T** effective tokens (**0.82** repetition efficiency).
-- **Matrix-Aware Optimizers (Muon & MARS-M):** Standard AdamW ignores 2D matrix geometry. Muon equalizes singular values of 2D gradients via Newton-Schulz iterations; MARS-M combines gradient variance reduction with Muon preconditioning. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, orthogonalized matrix updates reach **0.0083** loss on an ill-conditioned 2D problem versus **0.1492** for scalar Adam-style updates. In `labs/lab13_mars_muon_optimizers.py`, MARS-M reaches **0.5361** loss versus **0.5494** for noisy SGD (**1.02x** ratio). Also, `arXiv:2605.06654` (May 2026) finds full fine-tuning forgets less when it uses the same optimizer family used in pre-training.
+- **Matrix-Aware Optimizers (Muon & MARS-M):** Standard AdamW ignores 2D matrix geometry. Muon equalizes singular values of 2D gradients via Newton-Schulz iterations; MARS-M combines gradient variance reduction with Muon preconditioning. In `labs/lab04_pretraining_data_scaling_and_matrix_optimizers.py`, matrix updates reach **0.0083** loss on a tough 2D problem versus **0.1492** for scalar Adam. In `labs/lab13_mars_muon_optimizers.py`, MARS-M reaches **0.5361** loss versus **0.5494** for noisy SGD (**1.02x** ratio). Also, `arXiv:2605.06654` (May 2026) finds full fine-tuning forgets less when it uses the same optimizer family used in pre-training.
 
-### Engineering Tradeoff Table
+### Every Pre-Training Lever Trades Upfront Compute or Pipeline Cost Against Serving and Quality Gains
 
 | Design Choice | Verified Measurement | Concrete Cost or Failure Mode |
 | :--- | :--- | :--- |
@@ -64,7 +64,7 @@ That rule breaks in real deployments for two reasons. First, serving billions of
 
 ---
 
-## 5. What Would Disprove This (Falsification Test)
+## Rare Queries or Infinite Unique Streams Falsify Overtraining and Repetition-Decay Claims
 
 Run two controlled tests:
 
@@ -73,7 +73,7 @@ Run two controlled tests:
 
 ---
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Three Offline Labs Gate Every Pre-Training Claim
 
 - **Pinned Source Path:** `research/deep-surveys/pretraining-data-scaling-and-matrix-optimizers.md`
 - **Pinned Source SHA-256:** `4d3ffa9f7443367c8799388b20b8b77d8d266a79ce5c1d48ba1b84113035e52a`

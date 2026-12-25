@@ -1,6 +1,6 @@
-# Scalable AI: SOTA Research, Startup Landscape & Patent White Space
+# Where AI Infrastructure Crowds — and Where Value Opens
 
-**14-Slide Conference, Investor & Enterprise Ecosystem Deck (Plain-English Companion)**
+**14-Slide Ecosystem, Startup Landscape & Patent White-Space Briefing (Plain-English Companion)**
 
 - **Repository:** `mehtama1234/berkeley-ee290-scalable-ai-concepts-research`
 - **Interactive Deck:** `slides/ecosystem-landscape-deck.html`
@@ -8,13 +8,11 @@
 - **claims_allowed:** `false`
 - **production_authorized:** `false`
 
-> **Zero Assumed Background:** Every technical term is explained in everyday English first. Press **W** in `slides/ecosystem-landscape-deck.html` to open the 14-term Word Key on any slide.
+> **Zero Assumed Background:** Every technical term is explained in everyday English first. Press **W** in `slides/ecosystem-landscape-deck.html` to open the Plain-English Word Key on any slide.
 
 ---
 
-## Slide 01 — Title & Scope
-
-**Title:** Scalable AI: SOTA Research, Startup Landscape & Patent White Space
+## Where AI Infrastructure Crowds — and Where Value Opens
 
 **Core Message:**
 - AI infrastructure splits into five linked engineering layers called planes.
@@ -22,24 +20,22 @@
 - Patent filings cluster heavily around single-chip hardware and isolated model tricks.
 - AetherStack bridges all five planes with neutral routing, checks, safety, and audit custody.
 
-**Deck Scope at a Glance:**
-- **5** Linked Infrastructure Planes (Silicon to Safety)
-- **25+** Verified Startups & Open Systems Mapped
-- **13** Verified Patent Filings Mapped (4 Granted, 9 Pending)
-- **13** Deterministic Zero-GPU Labs (`python3 labs/run_all_labs.py`)
+**Briefing Scope at a Glance:**
+- **Five** Linked Infrastructure Planes (Silicon to Safety).
+- **25+** Verified Startups & Open Systems Mapped.
+- **13** Verified Patent Filings Mapped (4 Granted, 9 Pending).
+- **Deterministic Zero-GPU Labs:** `python3 labs/run_all_labs.py`.
 
 **Visual:** `../research/assets/illustrations/ecosystem_startup_landscape_25d.jpg` (`object-fit: contain`).
 
-**Governance Gate:** `claims_allowed: false` · `production_authorized: false`. Press **W** for the 14-term Word Key.
+**Governance Gate:** `claims_allowed: false` · `production_authorized: false`. Press **W** for the Plain-English Word Key.
 
 **Speaker Notes:**
-Welcome to our 14-slide ecosystem and patent landscape briefing. We map where scalable AI research is heading over the next five years. We then inspect over twenty-five verified startups and open systems across all five infrastructure planes. Next, we separate crowded single-layer patent filings from open cross-plane white space. Finally, we show how AetherStack pairs verified offline math with a neutral enterprise control plane. Both `claims_allowed: false` and `production_authorized: false` stay explicit throughout this deck. Press W at any time to check any technical term in plain English.
+Welcome to our ecosystem and patent white-space briefing. We map where scalable AI research is heading over the next five years. We then inspect over twenty-five verified startups and open systems across all five infrastructure planes. Next, we separate crowded single-layer patent filings from open cross-plane white space. Finally, we show how AetherStack pairs verified offline math with a neutral enterprise control plane. Both `claims_allowed: false` and `production_authorized: false` stay explicit throughout this deck. Press W at any time to check any technical term in plain English.
 
 ---
 
-## Slide 02 — Where the Field Is Headed (2026–2031)
-
-**Title:** Five Physical Shifts Driving the Next Five Years
+## Five Physical Shifts Reshaping AI Through 2031
 
 **Visual:** `../research/assets/illustrations/future_frontier_2031_25d.jpg` (`object-fit: contain`).
 
@@ -58,9 +54,7 @@ Over the next five years, AI engineering shifts from raw model size to system ph
 
 ---
 
-## Slide 03 — The 5-Plane Startup Market Map
-
-**Title:** 25+ Verified Startups & Open Systems Across All Five Planes
+## Single-Layer Startups Crowd Five Isolated Markets — Leaving Cross-Layer Waste Untouched
 
 **Five-Plane Ecosystem Map (Inline SVG Market Board):**
 - **Plane 1 — Silicon & Compilers:** Cerebras, Groq, SambaNova, Etched, d-Matrix, Modular.
@@ -77,31 +71,27 @@ This market map organizes over twenty-five verified startups and open systems in
 
 ---
 
-## Slide 04 — Plane 1 Startups (AI Silicon & Compilers)
+## Custom Silicon Cuts Word Compute Time — Yet Leaves Agent Retry Waste Untouched
 
-**Title:** Attacking the Chip Memory Wall
-
-**Startup Breakdown (Problem → UVP → Gap):**
+**Plane 1 Startup Breakdown (Bottleneck → Core Advantage → Where It Stops):**
 - **Cerebras:** Solves off-chip memory bottlenecks with wafer-scale SRAM; lacks cross-vendor cloud routing.
-- **Groq:** Delivers deterministic low-latency tokens via on-chip SRAM; requires many racks for huge models.
+- **Groq:** Delivers deterministic low-latency words via on-chip SRAM; requires many racks for huge models.
 - **SambaNova:** Targets dataflow execution across large memory pools; tied to proprietary hardware stacks.
 - **Etched:** Hardwires transformer math onto fixed ASICs for peak speed; cannot adapt to non-transformer shifts.
 - **d-Matrix:** Uses in-memory digital compute chiplets for inference; still early in enterprise multi-cloud adoption.
 - **Modular:** Unifies hardware compilation with MAX and Mojo; focuses on kernels rather than agent budgets.
 
 **Cross-Plane Limit:**
-- Faster chips cut per-word compute time, yet cannot stop 40.9x agent retry loops or 338 ms queue stalls.
+- Faster chips cut per-word compute time, yet cannot stop 40.9× agent retry loops or 338 ms queue stalls.
 
 **Speaker Notes:**
 Plane 1 startups attack the hardest physical wall in AI: slow memory wires feeding fast math units. Cerebras and Groq keep weights inside fast on-chip memory to stream replies quickly. SambaNova and d-Matrix rethink chip memory layouts for inference workloads. Etched burns transformer math directly into fixed silicon for raw speed. Modular builds a unified compiler layer to reduce lock-in to one GPU vendor. Yet faster chips alone do not check multi-step agent accuracy or enforce tenant audit rules.
 
 ---
 
-## Slide 05 — Planes 2 & 4 Startups (Serving, Compression & Routing)
+## Serving Engines Cut Pauses but Still Bill Raw Words
 
-**Title:** Compressing History and Splitting Read/Write Pools
-
-**Startup & Open-System Breakdown (Problem → UVP → Gap):**
+**Planes 2 & 4 Startup Breakdown (Problem → Value → Gap):**
 - **vLLM & SGLang:** Cut wasted GPU memory with paged and prefix-shared caches; require custom enterprise control layers.
 - **NVIDIA Dynamo/NIXL, Mooncake, Splitwise, llm-d:** Split prompt reading from reply writing over RDMA; focus on serving speed only.
 - **Fireworks AI, Together AI, DeepInfra:** Host fast quantized models at low word prices; still bill for failed retries.
@@ -109,18 +99,16 @@ Plane 1 startups attack the hardest physical wall in AI: slow memory wires feedi
 - **OpenRouter:** Routes requests across many model APIs; lacks deep step checks and database-enforced tenant custody.
 
 **Cross-Plane Limit:**
-- Serving stacks cut per-token latency, yet raw token billing still grows when unchecked agents loop.
+- Serving stacks cut per-word latency, yet raw word billing still grows when unchecked agents loop.
 
 **Speaker Notes:**
-Planes 2 and 4 are where inference speed wars happen today. Open engines like vLLM and SGLang cut memory waste by sharing saved prompt prefixes. Newer systems like NVIDIA Dynamo, Moonshot Mooncake, Microsoft Splitwise, and llm-d split prompt reading from reply writing. Cloud hosts like Fireworks, Together, Baseten, Modal, fal, and DeepInfra make fast endpoints easy to call. OpenRouter aggregates many model providers behind one API key. However, all of these layers still meter raw tokens rather than verified finished tasks.
+Planes 2 and 4 are where inference speed wars happen today. Open engines like vLLM and SGLang cut memory waste by sharing saved prompt prefixes. Newer systems like NVIDIA Dynamo, Moonshot Mooncake, Microsoft Splitwise, and llm-d split prompt reading from reply writing. Cloud hosts like Fireworks, Together, Baseten, Modal, fal, and DeepInfra make fast endpoints easy to call. OpenRouter aggregates many model providers behind one API key. However, all of these layers still meter raw words rather than verified finished tasks.
 
 ---
 
-## Slide 06 — Planes 3 & 5 Startups (Verifiers, Coding Agents & Safety)
+## Agent and Safety Tools Sit Blind to GPU Queues, Retries, and Real Cost
 
-**Title:** Checking Answers, Running Loops, and Blocking Attacks
-
-**Startup Breakdown (Problem → UVP → Gap):**
+**Planes 3 & 5 Startup Breakdown (Problem → Value → Gap):**
 - **Cursor, Cognition/Devin, Claude Code, Codex:** Automate multi-step software tasks; rely on upstream APIs without GPU pool control.
 - **Scale AI & Prime Intellect:** Supply human evaluations and distributed RL training; do not run live enterprise serving routers.
 - **Braintrust & Langfuse:** Track traces, prompts, and eval scores; observe failures rather than cutting serving latency.
@@ -135,37 +123,33 @@ Planes 3 and 5 focus on task quality, coding workflows, and attack defense. Codi
 
 ---
 
-## Slide 07 — 2×2 Competitive Positioning Quadrant
-
-**Title:** Where Incumbents Cluster vs. the Open Cross-Plane White Space
+## Every Incumbent Clusters in a Single-Layer Corner
 
 **Quadrant Axes (Inline SVG Scatter Plot):**
 - **Horizontal Axis:** Single-Layer Speed (Left) → Cross-Plane Verified Cost (Right).
-- **Vertical Axis:** Raw Token Billing (Bottom) → Tenant-Audited Outcome Control (Top).
+- **Vertical Axis:** Raw Word Billing (Bottom) → Tenant-Audited Outcome Control (Top).
 
 **Four Market Quadrants:**
-- **Bottom-Left (Silicon & Fast APIs):** Cerebras, Groq, Etched, Fireworks AI, Together AI, DeepInfra, OpenRouter.
-- **Bottom-Right (Serving & Split-Pool Engines):** vLLM, SGLang, NVIDIA Dynamo/NIXL, Mooncake, Splitwise, Baseten, Modal.
-- **Top-Left (Eval, Gateways & Safety Point Tools):** Braintrust, Langfuse, Portkey, Lakera, Guardrails AI, Patronus AI.
-- **Top-Right (Open Cross-Plane White Space):** AetherStack unifies split-pool routing, step verification, safety, and tenant audit custody.
+- **Bottom-Left Crowds Around Raw Word Speed:** Cerebras, Groq, Etched, Fireworks AI, Together AI, DeepInfra, OpenRouter.
+- **Bottom-Right Fixes GPU Queues Without Checking Outcomes:** vLLM, SGLang, NVIDIA Dynamo/NIXL, Mooncake, Splitwise, Baseten, Modal.
+- **Top-Left Audits Prompts Without Controlling Serving Cost:** Braintrust, Langfuse, Portkey, Lakera, Guardrails AI, Patronus AI.
+- **Top-Right Unifies Verified Cost and Tenant Custody:** AetherStack unifies split-pool routing, step verification, safety, and tenant audit custody.
 
 **Speaker Notes:**
-This two-by-two map shows why the market feels crowded yet still leaves one high-value corner open. Most silicon and API startups cluster in the bottom-left, competing on raw speed per token. Serving engines move right by fixing GPU memory and queue physics, yet still meter raw tokens. Eval and safety startups move up toward auditability, yet stay disconnected from serving costs. The top-right quadrant combines cross-plane verified cost with tenant-audited outcome control. That open corner is where AetherStack builds.
+This two-by-two map shows why the market feels crowded yet still leaves one high-value corner open. Most silicon and API startups cluster in the bottom-left, competing on raw speed per word. Serving engines move right by fixing GPU memory and queue physics, yet still meter raw words. Eval and safety startups move up toward auditability, yet stay disconnected from serving costs. The top-right quadrant combines cross-plane verified cost with tenant-audited outcome control. That open corner is where AetherStack builds.
 
 ---
 
-## Slide 08 — Patent Density vs. Open White Space
-
-**Title:** Crowded Single-Layer Filings vs. Open Cross-Plane Territory
+## Patents Crowd Single Layers While Cross-Plane Control Stays Open
 
 **Visual:** `../research/assets/illustrations/patent_whitespace_radar_25d.jpg` (`object-fit: contain`).
 
-**Where Filings Cluster Heavily (Crowded Zones):**
+**Crowded Patent Zones: Silicon Wires, Cache Paging, and Point Filters:**
 - **Plane 1 Silicon:** Dense claims on chip interconnects, systolic arrays, and custom memory fabrics.
 - **Plane 2 & 4 Single-Node Serving:** Active filings on KV cache paging, quantization formats, and batch schedulers.
 - **Plane 5 Isolated Filters:** Growing filings on standalone prompt classifiers and single-model refusal triggers.
 
-**Where Open White Space Remains:**
+**Open Patent White Space: Cross-Plane Routing and Tenant Custody:**
 - **Cross-Plane Verification Routing:** Coupling step-check pass rates directly to GPU pool routing and retry budgets.
 - **Vendor-Neutral Custody Chains:** Binding multi-vendor model calls to tenant-isolated RLS rows and WORM/KMS proofs.
 
@@ -176,9 +160,7 @@ Patent activity mirrors the startup map closely. Large chipmakers and hyperscale
 
 ---
 
-## Slide 09 — Verified Patent Map Across All Five Planes
-
-**Title:** Granted Patents vs. Pending Applications (Technical Prior-Art Map)
+## Granted Patents Lock Down Chip and Cache Tricks — Not Cross-Layer Control
 
 **Patent Density Heat-Bar (Inline SVG):**
 - **Plane 1 (Silicon & Compilers):** Very High Density
@@ -212,30 +194,26 @@ This slide separates four verified granted patents from nine pending patent appl
 
 ---
 
-## Slide 10 — Five Open White-Space Opportunities
-
-**Title:** High-Value Gaps Where No Incumbent Owns the Full Loop
+## Five Cross-Plane Gaps No Single Vendor Owns
 
 **Five Cross-Plane Opportunity Wedges (Inline SVG Board):**
-1. **Verified-Outcome Routing (Planes 2 + 4 + 5):** Route tasks by cost per passing check instead of raw token price.
+1. **Verified-Outcome Routing (Planes 2 + 4 + 5):** Route tasks by cost per passing check instead of raw word price.
 2. **Hardware-Neutral Split Pools (Planes 1 + 4):** Schedule prompt reads and reply writes across mixed GPU and ASIC fleets.
 3. **Step-Checked History Compaction (Planes 3 + 5):** Shrink 325,000 raw log words down to 50,000 verified facts mid-run.
 4. **Model-Independent Tool Guardrails (Plane 5):** Inspect prompts, tool calls, and replies outside any model vendor.
 5. **Tenant-Audited Custody Ledger (Planes 4 + 5):** Pair Postgres 16 RLS with append-only WORM logs and external KMS keys.
 
 **Why Incumbents Miss These Wedges:**
-- Model labs profit from raw token volume, while point tools cannot control serving pools or tenant databases.
+- Model labs profit from raw word volume, while point tools cannot control serving pools or tenant databases.
 
 **Speaker Notes:**
 Five concrete white-space opportunities sit directly across plane boundaries. First, routing by verified task cost rather than raw word price. Second, coordinating split read and write pools across mixed chips without hardware lock-in. Third, compacting bulky agent logs automatically whenever a step check passes. Fourth, running layered tool and output guardrails outside the model vendor. Fifth, binding every routed decision to row-isolated tenant databases and append-only audit logs. No single-plane incumbent owns all five wedges together.
 
 ---
 
-## Slide 11 — Why Single-Layer Optimization Fails (Verified Offline Proof)
+## Why Fixing Only One Layer Leaves Most Cost Behind
 
-**Title:** Six Measured Ratios From `python3 labs/run_all_labs.py`
-
-**Verified Offline Lab Multi-Bar Chart (Inline SVG):**
+**Six Measured Ratios From `python3 labs/run_all_labs.py` (Inline SVG):**
 - **28.6×** HBM memory read cut via tiled attention (`lab01`)
 - **96.5%** KV cache memory cut via compressed history (`240.0 GiB → 8.44 GiB`, `lab02`)
 - **3.91×** RLVR training step speedup via capped async rollouts (`lab05`)
@@ -243,7 +221,7 @@ Five concrete white-space opportunities sit directly across plane boundaries. Fi
 - **40.9×** Cost per verified solve cut via step checks + compaction (`lab07`)
 - **20.6×** Hosted safety bypass cut via layered guardrails (`37.5% → 1.8%`, `lab08`)
 
-**Proof Takeaway:**
+**Faster Chips Cannot Stop 40.9× Agent Retry Loops:**
 - Optimizing only Plane 1 leaves a 40.9× agent retry leak and an 18.8× serving stall untouched.
 - Anyone can reproduce all six ratios on a standard laptop in seconds with zero GPUs.
 
@@ -252,13 +230,11 @@ Why does cross-plane control beat single-layer tuning? Our offline labs prove th
 
 ---
 
-## Slide 12 — AetherStack's Unique Value Proposition
-
-**Title:** Neutral Cross-Plane Control Plane Above Any Chip or Model
+## One Neutral Control Plane Above Any Chip or Model
 
 **Layered Bridge Architecture (Inline SVG):**
 - **Enterprise Buyers & Coding Agents:** Send multi-step tasks with explicit cost, latency, and safety budgets.
-- **AetherStack Control Plane (4 Reference Services):**
+- **AetherStack Control Plane Services:**
   - `app/backend/` — FastAPI policy, tenant budgets, approvals, and SHA-256 evidence records.
   - `services/router-go/` — Multicore Go router splitting prompt-read pools from reply-write pools.
   - `services/orchestrator/` — Step-checked agent loops with history compaction and bounded retries.
@@ -271,12 +247,10 @@ AetherStack turns those five white-space wedges into one clean control plane. It
 
 ---
 
-## Slide 13 — Enterprise & Investor Diligence Q&A
-
-**Title:** Four Hard Questions With Direct Evidence-Backed Answers
+## Four Hard Objections Buyers Raise — and Direct Evidence That Answers Them
 
 1. **Will frontier model labs absorb this control plane?**
-   - Model labs sell their own tokens and face a direct conflict routing traffic to rival models.
+   - Model labs sell their own words and face a direct conflict routing traffic to rival models.
    - Enterprises need a neutral broker that switches models and chips without rewriting policies.
 2. **Why not just buy faster silicon or cheaper APIs?**
    - Faster chips speed single words, yet `lab07` proves unchecked 20-step agents still waste 40.9× on retries.
@@ -284,26 +258,24 @@ AetherStack turns those five white-space wedges into one clean control plane. It
 3. **How do you handle patent risk from hyperscalers?**
    - Crowded filings target single-chip interconnects and single-node cache tricks.
    - AetherStack focuses on open cross-plane orchestration, subject to formal patent counsel review before commercial launch.
-4. **What is built today versus what needs partners?**
-   - Four reference services, 33 K8s manifests, 13 Zero-GPU labs, and 12 SHA-256 guides run locally today.
+4. **What works today versus what needs a live pilot?**
+   - Reference services, Kubernetes manifests, Zero-GPU labs, and SHA-256 guides run locally today.
    - Live cluster benchmarks, customer workloads, and independent security audits remain external partner gates.
 
 **Speaker Notes:**
-Investors and enterprise buyers always ask four direct questions. First, why will model labs not own this layer? Because single vendors do not want neutral routing to cheaper rivals. Second, why not buy faster chips? Because lab07 proves unchecked retries waste 40.9 times more than raw token savings. Third, what about patent risk? We map crowded single-layer filings clearly and require formal counsel review before commercial release. Fourth, what is real today? You can run our four services and thirteen labs locally right now.
+Investors and enterprise buyers always ask four direct questions. First, why will model labs not own this layer? Because single vendors do not want neutral routing to cheaper rivals. Second, why not buy faster chips? Because lab07 proves unchecked retries waste 40.9 times more than raw word savings. Third, what about patent risk? We map crowded single-layer filings clearly and require formal counsel review before commercial release. Fourth, what is real today? You can run our four services and thirteen labs locally right now.
 
 ---
 
-## Slide 14 — Honest Milestones & Partner Call to Action
+## What Works Today — and What a Live Pilot Proves Next
 
-**Title:** Built in Repo Today vs. External Partner Cutover Gates
+**Verified Locally Today (Pre-Release Gates Locked):**
+- Reference services: `app/backend/`, `services/router-go/`, `services/orchestrator/`, `services/guardrails/`.
+- Kubernetes deployment templates (`deploy/k8s/`) + Postgres 16 RLS (`deploy/db/`).
+- Deterministic Zero-GPU labs (`python3 labs/run_all_labs.py`).
+- SHA-256 pinned plain guides and interactive visual decks (`slides/`).
 
-**Built & Verified in Repository Today:**
-- **4** Reference Services (`app/backend/`, `services/router-go/`, `services/orchestrator/`, `services/guardrails/`)
-- **33** Kubernetes Resource Manifests (`deploy/k8s/`) + Postgres 16 RLS (`deploy/db/`)
-- **13** Passing Zero-GPU Labs (`python3 labs/run_all_labs.py`)
-- **12** SHA-256 Pinned Plain Guides + 3 Visual Decks (`slides/`)
-
-**External Partner Cutover Gates (Required Before Release):**
+**External Partner Milestones Required Before Cutover:**
 1. **Design Partner Workloads:** Run real multi-step enterprise workflows with measured cost-per-solve baselines.
 2. **Live Cluster Telemetry:** Validate RDMA split-pool latency on real customer GPU clusters.
 3. **Independent Security & Patent Review:** Complete third-party pen testing and formal freedom-to-operate counsel review.

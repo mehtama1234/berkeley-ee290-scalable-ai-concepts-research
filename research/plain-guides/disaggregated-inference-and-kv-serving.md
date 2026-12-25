@@ -1,4 +1,4 @@
-# Plain Guide 10: Splitting Prompt Reading from Reply Writing (Disaggregated Serving & KV Cache)
+# Splitting Prompt Reading From Reply Writing Cuts Tail Typing Pauses 18.8x Over 400G Links
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
 - **Pinned Source SHA-256:** `f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6`
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. The Plain Question
+## Sharing One Chip Between Prompt Bursts and Live Replies Freezes Every Active Stream
 
 Why does one user pasting a long document freeze live replies for everyone else on the same AI server?
 
@@ -16,7 +16,7 @@ Answering a user request has two opposite hardware phases. First, the chip reads
 
 When both jobs share the same graphics chips, every new long prompt interrupts active reply streams. Every streaming user stalls while the chip finishes reading that long prompt. Meanwhile, even fast graphics chips can sit starved if a single-core host CPU router falls behind.
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Serving Terms Anchor Prefill, Decode, and Network Transfers
 
 | Everyday Words | Technical Term | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -28,7 +28,7 @@ When both jobs share the same graphics chips, every new long prompt interrupts a
 | Separate read and write pools | Disaggregated serving | Running prompt reading on dedicated prefill chips and reply writing on dedicated decode chips, linked by fast cables. |
 | Direct chip-to-chip network | Remote Direct Memory Access (RDMA) | High-speed network transfer (such as 400 Gbps) that copies saved word notes between servers without host CPU stalls. |
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Tail Typing Spikes and GPU Starvation to Waiting and Movement
 
 1. **Why do active streaming users see sudden pauses when a long prompt arrives?**
    Because colocated serving runs prompt reading (prefill) and reply writing (decode) on the same graphics chips, so long prefill bursts preempt decode steps.
@@ -41,7 +41,7 @@ When both jobs share the same graphics chips, every new long prompt interrupts a
 5. **Why is this a physical wall? (Fundamental Limit: `waiting_or_movement`)**
    Colocated decode waits behind prefill bursts, and slow cables stall disaggregated KV transfers. Fast GPUs also sit idle whenever a single-core host CPU router bottlenecks scheduling.
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## 400G RDMA Pools Drop Tail Wait to 18.0 ms While Multi-Core Routing Lifts Throughput 2.43x
 
 Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving.md` and `labs/lab06_disaggregated_inference_and_kv_serving.py` quantifies four serving mechanisms:
 
@@ -57,17 +57,17 @@ Pinned evidence in `research/deep-surveys/disaggregated-inference-and-kv-serving
 | Disaggregated over 10G Ethernet | **3,221.2 ms** KV transfer for 4.03 GB KV cache (`lab06`). | Slower than recomputing prefill (320 ms); fails breakeven test. |
 | Single-core Python GIL router | **150.00 req/s** (`sglang#21061`); **62.5%** GPU starvation (`lab06`). | Host CPU control plane blocks GPUs; multi-core routing yields **2.43x** throughput. |
 
-## 5. What Would Disprove This (Falsification Test)
+## Tiny Prompts or Slow 10G Cables Falsify Split-Pool Serving Gains
 
 Disaggregation fails under two direct physical tests:
 
 1. **Tiny prompts:** Suppose every prompt has 64 word pieces or fewer, so prefill finishes in under a millisecond. Splitting pools then adds network delay without cutting user wait time.
 2. **Slow cluster cables:** Suppose cross-node KV transfer runs over slow Ethernet and takes longer than recomputing prefill locally. Disaggregation then increases latency instead of cutting it.
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Fixed-Link Models Gate Every Serving Claim
 
 - **Pinned Source:** `research/deep-surveys/disaggregated-inference-and-kv-serving.md`
 - **Pinned Source SHA-256:** `f1d559bb632b6f1dc686794fdc24d5ba59373349edc0b52ff9da35e14d8a8ea6`
 - **Verification Lab:** `labs/lab06_disaggregated_inference_and_kv_serving.py`
 - **What the source does not prove:** `lab06` uses fixed bandwidth and latency inputs rather than a live cluster trace. The `sglang#21061` numbers reflect one March 2026 stress test.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false` remain false until human review and external SLA tests complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review and external SLA tests complete.

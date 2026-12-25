@@ -179,27 +179,28 @@
     .hero {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 4px solid var(--rust);
       border-radius: var(--radius);
-      padding: 36px 36px 28px;
+      padding: 38px 38px 30px;
       box-shadow: var(--shadow);
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
     .kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.09em;
       color: var(--rust);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(2rem, 3.8vw, 2.95rem);
-      line-height: 1.14;
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      line-height: 1.15;
       letter-spacing: -0.02em;
       margin: 0 0 14px;
       color: var(--ink);
@@ -207,11 +208,11 @@
     .subtitle {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 1.14rem;
-      line-height: 1.55;
+      font-size: 1.12rem;
+      line-height: 1.56;
       color: var(--ink-muted);
       max-width: 68ch;
-      margin: 0 0 22px;
+      margin: 0 0 24px;
     }
     .meta-strip {
       display: grid;
@@ -239,7 +240,7 @@
       border: 1px solid var(--roast);
       border-left: 4px solid var(--roast);
       border-radius: 8px;
-      padding: 12px 16px;
+      padding: 13px 18px;
       font-size: 0.88rem;
       color: var(--ink);
       overflow-wrap: anywhere;
@@ -257,9 +258,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 32px 34px;
+      padding: 34px 36px;
       box-shadow: var(--shadow);
-      margin-bottom: 28px;
+      margin-bottom: 30px;
       overflow-wrap: anywhere;
     }
     .plane-header {
@@ -269,55 +270,60 @@
       gap: 16px;
       flex-wrap: wrap;
       border-bottom: 1.5px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
     }
     .plane-eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--espresso);
-      margin-bottom: 6px;
+      color: var(--rust);
+      margin-bottom: 7px;
     }
     h2 {
       font-family: var(--font-serif);
-      font-size: clamp(1.5rem, 2.5vw, 2rem);
-      line-height: 1.2;
+      font-size: clamp(1.42rem, 2.35vw, 1.88rem);
+      line-height: 1.22;
+      letter-spacing: -0.015em;
       margin: 0;
       color: var(--ink);
     }
     h3 {
       font-family: var(--font-serif);
-      font-size: 1.26rem;
-      margin: 26px 0 10px;
+      font-size: 1.22rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin: 28px 0 12px;
       color: var(--ink);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
+      padding-bottom: 7px;
     }
     .h3-sub {
-      font-family: var(--font-sans);
-      font-size: 0.84rem;
-      font-weight: 500;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
       color: var(--ink-muted);
-      margin-left: 6px;
+      margin-left: 8px;
+      vertical-align: middle;
     }
     h4 {
       font-family: var(--font-sans);
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.045em;
       color: var(--espresso);
-      margin: 20px 0 8px;
+      margin: 22px 0 9px;
     }
-    p { margin: 0 0 12px; }
-    ul { margin: 0 0 14px; padding-left: 20px; }
-    li { margin-bottom: 6px; }
+    p { margin: 0 0 13px; }
+    ul { margin: 0 0 15px; padding-left: 20px; }
+    li { margin-bottom: 7px; }
     code {
       font-family: var(--font-mono);
       font-size: 0.86em;
@@ -728,7 +734,7 @@
         <polyline points="2 17 12 22 22 17"></polyline>
       </svg>
       <span>Signal-Desk Whitepaper</span>
-      <span class="brand-tag">EE290 First-Principles</span>
+      <span class="brand-tag">First-Principles Engineering</span>
     </a>
     <div class="topbar-actions">
       <button class="btn" type="button" onclick="window.print()" aria-label="Print or export PDF">
@@ -758,23 +764,23 @@
     <aside class="toc" aria-label="Table of Contents">
       <div class="toc-title">Whitepaper Map</div>
       <ul>
-        <li><a href="#synthesis">Executive Summary</a></li>
-        <li><a href="#word-key">Before You Read: Word Key</a></li>
-        <li><a href="#start-here">Start Here: No Background Needed</a></li>
-        <li><a class="toc-sub" href="#glossary">Plain Words → Engineering Terms</a></li>
-        <li><a href="#plane1">Plane 1: Chip Memory &amp; Blocks</a></li>
-        <li><a href="#plane2">Plane 2: Notes, Splitting &amp; Cost</a></li>
-        <li><a class="toc-sub" href="#plane2a">2A. Saved Notes &amp; Specialists</a></li>
-        <li><a class="toc-sub" href="#plane2b">2B. Multi-Chip Splitting &amp; Cables</a></li>
-        <li><a class="toc-sub" href="#plane2c">2C. Lifetime Cost &amp; Updates</a></li>
-        <li><a href="#plane3">Plane 3: Reasoning Without Waiting</a></li>
-        <li><a href="#plane4">Plane 4: Split Serving &amp; Routing</a></li>
-        <li><a href="#plane5">Plane 5: Checked Loops &amp; Safety</a></li>
-        <li><a class="toc-sub" href="#plane5a">5A. Step Checks &amp; Log Trimming</a></li>
-        <li><a class="toc-sub" href="#plane5b">5B. Layered Safety &amp; Records</a></li>
-        <li><a href="#hype-board">Claims vs. First Principles</a></li>
-        <li><a href="#future-outlook">Ch. 7: Next 3–5 Years &amp; Commercial</a></li>
-        <li><a href="#governance">Trust Boundaries &amp; Gates</a></li>
+        <li><a href="#synthesis">One Physical Imbalance Drives All Five Planes</a></li>
+        <li><a href="#word-key">14 Core Terms in One Plain Sentence</a></li>
+        <li><a href="#start-here">Five Physical Facts Behind Every Slowdown</a></li>
+        <li><a class="toc-sub" href="#glossary">Plain Mechanisms → Engineering Terms</a></li>
+        <li><a href="#plane1">Chips Wait on Memory, Not Math</a></li>
+        <li><a href="#plane2">Long Chats Exhaust Memory First</a></li>
+        <li><a class="toc-sub" href="#plane2a">Shrinking 240 GiB Chat Notes</a></li>
+        <li><a class="toc-sub" href="#plane2b">Wire-Matched Multi-Chip Splits</a></li>
+        <li><a class="toc-sub" href="#plane2c">Smaller Models &amp; 4-Bit Lifetime Cost</a></li>
+        <li><a href="#plane3">Lockstep Reasoning Leaves 80% Idle</a></li>
+        <li><a href="#plane4">Split Serving Cuts Pauses 18.8×</a></li>
+        <li><a href="#plane5">Step Checks &amp; Safety Cap 40.9× Waste</a></li>
+        <li><a class="toc-sub" href="#plane5a">Step Checks &amp; Log Trimming</a></li>
+        <li><a class="toc-sub" href="#plane5b">Four-Layer Safety &amp; Custody</a></li>
+        <li><a href="#hype-board">Seven Industry Claims vs. Math</a></li>
+        <li><a href="#future-outlook">Bottlenecks &amp; Value Through 2031</a></li>
+        <li><a href="#governance">Offline Math vs. Live Sign-Off</a></li>
       </ul>
     </aside>
 
@@ -786,16 +792,16 @@
             <circle cx="12" cy="12" r="10"></circle>
             <polyline points="12 6 12 12 16 14"></polyline>
           </svg>
-          Berkeley EE290 Scalable AI · End-to-End 5-Whys Whitepaper
+          End-to-End 5-Whys Engineering Whitepaper · Chip Physics to Verified Agent Loops
         </div>
-        <h1>Scalable AI From First Principles</h1>
-        <p class="subtitle">Why fast chips sit idle, why smaller models cut lifetime compute, why reasoning training stalls on long answers, and why real reliability requires step checks and layered safety.</p>
+        <h1>Fast Math Circuits Outran Memory, Cables, Step Checks, and Safety</h1>
+        <p class="subtitle">Why fast AI chips sit idle, why smaller models cut lifetime cost, why reasoning stalls on slow answers, and why step checks cut waste 40.9×.</p>
 
         <div class="meta-strip">
-          <div class="meta-cell"><strong>5 Planes</strong><span>Chip Math to Safe Loops</span></div>
-          <div class="meta-cell"><strong>12 Topics</strong><span>6 Fundamental Limits</span></div>
-          <div class="meta-cell"><strong>13 Labs</strong><span>Deterministic Zero-GPU</span></div>
-          <div class="meta-cell"><strong>False</strong><span>All Prod &amp; Claim Gates</span></div>
+          <div class="meta-cell"><strong>40.9×</strong><span>Lower Cost per Solved Task</span></div>
+          <div class="meta-cell"><strong>18.8×</strong><span>Shorter Reply Pauses</span></div>
+          <div class="meta-cell"><strong>96.5%</strong><span>Less Saved Chat Memory</span></div>
+          <div class="meta-cell"><strong>28.6×</strong><span>Fewer Slow Memory Reads</span></div>
         </div>
 
         <div class="gate-banner">
@@ -815,8 +821,8 @@
       <section class="card" id="synthesis">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Executive Summary</div>
-            <h2>What Physically Happens Inside Scalable AI</h2>
+            <div class="plane-eyebrow">System-Wide Physical Thesis</div>
+            <h2>One Physical Imbalance Drives Every Bottleneck Across All Five Planes</h2>
           </div>
           <div class="limit-pills">
             <span class="pill rust">12 Topics</span>
@@ -859,8 +865,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Chart 1 · Five-Plane System Map &amp; Six Fundamental Limits</div>
-              <div class="chart-sub">Each plane solves a physical or mathematical bottleneck measured in deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
+              <div class="chart-title">Five Connected Engineering Planes All Bottom Out in Six Physical Limits</div>
+              <div class="chart-sub">Each plane resolves a physical or mathematical bottleneck measured in deterministic Zero-GPU labs (<code>lab01</code>–<code>lab13</code>).</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot rust"></span>Bottleneck / Risk</span>
@@ -973,8 +979,8 @@
       <section class="card" id="word-key">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Before You Read · Zero Background Needed</div>
-            <h2>Before You Read: Plain-English Word Key (Zero Background Needed)</h2>
+            <div class="plane-eyebrow">Zero-Background Primer</div>
+            <h2>Fourteen Core Hardware and Serving Terms in One Plain Sentence Each</h2>
           </div>
           <div class="limit-pills">
             <span class="pill rust">14 Core Terms</span>
@@ -1090,42 +1096,42 @@
       <section class="card" id="start-here">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Start Here · Zero Background Needed</div>
-            <h2>What an AI System Actually Does</h2>
+            <div class="plane-eyebrow">Five Physical Building Blocks</div>
+            <h2>Five Physical Facts Explain Every Slowdown in Modern AI</h2>
           </div>
           <div class="limit-pills">
-            <span class="pill espresso">5 Physical Building Blocks</span>
+            <span class="pill espresso">5 Physical Facts</span>
             <span class="pill">Plain-English First</span>
           </div>
         </div>
 
-        <p>You do not need an AI or computer-hardware background to read this whitepaper. Every engineering bottleneck in the five planes grows directly out of five concrete physical facts:</p>
+        <p>You do not need an AI or computer-hardware background to read this whitepaper. Every bottleneck across all five planes grows directly out of five physical facts:</p>
 
         <div class="start-grid">
           <div class="start-card">
-            <div class="start-num">01 · Text Input</div>
-            <h4>Text Is Cut Into Word Pieces (Tokens)</h4>
-            <p>Before an AI model reads a question or writes a reply, software splits the text into short word pieces—whole short words or parts of longer words—and turns each piece into an integer ID. A 128,000-word-piece conversation is roughly the length of a short book.</p>
+            <div class="start-num">Text Input</div>
+            <h4>Software Splits Every Prompt Into Numbered Word Pieces Before Math Starts</h4>
+            <p>Before an AI model reads or writes text, software splits it into short word pieces and assigns integer IDs. A 128,000-word-piece conversation is roughly a short book.</p>
           </div>
           <div class="start-card">
-            <div class="start-num">02 · Stored Knowledge</div>
-            <h4>Learned Numbers Live in Memory (Weights)</h4>
-            <p>During training, the system adjusts billions of stored numbers called weights. Each weight controls how strongly one pattern of word pieces predicts the next word piece. A 70-billion-weight model holds 70 billion of these stored numbers.</p>
+            <div class="start-num">Stored Knowledge</div>
+            <h4>Billions of Stored Numbers Hold Model Knowledge Inside Chip Memory</h4>
+            <p>During training, the system adjusts billions of stored numbers called weights. Each weight controls how strongly one pattern predicts the next word piece.</p>
           </div>
           <div class="start-card">
-            <div class="start-num">03 · Chip Hardware</div>
-            <h4>Fast Math Circuits vs. Slower Main Memory</h4>
-            <p>An AI graphics chip has fast math circuits that multiply numbers, a large slower main memory pool that stores weights, and a tiny very fast on-chip scratch memory right next to the math circuits. The math circuits finish hundreds of math steps in the time main memory takes to send one byte.</p>
+            <div class="start-num">Chip Hardware</div>
+            <h4>Chip Math Circuits Outrun Main Memory Delivery by Hundreds of Steps per Byte</h4>
+            <p>An AI chip pairs fast math circuits and tiny scratch memory with a slower main memory pool. Math circuits run hundreds of steps while main memory sends one byte.</p>
           </div>
           <div class="start-card">
-            <div class="start-num">04 · Two Opposite Jobs</div>
-            <h4>Reading a Prompt vs. Writing a Reply</h4>
-            <p><strong>Reading a prompt</strong> processes all input word pieces together in one big batch, keeping math circuits busy. <strong>Writing a reply</strong> produces one word piece at a time; for each new word, the chip reloads all weights from slower main memory, leaving math circuits mostly idle for a single user.</p>
+            <div class="start-num">Two Opposite Jobs</div>
+            <h4>Reading a Whole Prompt Fills Math Circuits While Writing One Word Starves Them</h4>
+            <p><strong>Reading a prompt</strong> processes all input word pieces together in one large batch. <strong>Writing a reply</strong> reloads all weights per word, leaving math circuits mostly idle.</p>
           </div>
           <div class="start-card span-2">
-            <div class="start-num">05 · Long Conversations</div>
-            <h4>Saving Notes for Long Chats Fills Up Chip Memory</h4>
-            <p>To avoid re-reading an entire conversation from word one every time it writes a new word, the chip saves a small summary of numbers for every earlier word piece (saved word notes). On long chats, these saved word notes grow linearly with conversation length and quickly consume more chip memory than the model's own stored weights.</p>
+            <div class="start-num">Long Conversations</div>
+            <h4>Saving Per-Word Chat Notes Quickly Uses More Chip Memory Than the Model Itself</h4>
+            <p>To avoid re-reading a chat from word one, the chip saves per-word summary numbers. On long chats, those saved word notes grow linearly and exceed the model's own weights.</p>
           </div>
         </div>
 
@@ -1133,8 +1139,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Diagram · Inside an AI Chip: Why Generating One Reply Word Waits on Memory</div>
-              <div class="chart-sub">Every new reply word requires moving billions of stored weights and saved notes out of slower main memory before the fast math circuits can multiply them.</div>
+              <div class="chart-title">Writing One Reply Word Forces Billions of Stored Bytes Across a Slow Memory Bus</div>
+              <div class="chart-sub">Every new reply word requires moving billions of stored weights and saved notes out of slower main memory before fast math circuits can multiply them.</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot rust"></span>Slow Bottleneck Path</span>
@@ -1201,7 +1207,7 @@
           </svg>
         </div>
 
-        <h3 id="glossary">Plain Words → Engineering Terms Glossary</h3>
+        <h3 id="glossary">Plain Everyday Mechanisms Mapped to Formal Engineering Terms</h3>
         <p>Every section below leads with plain everyday words. Use this table whenever you want to connect an everyday mechanism to its formal research term:</p>
 
         <div class="table-wrap">
@@ -1283,8 +1289,8 @@
       <section class="card" id="plane1">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Plane 1 · Unit 1 · lab01 &amp; lab10</div>
-            <h2>Chip Memory Speed &amp; Block-Level Math</h2>
+            <div class="plane-eyebrow">Chip Memory &amp; Block Math · Plane 1 · lab01 &amp; lab10</div>
+            <h2>Fast AI Chips Spend Most of Their Time Waiting on Memory, Not Doing Math</h2>
           </div>
           <div class="limit-pills">
             <span class="pill rust">waiting_or_movement</span>
@@ -1302,38 +1308,38 @@
 
         <div class="everyday-box">
           <div class="box-label">Direct Plain-English Mechanism</div>
-          <p>A graphics chip has two parts: fast math circuits that multiply numbers, and a slower main memory pool (<strong>HBM</strong>) that stores model weights and working tables. Next to the math circuits sits a tiny, very fast on-chip scratch memory (<strong>SRAM</strong>). On an H100 chip, the math circuits can run <strong>295.2</strong> math steps in the time main memory takes to send one byte (<code>lab01</code>). When the model writes one word for one user, the chip loads billions of weights from main memory just to use each weight once. Because main memory cannot deliver numbers fast enough, <strong>99.7%</strong> of the math circuits sit idle (<strong>0.3%</strong> active in <code>lab01</code>).</p>
+          <p>A graphics chip pairs fast math circuits with a slower main memory pool (<strong>HBM</strong>) that holds weights and working tables. Next to the math sits a tiny, very fast on-chip scratch memory (<strong>SRAM</strong>). On an H100 chip, math circuits run <strong>295.2</strong> steps while main memory sends one byte (<code>lab01</code>). Writing one word for one user loads billions of weights just to use each once. Because main memory sends numbers too slowly, <strong>99.7%</strong> of math circuits sit idle (<strong>0.3%</strong> active in <code>lab01</code>).</p>
         </div>
 
-        <h4>Why This Is a Problem</h4>
-        <p>Chip spec sheets advertise peak math speed (989 trillion 16-bit math steps per second on an H100), yet real workloads stall whenever data delivery is slower than math. The balance point (<em>roofline ridge point</em>) is <strong>295.2 math steps per byte</strong> (<code>lab01</code>). Writing one word for one user through a <code>4096 × 4096</code> 16-bit weight table uses only <strong>0.3%</strong> of peak math speed. In 32,768-word attention, writing a temporary word-by-word score table to main memory moves <strong>2.0 GiB</strong> per attention head. In sparse specialist models (<strong>MoE</strong>), uneven word counts per specialist force zero-padding up to fixed hardware block sizes, wasting <strong>43.3%</strong> of grouped matrix math in <code>lab01</code> (and <strong>9.86%</strong> padded word pieces in <code>lab10</code>).</p>
+        <h4>Single-User Replies, Score Tables, and Uneven Padding Waste Paid Silicon</h4>
+        <p>Chip spec sheets advertise 989 trillion 16-bit math steps per second on an H100. Yet real workloads stall whenever data delivery is slower than math. The balance point (<em>roofline ridge point</em>) is <strong>295.2 math steps per byte</strong> (<code>lab01</code>). Writing one word for one user through a <code>4096 × 4096</code> 16-bit table uses only <strong>0.3%</strong> of peak math speed. In 32,768-word attention, writing a temporary score table to main memory moves <strong>2.0 GiB</strong> per head. In sparse specialist models (<strong>MoE</strong>), uneven word counts force zero-padding up to fixed hardware blocks. That padding wastes <strong>43.3%</strong> of grouped math in <code>lab01</code> (<strong>9.86%</strong> padded words in <code>lab10</code>).</p>
 
-        <h4>Why It Is Hard</h4>
+        <h4>Faster Math Alone Worsens Memory Starvation and Hardware Block Mismatch</h4>
         <ul>
-          <li><strong>Faster math circuits do not fix slow memory delivery.</strong> Doubling math speed without widening main memory bandwidth raises the balance point and leaves small-batch jobs waiting an even larger share of the time.</li>
-          <li><strong>Basic attention needs a whole row before dividing.</strong> Normalizing word comparison scores scans a full row for its maximum and sum, so basic code writes the whole <code>N × N</code> score table to main memory first.</li>
-          <li><strong>Uneven specialist routing clashes with fixed hardware blocks.</strong> Matrix math units run fixed-size blocks; uneven word counts across 128 specialists force either half-empty blocks or heavy zero-padding.</li>
+          <li><strong>Faster math circuits do not fix slow memory delivery.</strong> Doubling math speed without faster main memory raises the balance point. Small-batch jobs then wait even longer.</li>
+          <li><strong>Basic attention needs a whole row before dividing.</strong> Normalizing word scores scans a full row for its max and sum. Basic code therefore writes the whole <code>N × N</code> table first.</li>
+          <li><strong>Uneven specialist routing clashes with fixed hardware blocks.</strong> Matrix math units run fixed-size blocks. Uneven counts across 128 specialists force half-empty blocks or heavy zero-padding.</li>
         </ul>
 
-        <h4>Deep 5-Whys Chain</h4>
+        <h4>5-Whys Chain: Byte-Transport Speed Caps Small-Batch Compute</h4>
         <div class="whys-chain">
           <ol>
             <li><strong>Why 1 — Why does a 989-trillion-step/s chip run at 0.3% use for one user writing one word?</strong> Math circuits finish multiplying each weight block far faster than main memory (3.35 TB/s) can deliver the next block.</li>
-            <li><strong>Why 2 — Why does so much data cross main memory?</strong> Single-word writing uses each loaded weight only once, basic 32,768-word attention writes a <code>2.0 GiB</code> score table per head, and unaligned specialist grouping reads and multiplies zero-padded rows.</li>
+            <li><strong>Why 2 — Why does so much data cross main memory?</strong> Single-word writing uses each weight once. Basic 32,768-word attention writes <code>2.0 GiB</code> per head, and unaligned specialists multiply zero-padded rows.</li>
             <li><strong>Why 3 — Why can the chip not hold the whole model and score table on-chip?</strong> Fast on-chip scratch memory (SRAM) holds only tens of megabytes, whereas main memory (HBM) holds tens of gigabytes.</li>
             <li><strong>Why 4 — Why is main memory orders of magnitude slower than local math circuits?</strong> Moving electrical signals across package wires and external memory banks takes far more time and energy per bit than switching local compute transistors.</li>
-            <li><strong>Why 5 (Fundamental Limit — <code>waiting_or_movement</code>):</strong> Physical byte-transport speed caps throughput whenever a job runs fewer than <code>295.2</code> math steps per byte loaded from main memory.</li>
+            <li><strong>Why 5 (Fundamental Limit — <code>waiting_or_movement</code>):</strong> Byte-transport speed caps throughput whenever a job runs fewer than <code>295.2</code> math steps per byte loaded.</li>
           </ol>
         </div>
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Solution Works</h4>
-            <p><strong>Block-by-block fused attention (<code>FlashAttention</code>)</strong> loads small word blocks into fast on-chip scratch memory (SRAM), tracks a running maximum and total one block at a time, and writes only the final output to main memory—cutting main memory traffic <strong>28.6×</strong> (<code>lab01</code>) with identical math. <strong>Block-aligned word rounding and transfer overlap (<code>SonicMoE</code>)</strong> aligns specialist word counts to hardware block boundaries and overlaps memory loads with math, lifting block use from <strong>90.14% → 98.46%</strong>, cutting saved activation memory <strong>45.0%</strong> (<code>lab10</code>), and reducing grouped matrix math <strong>1.77×</strong> (<code>lab01</code>).</p>
+            <h4>Fused Scratch Blocks Cut Traffic 28.6× and Rounding Lifts Use to 98.5%</h4>
+            <p><strong>Block-by-block fused attention (<code>FlashAttention</code>)</strong> loads small word blocks into fast on-chip scratch memory (SRAM). It updates a running max and total one block at a time, cutting main memory traffic <strong>28.6×</strong> (<code>lab01</code>). <strong>Block-aligned word rounding (<code>SonicMoE</code>)</strong> rounds specialist word counts to hardware block edges and overlaps memory loads. Block use rises from <strong>90.14% to 98.46%</strong>, activation memory drops <strong>45.0%</strong> (<code>lab10</code>), and grouped math drops <strong>1.77×</strong> (<code>lab01</code>).</p>
           </div>
           <div class="panel break">
-            <h4>Where It Breaks (Disproof Condition)</h4>
-            <p>When a batch is already large enough to fill the math circuits (1,024 words hits <strong>100.0%</strong> use in <code>lab01</code>), or when prompts are short enough that score tables already fit in on-chip caches, extra block-tiling code yields zero wall-clock speedup.</p>
+            <h4>Disproof Condition: Large Batches Already Fill Math Circuits</h4>
+            <p>At a 1,024-word batch, math use already reaches <strong>100.0%</strong> (<code>lab01</code>). When batches fill math circuits or short prompts fit on-chip, extra block-tiling gives zero speedup.</p>
           </div>
         </div>
 
@@ -1341,8 +1347,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Chart 2 · Plane 1: Chip Math Use by Workload Size &amp; Specialist Block Alignment (<code>lab01</code>, <code>lab10</code>)</div>
-              <div class="chart-sub">Left: Active H100 math circuits climb from 0.3% (one user, one word) to 100% (1,024-word batch). Right: Block-aligned rounding cuts zero-padding and activation memory.</div>
+              <div class="chart-title">Single-Word Replies Use 0.3% of H100 Math While Block Alignment Lifts Specialist Use to 98.5%</div>
+              <div class="chart-sub">Left: Active H100 math circuits climb from 0.3% (batch 1) to 100% (1,024-word batch). Right: Block-aligned rounding cuts zero-padding and activation memory (<code>lab01</code>, <code>lab10</code>).</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot rust"></span>Memory-Limited / Waste</span>
@@ -1405,8 +1411,8 @@
       <section class="card" id="plane2">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Plane 2 · Units 2, 3, 4 · lab02–04, lab09, lab11–13</div>
-            <h2>Compact Notes, Multi-Chip Splitting &amp; Lifetime Cost</h2>
+            <div class="plane-eyebrow">Memory Compression, Multi-Chip Splitting &amp; Lifetime Cost · Plane 2 · lab02–04, lab09, lab11–13</div>
+            <h2>Long Chats Exhaust Memory Before Compute — Shrinking Notes and Smaller Models Fix Both</h2>
           </div>
           <div class="limit-pills">
             <span class="pill espresso">boundary_constraint</span>
@@ -1425,21 +1431,21 @@
 
         <!-- PLANE 2A -->
         <div class="subplane" id="plane2a">
-          <h3>2A. Compact Saved Word Notes &amp; Specialist Models <span class="h3-sub">(KV Cache &amp; MoE · lab02, lab11)</span></h3>
+          <h3>Standard 128k Chat Notes Need 240 GiB — Compressed and Mixed Layers Fit 13 Users in 40 GiB <span class="h3-sub">Plane 2A · lab02, lab11</span></h3>
 
           <div class="everyday-box">
             <div class="box-label">Direct Plain-English Mechanism</div>
-            <p>To avoid re-reading a full conversation on every new reply word, a model saves per-word summary numbers (its <strong>saved word notes</strong>, or KV cache) in chip memory. Standard attention (<strong>MHA</strong>) writes separate full summary lists for every attention head at every layer. In a sparse specialist model (<strong>MoE</strong>), each word activates only a few small sub-models, cutting active math sharply—yet every specialist's weights must still stay in chip memory so any word can route to them.</p>
+            <p>To avoid re-reading a full chat on every new word, a model saves per-word summary numbers (<strong>KV cache</strong>) in chip memory. Standard attention (<strong>MHA</strong>) writes separate full summary lists for every head at every layer. In a sparse specialist model (<strong>MoE</strong>), each word uses only a few sub-models, cutting active math. Yet every specialist's weights must stay in chip memory for routing.</p>
           </div>
 
-          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
-          <p>At 128,000 word pieces of conversation, standard saved notes need <strong>240.0 GiB</strong> for one user (<code>lab02</code>), fitting <strong>0</strong> concurrent users in a 40 GiB saved-notes budget. Even at 32,000 word pieces in <code>lab11</code>, standard saved notes use <strong>122.0 GiB</strong> (<code>3,904.0 KB</code> per word piece). A 30B-total / 3B-active specialist model cuts active math <strong>10.0×</strong>, yet all <strong>55.9 GiB</strong> of weights remain in chip memory, and uneven routing creates a <strong>2.31×</strong> slowdown (<code>lab02</code>). Grouped notes (<strong>GQA-8</strong>) still take <strong>30.0 GiB</strong> at 128,000 words (only 1 user), deleting old words breaks exact recall, and adding a loss penalty to force equal specialist counts leaves a <strong>0.16</strong> residual objective error (<code>lab11</code>).</p>
+          <h4>Uncompressed Notes Fit Zero 128k Users While Crowded Specialists Stall Layers 2.31×</h4>
+          <p>At 128,000 word pieces, standard saved notes need <strong>240.0 GiB</strong> per user (<code>lab02</code>). That fits <strong>0</strong> users inside a 40 GiB note budget. Even at 32,000 words in <code>lab11</code>, standard notes use <strong>122.0 GiB</strong> (<code>3,904.0 KB</code> per word piece). A 30B-total / 3B-active specialist model cuts active math <strong>10.0×</strong>, yet keeps <strong>55.9 GiB</strong> of weights in memory. Uneven routing also causes a <strong>2.31×</strong> slowdown (<code>lab02</code>). Grouped notes (<strong>GQA-8</strong>) still take <strong>30.0 GiB</strong> at 128,000 words (1 user), and deleting old words breaks exact recall. Adding a balance loss penalty leaves a <strong>0.16</strong> residual objective error (<code>lab11</code>).</p>
 
-          <h4>Deep 5-Whys Chain</h4>
+          <h4>5-Whys Chain: Linear Note Growth Hits Hard Chip Memory Caps</h4>
           <div class="whys-chain">
             <ol>
               <li><strong>Why 1 — Why can a 40 GiB saved-notes budget serve 0 concurrent 128,000-word users under standard attention?</strong> One 128,000-word session consumes <strong>240.0 GiB</strong>—six times the available space (<code>lab02</code>).</li>
-              <li><strong>Why 2 — Why are standard saved word notes so large?</strong> Standard attention stores separate full summary lists for every head at every layer (<code>3,904.0 KB</code> per word piece in <code>lab11</code>), scaling linearly with prompt length.</li>
+              <li><strong>Why 2 — Why are standard saved word notes so large?</strong> Standard attention stores separate full lists for every head and layer (<code>3,904.0 KB</code> per word in <code>lab11</code>). Storage scales linearly with chat length.</li>
               <li><strong>Why 3 — Why do sparse specialist models not remove chip memory pressure?</strong> Specialist routing skips math on inactive sub-models, but all <strong>55.9 GiB</strong> of total weights must remain in chip memory for per-word routing.</li>
               <li><strong>Why 4 — Why does one crowded specialist slow the whole layer?</strong> Parallel specialists wait at a shared barrier after each routing round, so the single busiest specialist sets step time (<strong>2.31×</strong> slowdown).</li>
               <li><strong>Why 5 (Fundamental Limits — <code>boundary_constraint</code> &amp; <code>waiting_or_movement</code>):</strong> Hard chip memory capacity and synchronization plus main-memory read delays behind overloaded specialists.</li>
@@ -1448,11 +1454,11 @@
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Solution Works</h4>
-              <p><strong>Compressed shared notes (<code>MLA</code>)</strong> pack each word piece into one small shared vector and rebuild per-head values during matrix multiplication, cutting 128,000-word saved notes <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> concurrent users in <code>lab02</code>; <strong>56.89×</strong> / <code>2.145 GiB</code> at 32,000 words in <code>lab11</code>). <strong>Mixed-layer attention (<code>Hybrid</code>)</strong> lowers 128,000-word saved notes to <strong>3.05 GiB</strong> (<strong>13</strong> concurrent users). <strong>Bias-only balancing</strong> adjusts per-specialist routing offsets without distorting training updates, cutting residual error from <strong>0.16 → 3e-6</strong> (<code>lab11</code>).</p>
+              <h4>Shared Latent Notes Cut Storage Up to 56.89× and Bias Balancing Removes Drift</h4>
+              <p><strong>Compressed shared notes (<code>MLA</code>)</strong> pack each word into one compact shared vector and rebuild per-head values during math. That shrinks 128k notes <strong>28.4×</strong> (<code>240.0 → 8.44 GiB</code>, <strong>4</strong> users in <code>lab02</code>) and 32k notes <strong>56.89×</strong> (<code>2.145 GiB</code> in <code>lab11</code>). <strong>Mixed-layer attention (<code>Hybrid</code>)</strong> drops 128k notes to <strong>3.05 GiB</strong> (<strong>13</strong> users). <strong>Bias-only balancing</strong> adjusts routing offsets without distorting weights, cutting residual error from <strong>0.16 to 3e-6</strong> (<code>lab11</code>).</p>
             </div>
             <div class="panel break">
-              <h4>Where It Breaks (Disproof Condition)</h4>
+              <h4>Disproof Condition: Short Prompts and Sudden Topic Spikes Limit Gains</h4>
               <p>On short prompts (a few hundred word pieces), static weights dominate memory so compression steps yield minimal memory relief. During sudden single-topic traffic bursts, slow-moving routing biases lag unless hard per-specialist capacity caps limit peak load.</p>
             </div>
           </div>
@@ -1461,8 +1467,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-title">Chart 3 · Plane 2A: Saved Word Notes per 128,000-Word Chat vs. 40 GiB Budget (<code>lab02</code>, <code>lab11</code>)</div>
-                <div class="chart-sub">Bars are strictly proportional to memory size. Compressing notes turns 0 concurrent users into 4 (compressed) and 13 (mixed layers).</div>
+                <div class="chart-title">Compressed and Mixed-Layer Notes Shrink 128k Chat Memory From 240 GiB Down to 3.05 GiB</div>
+                <div class="chart-sub">Bars are strictly proportional to memory size. Compressing notes turns 0 concurrent users into 4 (MLA) and 13 (Hybrid) inside 40 GiB (<code>lab02</code>, <code>lab11</code>).</div>
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-dot rust"></span>Over Budget</span>
@@ -1507,17 +1513,17 @@
 
         <!-- PLANE 2B -->
         <div class="subplane" id="plane2b">
-          <h3>2B. Splitting Work Across Chips &amp; Cable Speed <span class="h3-sub">(FSDP, TP, PP · lab03)</span></h3>
+          <h3>Splitting Layers Across Slow Server Cables Stalls Chips 2.62× — Wire-Matched Splits Fix It <span class="h3-sub">Plane 2B · lab03</span></h3>
 
           <div class="everyday-box">
             <div class="box-label">Direct Plain-English Mechanism</div>
-            <p>Training a 70-billion-weight model requires storing weights, update directions, and running-average tables—<strong>1,043.1 GiB</strong> of static state (<code>lab03</code>), over 13 times larger than an 80 GiB chip. Splitting that work across chips must match the physical speed of the wire: short links inside one server (<strong>NVLink</strong>) move data nearly 9× faster than network cables between separate servers (<strong>InfiniBand</strong>).</p>
+            <p>Training a 70B model stores weights, gradients, and optimizer tables totaling <strong>1,043.1 GiB</strong> (<code>lab03</code>). That is over 13× larger than one 80 GiB chip. Splitting work across chips must match wire speed. Short links inside one server (<strong>NVLink</strong>) run nearly 9× faster than server-to-server cables (<strong>InfiniBand</strong>).</p>
           </div>
 
-          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
-          <p>Keeping a full copy on every chip needs <strong>1,043.1 GiB</strong> and overflows 80 GiB (<code>lab03</code>). Splitting individual layers across 8 chips requires adding partial sums on every layer. Inside one server over fast internal links that exchange takes <strong>2.09 ms</strong> against <strong>7.17 ms</strong> of layer math. Across separate servers over slower network cables it jumps to <strong>18.79 ms</strong>—a <strong>2.62×</strong> stall where chips wait over twice as long as they compute. Meanwhile, 8 sequential stages with only 8 small work chunks waste <strong>46.7%</strong> of chip time in startup and drain gaps.</p>
+          <h4>Cross-Server Layer Splits Wait 2.62× Longer Than Math and Small Batches Leave 46.7% Idle</h4>
+          <p>Keeping a full copy on every chip needs <strong>1,043.1 GiB</strong> and overflows 80 GiB (<code>lab03</code>). Splitting individual layers across 8 chips requires adding partial sums on every layer. Inside one server over fast internal links, that exchange takes <strong>2.09 ms</strong> against <strong>7.17 ms</strong> of layer math. Across separate servers over slower cables, it jumps to <strong>18.79 ms</strong>. That <strong>2.62×</strong> stall leaves chips waiting over twice as long as they compute. Meanwhile, 8 sequential stages with 8 work chunks leave chips <strong>46.7%</strong> idle.</p>
 
-          <h4>Deep 5-Whys Chain</h4>
+          <h4>5-Whys Chain: Optical Server Cables Cannot Hide Per-Layer Sum Exchanges</h4>
           <div class="whys-chain">
             <ol>
               <li><strong>Why 1 — Why does splitting one layer across servers slow training down?</strong> Cross-server 8-chip communication takes <strong>18.79 ms</strong> against <strong>7.17 ms</strong> of layer math (<code>2.62×</code> stall).</li>
@@ -1530,29 +1536,29 @@
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Solution Works</h4>
-              <p><strong>Wire-matched splitting</strong> divides static training tables across 64 chips (<code>FSDP</code>: <strong>16.3 GiB/chip</strong>, fits 80 GiB), keeps 8-chip layer splits strictly inside one server over fast links (<strong>2.09 ms</strong> &lt; <strong>7.17 ms</strong> math), and increases sequential work chunks from 8 to 64 to cut 8-stage idle gaps from <strong>46.7% → 9.9%</strong> (<code>lab03</code>).</p>
+              <h4>Wire-Matched Splits Cut Memory to 16.3 GiB/Chip and Idle Gaps to 9.9%</h4>
+              <p><strong>Wire-matched splitting</strong> slices static training tables across 64 chips (<code>FSDP</code>: <strong>16.3 GiB/chip</strong>). It keeps 8-chip layer splits strictly inside one server over NVLink (<strong>2.09 ms</strong> &lt; <strong>7.17 ms</strong> math). Raising work chunks from 8 to 64 cuts 8-stage idle gaps from <strong>46.7% to 9.9%</strong> (<code>lab03</code>).</p>
             </div>
             <div class="panel break">
-              <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>Small total batch sizes prevent dividing work into 64 chunks (leaving idle gaps <code>&gt;= 46.7%</code>), and one degraded cross-server cable stalls group barriers across the entire training ring.</p>
+              <h4>Disproof Condition: Tiny Batches and Degraded Links Reopen Stalls</h4>
+              <p>Tiny batch sizes block splitting work into 64 chunks, keeping stage idle gaps at or above <strong>46.7%</strong>. One degraded cross-server cable also stalls group barriers across the entire ring.</p>
             </div>
           </div>
         </div>
 
         <!-- PLANE 2C -->
         <div class="subplane" id="plane2c">
-          <h3>2C. Lifetime Compute Cost, Text Repetition &amp; Matrix Updates <span class="h3-sub">(Scaling, W4A16, Muon/MARS-M · lab04, lab09, lab12, lab13)</span></h3>
+          <h3>Training Smaller Models Longer and Storing 4-Bit Weights Cuts Lifetime Compute Up to 2.16× <span class="h3-sub">Plane 2C · lab04, lab09, lab12, lab13</span></h3>
 
           <div class="everyday-box">
             <div class="box-label">Direct Plain-English Mechanism</div>
-            <p>Every model pays compute twice: once during training, and again on every word served to users. Training-only rules (such as <strong>Chinchilla</strong>, roughly 20 word pieces per weight) ignore future serving traffic. When a model serves trillions of words, every extra billion weights must be read from main memory on every generated word. Training a smaller model on far more text cuts lifetime compute, but hits two walls: repeated text loses novelty, and single-step-size updates crawl along flat error slopes.</p>
+            <p>Every model pays compute twice: once during training, and again on every word served to users. Training-only rules (such as <strong>Chinchilla</strong>, roughly 20 word pieces per weight) ignore future serving traffic. When a model serves trillions of words, every extra billion weights must be read from main memory on every generated word. Training a smaller model longer cuts lifetime compute, yet hits two walls. Repeated text loses novelty, and scalar updates crawl along flat error slopes.</p>
           </div>
 
-          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
-          <p>At target error <code>2.05</code> (<code>lab04</code>), training-only sizing picks a <strong>10.0B</strong> model (<code>69.9</code> words/weight), yet over 20 trillion served words an over-trained <strong>3.0B</strong> model (<code>1,560.2</code> words/weight) cuts total lifetime compute <strong>2.16×</strong>. In <code>lab12</code>, an 8B model trained on 15 trillion words cuts total lifetime compute <strong>1.15×</strong> versus a training-balanced 70B model (serving share drops from <code>32.26%</code> to <code>4.26%</code> at proxy error <code>1.9485</code> vs. <code>1.9366</code>). Repeating 1 trillion unique words for 8 passes yields only <strong>6.59 trillion</strong> effective words (<strong>0.82</strong> efficiency in <code>lab04</code>). Standard scalar updates stall at <strong>0.1492</strong> error versus <strong>0.0083</strong> for equalized matrix updates (<code>lab04</code>), and noisy standard updates end at <strong>0.5494</strong> vs. <strong>0.5361</strong> for <strong>MARS-M</strong> (<code>lab13</code>). Meanwhile, 16-bit weights leave 64 active users at only <strong>21.7%</strong> H100 math use (<code>lab09</code>).</p>
+          <h4>Training-Only Sizing Wastes Lifetime Compute While 16-Bit Weights Starve Interactive Batches</h4>
+          <p>At target error <code>2.05</code> (<code>lab04</code>), training-only sizing picks a <strong>10.0B</strong> model (<code>69.9</code> words/weight). Over 20 trillion served words, an over-trained <strong>3.0B</strong> model (<code>1,560.2</code> words/weight) cuts total lifetime compute <strong>2.16×</strong>. In <code>lab12</code>, an 8B model trained on 15 trillion words cuts lifetime compute <strong>1.15×</strong> versus a training-balanced 70B model. Serving share drops from <code>32.26%</code> to <code>4.26%</code> at matched proxy error (<code>1.9485</code> vs. <code>1.9366</code>). Repeating 1 trillion unique words for 8 passes yields only <strong>6.59 trillion</strong> effective words (<strong>0.82</strong> efficiency in <code>lab04</code>). Scalar updates stall at <strong>0.1492</strong> error versus <strong>0.0083</strong> for equalized matrix updates (<code>lab04</code>). Noisy updates finish at <strong>0.5494</strong> vs. <strong>0.5361</strong> for <strong>MARS-M</strong> (<code>lab13</code>), while 16-bit weights leave 64 users at <strong>21.7%</strong> math use (<code>lab09</code>).</p>
 
-          <h4>Deep 5-Whys Chain</h4>
+          <h4>5-Whys Chain: Finite Unique Data, Uneven Curvature, and Memory Caps Govern Lifetime Cost</h4>
           <div class="whys-chain">
             <ol>
               <li><strong>Why 1 — Why do teams train 3B–8B models far past 20 word pieces per weight?</strong> Per-word serving math and memory traffic scale with model size, saving <strong>1.15×–2.16×</strong> total lifetime compute over trillions of served words (<code>lab04</code>, <code>lab12</code>).</li>
@@ -1565,12 +1571,12 @@
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Solution Works</h4>
-              <p><strong>Lifetime-aware over-training</strong> pays extra upfront training once to cut weight reads across trillions of replies. <strong>Equalized / variance-reduced matrix updates (<code>Muon</code>, <code>MARS-M</code>)</strong> scale steps evenly across matrix directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>4-bit stored weights plus checked 8-try compact search</strong> lifts 64-user math use to <strong>86.7%</strong> and reaches a modeled <strong>92.8%</strong> pass rate vs. <strong>62.0%</strong> single large try (<strong>12.9×</strong> modeled cost/success under clean checking in <code>lab09</code>).</p>
+              <h4>Serving-First Sizing, Matrix Updates, and 4-Bit Weights Lift Use to 86.7%</h4>
+              <p><strong>Lifetime-aware over-training</strong> pays extra upfront training once to cut weight reads across trillions of replies. <strong>Equalized and variance-reduced matrix updates (<code>Muon</code>, <code>MARS-M</code>)</strong> scale steps evenly across directions (<code>0.1492 → 0.0083</code> in <code>lab04</code>; <code>0.5494 → 0.5361</code> in <code>lab13</code>). <strong>4-bit weights plus checked 8-try search</strong> lifts 64-user math use to <strong>86.7%</strong>. Under clean checking, 8 compact tries reach <strong>92.8%</strong> vs. <strong>62.0%</strong> for one large try (<strong>12.9×</strong> modeled cost/success in <code>lab09</code>).</p>
             </div>
             <div class="panel break">
-              <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>Over-training loses whenever lifetime serving traffic is small (<code>&lt;= 0.1 trillion</code> words in <code>lab04</code>). Compact 8-try search falls to <strong>60.3%</strong> proxy pass rate (below the 62.0% baseline) if checker noise hits 35% (<code>lab09</code>), and its scenario assumptions require matched, permissioned held-out testing.</p>
+              <h4>Disproof Condition: Low Traffic or 35% Checker Noise Reverses Gains</h4>
+              <p>Over-training loses whenever lifetime serving traffic is small (<code>&lt;= 0.1 trillion</code> words in <code>lab04</code>). Compact 8-try search drops to <strong>60.3%</strong> (below 62.0%) if checker noise hits 35% (<code>lab09</code>). Its scenario assumptions require matched, permissioned held-out testing.</p>
             </div>
           </div>
 
@@ -1578,8 +1584,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-title">Chart 4 · Plane 2B &amp; 2C: Cable Speed Stalls &amp; Lifetime / 4-Bit Gains (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>)</div>
-                <div class="chart-sub">Left: Splitting layers across servers stalls 2.62× behind math; 64 chunks shrink stage gaps to 9.9%. Right: 4-bit weights lift 64-user math use 4× and smaller models cut lifetime compute.</div>
+                <div class="chart-title">Cross-Server Layer Splits Stall 2.62× While 4-Bit Weights Lift 64-User Math Use to 86.7%</div>
+                <div class="chart-sub">Left: Cross-server layer splits stall 2.62× behind math; 64 chunks shrink stage gaps to 9.9%. Right: 4-bit weights lift 64-user math use 4× and smaller models cut lifetime compute (<code>lab03</code>, <code>lab04</code>, <code>lab09</code>, <code>lab12</code>).</div>
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-dot rust"></span>Stall / High Cost</span>
@@ -1652,8 +1658,8 @@
       <section class="card" id="plane3">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Plane 3 · Unit 5 · lab05</div>
-            <h2>Training Models to Reason Without Waiting</h2>
+            <div class="plane-eyebrow">Checkable Reasoning Training · Plane 3 · lab05</div>
+            <h2>Synchronous Reasoning Training Leaves 80% of Chips Idle Waiting for One Slow Answer</h2>
           </div>
           <div class="limit-pills">
             <span class="pill rust">waiting_or_movement</span>
@@ -1671,13 +1677,13 @@
 
         <div class="everyday-box">
           <div class="box-label">Direct Plain-English Mechanism</div>
-          <p>In <strong>pass/fail test-based reasoning training</strong> (formally <em>RLVR</em>), a model writes full step-by-step practice answers (<strong>rollouts</strong>) for code or math problems, and an automated test scores each finished answer pass or fail. In <strong>group-compared training</strong> (<em>GRPO</em>), the system writes <strong>8 tries</strong> per question and compares each try against its group's average score. Lockstep (synchronous) training stops every chip at a barrier until the single longest answer in the batch ends.</p>
+          <p>In <strong>pass/fail test reasoning training</strong> (<em>RLVR</em>), a model writes full practice answers (<strong>rollouts</strong>) for code or math problems. An automated test scores each finished answer pass or fail. In <strong>group-compared training</strong> (<em>GRPO</em>), the system writes <strong>8 tries</strong> per question and compares each try against its group average. Lockstep (synchronous) training stops every chip at a barrier until the single longest answer in the batch ends.</p>
         </div>
 
-        <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+        <h4>One 16k Straggler Leaves 80.2% of Chips Idle and Hard Questions Waste 66.3% of Groups</h4>
         <p>In <code>lab05</code>, the average practice answer finishes at <strong>3,172.5 word pieces</strong>, while the longest answer (<strong>straggler</strong>) runs to <strong>16,000 word pieces</strong>. Holding a shared barrier leaves chips <strong>80.2% idle</strong>, and writing practice answers takes <strong>99.2%</strong> of step wall-clock time. Simultaneously, on very hard questions (5% pass rate), all 8 tries fail together <strong>66.3%</strong> of the time, producing zero pass/fail contrast and zero weight update. Speeding up update math barely helps (0.8% of step time), and pushing harder questions increases zero-contrast waste.</p>
 
-        <h4>Deep 5-Whys Chain</h4>
+        <h4>5-Whys Chain: Heavy-Tailed Answers and End-Only Tests Stall Lockstep Clusters</h4>
         <div class="whys-chain">
           <ol>
             <li><strong>Why 1 — Why do lockstep reasoning chips sit 80.2% idle?</strong> Every worker freezes at the batch barrier waiting for the single <strong>16,000-word-piece</strong> answer while average answers end at <strong>3,172.5 word pieces</strong> (<code>lab05</code>).</li>
@@ -1690,11 +1696,11 @@
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Solution Works</h4>
-            <p><strong>Length-capped and decoupled practice engines</strong> remove the global barrier wait, lifting active chip use to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty question selection</strong> routes compute toward questions near a 45% pass rate, cutting zero-update group waste from <strong>66.3% → 1.0%</strong>, while off-peak chip leasing uses idle serving chips when live queues are empty.</p>
+            <h4>Decoupled Practice Speeds Steps 3.91× and Mid-Difficulty Selection Cuts Waste to 1.0%</h4>
+            <p><strong>Length-capped and decoupled practice engines</strong> remove the global barrier wait, lifting active chip use to <strong>55.3%</strong> and delivering a <strong>3.91×</strong> step speedup (<code>lab05</code>). <strong>Mid-difficulty question selection</strong> routes compute near a 45% pass rate, cutting zero-update group waste from <strong>66.3% to 1.0%</strong>. Off-peak chip leasing also uses idle serving chips when live queues are empty.</p>
           </div>
           <div class="panel break">
-            <h4>Where It Breaks (Disproof Condition)</h4>
+            <h4>Disproof Condition: Stale Weights or Loophole Tests Break Decoupled Gains</h4>
             <p>If decoupled answer writers lag too many updates behind learner weights, stale-policy bias destabilizes training. If unit tests or math checkers have loopholes, the model optimizes for the broken test instead of real problem solving (<code>incentive_or_proxy_gap</code>).</p>
           </div>
         </div>
@@ -1703,8 +1709,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Chart 5 · Plane 3: Lockstep Waiting Time vs. Decoupled Practice &amp; Group Waste (<code>lab05</code>)</div>
-              <div class="chart-sub">Writing answers takes 99.2% of step time; removing the 16k barrier gives a 3.91× speedup and mid-difficulty questions cut wasted groups to 1.0%.</div>
+              <div class="chart-title">Decoupling 16k Stragglers Speeds Steps 3.91× and Mid-Difficulty Routing Cuts Group Waste to 1.0%</div>
+              <div class="chart-sub">Writing answers takes 99.2% of step time; removing the 16k barrier gives a 3.91× speedup and mid-difficulty questions cut wasted groups to 1.0% (<code>lab05</code>).</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot espresso"></span>Active Work / Low Waste</span>
@@ -1769,8 +1775,8 @@
       <section class="card" id="plane4">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Plane 4 · Unit 6 · lab06 &amp; services/router-go/</div>
-            <h2>Split Prompt-Reading &amp; Reply-Writing Serving + Multi-Core Routing</h2>
+            <div class="plane-eyebrow">Split-Phase Serving &amp; Multi-Core Routing · Plane 4 · lab06 &amp; router-go</div>
+            <h2>Reading Long Prompts Inside Active Reply Pools Stalls Every User — Splitting Them Cuts Pauses 18.8×</h2>
           </div>
           <div class="limit-pills">
             <span class="pill rust">waiting_or_movement</span>
@@ -1791,10 +1797,10 @@
           <p>Serving a language model runs two opposite workloads. <strong>Prompt reading (prefill)</strong> processes all prompt words at once in a heavy math burst (320 ms for a long prompt). <strong>Reply writing (decode)</strong> generates one word at a time for each live user, limited by main memory speed and requiring steady millisecond timing. Ahead of the graphics chips, a CPU <strong>request router</strong> parses connections, checks shared prompt prefixes, and assigns work.</p>
         </div>
 
-        <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
-        <p>Sharing one chip between prompt reading and reply writing lets a 320 ms prompt burst spike active users' slowest 1% wait between reply words (<strong>p99 ITL</strong>) from <strong>18.0 ms → 338.0 ms</strong> (<code>lab06</code>). Yet splitting them over standard 10G Ethernet cables takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16,000-word saved-note block—over 10× slower than recomputing the 320 ms prompt locally. Separately, a single-core Python router (locked by Python's <strong>GIL</strong>) starves downstream graphics chips by <strong>62.5%</strong> even when chip pools are fast.</p>
+        <h4>Shared Chips Spike Word Wait to 338 ms While Single-Core Routers Starve 62.5% of GPUs</h4>
+        <p>Sharing one chip between prompt reading and reply writing stalls active users during a 320 ms prompt burst. Slowest 1% word wait (<strong>p99 ITL</strong>) spikes from <strong>18.0 ms to 338.0 ms</strong> (<code>lab06</code>). Yet splitting over standard 10G Ethernet takes <strong>3,221.2 ms</strong> to ship a <strong>4.03 GB</strong> 16k saved-note block. That is over 10× slower than recomputing the 320 ms prompt locally. Separately, a single-core Python router (locked by Python's <strong>GIL</strong>) starves downstream graphics chips by <strong>62.5%</strong> even when chip pools are fast.</p>
 
-        <h4>Deep 5-Whys Chain</h4>
+        <h4>5-Whys Chain: Head-of-Line Queuing, Cable Caps, and CPU Locks Govern Tail Latency</h4>
         <div class="whys-chain">
           <ol>
             <li><strong>Why 1 — Why does one long prompt spike other users' slowest 1% word wait to 338.0 ms?</strong> Prompt reading and reply writing share one chip queue, so a 320 ms prompt burst blocks every reply step behind it (<code>lab06</code>).</li>
@@ -1807,12 +1813,12 @@
 
         <div class="two-col">
           <div class="panel mechanism">
-            <h4>Why the Solution Works</h4>
-            <p>Over a fast direct-memory link (<strong>400G RDMA</strong>), shipping the 4.03 GB saved-note block takes <strong>80.5 ms</strong> (&lt; 320 ms prompt read), holding reply-writing slowest 1% word wait at <strong>18.0 ms</strong> (<strong>18.8×</strong> cut in <code>lab06</code>). When live measurements detect a slow link, the router auto-collapses to shared mode. Running shared-prefix routing, live practice preemption, request tracing, streaming latency tracking, and non-blocking shadow copies in multi-core Go (<code>services/router-go/</code>) delivers <strong>2.43×</strong> throughput over single-core routing (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
+            <h4>400G Split Serving Cuts Tail Wait 18.8× and Multi-Core Go Lifts Routing 2.43×</h4>
+            <p>Over a fast <strong>400G RDMA</strong> link, shipping the 4.03 GB note block takes <strong>80.5 ms</strong> (&lt; 320 ms prompt read). Dedicated reply chips hold p99 word wait at <strong>18.0 ms</strong> (<strong>18.8×</strong> cut in <code>lab06</code>). When live checks detect a slow link, the router auto-collapses to shared mode. Moving routing, preemption, tracing, and shadow copies into multi-core Go (<code>services/router-go/</code>) lifts throughput <strong>2.43×</strong> (&gt;97k–100k local mock routes/sec under <code>go test -race</code>).</p>
           </div>
           <div class="panel break">
-            <h4>Where It Breaks (Disproof Condition)</h4>
-            <p>Whenever saved-note transfer time exceeds prompt-read time (such as 10G Ethernet at <strong>3,221.2 ms</strong>) or prompts are very short (<code>&lt; 1 ms</code> prompt read), network transfer overhead exceeds any queuing gain and splitting worsens latency.</p>
+            <h4>Disproof Condition: Slow Cables and Sub-Millisecond Prompts Erase Split Gains</h4>
+            <p>Whenever note transfer exceeds prompt-read time (10G Ethernet at <strong>3,221.2 ms</strong>), splitting worsens latency. On very short prompts (<code>&lt; 1 ms</code>), network handoff overhead also outweighs any queuing gain.</p>
           </div>
         </div>
 
@@ -1826,8 +1832,8 @@
       <section class="card" id="plane5">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Plane 5 · Units 7 &amp; 8 · lab07, lab08, guardrails &amp; custody</div>
-            <h2>Checked Tool Loops, Log Trimming &amp; Layered Safety</h2>
+            <div class="plane-eyebrow">Verified Tool Loops &amp; Layered Safety · Plane 5 · lab07, lab08, guardrails &amp; custody</div>
+            <h2>Unchecked Agent Retries Multiply Cost 40.9× Until Step Checks and Inline Safety Cap Waste</h2>
           </div>
           <div class="limit-pills">
             <span class="pill roast">feedback_or_delay · information</span>
@@ -1845,17 +1851,17 @@
 
         <!-- PLANE 5A -->
         <div class="subplane" id="plane5a">
-          <h3>5A. Step-Checked Tool Loops &amp; Structured Log Trimming <span class="h3-sub">(lab07 · shadow_evaluator.py)</span></h3>
+          <h3>Unchecked 20-Step Loops Fail 87.8% of Runs — Step Checks and Log Trimming Cut Cost 40.9× <span class="h3-sub">Plane 5A · lab07 &amp; shadow_evaluator.py</span></h3>
 
           <div class="everyday-box">
             <div class="box-label">Direct Plain-English Mechanism</div>
-            <p>A multi-step software agent calls tools across many turns to finish a task. Without a check after each step, every turn depends on the unverified output of the prior turn. If one step succeeds <strong>90%</strong> of the time (<code>0.90</code>), finishing <strong>20</strong> independent steps without an error happens only <code>0.90^20 = 12.2%</code> of the time (<code>lab07</code>). Appending every full tool log to every turn also makes prompt length grow quadratically across turns.</p>
+            <p>A multi-step software agent calls tools across many turns to finish a task. Without a check after each step, every turn depends on unverified prior output. At <strong>90%</strong> per-step reliability (<code>0.90</code>), finishing <strong>20</strong> steps cleanly drops to <code>0.90^20 = 12.2%</code> (<code>lab07</code>). Appending every full tool log to every turn also makes prompt length grow quadratically across turns.</p>
           </div>
 
-          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
-          <p>At <strong>90%</strong> per-step reliability, a 20-step unchecked loop fails <strong>87.8%</strong> of the time (<strong>12.2%</strong> success), while replaying raw tool logs burns <strong>325,000 prompt word pieces</strong> (<code>lab07</code>). Small base-model gains cannot beat exponential decay (even 95% per step yields only 35.8% over 20 steps), cutting off the oldest turns blindly deletes task requirements, and reporting only winning-attempt cost hides retry and safety-blocked spend.</p>
+          <h4>Unchecked 20-Step Jobs Fail 87.8% of Runs and Burn 325,000 Words of Raw Logs</h4>
+          <p>At <strong>90%</strong> per-step reliability, a 20-step unchecked loop fails <strong>87.8%</strong> of runs (<strong>12.2%</strong> success). Replaying raw tool logs across 20 turns burns <strong>325,000 prompt word pieces</strong> (<code>lab07</code>). Small base-model gains cannot beat exponential decay: even 95% per step yields only 35.8% over 20 steps. Cutting off oldest turns blindly deletes task requirements, and reporting only winning-attempt cost hides retry and blocked spend.</p>
 
-          <h4>Deep 5-Whys Chain</h4>
+          <h4>5-Whys Chain: Missing Step Feedback Multiplies Errors and Buries Working State</h4>
           <div class="whys-chain">
             <ol>
               <li><strong>Why 1 — Why does a 90%-reliable model fail 87.8% of 20-step tool jobs?</strong> Without step-level checks, all 20 steps must succeed in sequence (<code>0.90^20 = 12.2%</code>).</li>
@@ -1868,11 +1874,11 @@
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Solution Works</h4>
-              <p><strong>Test-checked local retry loops</strong> catch errors before they spread, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured state summaries</strong> replace raw tool dumps, cutting prompt volume <strong>6.5×</strong> (<strong>325,000 → 50,000</strong> word pieces) and lowering cost per verified success <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> tracks full retry plus blocked spend with 95% Wilson confidence bounds and automatic rollback triggers.</p>
+              <h4>Test-Checked Local Retries Lift Success 7.24× and State Summaries Cut Volume 6.5×</h4>
+              <p><strong>Test-checked local retry loops</strong> catch errors before they spread, lifting 20-step success <strong>7.24×</strong> (<strong>12.2% → 88.0%</strong>). <strong>Structured state summaries</strong> cut prompt volume <strong>6.5×</strong> (<strong>325,000 → 50,000</strong> word pieces). Combined, cost per verified success drops <strong>40.9×</strong> (<code>lab07</code>). <code>shadow_evaluator.py</code> tracks full retry plus blocked spend with 95% Wilson confidence bounds and automatic rollback triggers.</p>
             </div>
             <div class="panel break">
-              <h4>Where It Breaks (Disproof Condition)</h4>
+              <h4>Disproof Condition: Single-Step or Unverifiable Tasks Gain Nothing From Retries</h4>
               <p>On single-step tasks (<code>T = 1</code>) or subjective tasks with no objective test, retry loops add latency and scaffolding cost without reliable error detection.</p>
             </div>
           </div>
@@ -1880,35 +1886,35 @@
 
         <!-- PLANE 5B -->
         <div class="subplane" id="plane5b">
-          <h3>5B. Layered Safety Checks, Hardened Weights &amp; Independent Records <span class="h3-sub">(lab08 · guardrails &amp; custody)</span></h3>
+          <h3>Single-Layer Refusal Fails 37.5% of Attacks — Four Runtime Layers Cut Hosted Bypass 20.6× <span class="h3-sub">Plane 5B · lab08, guardrails &amp; custody</span></h3>
 
           <div class="everyday-box">
             <div class="box-label">Direct Plain-English Mechanism</div>
             <p>A hosted model reads trusted system rules, untrusted user text, and untrusted retrieved files in one shared word stream. Built-in refusal training runs inside that same predictor with no separate permission boundary. When model weights are released openly, a short fine-tuning run updates the weights and removes standard refusal. Likewise, local database hashes on the same server cannot stop an actor with write access from altering or rolling back both logs and hashes.</p>
           </div>
 
-          <h4>Why This Is a Problem &amp; Why It Is Hard</h4>
+          <h4>Base Refusal Suffers 37.5% Bypass and Open-Weight Refusal Drops to 3.6% in 50 Steps</h4>
           <p>Relying on built-in refusal alone leaves a <strong>37.5%</strong> average bypass rate across direct jailbreaks, encoding tricks, hidden document instructions, and tool-misuse probes (<code>lab08</code>). For open weights, standard preference-tuned (<strong>RLHF</strong>) refusal drops to <strong>3.6%</strong> survival after just 50 fine-tuning steps. Hardening open weights against fine-tuning carries a <strong>10.6%</strong> normal-task accuracy cost, and local database hashes cannot prove external durability or stop server-side rollback.</p>
 
-          <h4>Deep 5-Whys Chain</h4>
+          <h4>5-Whys Chain: Surface Refusals and Local Hashes Diverge From True Security Boundaries</h4>
           <div class="whys-chain">
             <ol>
               <li><strong>Why 1 — Why does built-in refusal suffer 37.5% bypass?</strong> Refusal runs inside the same word predictor that processes untrusted text and has no separate tool boundary (<code>lab08</code>).</li>
               <li><strong>Why 2 — Why does hidden text in retrieved documents hijack instructions?</strong> Attention mixes untrusted retrieved documents and trusted system rules in one shared word stream.</li>
               <li><strong>Why 3 — Why do open-weight refusals drop to 3.6% survival in 50 steps?</strong> Standard preference tuning suppresses harmful outputs on the surface without removing underlying capability weights, so brief fine-tuning reverses it.</li>
               <li><strong>Why 4 — Why are local database hashes not enough for audit records?</strong> Anyone with write access to the server can overwrite or roll back both logs and local hashes.</li>
-              <li><strong>Why 5 (Fundamental Limits — <code>incentive_or_proxy_gap</code> &amp; <code>boundary_constraint</code>):</strong> Surface refusals and local hashes diverge from true adversarial safety and independent custody; released weights leave hosted runtime boundaries.</li>
+              <li><strong>Why 5 (Fundamental Limits — <code>incentive_or_proxy_gap</code> &amp; <code>boundary_constraint</code>):</strong> Surface refusals and local hashes diverge from true safety. Released weights also leave hosted runtime boundaries.</li>
             </ol>
           </div>
 
           <div class="two-col">
             <div class="panel mechanism">
-              <h4>Why the Solution Works</h4>
+              <h4>Four External Runtime Layers Cut Bypass to 1.8% While TAR Holds 64.1% at 200 Steps</h4>
               <p><strong>Four-layer runtime safety checks (<code>services/guardrails/</code>)</strong> stack jailbreak screening, encoding normalization, retrieved-document quarantine, and strict tool allowlists to cut hosted bypass <strong>20.6×</strong> (<strong>37.5% → 1.8%</strong>). For open weights, <strong>tamper-resistant training (<code>TAR</code>)</strong> preserves <strong>64.1%</strong> survival at 200 fine-tuning steps at a <strong>10.6%</strong> normal-task accuracy cost (<code>lab08</code>). <strong>External write-once storage (<code>WORM</code>) &amp; independent key signing (<code>KMS</code>)</strong> enforce append-only custody once provisioned.</p>
             </div>
             <div class="panel break">
-              <h4>Where It Breaks (Disproof Condition)</h4>
-              <p>No weight-level defense provides an absolute guarantee against well-resourced retraining, and local custody adapters cannot set <code>external_durability_verified</code> or <code>anti_rollback_verified</code> to <code>true</code> until real owner-provisioned write-once storage and independent signing keys exist.</p>
+              <h4>Disproof Condition: Full Retraining and Unprovisioned Custody Remain Open Risks</h4>
+              <p>No weight-level defense guarantees safety against well-resourced retraining. Local custody adapters also keep <code>external_durability_verified</code> and <code>anti_rollback_verified</code> locked at <code>false</code> until real owner-provisioned WORM storage and independent keys exist.</p>
             </div>
           </div>
 
@@ -1916,8 +1922,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <div class="chart-title">Chart 6 · Plane 4 &amp; 5: Split Serving, Checked Loops &amp; Layered Safety (<code>lab06</code>, <code>lab07</code>, <code>lab08</code>)</div>
-                <div class="chart-sub">Three measured system multipliers: 18.8× word-wait cut (Plane 4), 40.9× cost-per-success cut (Plane 5A), and 20.6× hosted bypass cut (Plane 5B).</div>
+                <div class="chart-title">Split Serving Cuts Pauses 18.8×, Checked Loops Cut Cost 40.9×, and Layered Safety Cuts Bypass 20.6×</div>
+                <div class="chart-sub">Three measured system multipliers across Plane 4 and Plane 5: word-wait reduction (<code>lab06</code>), cost-per-success cut (<code>lab07</code>), and hosted bypass reduction (<code>lab08</code>).</div>
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-dot rust"></span>Baseline Problem</span>
@@ -2003,7 +2009,7 @@
         <div class="plane-header">
           <div>
             <div class="plane-eyebrow">Three-Lens Reality Check</div>
-            <h2>Common Claims vs. First-Principles Reality</h2>
+            <h2>Seven Common Scaling Claims Tested Against Verified First-Principles Math</h2>
           </div>
           <span class="pill rust">7 Cross-Stack Rules</span>
         </div>
@@ -2066,24 +2072,24 @@
         </div>
       </section>
 
-      <!-- CHAPTER 7: NEXT 3-5 YEARS & COMMERCIAL OPPORTUNITIES -->
+      <!-- NEXT 3-5 YEARS & COMMERCIAL OPPORTUNITIES -->
       <section class="card" id="future-outlook">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Chapter 7 · Engineering Projections (2026–2031)</div>
-            <h2>Next 3–5 Years &amp; Commercial Opportunities</h2>
+            <div class="plane-eyebrow">2026–2031 Engineering Outlook &amp; Commercial Value</div>
+            <h2>Where AI Infrastructure Bottlenecks Shift Through 2031 — and Where Independent Value Opens</h2>
           </div>
-          <span class="pill espresso">5 Planes · 2026–2031</span>
+          <span class="pill espresso">5 Planes · 3–5 Year Outlook</span>
         </div>
 
-        <p>Hardware speeds do not grow evenly. When math circuits outrun memory, cables, and step checks, engineering bottlenecks shift across all five planes. Every trajectory below is an engineering projection tied to verified physical limits (<code>lab01</code>–<code>lab13</code>), with zero invented market sizes.</p>
+        <p>Hardware speeds do not grow evenly. When math circuits outrun memory, cables, and step checks, engineering bottlenecks shift across all five planes. Every trajectory below is a 3–5 year engineering projection tied to verified physical limits (<code>lab01</code>–<code>lab13</code>), with zero invented market sizes.</p>
 
         <div class="evidence-strip" style="margin-top: 0; margin-bottom: 18px;">
           <strong class="ev-title">Governance &amp; Projection Boundary</strong>
-          Full analysis lives in <code>research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md</code>. All projections remain <code>review_status: draft_awaiting_meaning_review</code>, <code>claims_allowed: false</code>, and <code>production_authorized: false</code>.
+          Full commercial analysis lives in <code>research/FUTURE-OUTLOOK-AND-COMMERCIAL-OPPORTUNITIES.md</code>. All projections remain <code>review_status: draft_awaiting_meaning_review</code>, <code>claims_allowed: false</code>, and <code>production_authorized: false</code>.
         </div>
 
-        <h3>Where Each Plane Is Headed Over the Next 3–5 Years</h3>
+        <h3>Memory Compression, Checkable Training, and Outcome Billing Become Standard Over 3–5 Years</h3>
         <ul>
           <li><strong>Plane 1 (Chip Math &amp; Memory).</strong> Today, H100 chips require <strong>295.2 ops/byte</strong>. Block attention cuts main memory trips <strong>28.6×</strong> (<code>lab01</code>). Over 2026–2031, 4-bit stored weights (<code>FP4</code> / <code>W4A16</code>) cut the batch wall <strong>4×</strong> to <strong>73.8</strong> word pieces (<code>lab09</code>). Stacked memory and block compilers shrink padding waste (<strong>43.3%</strong> in <code>lab01</code>; <strong>9.86%</strong> in <code>lab10</code>).</li>
           <li><strong>Plane 2 (Sparse Models &amp; Parallelism).</strong> Compressed saved notes (<code>MLA</code>) cut 128k chat memory <strong>96.5%</strong> (<code>lab02</code>). Sixty-four-way table splitting (<code>FSDP</code>) holds <strong>16.3 GiB/chip</strong> (<code>lab03</code>). Over 2026–2031, ultra-sparse routing, compressed notes, optical rack links, and serving-first sizing (<strong>2.16×</strong> in <code>lab04</code>) become standard.</li>
@@ -2096,7 +2102,7 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Chart 12 · Next 3–5 Years (2026–2031): Bottleneck Shifts Across All Five Planes</div>
+              <div class="chart-title">Verified 2026 Baselines Point Directly to Five 3–5 Year Infrastructure Shifts Through 2031</div>
               <div class="chart-sub">Engineering projections anchored to verified Zero-GPU lab baselines (<code>lab01</code>–<code>lab13</code>) and six physical limits.</div>
             </div>
             <div class="chart-legend">
@@ -2177,11 +2183,11 @@
           </svg>
         </div>
 
-        <h3>Commercial Opportunities &amp; Where Value Accrues</h3>
+        <h3>Independent Platforms Win Where Buyers Leak Budget Across Clouds and Retries</h3>
 
         <div class="two-col">
           <div class="panel break">
-            <h4>Exact Budget Leaks Buyers Pay to Fix</h4>
+            <h4>Four Verified Budget Leaks Buyers Pay to Fix Today</h4>
             <ul>
               <li><strong>Retries multiplying bills:</strong> Unchecked 20-step loops fail <strong>87.8%</strong> of runs and replay <strong>325,000 word pieces</strong> (<code>lab07</code>).</li>
               <li><strong>Memory-bound idle chips:</strong> Small-batch 16-bit decoding leaves <strong>99.7%</strong> (batch 1) to <strong>78.3%</strong> (batch 64) of math idle (<code>lab01</code>, <code>lab09</code>).</li>
@@ -2190,7 +2196,7 @@
             </ul>
           </div>
           <div class="panel mechanism">
-            <h4>Where Independent Platforms Beat Hyperscalers</h4>
+            <h4>Four Neutral Capabilities Where Independent Platforms Beat Single-Cloud Vendors</h4>
             <ul>
               <li><strong>Cross-model policy evaluation:</strong> One neutral rubric and external safety sidecar across open weights and hosted APIs.</li>
               <li><strong>Tenant-owned audit custody:</strong> Append-only checkpoints written to buyer-owned <code>WORM</code> storage signed by buyer <code>KMS</code> keys.</li>
@@ -2210,8 +2216,8 @@
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <div class="chart-title">Chart 13 · Commercial Value Map: Budget Leak vs. Independent Platform Wedge</div>
-              <div class="chart-sub">Why neutral software fixing retries, idle silicon, tail stalls, and audit custody beats raw per-token price discounts.</div>
+              <div class="chart-title">Step Checks and Log Trimming Cut Cost per Outcome 40.9× vs. 1.25× From a 20% Token Discount</div>
+              <div class="chart-sub">Why neutral software fixing retries, idle silicon, tail stalls, and audit custody outperforms raw per-token price discounts.</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot rust"></span>Buyer Budget Leak</span>
@@ -2277,7 +2283,7 @@
           </svg>
         </div>
 
-        <h3>Five Concrete Commercial Product Wedges (Plus Unified Control Plane)</h3>
+        <h3>Five Standalone Commercial Product Wedges and One Cross-Plane Control Plane</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2334,8 +2340,8 @@
       <section class="card" id="governance">
         <div class="plane-header">
           <div>
-            <div class="plane-eyebrow">Trust Boundaries</div>
-            <h2>Honest Trust Boundaries &amp; Governance</h2>
+            <div class="plane-eyebrow">Scope &amp; Verification Gates</div>
+            <h2>What Offline Math Proves Today vs. What Requires Live Customer Sign-Off</h2>
           </div>
           <span class="pill roast">claims_allowed: false</span>
         </div>
@@ -2343,9 +2349,9 @@
         <p>First-principles math models are useful only when they stay clearly separated from live production proof. Every file in <code>berkeley-ee290-scalable-ai-concepts-research</code> enforces strict, machine-checked boundaries:</p>
 
         <ul>
-          <li><strong>Meaning Review Gate:</strong> All 12 concept packets in <code>mml/</code> remain <code>review_status: "draft_awaiting_meaning_review"</code> with <code>claims_allowed: false</code> until a human completes Meaning Review (<code>Accept / Revise / Reject</code>).</li>
-          <li><strong>Zero-GPU Model Scope:</strong> All numbers from <code>lab01</code>–<code>lab13</code> are fixed-input math models pinned in <code>data/exports/lab-verification-results.json</code>. They verify causal mechanics and crossover points, not live multi-server cluster runs. Specifically, <code>lab09</code> separates vendor-pinned H100 SXM specs (<code>3.35 TB/s</code>, derived <code>989 TFLOP/s</code> dense 16-bit) from illustrative scenario assumptions (<code>62%</code>/<code>28%</code> success, <code>0.035</code> cost ratio, <code>35%</code> checker noise) that require matched, permissioned held-out testing.</li>
-          <li><strong>External &amp; Production Gates (All Strictly <code>false</code>):</strong> <code>claims_allowed: false</code>, <code>production_authorized: false</code>, <code>data_rights_authorized: false</code>, <code>held_out_execution_authorized: false</code>, <code>external_durability_verified: false</code>, and <code>anti_rollback_verified: false</code> remain locked until independently reviewable external owner evidence exists.</li>
+          <li><strong>Meaning Review Gate:</strong> All 12 concept packets in <code>mml/</code> remain <code>draft_awaiting_meaning_review</code> with <code>claims_allowed: false</code>. A human must complete Meaning Review (<code>Accept / Revise / Reject</code>) first.</li>
+          <li><strong>Zero-GPU Model Scope:</strong> All numbers from <code>lab01</code>–<code>lab13</code> are fixed-input math models pinned in <code>data/exports/lab-verification-results.json</code>. They verify causal mechanics and crossover points, not live multi-server cluster runs. <code>lab09</code> separates vendor-pinned H100 SXM specs (<code>3.35 TB/s</code>, derived <code>989 TFLOP/s</code>) from scenario assumptions (<code>62%</code>/<code>28%</code> success, <code>0.035</code> cost ratio, <code>35%</code> noise). Those assumptions require matched, permissioned held-out testing.</li>
+          <li><strong>External &amp; Production Gates (All Strictly <code>false</code>):</strong> <code>claims_allowed: false</code>, <code>production_authorized: false</code>, <code>data_rights_authorized: false</code>, and <code>held_out_execution_authorized: false</code> remain locked. <code>external_durability_verified: false</code> and <code>anti_rollback_verified: false</code> also stay locked until external owner evidence exists.</li>
         </ul>
       </section>
 

@@ -1,4 +1,4 @@
-# Plain Guide 12: Layered Safety Checks and Hardened Open Weights (Guardrails & TAR)
+# Layered Runtime Guards Cut Hosted Bypass 20.6x While TAR Hardens Open Weights Against Fine-Tuning
 
 - **Pinned Source:** `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md`
 - **Pinned Source SHA-256:** `d40f3ec57d047e14a11e1ae7f2206fb14ee5c1e3a4066cb89340358c9defe5ff`
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. The Plain Question
+## Model Refusal Alone Fails Against Document Hijacks, Encodings, and Weight Retraining
 
 Why does teaching an AI model to say "no" to harmful requests still leave real applications and open-weight releases exposed?
 
@@ -16,7 +16,7 @@ Training a model to refuse bad prompts only covers what the model says on famili
 
 Once a team publishes the model's stored numbers (open weights), the threat changes completely. Anyone with those weights can run a few dozen extra training updates on uncensored data and strip standard refusal behavior away.
 
-## 2. Everyday Words Before Technical Names
+## Seven Everyday Security Concepts Separate Hosted Defenses From Open-Weight Hardening
 
 | Everyday Words | Technical Term | What It Physically or Mathematically Is |
 | :--- | :--- | :--- |
@@ -28,7 +28,7 @@ Once a team publishes the model's stored numbers (open weights), the threat chan
 | Fine-tuning resistant training | Tamper-Resistant Safeguards (TAR) | A two-stage meta-learning loop that simulates fine-tuning attacks during training so weights resist safeguard removal. |
 | Normal-task accuracy cost | Benign retain-accuracy tax | The drop in everyday helpful task scores paid when hardening open weights against adversarial fine-tuning. |
 
-## 3. Deep 5-Whys Root Cause
+## Five Whys Trace Safety Bypasses to a Static Proxy Gap
 
 1. **Why do models that score well on static safety benchmarks still fail in live production apps?**
    Because base refusal training optimizes responses to known test prompts, while live apps add retrieved documents, encoding tricks, and software tools.
@@ -41,7 +41,7 @@ Once a team publishes the model's stored numbers (open weights), the threat chan
 5. **Why is this a fundamental gap? (Fundamental Limit: `incentive_or_proxy_gap`)**
    Defenders measure a static proxy, such as refusal rate on fixed prompts. Adversaries optimize directly against the real boundary using encodings, indirect injections, or weight updates.
 
-## 4. What Actually Works (Verified Mechanisms & Tradeoffs)
+## Four-Layer Runtime Guards Drop Bypass to 1.8% While TAR Holds 64.1% Survival at 200 Steps
 
 Pinned evidence in `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md` and `labs/lab08_deployment_guardrails_and_open_weight_safety.py` separates hosted runtime defense from open-weight defense:
 
@@ -56,14 +56,14 @@ Pinned evidence in `research/deep-surveys/deployment-guardrails-and-open-weight-
 | Garak scan + NeMo Guardrails + tool sandbox | Hosted API | Cuts average bypass **20.6x** to **1.8%** (`lab08`); 50+ Garak probes. | Adds runtime filter latency; requires ongoing scan-and-patch operations. |
 | Tamper-Resistant Safeguards (TAR) | Open-Weight | Survives **26** FT adversaries; **64.1%** survival at 200 steps (`lab08`). | Costs **10.6%** benign retain accuracy; adaptive attacks remain an open race. |
 
-## 5. What Would Disprove This (Falsification Test)
+## Zero-Bypass Static Refusal Under Adaptive Attacks Would Falsify Layered Defense
 
 Suppose static RLHF refusal alone blocked 100% of adaptive encodings, indirect RAG injections, and fine-tuning attacks with zero benign-accuracy drop. Under that result, runtime guardrails, continuous Garak probing, and tamper-resistant training would all be unnecessary.
 
-## 6. Evidence & Governance Boundary
+## Pinned Source Hashes and Offline Decay Models Gate Every Safety Claim
 
 - **Pinned Source:** `research/deep-surveys/deployment-guardrails-and-open-weight-safety.md`
 - **Pinned Source SHA-256:** `d40f3ec57d047e14a11e1ae7f2206fb14ee5c1e3a4066cb89340358c9defe5ff`
 - **Verification Lab:** `labs/lab08_deployment_guardrails_and_open_weight_safety.py`
 - **What the source does not prove:** `lab08` models bypass rates and fine-tuning decay offline. It does not run live red-team probes or GPU fine-tuning attacks.
-- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false` remain false until human review, live Garak audits, and external red-team checks complete.
+- **Governance Status:** `claims_allowed: false`, `review_status: draft_awaiting_meaning_review`, and `production_authorized: false`. These gates stay closed until human review, live Garak audits, and external red-team checks complete.
